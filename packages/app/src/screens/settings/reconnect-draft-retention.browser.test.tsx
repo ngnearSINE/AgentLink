@@ -678,7 +678,7 @@ describe("Settings reconnect view gates and draft retention", () => {
         getDaemonPairingOffer: async () => ({
           requestId: "offer-1",
           relayEnabled: true,
-          url: "https://agentlink.ngnear.dev/pair#cached-offer",
+          url: "https://agent.ngnear.dev/pair#cached-offer",
         }),
       },
       element: (
@@ -688,7 +688,7 @@ describe("Settings reconnect view gates and draft retention", () => {
 
     await expect.poll(() => queryTestId("pairing-set-password-button")).not.toBeNull();
     expect(resolveInput(byTestId("pair-device-content")).value).toBe(
-      "https://agentlink.ngnear.dev/pair#cached-offer",
+      "https://agent.ngnear.dev/pair#cached-offer",
     );
     expect(isDisabled(byTestId("pairing-set-password-button"))).toBe(false);
 
@@ -699,7 +699,7 @@ describe("Settings reconnect view gates and draft retention", () => {
     await expect.poll(() => queryTestId("pair-device-offline-alert")).not.toBeNull();
     expect(byTestId("pair-device-offline-alert").getAttribute("role")).toBe("alert");
     expect(resolveInput(byTestId("pair-device-content")).value).toBe(
-      "https://agentlink.ngnear.dev/pair#cached-offer",
+      "https://agent.ngnear.dev/pair#cached-offer",
     );
     expect(isDisabled(byTestId("pairing-set-password-button"))).toBe(true);
 
@@ -711,7 +711,7 @@ describe("Settings reconnect view gates and draft retention", () => {
     await expect.poll(() => store.getSnapshot(serverId)?.connectionStatus).toBe("connecting");
     expect(queryTestId("pair-device-offline-alert")).not.toBeNull();
     expect(resolveInput(byTestId("pair-device-content")).value).toBe(
-      "https://agentlink.ngnear.dev/pair#cached-offer",
+      "https://agent.ngnear.dev/pair#cached-offer",
     );
     expect(isDisabled(byTestId("pairing-set-password-button"))).toBe(true);
 

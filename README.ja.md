@@ -87,7 +87,7 @@ AgentLink はコーディングエージェントを管理するローカルサ�
 
 ### デスクトップアプリ（推奨）
 
-[agentlink.ngnear.dev/download](https://agentlink.ngnear.dev/download) または [GitHub のリリースページ](https://github.com/ngnearSINE/AgentLink/releases)からダウンロードしてください。アプリを開くとデーモンが自動的に起動します。追加のインストールは不要です。
+[agent.ngnear.dev/download](https://agent.ngnear.dev/download) または [GitHub のリリースページ](https://github.com/ngnearSINE/AgentLink/releases)からダウンロードしてください。アプリを開くとデーモンが自動的に起動します。追加のインストールは不要です。
 
 スマートフォンから接続するには、Settings 画面に表示される QR コードをスキャンしてください。
 
@@ -104,8 +104,8 @@ agentlink
 
 詳しいセットアップと設定については以下を参照してください。
 
-- [ドキュメント](https://agentlink.ngnear.dev/docs)
-- [設定リファレンス](https://agentlink.ngnear.dev/docs/configuration)
+- [ドキュメント](https://agent.ngnear.dev/docs)
+- [設定リファレンス](https://agent.ngnear.dev/docs/configuration)
 
 ## CLI
 
@@ -123,7 +123,7 @@ agentlink send abc123 "also add tests" # 追加タスクを送信
 agentlink --host workstation.local:6797 run "run the full test suite"
 ```
 
-詳細は[完全な CLI リファレンス](https://agentlink.ngnear.dev/docs/cli)を参照してください。
+詳細は[完全な CLI リファレンス](https://agent.ngnear.dev/docs/cli)を参照してください。
 
 ## スキル
 
@@ -148,7 +148,7 @@ npx skills add ngnearSINE/AgentLink
 - `packages/cli`: デーモンおよびエージェントワークフロー向け `agentlink` CLI
 - `packages/desktop`: Electron デスクトップアプリ
 - `packages/relay`: リモート接続用リレーパッケージ
-- `packages/website`: マーケティングサイトとドキュメント（`agentlink.ngnear.dev`）
+- `packages/website`: マーケティングサイトとドキュメント（`agent.ngnear.dev`）
 
 よく使うコマンド：
 
@@ -171,7 +171,7 @@ npm run typecheck
 
 ## AgentLink を支援する
 
-AgentLink はコミュニティとともに形づくられ、使ってくれる人たちの支援で成り立っています。[GitHub Sponsors](https://github.com/sponsors/boudra) で支援できます。企業として毎月[スポンサー](https://paseo.sh/sponsor#spot)になっていただくと、ロゴをこの README の冒頭と、agentlink.ngnear.dev のトップページおよびドキュメントに掲載します。
+AgentLink はコミュニティとともに形づくられ、使ってくれる人たちの支援で成り立っています。[GitHub Sponsors](https://github.com/sponsors/boudra) で支援できます。企業として毎月[スポンサー](https://paseo.sh/sponsor#spot)になっていただくと、ロゴをこの README の冒頭と、agent.ngnear.dev のトップページおよびドキュメントに掲載します。
 
 ## 関連プロジェクト
 

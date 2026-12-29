@@ -2,4 +2,4 @@
 - Use existing worktrees: Start a workspace in a worktree you already have, or create one from a branch or pull request.
 - Update providers in AgentLink: See each provider's status and installed version, and update supported CLIs from the app.
 
-Full notes: https://agentlink.ngnear.dev/changelog
+Full notes: https://agent.ngnear.dev/changelog

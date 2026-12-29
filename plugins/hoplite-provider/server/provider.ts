@@ -15,7 +15,7 @@ export function createHopliteProvider(): ProviderRegistration {
       acpOptions: { workspaceOnlyCatalog: true },
       transformers: [runPhaseTransformer],
     }),
-    docsUrl: "https://agentlink.ngnear.dev/docs/supported-providers/hoplite",
+    docsUrl: "https://agent.ngnear.dev/docs/supported-providers/hoplite",
     installation: createHopliteInstallation(),
   };
 }

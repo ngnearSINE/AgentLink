@@ -182,8 +182,8 @@ describe("parseDirectConnectionPaste", () => {
     "alice@example.com",
     "alice@example.com/",
     "relay://relay.agentlink.test:443/srv_abc?key=k",
-    "https://agentlink.ngnear.dev/#connect=abc",
-    "https://agentlink.ngnear.dev/#offer=abc",
+    "https://agent.ngnear.dev/#connect=abc",
+    "https://agent.ngnear.dev/#offer=abc",
   ])("returns null for %j", (input) => {
     expect(parseDirectConnectionPaste(input)).toBeNull();
   });
@@ -191,7 +191,7 @@ describe("parseDirectConnectionPaste", () => {
 
 describe("isImportableConnectionLink", () => {
   it.each([
-    "https://agentlink.ngnear.dev/#offer=abc",
+    "https://agent.ngnear.dev/#offer=abc",
     "relay://relay.example:443/srv_alpha?key=AAAA",
     "tcp://100.87.114.102:33367?invite=agentlink_inv_test",
     "tcp://[2001:db8::7]:6797?ssl=true&invite=agentlink_inv_test",

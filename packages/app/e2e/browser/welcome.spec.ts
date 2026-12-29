@@ -40,7 +40,7 @@ test("a new user in the browser installs AgentLink and connects", async ({ page,
     expect(command).toContain("docker run -d --name agentlink \\\n");
     expect(command).toContain("ghcr.io/ngnearsine/agentlink:latest");
     expect(await followExternalLink(page, /Guide/)).toBe(
-      "https://agentlink.ngnear.dev/docs/server/docker",
+      "https://agent.ngnear.dev/docs/server/docker",
     );
   });
 
@@ -53,9 +53,7 @@ test("a new user in the browser installs AgentLink and connects", async ({ page,
       "Choose Connect a device",
     ]);
     await expectConnectButtons(page, BROWSER_CONNECTIONS);
-    expect(await followExternalLink(page, "Download")).toBe(
-      "https://agentlink.ngnear.dev/download",
-    );
+    expect(await followExternalLink(page, "Download")).toBe("https://agent.ngnear.dev/download");
   });
 
   await test.step("each button opens its connection form", async () => {

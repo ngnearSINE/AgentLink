@@ -21,7 +21,7 @@ chmod +x AgentLink-x86_64.AppImage
 ./AgentLink-x86_64.AppImage --appimage-extract-and-run
 ```
 
-你也可以从[下载页面](https://agentlink.ngnear.dev/download)安装适用于 Debian 或 Ubuntu 的 `.deb` 软件包，或适用于 Fedora 的 `.rpm` 软件包。
+你也可以从[下载页面](https://agent.ngnear.dev/download)安装适用于 Debian 或 Ubuntu 的 `.deb` 软件包，或适用于 Fedora 的 `.rpm` 软件包。
 
 ## AgentLink 找不到 Provider {#agentlink-cannot-find-a-provider}
 

@@ -40,7 +40,7 @@ export async function copyInstallCommand(
 export async function followExternalLink(page: Page, name: string | RegExp): Promise<string> {
   await page
     .context()
-    .route("https://agentlink.ngnear.dev/**", (route) =>
+    .route("https://agent.ngnear.dev/**", (route) =>
       route.fulfill({ status: 200, contentType: "text/html", body: "<title>AgentLink</title>" }),
     );
   const popup = page.waitForEvent("popup");

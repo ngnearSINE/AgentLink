@@ -11,9 +11,9 @@ Use the user's question and current conversation as input, including any argumen
 
 ## Use current documentation
 
-Fetch [https://agentlink.ngnear.dev/llms.txt](https://agentlink.ngnear.dev/llms.txt) first. It is the current index of AgentLink documentation, with a description and Markdown URL for each page.
+Fetch [https://agent.ngnear.dev/llms.txt](https://agent.ngnear.dev/llms.txt) first. It is the current index of AgentLink documentation, with a description and Markdown URL for each page.
 
-Use that index to select the page that owns the user's question, then fetch the linked `.md` page before answering. For troubleshooting, begin with [Common problems](https://agentlink.ngnear.dev/docs/troubleshooting.md) and follow its links when the issue belongs to a more specific page.
+Use that index to select the page that owns the user's question, then fetch the linked `.md` page before answering. For troubleshooting, begin with [Common problems](https://agent.ngnear.dev/docs/troubleshooting.md) and follow its links when the issue belongs to a more specific page.
 
 Prefer the deployed docs over memory. Answer the user directly, then link the relevant `.md` page as supporting documentation.
 

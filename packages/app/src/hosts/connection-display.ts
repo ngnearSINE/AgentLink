@@ -38,7 +38,7 @@ export interface DescribeConnectionOptions {
 }
 
 // Standard secure/plain web ports carry no information in the host display, so
-// "agentlink.ngnear.dev:443" reads as "agentlink.ngnear.dev" while "127.0.0.1:6797" is kept.
+// "agent.ngnear.dev:443/server" reads as "agent.ngnear.dev/server" while "127.0.0.1:6797" is kept.
 export function formatConnectionEndpoint(endpoint: string): string {
   return endpoint.replace(/:(?:443|80)$/, "");
 }

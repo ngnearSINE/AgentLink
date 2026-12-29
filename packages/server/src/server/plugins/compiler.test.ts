@@ -546,7 +546,7 @@ export type Value = string;`,
   });
 
   it.each([
-    "@agentlink/plugin",
+    "@agent-link/plugin",
     "@agentlink/plugin/react-native",
     "@agentlink/plugin/ui",
     "@agentlink/plugin/provider",

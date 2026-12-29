@@ -35,7 +35,7 @@ describe("shared external protocol policy", () => {
       prompt,
     });
 
-    expect(await policy.authorize("https://agentlink.ngnear.dev/docs")).toBe(true);
+    expect(await policy.authorize("https://agent.ngnear.dev/docs")).toBe(true);
     expect(await policy.authorize("http://localhost:3000")).toBe(true);
     expect(await policy.authorize("agentlink://h/s1/agent/a1")).toBe(false);
     expect(await policy.authorize("agentlink://pair#offer=abc")).toBe(false);

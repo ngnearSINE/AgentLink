@@ -45,12 +45,12 @@
 AgentLink is an open source environment for working with coding agents. Start them, see what each one is doing, review their changes, and merge, all in one place.
 
 - **Your agents and subscriptions:** AgentLink runs Claude Code, Codex, Copilot, OpenCode, Pi, Cursor, Antigravity, Mistral Vibe, Muse Code, and many other agents as you installed them, with your skills and configuration. Switch providers at any time.
-- **Many agents at once:** Give each task its own [workspace](https://agentlink.ngnear.dev/docs/workspaces) and Git worktree, so agents do not overwrite each other's work.
+- **Many agents at once:** Give each task its own [workspace](https://agent.ngnear.dev/docs/workspaces) and Git worktree, so agents do not overwrite each other's work.
 - **Orchestration:** An agent in AgentLink can create worktrees, start other agents, and send them messages, across providers.
 - **Review and merge:** Read diffs, edit files, use terminals, check your app in the built-in browser, and merge pull requests, in split panes that you arrange.
 - **Native mobile apps:** Start agents, use terminals, review changes, and merge from iOS or Android, wherever you are.
 - **Any machine:** Run agents on your laptop, a server at home, or the cloud. Connect directly, through SSH or Tailscale, or through the optional end-to-end encrypted relay.
-- **Automation:** Use the [CLI](#cli), the [TypeScript SDK](#typescript-sdk), or the [MCP server](https://agentlink.ngnear.dev/docs/mcp). [AgentLink Hub](https://agentlink.ngnear.dev/docs/hub) starts agents on your machines from a GitHub issue, a Slack message, or a schedule.
+- **Automation:** Use the [CLI](#cli), the [TypeScript SDK](#typescript-sdk), or the [MCP server](https://agent.ngnear.dev/docs/mcp). [AgentLink Hub](https://agent.ngnear.dev/docs/hub) starts agents on your machines from a GitHub issue, a Slack message, or a schedule.
 - **Voice:** Dictate a task or talk it through in voice mode.
 - **Private:** No telemetry, tracking, or forced login. Your code stays on your machine.
 
@@ -92,7 +92,7 @@ Plugins can add:
 
 To install a plugin from the registry, run `agentlink plugin add owner/slug`. You can also install one from Git or a local directory.
 
-**[Browse plugins](https://paseo.sh/plugins)** · **[Plugin docs](https://agentlink.ngnear.dev/docs/plugins)**
+**[Browse plugins](https://paseo.sh/plugins)** · **[Plugin docs](https://agent.ngnear.dev/docs/plugins)**
 
 Plugins run with access to your daemon machine and inside connected clients. Install only code that you trust.
 
@@ -109,17 +109,17 @@ You need at least one agent CLI installed and configured with your credentials:
 - [GitHub Copilot](https://github.com/features/copilot/cli/)
 - [OpenCode](https://github.com/anomalyco/opencode)
 - [Pi](https://pi.dev)
-- [Antigravity](https://agentlink.ngnear.dev/docs/providers/antigravity)
-- [Mistral Vibe](https://agentlink.ngnear.dev/docs/providers/mistral-vibe)
-- [Muse Code](https://agentlink.ngnear.dev/docs/providers/muse-code)
-- [fx](https://agentlink.ngnear.dev/docs/providers/fx)
-- [Hoplite](https://agentlink.ngnear.dev/docs/providers/hoplite)
+- [Antigravity](https://agent.ngnear.dev/docs/providers/antigravity)
+- [Mistral Vibe](https://agent.ngnear.dev/docs/providers/mistral-vibe)
+- [Muse Code](https://agent.ngnear.dev/docs/providers/muse-code)
+- [fx](https://agent.ngnear.dev/docs/providers/fx)
+- [Hoplite](https://agent.ngnear.dev/docs/providers/hoplite)
 
-AgentLink also runs Cursor, Gemini CLI, and many other agents. See [Supported providers](https://agentlink.ngnear.dev/docs/providers) for the full list and setup steps.
+AgentLink also runs Cursor, Gemini CLI, and many other agents. See [Supported providers](https://agent.ngnear.dev/docs/providers) for the full list and setup steps.
 
 ### Desktop app (recommended)
 
-Download it from [agentlink.ngnear.dev/download](https://agentlink.ngnear.dev/download) or the [GitHub releases page](https://github.com/ngnearSINE/AgentLink/releases). The app starts the daemon for you.
+Download it from [agent.ngnear.dev/download](https://agent.ngnear.dev/download) or the [GitHub releases page](https://github.com/ngnearSINE/AgentLink/releases). The app starts the daemon for you.
 
 To connect from your phone, open **Settings → your host → Pair Device**.
 
@@ -136,9 +136,9 @@ AgentLink starts, then asks whether to enable the end-to-end encrypted relay for
 
 For full setup and configuration, see:
 
-- [Docs](https://agentlink.ngnear.dev/docs)
-- [Remote access](https://agentlink.ngnear.dev/docs/server/remote-access)
-- [Configuration reference](https://agentlink.ngnear.dev/docs/configuration)
+- [Docs](https://agent.ngnear.dev/docs)
+- [Remote access](https://agent.ngnear.dev/docs/server/remote-access)
+- [Configuration reference](https://agent.ngnear.dev/docs/configuration)
 
 ### Docker
 
@@ -153,7 +153,7 @@ docker run -d --name agentlink \
   ghcr.io/ngnearsine/agentlink:latest
 ```
 
-Open `http://localhost:6797` after it starts. Extend the base image with the agent CLIs you use, then provide credentials through environment variables or the persistent `/home/agentlink` volume. See the [Docker documentation](https://agentlink.ngnear.dev/docs/server/docker) for full setup details.
+Open `http://localhost:6797` after it starts. Extend the base image with the agent CLIs you use, then provide credentials through environment variables or the persistent `/home/agentlink` volume. See the [Docker documentation](https://agent.ngnear.dev/docs/server/docker) for full setup details.
 
 ## CLI
 
@@ -173,7 +173,7 @@ agentlink send abc123 "also add tests" # follow-up task
 agentlink run --host workstation.local:6797 --cwd /workspace "run the full test suite"
 ```
 
-See the [CLI guide](https://agentlink.ngnear.dev/docs/cli) and the [full command reference](https://agentlink.ngnear.dev/docs/reference/cli).
+See the [CLI guide](https://agent.ngnear.dev/docs/cli) and the [full command reference](https://agent.ngnear.dev/docs/reference/cli).
 
 ## TypeScript SDK
 
@@ -197,11 +197,11 @@ console.log(result.lastMessage);
 await client.close();
 ```
 
-See the [SDK quickstart](https://agentlink.ngnear.dev/docs/sdk), [recipes](https://agentlink.ngnear.dev/docs/sdk/recipes), and [API reference](https://agentlink.ngnear.dev/docs/reference/sdk).
+See the [SDK quickstart](https://agent.ngnear.dev/docs/sdk), [recipes](https://agent.ngnear.dev/docs/sdk/recipes), and [API reference](https://agent.ngnear.dev/docs/reference/sdk).
 
 ## Skills
 
-[Skills](https://agentlink.ngnear.dev/docs/skills) teach your agents to work with other agents through AgentLink.
+[Skills](https://agent.ngnear.dev/docs/skills) teach your agents to work with other agents through AgentLink.
 
 ```bash
 npx skills add ngnearSINE/AgentLink
@@ -223,7 +223,7 @@ Packages in this monorepo:
 - `packages/cli`: `agentlink` CLI for daemon and agent workflows
 - `packages/desktop`: Electron desktop app
 - `packages/relay`: Relay transport and encryption used by the daemon and clients
-- `packages/website`: Marketing site and documentation (`agentlink.ngnear.dev`)
+- `packages/website`: Marketing site and documentation (`agent.ngnear.dev`)
 
 Common commands:
 
@@ -246,7 +246,7 @@ npm run typecheck
 
 ## Support AgentLink
 
-AgentLink is an independent project used by tens of thousands of developers daily, shaped by the community and funded by the people who use it. Support the work on [GitHub Sponsors](https://github.com/sponsors/boudra). Companies can [sponsor AgentLink](https://paseo.sh/sponsor#spot) monthly and have their logo shown at the top of this README and on the agentlink.ngnear.dev homepage and docs.
+AgentLink is an independent project used by tens of thousands of developers daily, shaped by the community and funded by the people who use it. Support the work on [GitHub Sponsors](https://github.com/sponsors/boudra). Companies can [sponsor AgentLink](https://paseo.sh/sponsor#spot) monthly and have their logo shown at the top of this README and on the agent.ngnear.dev homepage and docs.
 
 ## Related projects
 

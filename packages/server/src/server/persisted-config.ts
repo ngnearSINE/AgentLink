@@ -509,14 +509,14 @@ const DEFAULT_PERSISTED_CONFIG = PersistedConfigSchema.parse({
   daemon: {
     listen: DEFAULT_DAEMON_LISTEN,
     cors: {
-      allowedOrigins: ["https://agentlink.ngnear.dev"],
+      allowedOrigins: ["https://agent.ngnear.dev"],
     },
     relay: {
       enabled: false,
     },
   },
   app: {
-    baseUrl: "https://agentlink.ngnear.dev",
+    baseUrl: "https://agent.ngnear.dev",
   },
 }) as PersistedConfig;
 

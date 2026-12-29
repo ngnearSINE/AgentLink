@@ -11,7 +11,7 @@ import type {
 } from "@agentlink/plugin/server/provider";
 import { z } from "zod";
 
-export const VIBE_DOCS_URL = "https://agentlink.ngnear.dev/docs/providers/mistral-vibe";
+export const VIBE_DOCS_URL = "https://agent.ngnear.dev/docs/providers/mistral-vibe";
 export const VIBE_INSTALL_URL = "https://docs.mistral.ai/mistral-vibe/introduction/install";
 
 const MIN_VIBE_VERSION = [3, 2, 5] as const;

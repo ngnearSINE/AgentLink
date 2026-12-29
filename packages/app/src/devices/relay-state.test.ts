@@ -4,8 +4,8 @@ import { resolveRelayControlState, type RelayControlStateInput } from "./relay-s
 
 const connected: DaemonRelayStatus = {
   enabled: true,
-  endpoint: "agentlink.ngnear.dev:443",
-  publicEndpoint: "agentlink.ngnear.dev:443",
+  endpoint: "agent.ngnear.dev:443/server",
+  publicEndpoint: "agent.ngnear.dev:443/server",
   useTls: true,
   publicUseTls: true,
   state: "connected",

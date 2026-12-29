@@ -1179,7 +1179,7 @@ describe("evaluatePluginClientBundle", () => {
     "@agentlink/plugin/react-native",
     "@agentlink/plugin/ui",
     "@agentlink/plugin/host",
-    "@agentlink/plugin",
+    "@agent-link/plugin",
   ])("rejects %s in the client loader", (specifier) => {
     expect(() =>
       evaluatePluginClientBundle(

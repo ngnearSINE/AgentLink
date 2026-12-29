@@ -4,7 +4,7 @@ description: "Terms for the official AgentLink Relay and hosted AgentLink Hub se
 lastUpdated: "2026-08-29"
 ---
 
-These Terms govern the official services operated at agentlink.ngnear.dev, agentlink.ngnear.dev, and hub.paseo.sh. By using the official relay or hosted Hub, you agree to them. Our [Privacy Policy](/privacy) explains how those services process data.
+These Terms govern the official services operated at agent.ngnear.dev, agent.ngnear.dev/server, and hub.paseo.sh. By using the official relay or hosted Hub, you agree to them. Our [Privacy Policy](/privacy) explains how those services process data.
 
 ## Who provides the services
 

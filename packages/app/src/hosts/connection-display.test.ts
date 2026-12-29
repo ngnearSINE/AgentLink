@@ -32,7 +32,7 @@ describe("isTailscaleEndpoint", () => {
     expect(isTailscaleEndpoint("localhost:6797")).toBe(false);
     expect(isTailscaleEndpoint("127.0.0.1:6797")).toBe(false);
     expect(isTailscaleEndpoint("192.168.1.25:6797")).toBe(false);
-    expect(isTailscaleEndpoint("agentlink.ngnear.dev:443")).toBe(false);
+    expect(isTailscaleEndpoint("agent.ngnear.dev:443/server")).toBe(false);
     expect(isTailscaleEndpoint("not-ts.net.example.com:6797")).toBe(false);
   });
 });
@@ -131,13 +131,13 @@ describe("describeHostConnection: other routes", () => {
     );
     expect(
       describeHostConnection({
-        id: "relay:wss:agentlink.ngnear.dev:443",
+        id: "relay:wss:agent.ngnear.dev:443/server",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         daemonPublicKeyB64: "key",
       }),
-    ).toEqual(same("relay", "agentlink.ngnear.dev"));
+    ).toEqual(same("relay", "agent.ngnear.dev/server"));
     expect(
       describeHostConnection({
         id: "ssh:mo%40workstation::",
@@ -165,7 +165,7 @@ describe("describeHostConnection: other routes", () => {
   });
 
   it("strips default HTTP/HTTPS ports only", () => {
-    expect(formatConnectionEndpoint("agentlink.ngnear.dev:443")).toBe("agentlink.ngnear.dev");
+    expect(formatConnectionEndpoint("agent.ngnear.dev:443/server")).toBe("agent.ngnear.dev/server");
     expect(formatConnectionEndpoint("example.com:80")).toBe("example.com");
     expect(formatConnectionEndpoint("127.0.0.1:6797")).toBe("127.0.0.1:6797");
   });
@@ -174,9 +174,9 @@ describe("describeHostConnection: other routes", () => {
 describe("describeDisplayedConnection", () => {
   const socketConnection = socket(MAC_SOCKET);
   const relayConnection: HostConnection = {
-    id: "relay:wss:agentlink.ngnear.dev:443",
+    id: "relay:wss:agent.ngnear.dev:443/server",
     type: "relay",
-    relayEndpoint: "agentlink.ngnear.dev:443",
+    relayEndpoint: "agent.ngnear.dev:443/server",
     daemonPublicKeyB64: "key",
   };
 
@@ -199,9 +199,13 @@ describe("describeDisplayedConnection", () => {
     expect(
       describeDisplayedConnection({
         host: undefined,
-        activeConnection: { type: "relay", endpoint: "agentlink.ngnear.dev:443", display: "relay" },
+        activeConnection: {
+          type: "relay",
+          endpoint: "agent.ngnear.dev:443/server",
+          display: "relay",
+        },
       })?.compact,
-    ).toEqual({ kind: "relay", endpoint: "agentlink.ngnear.dev" });
+    ).toEqual({ kind: "relay", endpoint: "agent.ngnear.dev/server" });
     expect(
       describeDisplayedConnection({
         host: undefined,
@@ -274,7 +278,7 @@ describe("connection kind labels", () => {
       {
         id: "relay",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         daemonPublicKeyB64: "key",
       },
     ];

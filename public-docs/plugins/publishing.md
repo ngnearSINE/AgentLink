@@ -147,7 +147,7 @@ review PR. The reviewer can add them to the listing without a new plugin release
 
 ## Funding links
 
-Add funding links to show sponsor buttons under your author card on `agentlink.ngnear.dev/plugins` and in the
+Add funding links to show sponsor buttons under your author card on `agent.ngnear.dev/plugins` and in the
 in-app plugin gallery. Every link must use HTTPS.
 
 Declare plugin-specific links in `agentlink-plugin.json`:

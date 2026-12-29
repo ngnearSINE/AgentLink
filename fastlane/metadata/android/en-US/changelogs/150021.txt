@@ -5,4 +5,4 @@ Added
 Improved
 - Changed the theme picker to a grid of tiles with a preview of each theme
 
-Full notes: https://agentlink.ngnear.dev/changelog
+Full notes: https://agent.ngnear.dev/changelog

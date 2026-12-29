@@ -1,4 +1,4 @@
-const CANONICAL_HOST = "agentlink.ngnear.dev";
+const CANONICAL_HOST = "agent.ngnear.dev";
 
 export function getCanonicalRedirect(
   url: URL,

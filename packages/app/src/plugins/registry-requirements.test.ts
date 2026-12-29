@@ -89,7 +89,7 @@ it("rejects catalogs without requirements from pre-0.8 daemons", () => {
   });
   expect(starts()).toBe(0);
   expect(result.getEvaluationError("host", "example")).toContain(
-    "https://agentlink.ngnear.dev/docs/plugins/migration",
+    "https://agent.ngnear.dev/docs/plugins/migration",
   );
 });
 

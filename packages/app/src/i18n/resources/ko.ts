@@ -2282,7 +2282,7 @@ export const ko: TranslationResources = {
       server: {
         title: "릴레이 서버",
         default: "기본값",
-        defaultHint: "agentlink.ngnear.dev(AgentLink에서 호스팅)",
+        defaultHint: "agent.ngnear.dev/server(AgentLink에서 호스팅)",
         custom: "사용자 지정",
         customHint: "직접 운영하는 릴레이 서버",
         encryption: "트래픽은 엔드투엔드로 암호화됩니다. 릴레이는 내용을 읽을 수 없습니다.",

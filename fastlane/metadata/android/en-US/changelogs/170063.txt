@@ -9,4 +9,4 @@ Changed
 Fixed
 - Fixed AgentLink Android crashing on Samsung devices when a chat shows a code block or quote
 
-Full notes: https://agentlink.ngnear.dev/changelog
+Full notes: https://agent.ngnear.dev/changelog

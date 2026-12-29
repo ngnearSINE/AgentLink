@@ -146,7 +146,7 @@ export async function expectPairingLinkUses(
 
 /** A phone that opened the host's pairing link, connected through its relay. */
 export async function connectPhoneOverRelay(daemon: IsolatedHostDaemon, name: string) {
-  const link = new URL(await pairingLinkFor(daemon), "https://agentlink.ngnear.dev");
+  const link = new URL(await pairingLinkFor(daemon), "https://agent.ngnear.dev");
   const phone = createHostClient(link.href, {
     clientId: `cid_e2e_relay_${name}`,
     clientType: "mobile",

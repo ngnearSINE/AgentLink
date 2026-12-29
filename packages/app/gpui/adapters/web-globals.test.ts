@@ -23,7 +23,7 @@ test("pairing links decode where the runtime has no atob", () => {
     v: 2,
     serverId: "srv_1",
     daemonPublicKeyB64: "a2V5",
-    relay: { endpoint: "agentlink.ngnear.dev:443" },
+    relay: { endpoint: "agent.ngnear.dev:443/server" },
   };
   const encoded = Buffer.from(JSON.stringify(offer)).toString("base64url");
   expect(globalThis.atob).not.toBe(nativeAtob);

@@ -110,7 +110,7 @@ For a container or a service that you configure through the environment, set `AG
 
 A `wss://` or `https://` address uses TLS, and a `ws://` or `http://` address does not. Without a scheme, port 443 uses TLS and other ports do not, except that a public endpoint on another port follows the daemon's TLS setting.
 
-Use `wss://` with a certificate that your devices trust. The web app at `https://agentlink.ngnear.dev` cannot connect to a plain `ws://` relay, so keep `ws://` for testing.
+Use `wss://` with a certificate that your devices trust. The web app at `https://agent.ngnear.dev` cannot connect to a plain `ws://` relay, so keep `ws://` for testing.
 
 `AGENTLINK_RELAY_USE_TLS`, then `daemon.relay.useTls` in `config.json`, override what the address implies. Check them if `AGENTLINK_RELAY_ENDPOINT` does not use the TLS setting you expect.
 
@@ -131,7 +131,7 @@ The environment variable is `AGENTLINK_RELAY_PUBLIC_ENDPOINT`. Pairing links car
 agentlink daemon config unset daemon.relay.endpoint
 ```
 
-This also removes the public endpoint and both TLS settings, so the daemon uses `agentlink.ngnear.dev:443` again. Pair your devices again.
+This also removes the public endpoint and both TLS settings, so the daemon uses `agent.ngnear.dev:443/server` again. Pair your devices again.
 
 ## Tailscale
 

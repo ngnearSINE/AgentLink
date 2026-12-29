@@ -25,7 +25,7 @@ interface StartupSplashScreenProps {
   };
 }
 
-const DOCS_URL = "https://agentlink.ngnear.dev/docs";
+const DOCS_URL = "https://agent.ngnear.dev/docs";
 
 function openDocs(): void {
   void openExternalUrl(DOCS_URL);

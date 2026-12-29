@@ -117,9 +117,9 @@ function printNextSteps(pairingUrl: string | null, agentLinkHome: string, richUi
     pairingUrl
       ? "1. Open AgentLink and scan the QR code above, or paste the pairing link."
       : "1. Open AgentLink and connect to your daemon.",
-    "2. Web app: https://agentlink.ngnear.dev",
+    "2. Web app: https://agent.ngnear.dev",
     "3. Desktop app: https://github.com/ngnearSINE/AgentLink/releases/latest",
-    "4. Docs: https://agentlink.ngnear.dev/docs",
+    "4. Docs: https://agent.ngnear.dev/docs",
     `5. Example: agentlink run --home ${JSON.stringify(agentLinkHome)} --output-schema schema.json "extract fields"`,
   ];
   const quickReferenceLines = [

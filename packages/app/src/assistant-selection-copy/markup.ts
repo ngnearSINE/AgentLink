@@ -31,20 +31,20 @@ export const KATEX_MATHML_SELECTOR = ".katex-mathml, annotation, annotation-xml"
 export const TRAILING_CODE_LINE_BREAKS = /(\r?\n[ \t]*)+$/;
 
 export const markdownCopyDataSet = {
-  code: { agentLinkMarkdownTag: "code" },
-  pre: { agentLinkMarkdownTag: "pre" },
-  ignore: { agentLinkMarkdownIgnore: "true" },
+  code: { agentlinkMarkdownTag: "code" },
+  pre: { agentlinkMarkdownTag: "pre" },
+  ignore: { agentlinkMarkdownIgnore: "true" },
 } as const;
 
 export function markdownCopyCodeBlockDataSet(language: string | null | undefined) {
   const fenceLanguage = language?.trim().split(/\s+/)[0];
   return {
     ...markdownCopyDataSet.pre,
-    ...(fenceLanguage ? { agentLinkMarkdownLanguage: fenceLanguage } : {}),
+    ...(fenceLanguage ? { agentlinkMarkdownLanguage: fenceLanguage } : {}),
   } as const;
 }
 
 export const MARKDOWN_COPY_IMAGE_SOURCES_ATTRIBUTE = "data-agentlink-markdown-image-sources";
 export function markdownCopyImageSourcesDataSet(sources: Record<string, string>) {
-  return { agentLinkMarkdownImageSources: JSON.stringify(sources) };
+  return { agentlinkMarkdownImageSources: JSON.stringify(sources) };
 }

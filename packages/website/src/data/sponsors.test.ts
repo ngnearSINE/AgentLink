@@ -8,7 +8,7 @@ const WEBSITE_PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 // Each README invites sponsors to the sponsor page in its own language, where the website has one.
 const READMES = [
   { readme: "README.md", sponsorPage: "https://paseo.sh/sponsor" },
-  { readme: "README.zh-CN.md", sponsorPage: "https://agentlink.ngnear.dev/zh-CN/sponsor" },
+  { readme: "README.zh-CN.md", sponsorPage: "https://agent.ngnear.dev/zh-CN/sponsor" },
   { readme: "README.ja.md", sponsorPage: "https://paseo.sh/sponsor" },
   { readme: "README.ko.md", sponsorPage: "https://paseo.sh/sponsor" },
 ];
@@ -85,8 +85,6 @@ describe("SPONSORS", () => {
 
 describe("SPONSOR_CONTACT_HREF", () => {
   it("opens an email to Mo about sponsorship", () => {
-    expect(SPONSOR_CONTACT_HREF).toBe(
-      "mailto:mo@agentlink.ngnear.dev?subject=AgentLink%20sponsorship",
-    );
+    expect(SPONSOR_CONTACT_HREF).toBe("mailto:mo@agent.ngnear.dev?subject=AgentLink%20sponsorship");
   });
 });

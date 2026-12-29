@@ -157,8 +157,8 @@ test("chat Markdown links show destination and title tooltips on hover and keybo
     title: "Markdown link tooltips",
     featureValues: {
       mockStreamingAssistantResponse: [
-        "Visit [AgentLink Docs](https://agentlink.ngnear.dev/docs),",
-        '[API](https://agentlink.ngnear.dev/api "API Reference"),',
+        "Visit [AgentLink Docs](https://agent.ngnear.dev/docs),",
+        '[API](https://agent.ngnear.dev/api "API Reference"),',
         "[editor](vscode://file/tmp/a.ts),",
         "[worker](agentlink://h/srv-1/agent/agent-2),",
         "[the guide](./guide.md),",
@@ -175,12 +175,12 @@ test("chat Markdown links show destination and title tooltips on hover and keybo
     await expect(page.getByRole("textbox", { name: "Message agent..." }).first()).toBeEnabled();
 
     await test.step("aliased external, titled, custom-scheme, agentlink://, and file links show tooltips on hover", async () => {
-      await expectLinkTooltipOnHover(page, "AgentLink Docs", ["https://agentlink.ngnear.dev/docs"]);
+      await expectLinkTooltipOnHover(page, "AgentLink Docs", ["https://agent.ngnear.dev/docs"]);
       await leaveFileLink(page);
 
       await expectLinkTooltipOnHover(page, "API", [
         "API Reference",
-        "https://agentlink.ngnear.dev/api",
+        "https://agent.ngnear.dev/api",
       ]);
       await leaveFileLink(page);
 
@@ -205,12 +205,12 @@ test("chat Markdown links show destination and title tooltips on hover and keybo
 
     await test.step("keyboard Tab focus opens and closes destination tooltips", async () => {
       await tabToLink(page, "AgentLink Docs");
-      await expectOnlyTooltip(page, "https://agentlink.ngnear.dev/docs");
+      await expectOnlyTooltip(page, "https://agent.ngnear.dev/docs");
 
       await page.keyboard.press("Tab");
       await expect(page.getByRole("link", { name: "API", exact: true })).toBeFocused();
       await expectOnlyTooltip(page, "API Reference");
-      await expect(page.getByRole("tooltip")).toContainText("https://agentlink.ngnear.dev/api");
+      await expect(page.getByRole("tooltip")).toContainText("https://agent.ngnear.dev/api");
 
       await page.getByRole("textbox", { name: "Message agent..." }).first().click();
       await expect(page.getByRole("tooltip")).toHaveCount(0);

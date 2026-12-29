@@ -81,7 +81,7 @@ AgentLink는 코딩 에이전트를 관리하는 로컬 서버인 데몬을 실�
 
 ### 데스크톱 앱(권장)
 
-[agentlink.ngnear.dev/download](https://agentlink.ngnear.dev/download) 또는 [GitHub 릴리스 페이지](https://github.com/ngnearSINE/AgentLink/releases)에서 다운로드하세요. 앱을 열면 데몬이 자동으로 시작됩니다. 별도로 설치할 것은 없습니다.
+[agent.ngnear.dev/download](https://agent.ngnear.dev/download) 또는 [GitHub 릴리스 페이지](https://github.com/ngnearSINE/AgentLink/releases)에서 다운로드하세요. 앱을 열면 데몬이 자동으로 시작됩니다. 별도로 설치할 것은 없습니다.
 
 휴대폰에서 연결하려면 **설정 → 호스트 → 기기 페어링**을 여세요.
 
@@ -98,9 +98,9 @@ AgentLink가 로컬에서 시작된 뒤 기기 페어링을 위한 종단 간 �
 
 자세한 설치와 설정은 아래 문서를 참고하세요.
 
-- [문서](https://agentlink.ngnear.dev/docs)
-- [연결 가이드](https://agentlink.ngnear.dev/docs/connectivity)
-- [설정 레퍼런스](https://agentlink.ngnear.dev/docs/configuration)
+- [문서](https://agent.ngnear.dev/docs)
+- [연결 가이드](https://agent.ngnear.dev/docs/connectivity)
+- [설정 레퍼런스](https://agent.ngnear.dev/docs/configuration)
 
 ### Docker
 
@@ -115,7 +115,7 @@ docker run -d --name agentlink \
   ghcr.io/ngnearsine/agentlink:latest
 ```
 
-컨테이너가 시작되면 `http://localhost:6797`을 여세요. 사용하는 에이전트 CLI를 기본 이미지에 추가한 뒤, 환경 변수나 영구 `/home/agentlink` 볼륨으로 인증 정보를 설정하세요. 자세한 내용은 [Docker 문서](https://agentlink.ngnear.dev/docs/server/docker)를 참고하세요.
+컨테이너가 시작되면 `http://localhost:6797`을 여세요. 사용하는 에이전트 CLI를 기본 이미지에 추가한 뒤, 환경 변수나 영구 `/home/agentlink` 볼륨으로 인증 정보를 설정하세요. 자세한 내용은 [Docker 문서](https://agent.ngnear.dev/docs/server/docker)를 참고하세요.
 
 ## CLI
 
@@ -133,7 +133,7 @@ agentlink send abc123 "also add tests" # 후속 작업 전송
 agentlink --host workstation.local:6797 run "run the full test suite"
 ```
 
-자세한 내용은 [전체 CLI 레퍼런스](https://agentlink.ngnear.dev/docs/cli)를 참고하세요.
+자세한 내용은 [전체 CLI 레퍼런스](https://agent.ngnear.dev/docs/cli)를 참고하세요.
 
 ## 스킬
 
@@ -158,7 +158,7 @@ npx skills add ngnearSINE/AgentLink
 - `packages/cli`: `agentlink` CLI(데몬과 에이전트 워크플로)
 - `packages/desktop`: Electron 데스크톱 앱
 - `packages/relay`: 데몬과 클라이언트가 쓰는 릴레이 전송 및 암호화 패키지
-- `packages/website`: 마케팅 사이트 및 문서(`agentlink.ngnear.dev`)
+- `packages/website`: 마케팅 사이트 및 문서(`agent.ngnear.dev`)
 
 자주 쓰는 명령:
 
@@ -181,7 +181,7 @@ npm run typecheck
 
 ## AgentLink 후원하기
 
-AgentLink는 커뮤니티와 함께 만들어지며, 사용하는 분들의 후원으로 운영됩니다. [GitHub Sponsors](https://github.com/sponsors/boudra)로 후원할 수 있습니다. 회사는 매월 [AgentLink를 후원](https://paseo.sh/sponsor#spot)하고 로고를 이 README 상단과 agentlink.ngnear.dev 홈페이지 및 문서에 게재할 수 있습니다.
+AgentLink는 커뮤니티와 함께 만들어지며, 사용하는 분들의 후원으로 운영됩니다. [GitHub Sponsors](https://github.com/sponsors/boudra)로 후원할 수 있습니다. 회사는 매월 [AgentLink를 후원](https://paseo.sh/sponsor#spot)하고 로고를 이 README 상단과 agent.ngnear.dev 홈페이지 및 문서에 게재할 수 있습니다.
 
 ## 관련 프로젝트
 

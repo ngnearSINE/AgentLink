@@ -3,7 +3,7 @@ import { AGENT_PAGES, getAgentPage } from "~/data/agent-pages";
 import { type Doc, getDocsInSidebarOrder } from "~/docs";
 import { getTranslator, type Locale, localizePath, withLocalePrefix } from "~/i18n";
 
-const SITE_URL = "https://agentlink.ngnear.dev";
+const SITE_URL = "https://agent.ngnear.dev";
 
 interface LlmsCopy {
   preamble: string;
@@ -29,7 +29,7 @@ Agents run on your own machines with your existing tools, configuration, and cre
 
 AgentLink supports Claude Code, Codex, GitHub Copilot, OpenCode, Pi, Antigravity, Mistral Vibe, Muse Code, and additional ACP-compatible agents. The CLI, TypeScript SDK, and MCP tools expose agent and workspace operations for automation. Plugins extend providers, workflows, and the app's interface.
 
-Distribution: native apps for Mac, Windows, Linux, iOS, and Android; web app; Homebrew; npm. Source: Apache-2.0 at https://github.com/ngnearSINE/AgentLink. Marketing site: https://agentlink.ngnear.dev.
+Distribution: native apps for Mac, Windows, Linux, iOS, and Android; web app; Homebrew; npm. Source: Apache-2.0 at https://github.com/ngnearSINE/AgentLink. Marketing site: https://agent.ngnear.dev.
 `,
     docs: "Docs",
     alternatives: "Alternatives",
@@ -83,7 +83,7 @@ Agent 运行在你自己的机器上，使用你现有的工具、配置和凭�
 
 AgentLink 支持 Claude Code、Codex、GitHub Copilot、OpenCode、Pi、Antigravity、Mistral Vibe、Muse Code，以及其他兼容 ACP 的 Agent。CLI、TypeScript SDK 和 MCP 工具为自动化开放了 Agent 和工作区操作。插件可以扩展 Provider、工作流和应用界面。
 
-分发方式：Mac、Windows、Linux、iOS 和 Android 原生应用；Web 应用；Homebrew；npm。源代码：Apache-2.0，位于 https://github.com/ngnearSINE/AgentLink。官网：https://agentlink.ngnear.dev。
+分发方式：Mac、Windows、Linux、iOS 和 Android 原生应用；Web 应用；Homebrew；npm。源代码：Apache-2.0，位于 https://github.com/ngnearSINE/AgentLink。官网：https://agent.ngnear.dev。
 `,
     docs: "文档",
     alternatives: "替代方案",

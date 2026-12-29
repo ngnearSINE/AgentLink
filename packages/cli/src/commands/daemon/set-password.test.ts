@@ -175,7 +175,7 @@ describe("daemon set-password command", () => {
       JSON.stringify({
         version: 1,
         daemon: { listen: "127.0.0.1:9999", relay: { enabled: false } },
-        app: { baseUrl: "https://agentlink.ngnear.dev" },
+        app: { baseUrl: "https://agent.ngnear.dev" },
       }),
     );
 
@@ -185,7 +185,7 @@ describe("daemon set-password command", () => {
     const config = JSON.parse(await readFile(configPath, "utf-8"));
     expect(config.daemon.listen).toBe("127.0.0.1:9999");
     expect(config.daemon.relay.enabled).toBe(false);
-    expect(config.app.baseUrl).toBe("https://agentlink.ngnear.dev");
+    expect(config.app.baseUrl).toBe("https://agent.ngnear.dev");
     const firstHash = config.daemon.auth.password;
     expect(firstHash).toMatch(/^\$2[aby]\$12\$/);
     expect(await isBearerTokenValidAsync({ password: firstHash, token: "shared-secret" })).toBe(

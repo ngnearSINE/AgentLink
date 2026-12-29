@@ -71,7 +71,7 @@ export function thanksPageHref(fileUrl: string, locale: Locale): string {
 export const appStoreUrl = "https://apps.apple.com/app/agentlink-pocket-engineer/id6758887924";
 export const testFlightBetaUrl = "https://testflight.apple.com/join/Y5HpSQjJ";
 export const playStoreUrl = "https://play.google.com/store/apps/details?id=dev.ngnear.agentlink";
-export const webAppUrl = "https://agentlink.ngnear.dev";
+export const webAppUrl = "https://agent.ngnear.dev";
 
 export interface PrimaryDownload {
   label: string;

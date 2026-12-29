@@ -529,7 +529,7 @@ test("provider installation reaches the client: version unchanged, Install link 
       provider: "muse",
       error: null,
       installation: {
-        installUrl: "https://agentlink.ngnear.dev/docs/muse-code",
+        installUrl: "https://agent.ngnear.dev/docs/muse-code",
         inspection: { status: "not_installed" },
       },
     });

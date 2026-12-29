@@ -46,7 +46,7 @@ The `--host` option and `AGENTLINK_HOST` accept any standard AgentLink daemon en
 | `ws://` or `wss://`         | `wss://agentlink.example.com/ws`                     |
 | Unix socket or Windows pipe | `/run/agentlink/daemon.sock` or `\\.\pipe\agentlink` |
 | `ssh://`                    | `ssh://deploy@build-box?daemonPort=6797`             |
-| Relay pairing offer URL     | `https://agentlink.ngnear.dev/#offer=...`            |
+| Relay pairing offer URL     | `https://agent.ngnear.dev/#offer=...`                |
 
 Relay pairing connections allow up to 90 seconds for the initial handshake. If the target daemon requires authentication under its [access and permissions](/docs/server/access-and-permissions) configuration, set `AGENTLINK_PASSWORD` in your environment or add `?password=...` to an `ssh://` URI. Local commands targeting `--home` connect over the user-private owner IPC socket and do not require `AGENTLINK_PASSWORD`.
 

@@ -16,16 +16,16 @@ This skill gives the workflow, a map of every contribution, and the rules that b
 Before you write a contribution, read its section in the docs:
 
 - In an AgentLink checkout, read the files in `public-docs/plugins/` and `public-docs/reference/plugins.md`. They describe the API of that checkout, including unreleased changes.
-- Elsewhere, fetch [https://agentlink.ngnear.dev/llms.txt](https://agentlink.ngnear.dev/llms.txt), then fetch the plugin pages that it lists.
+- Elsewhere, fetch [https://agent.ngnear.dev/llms.txt](https://agent.ngnear.dev/llms.txt), then fetch the plugin pages that it lists.
 - If the network is not available, continue from this skill.
 
-| Page                                                                        | Read it for                                                                                                                              |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| [Quickstart](https://agentlink.ngnear.dev/docs/plugins.md)                  | A first plugin, installation, and reload                                                                                                 |
-| [Plugin API](https://agentlink.ngnear.dev/docs/reference/plugins.md)        | Client contributions, hooks, agent tools, MCP servers, host UI, the AgentLink SDK, RPCs, usage sources, worktree managers, CLI, and load |
-| [Provider plugins](https://agentlink.ngnear.dev/docs/plugins/providers.md)  | Coding agents added as providers, direct or through ACP                                                                                  |
-| [Sidebar views](https://agentlink.ngnear.dev/docs/plugins/sidebar-views.md) | Sidebar views and the ref queries that feed them                                                                                         |
-| [Publishing](https://agentlink.ngnear.dev/docs/plugins/publishing.md)       | The listing page, npm, Git, and the plugin registry                                                                                      |
+| Page                                                                    | Read it for                                                                                                                              |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| [Quickstart](https://agent.ngnear.dev/docs/plugins.md)                  | A first plugin, installation, and reload                                                                                                 |
+| [Plugin API](https://agent.ngnear.dev/docs/reference/plugins.md)        | Client contributions, hooks, agent tools, MCP servers, host UI, the AgentLink SDK, RPCs, usage sources, worktree managers, CLI, and load |
+| [Provider plugins](https://agent.ngnear.dev/docs/plugins/providers.md)  | Coding agents added as providers, direct or through ACP                                                                                  |
+| [Sidebar views](https://agent.ngnear.dev/docs/plugins/sidebar-views.md) | Sidebar views and the ref queries that feed them                                                                                         |
+| [Publishing](https://agent.ngnear.dev/docs/plugins/publishing.md)       | The listing page, npm, Git, and the plugin registry                                                                                      |
 
 If the docs and this skill disagree, follow the docs.
 
@@ -126,7 +126,7 @@ Keep `requirements.agentlink` correct each time you create or edit a plugin:
 - `init` writes `>=` followed by the version of the installed CLI. Keep that value. Do not replace it with a version from memory, an example, or this skill.
 - Raise the minimum when you use an API from a newer release. The reference names the release for each newer API. Run `agentlink --version` to check the installed version before you edit the range, and use the release that the reference names, not a guess.
 - Add an upper bound when a later release breaks the plugin.
-- A missing `requirements.agentlink` means `<0.8.0`. Update the plugin to separate client/server [runtime entries](https://agentlink.ngnear.dev/docs/reference/plugins.md#runtime-entries) before adding `>=0.8.0`.
+- A missing `requirements.agentlink` means `<0.8.0`. Update the plugin to separate client/server [runtime entries](https://agent.ngnear.dev/docs/reference/plugins.md#runtime-entries) before adding `>=0.8.0`.
 
 The daemon and each app check the range separately. Make sure that the daemon and the app both satisfy it.
 
@@ -728,7 +728,7 @@ agentlink plugin remove my-plugin
 
 ## Publish
 
-Follow [Publishing](https://agentlink.ngnear.dev/docs/plugins/publishing.md) to publish on npm or Git and to submit to the registry.
+Follow [Publishing](https://agent.ngnear.dev/docs/plugins/publishing.md) to publish on npm or Git and to submit to the registry.
 
 To maintain the listing page yourself, put `OVERVIEW.md` beside `agentlink-plugin.json` and include it in the npm package. Without it, the registry reviewer writes the page. Explain these points in order:
 

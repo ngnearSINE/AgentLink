@@ -67,7 +67,7 @@
   </tr>
   <tr valign="top">
     <td align="center" width="50%"><a href="https://coreload.com/?utm_source=agentlink&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/coreload-on-dark.svg"><img src="packages/website/public/sponsors/coreload-on-light.svg" alt="Coreload" height="40"></picture></a><br><sub>Agent-scale CI. 2× faster & 14× cheaper than GitHub. Independently verified #1 on runnersbench.com.</sub></td>
-    <td align="center" valign="middle" width="50%"><a href="https://agentlink.ngnear.dev/zh-CN/sponsor">成为 AgentLink 赞助商</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://agent.ngnear.dev/zh-CN/sponsor">成为 AgentLink 赞助商</a></td>
   </tr>
 </table>
 
@@ -87,7 +87,7 @@ AgentLink 会运行一个名为 daemon 的本地服务，用来管理你的 codi
 
 ### 桌面 app（推荐）
 
-从 [agentlink.ngnear.dev/download](https://agentlink.ngnear.dev/zh-CN/download) 或 [GitHub releases 页面](https://github.com/ngnearSINE/AgentLink/releases)下载。打开 app 后 daemon 会自动启动，不需要再安装其他东西。
+从 [agent.ngnear.dev/download](https://agent.ngnear.dev/zh-CN/download) 或 [GitHub releases 页面](https://github.com/ngnearSINE/AgentLink/releases)下载。打开 app 后 daemon 会自动启动，不需要再安装其他东西。
 
 如果要从手机连接，在 Settings 中扫描显示的二维码。
 
@@ -104,8 +104,8 @@ AgentLink 启动后会询问是否启用端到端加密中继以进行设备配�
 
 完整安装和配置见：
 
-- [文档](https://agentlink.ngnear.dev/zh-CN/docs)
-- [配置参考](https://agentlink.ngnear.dev/zh-CN/docs/configuration)
+- [文档](https://agent.ngnear.dev/zh-CN/docs)
+- [配置参考](https://agent.ngnear.dev/zh-CN/docs/configuration)
 
 ## CLI
 
@@ -123,7 +123,7 @@ agentlink send abc123 "also add tests" # 发送后续任务
 agentlink --host workstation.local:6797 run "run the full test suite"
 ```
 
-更多内容见[完整 CLI 参考](https://agentlink.ngnear.dev/zh-CN/docs/cli)。
+更多内容见[完整 CLI 参考](https://agent.ngnear.dev/zh-CN/docs/cli)。
 
 ## Skills
 
@@ -148,7 +148,7 @@ Monorepo 包结构速览：
 - `packages/cli`：用于 daemon 和 agent 工作流的 `agentlink` CLI
 - `packages/desktop`：Electron 桌面 app
 - `packages/relay`：daemon 和客户端使用的中继传输与端到端加密包
-- `packages/website`：营销站点和文档（`agentlink.ngnear.dev`）
+- `packages/website`：营销站点和文档（`agent.ngnear.dev`）
 
 常用命令：
 
@@ -171,7 +171,7 @@ npm run typecheck
 
 ## 支持 AgentLink
 
-AgentLink 由社区共同塑造，靠使用它的人来资助。你可以通过 [GitHub Sponsors](https://github.com/sponsors/boudra) 支持这项工作。公司也可以按月[赞助 AgentLink](https://agentlink.ngnear.dev/zh-CN/sponsor#spot)，logo 会展示在本 README 顶部，以及 agentlink.ngnear.dev 的首页和文档中。
+AgentLink 由社区共同塑造，靠使用它的人来资助。你可以通过 [GitHub Sponsors](https://github.com/sponsors/boudra) 支持这项工作。公司也可以按月[赞助 AgentLink](https://agent.ngnear.dev/zh-CN/sponsor#spot)，logo 会展示在本 README 顶部，以及 agent.ngnear.dev 的首页和文档中。
 
 ## 相关项目
 

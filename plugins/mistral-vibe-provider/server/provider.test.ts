@@ -564,7 +564,7 @@ describe("createMistralVibeProvider", () => {
 
   it("exposes docsUrl and inspects installed, outdated, and missing binaries", async () => {
     const provider = createMistralVibeProvider();
-    expect(provider.docsUrl).toBe("https://agentlink.ngnear.dev/docs/providers/mistral-vibe");
+    expect(provider.docsUrl).toBe("https://agent.ngnear.dev/docs/providers/mistral-vibe");
     expect(provider.installation?.installUrl).toBe(
       "https://docs.mistral.ai/mistral-vibe/introduction/install",
     );

@@ -324,7 +324,7 @@ async function expectPluginSourceDocsOpen(page: Page): Promise<void> {
     .waitForEvent(
       "request",
       (request) =>
-        request.isNavigationRequest() && request.url().startsWith("https://agentlink.ngnear.dev/"),
+        request.isNavigationRequest() && request.url().startsWith("https://agent.ngnear.dev/"),
     );
   const docsPagePromise = page.context().waitForEvent("page");
   await page.getByRole("link", { name: "Docs", exact: true }).click();
@@ -334,7 +334,7 @@ async function expectPluginSourceDocsOpen(page: Page): Promise<void> {
     expect(new URL(request.url()).pathname).toBe("/docs/plugins/reference");
     // The deployed site can redirect while the matching website change is still in this PR.
     await docsPage.waitForURL(
-      (url) => url.origin === "https://agentlink.ngnear.dev" && url.hash === "#plugin-sources",
+      (url) => url.origin === "https://agent.ngnear.dev" && url.hash === "#plugin-sources",
       { waitUntil: "commit" },
     );
   } finally {
@@ -578,7 +578,7 @@ function ModalBody({ onSaved }) {
   return <View>
     <Text>Plugin modal contexts ready</Text>
     <Markdown>{"## Plugin report"}</Markdown>
-    <Markdown>{"Checks **passed**. [Documentation](https://agentlink.ngnear.dev/docs/plugins)"}</Markdown>
+    <Markdown>{"Checks **passed**. [Documentation](https://agent.ngnear.dev/docs/plugins)"}</Markdown>
     <Markdown>{"![Modal preview](" + SCREENSHOT_PATH + ")"}</Markdown>
     <Markdown>{""}</Markdown>
     <Pressable accessibilityRole="button" onPress={save}>
@@ -664,7 +664,7 @@ async function expectPluginMarkdown(scope: Page | Locator): Promise<void> {
   await expect(scope.getByText("Checks passed.", { exact: false })).toBeVisible();
   await expect(scope.getByRole("link", { name: "Documentation", exact: true })).toHaveAttribute(
     "href",
-    "https://agentlink.ngnear.dev/docs/plugins",
+    "https://agent.ngnear.dev/docs/plugins",
   );
   await expectLoadedMarkdownImage(scope, "Modal preview");
   await expect(scope.getByText("Image unavailable")).toHaveCount(0);

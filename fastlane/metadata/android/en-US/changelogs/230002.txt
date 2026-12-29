@@ -2,4 +2,4 @@ Try the native desktop app (GPUI)
 An experimental native AgentLink desktop app running on GPUI instead of Electron is now available for macOS (Apple Silicon) and Linux. Download the latest Nightly and send feedback on Discord or GitHub.
 The standard Electron desktop app continues to work as normal.
 
-Full notes: https://agentlink.ngnear.dev/changelog
+Full notes: https://agent.ngnear.dev/changelog

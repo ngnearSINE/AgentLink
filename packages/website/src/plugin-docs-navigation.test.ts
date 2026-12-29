@@ -206,8 +206,8 @@ describe("provider documentation", () => {
   );
 
   it.each([
-    ["en", "https://agentlink.ngnear.dev/docs"],
-    ["zh-CN", "https://agentlink.ngnear.dev/zh-CN/docs"],
+    ["en", "https://agent.ngnear.dev/docs"],
+    ["zh-CN", "https://agent.ngnear.dev/zh-CN/docs"],
   ] as const)(
     "lists each provider page in the %s llms.txt, in sidebar order",
     (locale, docsUrl) => {

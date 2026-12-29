@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { formatPairingInstructions } from "./pairing.js";
 
 const QR = "\u001b[47m\u001b[30m      \n ████ \n      \u001b[0m";
-const URL = "https://agentlink.ngnear.dev/#offer=pairing-offer";
+const URL = "https://agent.ngnear.dev/#offer=pairing-offer";
 
 describe("formatPairingInstructions", () => {
   it("prints the QR and an unmodified pairing-link line when the terminal is wide enough", () => {
@@ -35,11 +35,12 @@ describe("formatPairingInstructions", () => {
     const output = formatPairingInstructions({
       qr: null,
       url: URL,
-      connectionUri: "relay://agentlink.ngnear.dev:443/srv_test?key=public&password=private-value",
+      connectionUri:
+        "relay://agent.ngnear.dev:443/server/srv_test?key=public&password=private-value",
     });
 
     expect(output).toContain(
-      "relay://agentlink.ngnear.dev:443/srv_test?key=public&password=%5Bredacted%5D",
+      "relay://agent.ngnear.dev:443/server/srv_test?key=public&password=%5Bredacted%5D",
     );
     expect(output).not.toContain("private-value");
   });
@@ -48,11 +49,12 @@ describe("formatPairingInstructions", () => {
     const output = formatPairingInstructions({
       qr: null,
       url: URL,
-      connectionUri: "relay://agentlink.ngnear.dev:443/srv_test?key=public&invite=inv_secret_123",
+      connectionUri:
+        "relay://agent.ngnear.dev:443/server/srv_test?key=public&invite=inv_secret_123",
     });
 
     expect(output).toContain(
-      "relay://agentlink.ngnear.dev:443/srv_test?key=public&invite=%5Bredacted%5D",
+      "relay://agent.ngnear.dev:443/server/srv_test?key=public&invite=%5Bredacted%5D",
     );
     expect(output).not.toContain("inv_secret_123");
   });

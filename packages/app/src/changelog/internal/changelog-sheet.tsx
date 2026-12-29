@@ -26,7 +26,7 @@ import {
   type ChangelogSection,
 } from "./parse-changelog";
 
-const WEBSITE_CHANGELOG_URL = "https://agentlink.ngnear.dev/changelog";
+const WEBSITE_CHANGELOG_URL = "https://agent.ngnear.dev/changelog";
 
 const ThemedGift = withUnistyles(Gift);
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);

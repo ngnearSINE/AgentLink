@@ -1,7 +1,7 @@
 name: Deploy Relay
 
 on:
-  # Manual-only while agentlink.ngnear.dev bridges traffic to the Fly deployment.
+  # Manual-only while agent.ngnear.dev/server bridges traffic to the Fly deployment.
   # A release or main push must not redeploy the temporary Cloudflare bridge.
   workflow_dispatch:
 

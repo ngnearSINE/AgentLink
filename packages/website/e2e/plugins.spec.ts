@@ -325,7 +325,7 @@ test.describe("search engine visits without JavaScript", () => {
     await expectPageMetadata(page, "Graphite – AgentLink plugin", "/plugins/tomgrin10/graphite");
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
-      "https://agentlink.ngnear.dev/og-image.png",
+      "https://agent.ngnear.dev/og-image.png",
     );
   });
 
@@ -385,11 +385,9 @@ test.describe("search engine visits without JavaScript", () => {
     request,
   }) => {
     const robots = await request.get("/robots.txt");
-    expect(await robots.text()).toContain(
-      "Sitemap: https://agentlink.ngnear.dev/sitemap-index.xml",
-    );
+    expect(await robots.text()).toContain("Sitemap: https://agent.ngnear.dev/sitemap-index.xml");
     const index = await request.get("/sitemap-index.xml");
-    expect(await index.text()).toContain("https://agentlink.ngnear.dev/sitemap-plugins.xml");
+    expect(await index.text()).toContain("https://agent.ngnear.dev/sitemap-plugins.xml");
     const plugins = await request.get("/sitemap-plugins.xml");
     expect(plugins.status()).toBe(200);
     expect(plugins.headers()["content-type"]).toContain("application/xml");
@@ -468,12 +466,12 @@ async function expectPageMetadata(page: Page, title: string, path: string) {
   await expect(page).toHaveTitle(title);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
-    `https://agentlink.ngnear.dev${path}`,
+    `https://agent.ngnear.dev${path}`,
   );
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", title);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
     "content",
-    `https://agentlink.ngnear.dev${path}`,
+    `https://agent.ngnear.dev${path}`,
   );
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "website");
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(

@@ -25,7 +25,7 @@ const LABELS = {
 };
 const RELAY_LINK = "relay://relay.agentlink.test:443/srv_abc?key=daemon-key&ssl=true";
 // The link `agentlink daemon pair` prints first, next to the relay:// URI.
-const OFFER_LINK = `https://agentlink.ngnear.dev/#offer=${encodeConnectionOffer({
+const OFFER_LINK = `https://agent.ngnear.dev/#offer=${encodeConnectionOffer({
   v: 2,
   serverId: "srv_offer",
   daemonPublicKeyB64: "daemon-key",
@@ -177,7 +177,7 @@ describe("switching from URI to Form", () => {
     const relay = uri(RELAY_LINK);
     expect(canSwitchToForm(relay)).toBe(false);
     expect(switchMode(relay, "form")).toBe(relay);
-    expect(canSwitchToForm(uri("https://agentlink.ngnear.dev/#connect=abc"))).toBe(false);
+    expect(canSwitchToForm(uri("https://agent.ngnear.dev/#connect=abc"))).toBe(false);
     expect(canSwitchToForm(uri(OFFER_LINK))).toBe(false);
     expect(canSwitchToForm(uri("tcp://h:1"))).toBe(true);
   });
@@ -530,11 +530,11 @@ describe("typing in Host", () => {
       mode: "uri",
       uri: RELAY_LINK,
     });
-    expect(
-      editHost(openDirectConnection(), "https://agentlink.ngnear.dev/#connect=abc"),
-    ).toMatchObject({
-      mode: "uri",
-    });
+    expect(editHost(openDirectConnection(), "https://agent.ngnear.dev/#connect=abc")).toMatchObject(
+      {
+        mode: "uri",
+      },
+    );
     expect(editHost(openDirectConnection(), OFFER_LINK)).toMatchObject({
       mode: "uri",
       uri: OFFER_LINK,

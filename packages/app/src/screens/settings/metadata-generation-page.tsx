@@ -24,7 +24,7 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 
-const METADATA_GENERATION_DOCS_URL = "https://agentlink.ngnear.dev/docs/metadata-generation";
+const METADATA_GENERATION_DOCS_URL = "https://agent.ngnear.dev/docs/metadata-generation";
 type SelectionMode = "automatic" | "preferred";
 
 function MetadataInstructionsSheet({

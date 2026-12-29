@@ -2313,7 +2313,7 @@ export const fr: TranslationResources = {
       server: {
         title: "Serveur relais",
         default: "Par défaut",
-        defaultHint: "agentlink.ngnear.dev (hébergé par AgentLink)",
+        defaultHint: "agent.ngnear.dev/server (hébergé par AgentLink)",
         custom: "Personnalisé",
         customHint: "Votre propre serveur relais",
         encryption: "Le trafic est chiffré de bout en bout. Le relais ne peut pas le lire.",

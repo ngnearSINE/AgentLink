@@ -171,7 +171,7 @@ test("one release cycle: versions, notes since Nightly and Stable, and a cherry-
       renderNightlyNotes(recordAll(wednesday.state, wednesday.version, 16), {
         repository: "ngnearSINE/AgentLink",
       }),
-      /Move workspaces into a collapsible sidebar \(\[#201\]\(https:\/\/github\.com\/agentlink\/agentlink\/pull\/201\)\)/,
+      /Move workspaces into a collapsible sidebar \(\[#201\]\(https:\/\/github\.com\/ngnearSINE\/AgentLink\/pull\/201\)\)/,
     );
   } finally {
     repository.cleanup();
@@ -348,7 +348,7 @@ test("notes include off-GitHub download links without platform status tables or 
     );
     assert.match(notes, /- \*\*CLI:\*\* `npm install -g @agentlink\/cli@nightly`/);
     assert.doesNotMatch(notes, /\| Platform \| Status \| Available since \|/);
-    assert.doesNotMatch(notes, /agentlink\.ngnear\.dev\/download/);
+    assert.doesNotMatch(notes, /agent\.ngnear\.dev\/download/);
     assert.doesNotMatch(notes, /Source code archives below are not this Nightly/);
   } finally {
     repository.cleanup();

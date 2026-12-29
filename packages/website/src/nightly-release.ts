@@ -3,7 +3,7 @@ import { isNightlyVersion } from "@agentlink/protocol/release-track";
 const GITHUB_RELEASES_BASE = "https://github.com/ngnearSINE/AgentLink/releases";
 
 export const NIGHTLY_ISSUE_URL =
-  "https://github.com/getpaseo/paseo/issues/new?template=bug-report.yml";
+  "https://github.com/ngnearSINE/AgentLink/issues/new?template=bug-report.yml";
 export const NATIVE_DESKTOP_ISSUE_URL = `${NIGHTLY_ISSUE_URL}&title=${encodeURIComponent("bug: [GPUI] ")}`;
 
 export function nightlyChangesUrl(version: string): string {

@@ -89,4 +89,4 @@ Entries that launch through `npx` or `uvx` need only that tool on your daemon ho
 - [TRAE CLI](https://docs.trae.cn/cli_get-started-with-trae-cli), ByteDance's official TRAE coding agent.
 - [VT Code](https://github.com/vinhnx/VTCode/blob/main/docs/guides/zed-acp.md), open-source multi-provider coding agent.
 
-The in-app catalog is the version-pinned source of this list, and [agentlink.ngnear.dev/agents](/agents) provides dedicated pages for supported coding agents. Add an unlisted ACP agent through [custom ACP providers](/docs/providers/custom#acp-providers).
+The in-app catalog is the version-pinned source of this list, and [agent.ngnear.dev/agents](/agents) provides dedicated pages for supported coding agents. Add an unlisted ACP agent through [custom ACP providers](/docs/providers/custom#acp-providers).

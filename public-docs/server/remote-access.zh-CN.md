@@ -108,7 +108,7 @@ daemon 无需重启即可应用新地址，并断开通过旧中继连接的客�
 
 `wss://` 或 `https://` 地址使用 TLS，`ws://` 或 `http://` 地址不使用。没有协议前缀时，443 端口使用 TLS，其他端口不使用；例外是其他端口上的公开地址会沿用 daemon 的 TLS 设置。
 
-请使用 `wss://`，并配置你的设备信任的证书。`https://agentlink.ngnear.dev` 上的 Web 应用无法连接明文 `ws://` 中继，因此 `ws://` 仅用于测试。
+请使用 `wss://`，并配置你的设备信任的证书。`https://agent.ngnear.dev` 上的 Web 应用无法连接明文 `ws://` 中继，因此 `ws://` 仅用于测试。
 
 `AGENTLINK_RELAY_USE_TLS` 以及其次的 `config.json` 中的 `daemon.relay.useTls` 会覆盖地址所隐含的设置。如果 `AGENTLINK_RELAY_ENDPOINT` 的 TLS 行为不符合预期，请检查它们。
 
@@ -129,7 +129,7 @@ agentlink daemon config set daemon.relay.publicEndpoint wss://relay.example.com
 agentlink daemon config unset daemon.relay.endpoint
 ```
 
-该命令同时移除公开地址和两项 TLS 设置，daemon 重新使用 `agentlink.ngnear.dev:443`。请重新配对你的设备。
+该命令同时移除公开地址和两项 TLS 设置，daemon 重新使用 `agent.ngnear.dev:443/server`。请重新配对你的设备。
 
 ## Tailscale {#tailscale}
 

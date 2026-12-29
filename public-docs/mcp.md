@@ -38,7 +38,7 @@ Use `agents.providers.<id>.agentLinkTools` when different provider configuration
 
 ```json
 {
-  "$schema": "https://agentlink.ngnear.dev/schemas/agentlink.config.v1.json",
+  "$schema": "https://agent.ngnear.dev/schemas/agentlink.config.v1.json",
   "version": 1,
   "daemon": {
     "tools": {

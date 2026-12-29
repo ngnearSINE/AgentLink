@@ -51,7 +51,7 @@ AgentLink 通过原生的结构化 harness 运行 Claude Code、Codex、OpenCode
 
 [AgentLink 插件](/docs/plugins)用于扩展 AgentLink 本身。插件可以添加工作区面板、侧边栏项、Command Center 条目、斜杠命令、Composer 胶囊、设置界面、主题、附件来源和 Agent Provider。它的服务端代码在 daemon 旁边运行，客户端代码则在每个已连接的客户端中运行：桌面端、浏览器、iOS 和 Android。
 
-社区插件列在 [agentlink.ngnear.dev/plugins](/plugins) 上。
+社区插件列在 [agent.ngnear.dev/plugins](/plugins) 上。
 
 Orca 有一个默认关闭的实验性插件系统。Orca 插件可以添加在沙箱框架中渲染的桌面面板、命令、快捷键、语言包、虚拟机配方和 Agent 配置，并且可以从 git 市场安装。插件 worker 在桌面电脑上运行，Orca 没有公开文档化其移动应用中的插件界面。
 

@@ -59,13 +59,13 @@ beforeEach(() => {
   Reflect.deleteProperty(window, "parent");
   Reflect.deleteProperty(window, "__agentLinkHtmlFrameReceive");
   Reflect.deleteProperty(window, "ReactNativeWebView");
-  delete document.documentElement.dataset.agentLinkPlatform;
+  delete document.documentElement.dataset.agentlinkPlatform;
 });
 
 describe("native bootstrap shim", () => {
   it.each(["ios", "android"] as const)("sets the platform attribute: %s", (platform) => {
     load(platform);
-    expect(document.documentElement.dataset.agentLinkPlatform).toBe(platform);
+    expect(document.documentElement.dataset.agentlinkPlatform).toBe(platform);
   });
 
   it("routes window.parent.postMessage to ReactNativeWebView as JSON", () => {

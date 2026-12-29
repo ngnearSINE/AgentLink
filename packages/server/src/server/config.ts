@@ -50,7 +50,7 @@ export {
 } from "./relay-settings.js";
 export { getMainListenAddress } from "./listeners.js";
 
-const DEFAULT_APP_BASE_URL = "https://agentlink.ngnear.dev";
+const DEFAULT_APP_BASE_URL = "https://agent.ngnear.dev";
 const DEFAULT_TRUSTED_PROXIES = ["loopback"];
 
 interface ResolveBundledWebUiDistDirInput {

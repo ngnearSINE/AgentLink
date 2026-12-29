@@ -2315,7 +2315,7 @@ export const ru: TranslationResources = {
       server: {
         title: "Сервер ретранслятора",
         default: "По умолчанию",
-        defaultHint: "agentlink.ngnear.dev (размещён AgentLink)",
+        defaultHint: "agent.ngnear.dev/server (размещён AgentLink)",
         custom: "Свой",
         customHint: "Ваш собственный сервер ретранслятора",
         encryption: "Трафик защищён сквозным шифрованием. Ретранслятор не может его прочитать.",

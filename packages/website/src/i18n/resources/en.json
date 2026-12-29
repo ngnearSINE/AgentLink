@@ -601,7 +601,7 @@
       "stats": {
         "site": {
           "value": "100,000+",
-          "label": "monthly visitors on agentlink.ngnear.dev"
+          "label": "monthly visitors on agent.ngnear.dev"
         },
         "readme": {
           "value": "~50,000",
@@ -618,7 +618,7 @@
       "allFilled": "All spots filled",
       "allFilledNote": "Email me to hear when one opens",
       "perks": {
-        "homepage": "Logo and tagline on the agentlink.ngnear.dev homepage",
+        "homepage": "Logo and tagline on the agent.ngnear.dev homepage",
         "docs": "Logo and tagline in the footer of every docs page",
         "readme": "Logo and tagline in the GitHub README",
         "listing": "Listing on this page"

@@ -612,13 +612,13 @@ describe.skipIf(!endpoint || !terminalFixture)("the GPUI terminal links", () => 
 
     await leave();
     await clickCell(10, 0);
-    await expect.poll(opened).toBe("https://agentlink.ngnear.dev;");
+    await expect.poll(opened).toBe("https://agent.ngnear.dev;");
     await clickCell(2, 1);
-    await expect.poll(opened).toBe("https://agentlink.ngnear.dev;https://docs.example;");
+    await expect.poll(opened).toBe("https://agent.ngnear.dev;https://docs.example;");
     await clickCell(14, 1);
     await expect
       .poll(opened)
-      .toBe("https://agentlink.ngnear.dev;https://docs.example;main src/app.ts:3;");
+      .toBe("https://agent.ngnear.dev;https://docs.example;main src/app.ts:3;");
   });
 });
 

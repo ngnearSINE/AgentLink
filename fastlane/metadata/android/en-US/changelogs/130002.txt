@@ -12,4 +12,4 @@ agentlink host add 'relay://...' --label laptop
 
 `
 
-Full notes: https://agentlink.ngnear.dev/changelog
+Full notes: https://agent.ngnear.dev/changelog

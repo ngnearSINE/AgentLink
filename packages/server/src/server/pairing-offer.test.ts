@@ -19,7 +19,10 @@ async function offeredRelay(
 
 describe("the relay in a pairing offer", () => {
   test("is the hosted relay over TLS by default", async () => {
-    expect(await offeredRelay({})).toEqual({ endpoint: "agentlink.ngnear.dev:443", useTls: true });
+    expect(await offeredRelay({})).toEqual({
+      endpoint: "agent.ngnear.dev:443/server",
+      useTls: true,
+    });
   });
 
   test.each([

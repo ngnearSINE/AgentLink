@@ -118,7 +118,7 @@ describe("relay websocket URL versioning", () => {
   test("defaults relay URLs to v2", () => {
     const url = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "agentlink.ngnear.dev:443",
+        endpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         serverId: "srv_test",
         role: "client",
@@ -132,7 +132,7 @@ describe("relay websocket URL versioning", () => {
   test("includes connectionId when provided (server data sockets)", () => {
     const url = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "agentlink.ngnear.dev:443",
+        endpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         serverId: "srv_test",
         role: "server",
@@ -147,7 +147,7 @@ describe("relay websocket URL versioning", () => {
     const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
     const withRoute = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "agentlink.ngnear.dev:443",
+        endpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         serverId: "srv_test",
         routeId,
@@ -158,7 +158,7 @@ describe("relay websocket URL versioning", () => {
 
     const withoutRoute = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "agentlink.ngnear.dev:443",
+        endpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         serverId: "srv_test",
         role: "client",
@@ -170,7 +170,7 @@ describe("relay websocket URL versioning", () => {
   test("allows explicitly requesting v1 relay URLs", () => {
     const url = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "agentlink.ngnear.dev:443",
+        endpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         serverId: "srv_test",
         role: "server",
@@ -195,7 +195,7 @@ describe("relay websocket URLs", () => {
   test("uses ws for port 443 when TLS is disabled", () => {
     const url = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "agentlink.ngnear.dev:443",
+        endpoint: "agent.ngnear.dev:443/server",
         useTls: false,
         serverId: "srv_test",
         role: "client",
@@ -208,7 +208,7 @@ describe("relay websocket URLs", () => {
   test("uses wss for non-443 ports when TLS is enabled", () => {
     const url = new URL(
       buildRelayWebSocketUrl({
-        endpoint: "agentlink.ngnear.dev:6797",
+        endpoint: "agent.ngnear.dev:6797/server",
         useTls: true,
         serverId: "srv_test",
         role: "client",
@@ -234,7 +234,7 @@ describe("relay websocket URLs", () => {
 
 describe("shouldUseTlsForDefaultHostedRelay", () => {
   test("returns true for the hosted AgentLink relay on port 443", () => {
-    expect(shouldUseTlsForDefaultHostedRelay("agentlink.ngnear.dev:443")).toBe(true);
+    expect(shouldUseTlsForDefaultHostedRelay("agent.ngnear.dev:443/server")).toBe(true);
   });
 
   test("returns true for any self-hosted relay on port 443", () => {
@@ -261,14 +261,14 @@ describe("relay connection URI", () => {
         v: 2 as const,
         serverId: "srv_test",
         daemonPublicKeyB64: "abc+/=",
-        relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true },
+        relay: { endpoint: "agent.ngnear.dev:443/server", useTls: true },
       },
       password: "two words",
     };
     const uri = serializeRelayConnectionUri(parts);
     expect(parseRelayConnectionUri(uri)).toEqual(parts);
     expect(
-      parseRelayConnectionUri(`https://agentlink.ngnear.dev/#connect=${encodeURIComponent(uri)}`),
+      parseRelayConnectionUri(`https://agent.ngnear.dev/#connect=${encodeURIComponent(uri)}`),
     ).toEqual(parts);
   });
 });
@@ -316,7 +316,7 @@ describe("relay connection URI security mode", () => {
         v: 3 as const,
         serverId: "srv_test",
         daemonPublicKeyB64: "abc+/=",
-        relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true, routeId },
+        relay: { endpoint: "agent.ngnear.dev:443/server", useTls: true, routeId },
         minimumSecurityMode: "protected" as const,
       },
       password: "two words",
@@ -328,7 +328,7 @@ describe("relay connection URI security mode", () => {
     expect(parsedUrl.searchParams.get("route")).toBe(routeId);
     expect(parseRelayConnectionUri(uri)).toEqual(parts);
     expect(
-      parseRelayConnectionUri(`https://agentlink.ngnear.dev/#connect=${encodeURIComponent(uri)}`),
+      parseRelayConnectionUri(`https://agent.ngnear.dev/#connect=${encodeURIComponent(uri)}`),
     ).toEqual(parts);
   });
 
@@ -339,7 +339,7 @@ describe("relay connection URI security mode", () => {
         v: 3,
         serverId: "srv_test",
         daemonPublicKeyB64: "abc",
-        relay: { endpoint: "agentlink.ngnear.dev:443", routeId },
+        relay: { endpoint: "agent.ngnear.dev:443/server", routeId },
       },
     });
     expect(new URL(omittedTlsUri).searchParams.get("ssl")).toBe("true");
@@ -350,7 +350,7 @@ describe("relay connection URI security mode", () => {
         v: 3,
         serverId: "srv_test",
         daemonPublicKeyB64: "abc",
-        relay: { endpoint: "agentlink.ngnear.dev:443", useTls: false, routeId },
+        relay: { endpoint: "agent.ngnear.dev:443/server", useTls: false, routeId },
       },
     });
     expect(new URL(explicitFalseUri).searchParams.has("ssl")).toBe(false);
@@ -373,7 +373,7 @@ describe("relay connection URI security mode", () => {
         v: 3 as const,
         serverId: "srv_test",
         daemonPublicKeyB64: "abc+/=",
-        relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true, routeId },
+        relay: { endpoint: "agent.ngnear.dev:443/server", useTls: true, routeId },
         minimumSecurityMode: "protected" as const,
         invite: "inv_relay_123",
       },
@@ -390,7 +390,7 @@ describe("relay connection URI security mode", () => {
       v: 3 as const,
       serverId: "srv_test",
       daemonPublicKeyB64: "abc+/=",
-      relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true, routeId },
+      relay: { endpoint: "agent.ngnear.dev:443/server", useTls: true, routeId },
     };
     const staleTopLevelInvite = { offer, invite: "inv_stale" } as unknown as Parameters<
       typeof serializeRelayConnectionUri

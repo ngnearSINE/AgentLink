@@ -37,7 +37,7 @@ export interface PairingOffer {
 }
 
 const PAIRING_DAEMON_RPC_TIMEOUT_MS = 1500;
-const RELAY_DOCS_URL = "https://agentlink.ngnear.dev/docs/security";
+const RELAY_DOCS_URL = "https://agent.ngnear.dev/docs/security";
 
 function createProcessOutput(): PairCommandOutput {
   return {

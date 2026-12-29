@@ -188,7 +188,7 @@ describe("app diagnostics report", () => {
         `Authorization: Bearer preimage.v1.${"A".repeat(43)}`,
         `tcp://secret.example.test:6797?invite=inv_query_secret`,
         `{"invite":"inv_json_secret"}`,
-        `https://agentlink.ngnear.dev/#offer=secretOfferPayloadWithInvite`,
+        `https://agent.ngnear.dev/#offer=secretOfferPayloadWithInvite`,
       ].join("\n"),
       [host],
     );

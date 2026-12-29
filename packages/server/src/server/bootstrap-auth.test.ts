@@ -129,7 +129,7 @@ describe("daemon bearer auth", () => {
     try {
       const preflight = await fetch(`http://127.0.0.1:${daemonHandle.port}/api/files/download`, {
         method: "OPTIONS",
-        headers: { Origin: "https://agentlink.ngnear.dev" },
+        headers: { Origin: "https://agent.ngnear.dev" },
       });
       expect(preflight.status).toBe(204);
 

@@ -74,7 +74,7 @@ export async function startRelayFixture(daemon: FixtureDaemon) {
     daemonPublicKeyB64: exportPublicKey(daemonKeys.publicKey),
     relay: { endpoint: `127.0.0.1:${address.port}`, useTls: false },
   };
-  const link = `https://agentlink.ngnear.dev/#offer=${Buffer.from(JSON.stringify(offer)).toString("base64url")}`;
+  const link = `https://agent.ngnear.dev/#offer=${Buffer.from(JSON.stringify(offer)).toString("base64url")}`;
   return {
     link,
     hostLabel: daemon.hostname,

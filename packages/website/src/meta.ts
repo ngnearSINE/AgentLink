@@ -1,6 +1,6 @@
 import { LOCALES, type Locale, languageAlternates, localizePath, OPEN_GRAPH_LOCALES } from "~/i18n";
 
-export const SITE_ORIGIN = "https://agentlink.ngnear.dev";
+export const SITE_ORIGIN = "https://agent.ngnear.dev";
 
 interface PageMetaInput {
   title: string;

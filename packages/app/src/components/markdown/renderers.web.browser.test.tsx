@@ -242,14 +242,14 @@ describe("web Markdown link tooltips", () => {
   });
 
   it("shows destination URL tooltip on hover and keyboard focus for external aliased links", async () => {
-    renderMarkdownWithProviders("Read [AgentLink Docs](https://agentlink.ngnear.dev/docs).");
+    renderMarkdownWithProviders("Read [AgentLink Docs](https://agent.ngnear.dev/docs).");
 
     const link = page.getByRole("link", { name: "AgentLink Docs", exact: true });
     const tooltip = page.getByRole("tooltip");
 
     await link.hover();
     await expect.element(tooltip, { timeout: 2000 }).toBeVisible();
-    await expect.element(tooltip).toHaveTextContent("https://agentlink.ngnear.dev/docs");
+    await expect.element(tooltip).toHaveTextContent("https://agent.ngnear.dev/docs");
 
     await page.getByRole("button", { name: "Before" }).hover();
     await expect.element(tooltip).not.toBeInTheDocument();
@@ -258,7 +258,7 @@ describe("web Markdown link tooltips", () => {
     await userEvent.keyboard("{Tab}");
     await expect.element(link).toHaveFocus();
     await expect.element(tooltip).toBeVisible();
-    await expect.element(tooltip).toHaveTextContent("https://agentlink.ngnear.dev/docs");
+    await expect.element(tooltip).toHaveTextContent("https://agent.ngnear.dev/docs");
 
     await userEvent.keyboard("{Tab}");
     await expect.element(page.getByRole("button", { name: "After" })).toHaveFocus();
@@ -370,7 +370,7 @@ describe("web Markdown link tooltips", () => {
 
   it("renders Markdown link titles in TooltipContent and strips native anchor title", async () => {
     renderMarkdownWithProviders(
-      'See [Docs](https://agentlink.ngnear.dev/docs "Official documentation"), [Same](https://agentlink.ngnear.dev/same "https://agentlink.ngnear.dev/same"), and [https://example.com](https://example.com "Titled bare URL").',
+      'See [Docs](https://agent.ngnear.dev/docs "Official documentation"), [Same](https://agent.ngnear.dev/same "https://agent.ngnear.dev/same"), and [https://example.com](https://example.com "Titled bare URL").',
     );
 
     const tooltip = page.getByRole("tooltip");
@@ -380,7 +380,7 @@ describe("web Markdown link tooltips", () => {
     await docsLink.hover();
     await expect.element(tooltip, { timeout: 2000 }).toBeVisible();
     await expect.element(tooltip).toHaveTextContent("Official documentation");
-    await expect.element(tooltip).toHaveTextContent("https://agentlink.ngnear.dev/docs");
+    await expect.element(tooltip).toHaveTextContent("https://agent.ngnear.dev/docs");
 
     await page.getByRole("button", { name: "Before" }).hover();
     await expect.element(tooltip).not.toBeInTheDocument();
@@ -390,7 +390,7 @@ describe("web Markdown link tooltips", () => {
 
     await sameLink.hover();
     await expect.element(tooltip, { timeout: 2000 }).toBeVisible();
-    expect(tooltip.element().textContent).toBe("https://agentlink.ngnear.dev/same");
+    expect(tooltip.element().textContent).toBe("https://agent.ngnear.dev/same");
 
     await page.getByRole("button", { name: "Before" }).hover();
     await expect.element(tooltip).not.toBeInTheDocument();

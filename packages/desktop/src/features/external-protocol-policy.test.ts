@@ -27,7 +27,7 @@ describe("desktop external protocol policy (filesystem persistence)", () => {
       vi.fn<(request: ExternalProtocolPromptRequest) => Promise<ExternalProtocolPromptResult>>();
     const policy = createExternalProtocolPolicy({ userDataPath, prompt });
 
-    expect(await policy.authorize("https://agentlink.ngnear.dev/docs")).toBe(true);
+    expect(await policy.authorize("https://agent.ngnear.dev/docs")).toBe(true);
     expect(await policy.authorize("http://localhost:3000")).toBe(true);
     expect(await policy.authorize("file:///etc/passwd")).toBe(false);
     expect(await policy.authorize("ms-msdt:/id%20PCWDiagnostic")).toBe(false);

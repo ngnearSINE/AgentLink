@@ -104,7 +104,7 @@ const METADATA_PROMPT_FIELDS: Record<MetadataPromptKey, MetadataPromptField> = {
   },
 };
 
-const WORKTREE_DOCS_URL = "https://agentlink.ngnear.dev/docs/worktrees";
+const WORKTREE_DOCS_URL = "https://agent.ngnear.dev/docs/worktrees";
 
 type ReadProjectConfigData = Awaited<ReturnType<DaemonClient["readProjectConfig"]>>;
 

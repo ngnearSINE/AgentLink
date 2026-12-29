@@ -68,7 +68,7 @@ const CONNECTED_HOSTS: ConnectedHost[] = [
     device: Server,
     tone: HOST_TONE.devbox,
     link: "relay",
-    endpoint: "agentlink.ngnear.dev",
+    endpoint: "agent.ngnear.dev/server",
     latency: "38ms",
   },
   {

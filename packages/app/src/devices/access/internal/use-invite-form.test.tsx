@@ -48,7 +48,7 @@ function pairingUrlOn(relayEndpoint: string): string {
     daemonPublicKeyB64: "aaaa",
     relay: { endpoint: relayEndpoint },
   });
-  return `https://agentlink.ngnear.dev/#offer=${offer}`;
+  return `https://agent.ngnear.dev/#offer=${offer}`;
 }
 
 /** The invite form open on a host this test can take away and bring back. */

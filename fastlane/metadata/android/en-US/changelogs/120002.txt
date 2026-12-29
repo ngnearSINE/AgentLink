@@ -5,4 +5,4 @@ Before upgrading: agentlink run --background is deprecated in favor of --no-wait
 Added
 - Added background workspaces, hidden from the sidebar unless Show background is on
 
-Full notes: https://agentlink.ngnear.dev/changelog
+Full notes: https://agent.ngnear.dev/changelog

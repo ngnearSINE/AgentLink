@@ -359,7 +359,7 @@ describe("ProviderSnapshotManager public surface", () => {
       expect(manager.getSnapshot("/tmp/project").records.map(({ entry }) => entry)).toContainEqual(
         expect.objectContaining({
           provider: "claude",
-          docsUrl: "https://agentlink.ngnear.dev/docs/supported-providers/claude-code",
+          docsUrl: "https://agent.ngnear.dev/docs/supported-providers/claude-code",
         }),
       );
     } finally {

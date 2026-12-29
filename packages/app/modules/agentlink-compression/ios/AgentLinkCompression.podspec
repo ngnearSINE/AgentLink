@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.description    = 'Streams RFC 1951 deflate-raw encode/decode via Apple Compression.framework with strict maxOutputBytes caps'
   s.license        = 'Apache-2.0'
   s.author         = 'AgentLink'
-  s.homepage       = 'https://agentlink.ngnear.dev'
+  s.homepage       = 'https://agent.ngnear.dev'
   s.platforms      = { :ios => '15.1' }
   s.swift_version  = '5.4'
   s.source         = { :path => '.' }

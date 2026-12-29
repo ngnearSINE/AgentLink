@@ -24,8 +24,8 @@ const serverId = args["server-id"] ?? process.env.AGENTLINK_SERVER_ID;
 const daemonPublicKeyB64 =
   args["daemon-public-key-b64"] ?? process.env.AGENTLINK_DAEMON_PUBLIC_KEY_B64;
 const relayEndpoint =
-  args["relay-endpoint"] ?? process.env.AGENTLINK_RELAY_ENDPOINT ?? "agentlink.ngnear.dev:443";
-const baseUrl = args["base-url"] ?? process.env.AGENTLINK_APP_URL ?? "https://agentlink.ngnear.dev";
+  args["relay-endpoint"] ?? process.env.AGENTLINK_RELAY_ENDPOINT ?? "agent.ngnear.dev:443/server";
+const baseUrl = args["base-url"] ?? process.env.AGENTLINK_APP_URL ?? "https://agent.ngnear.dev";
 const timeoutMs = Number(args["timeout-ms"] ?? process.env.AGENTLINK_PROVE_TIMEOUT_MS ?? 60_000);
 const stabilityMs = Number(
   args["stability-ms"] ?? process.env.AGENTLINK_PROVE_STABILITY_MS ?? 30_000,

@@ -4,4 +4,4 @@ Added
 - Added client.addSidebarFooterIcon and SidebarFooterIcon so plugins can add compact icon buttons with badges to the sidebar footer
 - Added support for workflow_v2 and future Hub trigger formats in agentlink hub export and agentlink hub run
 
-Full notes: https://agentlink.ngnear.dev/changelog
+Full notes: https://agent.ngnear.dev/changelog

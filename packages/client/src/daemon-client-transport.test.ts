@@ -212,7 +212,7 @@ test("WebSocket transports report whether their bytes stay on this machine", () 
   expect(local("ws://[::1]:6797/ws")).toBe(true);
   expect(local("ws+unix:///tmp/agentlink.sock:/ws")).toBe(true);
   expect(local("ws://192.168.1.12:6797/ws")).toBe(false);
-  expect(local("wss://agentlink.ngnear.dev/ws?serverId=srv")).toBe(false);
+  expect(local("wss://agent.ngnear.dev/server/ws?serverId=srv")).toBe(false);
   // A relay forwards to a daemon that may be anywhere, even when the relay itself is local.
   const encrypted = createEncryptedTransport(factory({ url: "ws://127.0.0.1:8787/ws" }), {
     daemonPublicKeyB64: "unused-key",

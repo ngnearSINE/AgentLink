@@ -19,8 +19,8 @@ import { PairingQrTile } from "./pairing-qr-tile";
 import { describeRelayLock } from "./relay-hint";
 import { useRelayPairing, type RelayLock, type RelayOfferState } from "./use-relay-pairing";
 
-const RELAY_DOCS_URL = "https://agentlink.ngnear.dev/docs/security";
-export const CONNECTIVITY_DOCS_URL = "https://agentlink.ngnear.dev/docs/connectivity";
+const RELAY_DOCS_URL = "https://agent.ngnear.dev/docs/security";
+export const CONNECTIVITY_DOCS_URL = "https://agent.ngnear.dev/docs/connectivity";
 const TAILSCALE_DOCS_URL = `${CONNECTIVITY_DOCS_URL}#tailscale`;
 const FLEX_ONE_STYLE = { flex: 1 } as const;
 const ThemedShieldCheck = withUnistyles(ShieldCheck);

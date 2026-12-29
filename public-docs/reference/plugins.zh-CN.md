@@ -273,7 +273,7 @@ promise 在播放结束时 resolve，在文件无效、播放失败或插件卸�
 import { ExternalLink } from "@agentlink/plugin/client/ui";
 
 export function DocumentationLink() {
-  return <ExternalLink href="https://agentlink.ngnear.dev/docs">Open documentation</ExternalLink>;
+  return <ExternalLink href="https://agent.ngnear.dev/docs">Open documentation</ExternalLink>;
 }
 ```
 
@@ -283,7 +283,7 @@ export function DocumentationLink() {
 import { openExternalUrl } from "@agentlink/plugin/client";
 
 export async function openDocumentation() {
-  await openExternalUrl("https://agentlink.ngnear.dev/docs");
+  await openExternalUrl("https://agent.ngnear.dev/docs");
 }
 ```
 
@@ -318,7 +318,7 @@ import { Pressable, Text } from "react-native";
 
 export function DocumentationPanel({ navigation, workspaceId, theme }: PluginWorkspacePanelProps) {
   const openBrowser = navigation?.openBrowser;
-  const url = "https://agentlink.ngnear.dev/docs";
+  const url = "https://agent.ngnear.dev/docs";
 
   if (!openBrowser) {
     return <ExternalLink href={url}>Open documentation</ExternalLink>;
@@ -3706,7 +3706,7 @@ const ref = useRef<HtmlFrameHandle>(null);
 
 `ref.postMessage(value)` 会把 JSON 值作为 `message` 事件交给页面，事件的 `source` 是 `window.parent`。两个方向每条消息上限都是 4 MB。页面加载完成之前发送的消息会先保留，待加载完成后再投递；但页面可能更晚才注册监听器，所以应让页面先发一条消息表明自己已就绪。
 
-页面不能使用存储、Cookie、弹窗、表单、下载或导航，除 `csp` 中的来源外也没有网络。页面可以读取 `document.documentElement.dataset.agentLinkPlatform`，其值为 `"ios"`、`"android"` 或 `"web"`。只接受 `https` 和 `wss` 来源；仅通配符、仅协议、`http`、IP 地址和带引号的条目都会被丢弃，并通过 `onError`（`type: "csp"`）报告。浏览器无法在请求发出前阻止页面导航自身：在 Web 上，框架会被替换为空白页、清空待发消息并通过 `onError` 报告 `type: "navigation"`；在原生平台上，该导航会被拒绝。页面在框架内能读取到的任何内容，都可以发送到 `connectDomains` 中的来源，所以只列出用户已批准的来源。
+页面不能使用存储、Cookie、弹窗、表单、下载或导航，除 `csp` 中的来源外也没有网络。页面可以读取 `document.documentElement.dataset.agentlinkPlatform`，其值为 `"ios"`、`"android"` 或 `"web"`。只接受 `https` 和 `wss` 来源；仅通配符、仅协议、`http`、IP 地址和带引号的条目都会被丢弃，并通过 `onError`（`type: "csp"`）报告。浏览器无法在请求发出前阻止页面导航自身：在 Web 上，框架会被替换为空白页、清空待发消息并通过 `onError` 报告 `type: "navigation"`；在原生平台上，该导航会被拒绝。页面在框架内能读取到的任何内容，都可以发送到 `connectDomains` 中的来源，所以只列出用户已批准的来源。
 
 **版本要求：** 早于 0.20.0 的应用不会导出 `HtmlFrame`（它为 `undefined`）。可通过 `if (HtmlFrame)` 在旧版应用中回退，或在 `agentlink-plugin.json` 中把 `requirements.app`（或 `requirements.agentlink`）设置为 `>=0.20.0`。
 

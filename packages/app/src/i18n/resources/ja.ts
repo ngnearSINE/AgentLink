@@ -2280,7 +2280,7 @@ export const ja: TranslationResources = {
       server: {
         title: "リレーサーバー",
         default: "デフォルト",
-        defaultHint: "agentlink.ngnear.dev（AgentLink がホスト）",
+        defaultHint: "agent.ngnear.dev/server（AgentLink がホスト）",
         custom: "カスタム",
         customHint: "自分のリレーサーバー",
         encryption: "通信はエンドツーエンドで暗号化されます。リレーは内容を読み取れません。",

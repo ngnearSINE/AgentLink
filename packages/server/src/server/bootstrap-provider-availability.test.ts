@@ -78,7 +78,7 @@ describe("bootstrap provider availability", () => {
       agentClients: {},
       agentStoragePath,
       relayEnabled: false,
-      appBaseUrl: "https://agentlink.ngnear.dev",
+      appBaseUrl: "https://agent.ngnear.dev",
       openai: undefined,
       speech: undefined,
     };

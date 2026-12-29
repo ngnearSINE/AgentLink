@@ -253,8 +253,8 @@ describe("add host flow", () => {
   });
 
   it.each([
-    "https://agentlink.ngnear.dev/#offer=abc",
-    "https://agentlink.ngnear.dev/#connect=abc",
+    "https://agent.ngnear.dev/#offer=abc",
+    "https://agent.ngnear.dev/#connect=abc",
     "relay://relay.example:443/srv_scan?key=AAAA",
     "tcp://100.87.114.102:33367?invite=agentlink_inv_test",
   ])("pairs a scanned %s once, however many frames show it", (link) => {

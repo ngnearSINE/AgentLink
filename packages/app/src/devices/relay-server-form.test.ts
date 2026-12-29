@@ -8,8 +8,8 @@ import {
 
 const HOSTED: DaemonRelayStatus = {
   enabled: true,
-  endpoint: "agentlink.ngnear.dev:443",
-  publicEndpoint: "agentlink.ngnear.dev:443",
+  endpoint: "agent.ngnear.dev:443/server",
+  publicEndpoint: "agent.ngnear.dev:443/server",
   useTls: true,
   publicUseTls: true,
   state: "connected",
@@ -52,7 +52,7 @@ describe("opening the form", () => {
     {
       name: "the hosted relay behind another public address",
       status: { ...HOSTED, publicEndpoint: "relay.example.com:443" },
-      draft: ["custom", "agentlink.ngnear.dev:443", "relay.example.com:443"],
+      draft: ["custom", "agent.ngnear.dev:443/server", "relay.example.com:443"],
     },
     {
       name: "the hosted relay with a public address fixed at startup",
@@ -148,7 +148,7 @@ describe("going back to the default", () => {
 
   it("names the hosted relay when a locked public address must stay", () => {
     const form = edit({ ...SPLIT, ...PUBLIC_LOCK }, { choice: "default" });
-    expect(form.change).toEqual({ endpoint: "agentlink.ngnear.dev:443", useTls: true });
+    expect(form.change).toEqual({ endpoint: "agent.ngnear.dev:443/server", useTls: true });
     expect(form.impact).toBe("reconnects");
   });
 });

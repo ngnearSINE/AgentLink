@@ -8,7 +8,7 @@ category: Server
 
 # Self-hosted web UI
 
-The AgentLink daemon can serve the browser web app from the same address it uses for the API. You do not need the hosted app at [agentlink.ngnear.dev](https://agentlink.ngnear.dev). Point a browser at your daemon to get the full UI connected to your agents on infrastructure you control.
+The AgentLink daemon can serve the browser web app from the same address it uses for the API. You do not need the hosted app at [agent.ngnear.dev](https://agent.ngnear.dev). Point a browser at your daemon to get the full UI connected to your agents on infrastructure you control.
 
 The web app ships inside the daemon package, so the served UI always matches your daemon version with no separate build or version skew to manage.
 

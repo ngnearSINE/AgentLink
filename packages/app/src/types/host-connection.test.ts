@@ -424,9 +424,9 @@ describe("upsertHostConnectionInProfiles", () => {
 describe("relay daemon identity", () => {
   const direct: HostConnection = { id: "direct:lan:6797", type: "directTcp", endpoint: "lan:6797" };
   const savedRelay: HostConnection = {
-    id: "relay:wss:agentlink.ngnear.dev:443",
+    id: "relay:wss:agent.ngnear.dev:443/server",
     type: "relay",
-    relayEndpoint: "agentlink.ngnear.dev:443",
+    relayEndpoint: "agent.ngnear.dev:443/server",
     useTls: true,
     daemonPublicKeyB64: "pk_saved",
   };
