@@ -87,11 +87,11 @@ describe("PersistedConfigSchema daemon relay config", () => {
 
   test("explains what is wrong with a saved relay address", () => {
     const parsed = PersistedConfigSchema.safeParse({
-      daemon: { relay: { endpoint: "relay.example.com:0", publicEndpoint: "wss://host/path" } },
+      daemon: { relay: { endpoint: "relay.example.com:0", publicEndpoint: "wss://host/a b" } },
     });
     expect(parsed.error?.issues.map((issue) => [issue.path.join("."), issue.message])).toEqual([
       ["daemon.relay.endpoint", "Port must be between 1 and 65535"],
-      ["daemon.relay.publicEndpoint", "Remove the path — use host:port or wss://host"],
+      ["daemon.relay.publicEndpoint", "Enter a valid path, like relay.example.com/server"],
     ]);
   });
 

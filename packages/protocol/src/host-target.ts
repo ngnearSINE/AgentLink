@@ -8,6 +8,7 @@ import {
   parseRelayConnectionUri,
   shouldUseTlsForDefaultHostedRelay,
 } from "./daemon-endpoints.js";
+import { splitRelayEndpoint } from "./relay-endpoints.js";
 import { parseSshTransportUri, type SshTransportTarget } from "./ssh-transport.js";
 
 export type HostTarget =
@@ -91,7 +92,8 @@ function parse(input: string): HostTarget {
   };
 }
 function relayTarget(offer: ConnectionOffer, password?: string): HostTarget {
-  const endpoint = validatedEndpoint(offer.relay.endpoint);
+  const { hostPort, path } = splitRelayEndpoint(offer.relay.endpoint);
+  const endpoint = `${validatedEndpoint(hostPort)}${path}`;
   return {
     kind: "socket",
     url: buildRelayWebSocketUrl({

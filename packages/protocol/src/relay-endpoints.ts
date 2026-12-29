@@ -1,7 +1,10 @@
 export const DEFAULT_RELAY_ENDPOINT = "agentlink.ngnear.dev:443";
 
 export interface RelayEndpoint {
-  /** Canonical `host:port`, or `[ipv6]:port`. */
+  /**
+   * Canonical `host:port`, or `[ipv6]:port`. A relay that shares its host with other services has a
+   * path after the port, such as `example.com:443/server`, and answers at `<path>/ws`.
+   */
   endpoint: string;
   useTls: boolean;
 }
@@ -25,6 +28,27 @@ function schemeUsesTls(scheme: string): boolean | undefined {
 export type RelayAddressResult =
   | { ok: true; endpoint: string; impliedUseTls: boolean | null }
   | { ok: false; error: string };
+
+const RELAY_PATH = /^(?:\/[\w.~-]+)+$/;
+
+/**
+ * The part of a relay address after its port, without the `/ws` that its socket adds. Empty for a
+ * relay that has its host to itself, null when it cannot be a path.
+ */
+function normalizeRelayPath(raw: string): string | null {
+  const path = raw.replace(/\/$/, "").replace(/\/ws$/, "");
+  if (path === "") return "";
+  const climbs = path.split("/").some((segment) => segment === "." || segment === "..");
+  return RELAY_PATH.test(path) && !climbs ? path : null;
+}
+
+/** Takes a relay endpoint apart. Throws when what follows the port is not a relay's path. */
+export function splitRelayEndpoint(endpoint: string): { hostPort: string; path: string } {
+  const [hostPort] = endpoint.split("/", 1);
+  const path = normalizeRelayPath(endpoint.slice(hostPort.length));
+  if (path === null) throw new Error("Invalid relay path");
+  return { hostPort, path };
+}
 
 interface RelayAuthority {
   host: string;
@@ -52,8 +76,8 @@ function findRelayAddressMistake(address: string): string | null {
   if (/[?#]/.test(address)) return "Remove everything after ? or #";
   const [authority] = address.split("/", 1);
   if (authority.includes("@")) return "Remove the username and password";
-  if (!["", "/", "/ws", "/ws/"].includes(address.slice(authority.length))) {
-    return "Remove the path — use host:port or wss://host";
+  if (normalizeRelayPath(address.slice(authority.length)) === null) {
+    return "Enter a valid path, like relay.example.com/server";
   }
   if (!authority.startsWith("[") && authority.split(":").length > 2) {
     return "Put brackets around the IPv6 address, like [::1]:443";
@@ -77,13 +101,14 @@ export function parseRelayAddress(raw: string): RelayAddressResult {
   const mistake = findRelayAddressMistake(address);
   if (mistake) return { ok: false, error: mistake };
 
-  const authority = splitRelayAuthority(address.split("/", 1)[0]);
+  const { hostPort, path } = splitRelayEndpoint(address);
+  const authority = splitRelayAuthority(hostPort);
   if (!authority) return { ok: false, error: "Enter a valid host, like relay.example.com" };
   const port = parseRelayPort(authority.port, schemeUseTls);
   if (port === null) return { ok: false, error: "Port must be between 1 and 65535" };
   return {
     ok: true,
-    endpoint: `${authority.host}:${port}`,
+    endpoint: `${authority.host}:${port}${path}`,
     impliedUseTls: schemeUseTls ?? (port === 443 ? true : null),
   };
 }

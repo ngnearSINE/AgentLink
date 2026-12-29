@@ -73,20 +73,23 @@ describe("gateway", () => {
   it("redirects links and reports health", async () => {
     const link = await fetch(`http://${origin}/docs/cli`, { redirect: "manual" });
     expect([link.status, link.headers.get("location")]).toEqual([302, `${blob}/cli.md`]);
-    expect(await (await fetch(`http://${origin}/health`)).json()).toEqual({
-      status: "ok",
-      connections: 0,
-    });
-    expect((await fetch(`http://${origin}/ws`)).status).toBe(426);
+    for (const page of ["/server", "/server/health"]) {
+      const response = await fetch(`http://${origin}${page}`);
+      expect(await response.json()).toEqual({ status: "ok", connections: 0 });
+    }
+    expect((await fetch(`http://${origin}/server/ws`)).status).toBe(426);
+    expect((await fetch(`http://${origin}/server/other`)).status).toBe(404);
   });
 
-  it("relays on /ws only", async () => {
-    const daemon = new WebSocket(`ws://${origin}/ws?serverId=d1&role=server&v=2`);
+  it("relays on /server/ws only", async () => {
+    const daemon = new WebSocket(`ws://${origin}/server/ws?serverId=d1&role=server&v=2`);
     const [message] = await once(daemon, "message");
     expect(JSON.parse(String(message))).toEqual({ type: "sync", connectionIds: [] });
     daemon.close();
-    const elsewhere = new WebSocket(`ws://${origin}/other`);
-    const [, response] = await once(elsewhere, "unexpected-response");
-    expect(response.statusCode).toBe(404);
+    for (const page of ["/ws", "/server", "/serverws"]) {
+      const elsewhere = new WebSocket(`ws://${origin}${page}?serverId=d1&role=server&v=2`);
+      const [, response] = await once(elsewhere, "unexpected-response");
+      expect(response.statusCode).toBe(404);
+    }
   });
 });

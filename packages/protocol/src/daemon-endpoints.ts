@@ -3,6 +3,7 @@ import {
   isRelayPreimageRouteId,
   type ConnectionOffer,
 } from "./connection-offer-wire.js";
+import { splitRelayEndpoint } from "./relay-endpoints.js";
 
 export interface HostPortParts {
   host: string;
@@ -65,12 +66,15 @@ export function parseRelayConnectionUri(input: string): ParsedRelayConnectionUri
   if (url.protocol !== "relay:" || !url.hostname || !url.port || url.username || url.password) {
     throw new Error("Invalid relay connection URI");
   }
-  const serverId = decodeURIComponent(url.pathname.slice(1));
+  // A relay's own path, when it has one, comes before the server id.
+  const serverIdStart = url.pathname.lastIndexOf("/") + 1;
+  const serverId = decodeURIComponent(url.pathname.slice(serverIdStart));
   const key = url.searchParams.get("key");
   if (!serverId || !key || serverId.includes("/")) {
     throw new Error("Relay connection URI requires a server id and key");
   }
-  const endpoint = normalizeHostPort(url.host);
+  const relayPath = url.pathname.slice(0, Math.max(0, serverIdStart - 1));
+  const endpoint = normalizeRelayEndpoint(`${url.host}${relayPath}`);
   const password = url.searchParams.get("password") || undefined;
   const security = url.searchParams.get("security");
   if (security !== null && security !== "protected") {
@@ -183,6 +187,12 @@ export function parseHostPort(input: string): HostPortParts {
 export function normalizeHostPort(input: string): string {
   const { host, port, isIpv6 } = parseHostPort(input);
   return isIpv6 ? `[${host}]:${port}` : `${host}:${port}`;
+}
+
+/** {@link normalizeHostPort} for a relay, which may have a path after its port. */
+export function normalizeRelayEndpoint(input: string): string {
+  const { hostPort, path } = splitRelayEndpoint(input.trim());
+  return `${normalizeHostPort(hostPort)}${path}`;
 }
 
 export function parseConnectionUri(input: string): ParsedConnectionUri {
@@ -326,10 +336,8 @@ export function buildRelayWebSocketUrl(params: {
   connectionId?: string;
   version?: RelayProtocolVersion | 1 | 2;
 }): string {
-  const { host, port, isIpv6 } = parseHostPort(params.endpoint);
   const protocol = params.useTls ? "wss" : "ws";
-  const hostPart = isIpv6 ? `[${host}]` : host;
-  const url = new URL(`${protocol}://${hostPart}:${port}/ws`);
+  const url = new URL(`${protocol}://${normalizeRelayEndpoint(params.endpoint)}/ws`);
   url.searchParams.set("serverId", params.routeId ?? params.serverId);
   url.searchParams.set("role", params.role);
   url.searchParams.set("v", normalizeRelayProtocolVersion(params.version));
@@ -345,7 +353,7 @@ export function buildRelayWebSocketUrl(params: {
  */
 export function shouldUseTlsForDefaultHostedRelay(endpoint: string): boolean {
   try {
-    const { port } = parseHostPort(endpoint);
+    const { port } = parseHostPort(splitRelayEndpoint(endpoint).hostPort);
     return port === 443;
   } catch {
     return false;

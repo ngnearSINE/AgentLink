@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import {
+  normalizeRelayEndpoint,
   buildDaemonWebSocketUrl,
   buildRelayWebSocketUrl,
   CURRENT_RELAY_PROTOCOL_VERSION,
@@ -400,5 +401,49 @@ describe("relay connection URI security mode", () => {
 
     expect(new URL(uri).searchParams.has("invite")).toBe(false);
     expect(parseRelayConnectionUri(uri)).toEqual({ offer });
+  });
+});
+
+describe("a relay under a path", () => {
+  const offer = {
+    v: 2 as const,
+    serverId: "srv/1",
+    daemonPublicKeyB64: "key",
+    relay: { endpoint: "agent.example.com:443/server", useTls: true },
+  };
+
+  test("answers at its own /ws", () => {
+    const url = buildRelayWebSocketUrl({
+      endpoint: "agent.example.com:443/server",
+      useTls: true,
+      serverId: "srv_1",
+      role: "client",
+    });
+    expect(url).toBe("wss://agent.example.com/server/ws?serverId=srv_1&role=client&v=2");
+    expect(shouldUseTlsForDefaultHostedRelay("agent.example.com:443/server")).toBe(true);
+    expect(shouldUseTlsForDefaultHostedRelay("agent.example.com:8787/server")).toBe(false);
+  });
+
+  test("keeps the path in a relay URI and still tells it from the server id", () => {
+    const uri = serializeRelayConnectionUri({ offer: { ...offer, serverId: "srv_1" } });
+    expect(uri).toBe("relay://agent.example.com:443/server/srv_1?key=key&ssl=true");
+    expect(parseRelayConnectionUri(uri).offer).toMatchObject({
+      serverId: "srv_1",
+      relay: offer.relay,
+    });
+    expect(() => parseRelayConnectionUri("relay://agent.example.com:443/server/?key=key")).toThrow(
+      "requires a server id",
+    );
+    expect(() => parseRelayConnectionUri(serializeRelayConnectionUri({ offer }))).toThrow(
+      "requires a server id",
+    );
+  });
+
+  test("normalizes the address without its socket path", () => {
+    expect(normalizeRelayEndpoint(" agent.example.com:443/server/ws/ ")).toBe(
+      "agent.example.com:443/server",
+    );
+    expect(normalizeRelayEndpoint("[::1]:8787")).toBe("[::1]:8787");
+    expect(() => normalizeRelayEndpoint("agent.example.com:443//server")).toThrow();
   });
 });

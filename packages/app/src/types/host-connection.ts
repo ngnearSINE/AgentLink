@@ -6,6 +6,7 @@ import {
 import {
   normalizeHostPort,
   normalizeLoopbackToLocalhost,
+  normalizeRelayEndpoint,
   parseHostPort,
   serializeConnectionUri,
   serializeRelayConnectionUri,
@@ -539,7 +540,7 @@ export function hostConnectionUri(connection: HostConnection, serverId: string):
 export function relayConnectionFromOffer(offer: ConnectionOffer): RelayHostConnection {
   // COMPAT(oldRelayOfferTls): added in v0.1.73, remove after 2026-11-10.
   const useTls = offer.relay.useTls ?? shouldUseTlsForDefaultHostedRelay(offer.relay.endpoint);
-  const relayEndpoint = normalizeHostPort(offer.relay.endpoint);
+  const relayEndpoint = normalizeRelayEndpoint(offer.relay.endpoint);
   return {
     id: useTls ? `relay:wss:${relayEndpoint}` : `relay:${relayEndpoint}`,
     type: "relay",
@@ -667,7 +668,7 @@ function normalizeStoredConnection(connection: StoredHostConnection): HostConnec
   }
   if (connection.type === "relay") {
     try {
-      const relayEndpoint = normalizeHostPort(connection.relayEndpoint);
+      const relayEndpoint = normalizeRelayEndpoint(connection.relayEndpoint);
       const daemonPublicKeyB64 = connection.daemonPublicKeyB64.trim();
       if (!daemonPublicKeyB64) return null;
       const useTls = connection.useTls;

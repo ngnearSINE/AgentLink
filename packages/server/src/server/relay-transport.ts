@@ -8,7 +8,7 @@ import type { ExternalSocketMetadata } from "./websocket-server.js";
 export interface RelayTransportOptions {
   logger: pino.Logger;
   attachSocket: (ws: RelaySocketLike, metadata?: ExternalSocketMetadata) => Promise<void>;
-  relayEndpoint: string; // "host:port"
+  relayEndpoint: string; // "host:port" or "host:port/path"
   relayUseTls: boolean;
   serverId: string;
   createWebSocket?: RelayWebSocketFactory;

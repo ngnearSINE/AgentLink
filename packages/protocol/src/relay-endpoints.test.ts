@@ -25,6 +25,12 @@ describe("relay endpoint input", () => {
     ["127.0.0.1:8787", "127.0.0.1:8787", false],
     ["10.0.0.5", "10.0.0.5:443", true],
     ["relay.example.com:1", "relay.example.com:1", false],
+    // A relay that shares its host with other services.
+    ["wss://relay.example.com/server", "relay.example.com:443/server", true],
+    ["https://relay.example.com/server/", "relay.example.com:443/server", true],
+    ["wss://Relay.example.com/Server/ws", "relay.example.com:443/Server", true],
+    ["relay.example.com:8787/a/b-1.0/ws/", "relay.example.com:8787/a/b-1.0", false],
+    ["[::1]:8787/server", "[::1]:8787/server", false],
     ["relay.example.com:65535", "relay.example.com:65535", false],
   ])("reads %j as %s with useTls=%s", (raw, endpoint, useTls) => {
     expect(parseRelayEndpointInput(raw)).toEqual({ ok: true, endpoint, useTls });
@@ -53,8 +59,10 @@ describe("relay endpoint input", () => {
     ["relay.example.com#top", "Remove everything after ? or #"],
     ["ftp://relay.example.com", "Use wss://, https://, ws://, or http://"],
     ["relay://relay.example.com:443", "Use wss://, https://, ws://, or http://"],
-    ["wss://relay.example.com/relay", "Remove the path — use host:port or wss://host"],
-    ["relay.example.com/ws/v2", "Remove the path — use host:port or wss://host"],
+    ["wss://relay.example.com//server", "Enter a valid path, like relay.example.com/server"],
+    ["relay.example.com/../server", "Enter a valid path, like relay.example.com/server"],
+    ["relay.example.com/a b", "Enter a valid path, like relay.example.com/server"],
+    ["relay.example.com/%2e%2e", "Enter a valid path, like relay.example.com/server"],
     ["wss://", "Enter a valid host, like relay.example.com"],
     [":443", "Enter a valid host, like relay.example.com"],
     ["relay example.com:443", "Enter a valid host, like relay.example.com"],
