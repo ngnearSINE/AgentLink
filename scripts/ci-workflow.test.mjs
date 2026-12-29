@@ -397,7 +397,7 @@ test("PR routing declares stable behavior ownership", () => {
       "packages/app/package.json",
       "packages/react-native-enriched-markdown/**",
     ],
-    relay: ["packages/relay/**"],
+    relay: ["packages/relay/**", "packages/gateway/**"],
     website: [
       "packages/website/**",
       "packages/protocol/**",
@@ -727,7 +727,11 @@ test("quality preserves commands and routes each domain independently after fail
       "npm run lint",
       "node --test scripts/oxlint/agentlink-plugin.test.mjs",
     ],
-    relay: ["npm run build:relay", "npm run test --workspace=@agentlink/relay"],
+    relay: [
+      "npm run build:relay",
+      "npm run test --workspace=@agentlink/relay",
+      "npm run test --workspace=@agentlink/gateway",
+    ],
     sdk: [
       "npm run build:relay && npm run build:client",
       "npm run build:plugin",

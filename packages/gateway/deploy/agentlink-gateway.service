@@ -1,0 +1,15 @@
+# systemd user unit. See ../README.md.
+[Unit]
+Description=AgentLink gateway (relay, web app, and links)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/env node %h/apps/agentlink-gateway/gateway.mjs
+EnvironmentFile=-%h/.config/agentlink-gateway.env
+Restart=always
+RestartSec=2
+MemoryMax=1G
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

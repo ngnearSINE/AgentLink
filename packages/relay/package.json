@@ -27,6 +27,10 @@
       "types": "./dist/cloudflare-adapter.d.ts",
       "default": "./dist/cloudflare-adapter.js"
     },
+    "./node": {
+      "types": "./dist/node-adapter.d.ts",
+      "default": "./dist/node-adapter.js"
+    },
     "./route-auth": {
       "types": "./dist/route-auth.d.ts",
       "default": "./dist/route-auth.js"

@@ -14,8 +14,9 @@ import {
   type ConnectionOffer,
 } from "@agentlink/protocol/connection-offer";
 
-const relayEndpoint =
-  process.env.AGENTLINK_LIVE_RELAY_ENDPOINT ?? "agentlink-relay-next.fly.dev:443";
+const relayEndpoint = process.env.AGENTLINK_LIVE_RELAY_ENDPOINT ?? "agentlink.ngnear.dev:443";
+// Only a gateway on this machine is reached without TLS.
+const relayUseTls = !relayEndpoint.startsWith("127.0.0.1:");
 const liveTest = process.env.RUN_LIVE_RELAY_E2E === "1" ? test : test.skip;
 
 function requireOffer(url: string): ConnectionOffer {
@@ -32,8 +33,8 @@ async function pairingOfferFor(daemon: TestAgentLinkDaemon): Promise<ConnectionO
     relayEnabled: true,
     relayEndpoint,
     relayPublicEndpoint: relayEndpoint,
-    relayUseTls: true,
-    relayPublicUseTls: true,
+    relayUseTls,
+    relayPublicUseTls: relayUseTls,
     includeQr: false,
   });
   if (!pairing.url) {
@@ -46,7 +47,7 @@ function clientFor(offer: ConnectionOffer): DaemonClient {
   return new DaemonClient({
     url: buildRelayWebSocketUrl({
       endpoint: offer.relay.endpoint,
-      useTls: true,
+      useTls: relayUseTls,
       serverId: offer.serverId,
       role: "client",
     }),
@@ -75,7 +76,7 @@ describe("live hosted relay", () => {
         listen: "127.0.0.1",
         relayEnabled: true,
         relayEndpoint,
-        relayUseTls: true,
+        relayUseTls,
         agentClients: { codex: new CodexAppServerAgentClient(logger) },
         logger,
       });

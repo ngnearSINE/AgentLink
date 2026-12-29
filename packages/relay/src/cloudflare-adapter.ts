@@ -41,7 +41,7 @@ interface WebSocketPair {
   1: WebSocket;
 }
 
-interface DurableObjectState {
+export interface DurableObjectState {
   acceptWebSocket(ws: WebSocket, tags?: string[]): void;
   getWebSockets(tag?: string): WebSocket[];
 }
@@ -133,13 +133,13 @@ interface CFResponseInit extends ResponseInit {
 
 export class RelayDurableObject {
   private state: DurableObjectState;
-  private pendingFrames = new Map<string, Array<string | ArrayBuffer>>();
+  protected pendingFrames = new Map<string, Array<string | ArrayBuffer>>();
 
   constructor(state: DurableObjectState) {
     this.state = state;
   }
 
-  private createWebSocketPair(): [WebSocket, WebSocket] {
+  protected createWebSocketPair(): [WebSocket, WebSocket] {
     const WebSocketPairCtor = getGlobalWebSocketPair();
     if (!WebSocketPairCtor) {
       throw new Error("WebSocketPair not available in global scope");
@@ -156,7 +156,7 @@ export class RelayDurableObject {
     return null;
   }
 
-  private asSwitchingProtocolsResponse(client: WebSocket): Response {
+  protected asSwitchingProtocolsResponse(client: WebSocket): Response {
     return new Response(null, {
       status: 101,
       webSocket: client,
@@ -250,7 +250,7 @@ export class RelayDurableObject {
     }, initialDelayMs);
   }
 
-  private bufferFrame(connectionId: string, message: string | ArrayBuffer): void {
+  protected bufferFrame(connectionId: string, message: string | ArrayBuffer): void {
     const existing = this.pendingFrames.get(connectionId) ?? [];
     existing.push(message);
     // Prevent unbounded memory growth if a daemon never connects.

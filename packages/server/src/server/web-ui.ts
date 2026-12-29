@@ -159,7 +159,11 @@ function setResponseCacheHeaders(res: Response, isIndexHtml: boolean, resolvedFi
 export interface WebUiMiddlewareOptions {
   enabled: boolean;
   distDir: string | null;
-  label: string;
+  /**
+   * Tells the app to connect to the host it was loaded from, under this name. Null on a server that
+   * only hands out the app and runs no daemon.
+   */
+  label: string | null;
   logger: Logger;
 }
 
@@ -199,7 +203,7 @@ export function createWebUiMiddleware(options: WebUiMiddlewareOptions): RequestH
 interface ServeWebUiFileOptions {
   distDir: string;
   requestPath: string;
-  label: string;
+  label: string | null;
   req: Parameters<RequestHandler>[0];
   res: Parameters<RequestHandler>[1];
 }
@@ -258,12 +262,11 @@ function sendIndexHtml(
   res: Response,
   filePath: string,
   req: Parameters<RequestHandler>[0],
-  label: string,
+  label: string | null,
 ): void {
   try {
     const html = readFileSync(filePath, "utf-8");
-    const injected = injectConnectionHint(html, req, label);
-    res.status(200).send(injected);
+    res.status(200).send(label === null ? html : injectConnectionHint(html, req, label));
   } catch {
     res.status(500).end();
   }

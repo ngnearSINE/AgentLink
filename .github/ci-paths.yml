@@ -94,6 +94,7 @@ browser:
 
 relay:
   - "packages/relay/**"
+  - "packages/gateway/**"
 
 website:
   - "packages/website/**"
