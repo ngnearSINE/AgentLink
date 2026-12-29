@@ -35,8 +35,8 @@ async function startControlRelay() {
 }
 
 async function ok(context: Context, args: string[]): Promise<string> {
-  const result = await context.paseo(args);
-  assert.equal(result.exitCode, 0, `paseo ${args.join(" ")}\n${result.stdout}${result.stderr}`);
+  const result = await context.agentlink(args);
+  assert.equal(result.exitCode, 0, `agentlink ${args.join(" ")}\n${result.stdout}${result.stderr}`);
   return result.stdout;
 }
 
@@ -46,14 +46,14 @@ async function config(context: Context, args: string[]) {
 
 async function refused(context: Context, args: string[]) {
   const before = await readConfig(context);
-  const result = await context.paseo(["daemon", "config", ...args, "--json"]);
+  const result = await context.agentlink(["daemon", "config", ...args, "--json"]);
   assert.equal(result.exitCode, 1, result.stdout);
   assert.deepEqual(await readConfig(context), before, "a refused edit must not be saved");
   return JSON.parse(result.stderr).error;
 }
 
 async function readConfig(context: Context) {
-  return JSON.parse(await readFile(join(context.paseoHome, "config.json"), "utf8"));
+  return JSON.parse(await readFile(join(context.agentLinkHome, "config.json"), "utf8"));
 }
 
 /**
@@ -84,7 +84,7 @@ async function testLiveSettings() {
 
 async function testSettingsAgainst(relay: Awaited<ReturnType<typeof startControlRelay>>) {
   // An empty variable lifts the relay lock that test daemons start with.
-  const context = await createE2ETestContext({ env: { PASEO_RELAY_ENABLED: "" } });
+  const context = await createE2ETestContext({ env: { AGENTLINK_RELAY_ENABLED: "" } });
   const endpoint = `127.0.0.1:${relay.port}`;
   try {
     console.log("Test 1: status reports a relay that is off");
@@ -149,12 +149,12 @@ async function testSettingsAgainst(relay: Awaited<ReturnType<typeof startControl
     assert.deepEqual((await readConfig(context)).daemon.relay, { enabled: false });
     assert.deepEqual(await relayBlock(context), ["relay: off"]);
     const hosted = JSON.parse(await ok(context, ["daemon", "status", "--json"])).relay;
-    assert.equal(hosted.endpoint, "relay.paseo.sh:443");
-    assert.equal(hosted.publicEndpoint, "relay.paseo.sh:443");
+    assert.equal(hosted.endpoint, "agentlink.ngnear.dev:443");
+    assert.equal(hosted.publicEndpoint, "agentlink.ngnear.dev:443");
     assert.equal(hosted.useTls, true);
 
     console.log("Test 8: an address edit leaves relay off in a home that has no config yet");
-    const home = await mkdtemp(join(tmpdir(), "paseo-relay-new-home-"));
+    const home = await mkdtemp(join(tmpdir(), "agentlink-relay-new-home-"));
     try {
       await config(context, ["unset", "daemon.relay.endpoint", "--home", home]);
       const written = JSON.parse(await readFile(join(home, "config.json"), "utf8"));
@@ -180,29 +180,29 @@ async function testSettingsAgainst(relay: Awaited<ReturnType<typeof startControl
 }
 
 async function testLaunchLocks() {
-  // Test daemons start with PASEO_RELAY_ENABLED=false.
-  const context = await createE2ETestContext({ env: { PASEO_RELAY_ENDPOINT: "127.0.0.1:9" } });
+  // Test daemons start with AGENTLINK_RELAY_ENABLED=false.
+  const context = await createE2ETestContext({ env: { AGENTLINK_RELAY_ENDPOINT: "127.0.0.1:9" } });
   try {
     console.log("Test 10: status names what locks each relay setting");
     assert.deepEqual(await relayBlock(context), [
-      "relay: off (Set by PASEO_RELAY_ENABLED)",
-      "  endpoint: ws://127.0.0.1:9 (Set by PASEO_RELAY_ENDPOINT)",
+      "relay: off (Set by AGENTLINK_RELAY_ENABLED)",
+      "  endpoint: ws://127.0.0.1:9 (Set by AGENTLINK_RELAY_ENDPOINT)",
     ]);
 
     console.log("Test 11: config refuses a locked setting and names the variable");
     for (const [args, subject, source] of [
-      [["set", "daemon.relay.enabled", "true"], "Relay", "PASEO_RELAY_ENABLED"],
+      [["set", "daemon.relay.enabled", "true"], "Relay", "AGENTLINK_RELAY_ENABLED"],
       [
         ["set", "daemon.relay.endpoint", "wss://relay.example.test"],
         "The relay address",
-        "PASEO_RELAY_ENDPOINT",
+        "AGENTLINK_RELAY_ENDPOINT",
       ],
       // TLS belongs to the address, so overriding the address locks it.
-      [["set", "daemon.relay.useTls", "true"], "The relay address", "PASEO_RELAY_ENDPOINT"],
-      [["unset", "daemon.relay.endpoint"], "The relay address", "PASEO_RELAY_ENDPOINT"],
+      [["set", "daemon.relay.useTls", "true"], "The relay address", "AGENTLINK_RELAY_ENDPOINT"],
+      [["unset", "daemon.relay.endpoint"], "The relay address", "AGENTLINK_RELAY_ENDPOINT"],
       // Editing a whole section changes the settings inside it.
-      [["set", "daemon.relay", '{"enabled":true}'], "Relay", "PASEO_RELAY_ENABLED"],
-      [["unset", "daemon.relay"], "Relay", "PASEO_RELAY_ENABLED"],
+      [["set", "daemon.relay", '{"enabled":true}'], "Relay", "AGENTLINK_RELAY_ENABLED"],
+      [["unset", "daemon.relay"], "Relay", "AGENTLINK_RELAY_ENABLED"],
     ] as const) {
       const error = await refused(context, [...args]);
       assert.equal(error.code, "CONFIG_LOCKED_BY_LAUNCH");

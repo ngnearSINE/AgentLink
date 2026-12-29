@@ -39,7 +39,7 @@ Record every helper process that can outlive a session in the managed-process re
 
 ## Installation and updates
 
-An update runs the vendor's own command. Paseo adds no release lookup, verification or rollback. An update does exactly what the same command does in a terminal.
+An update runs the vendor's own command. AgentLink adds no release lookup, verification or rollback. An update does exactly what the same command does in a terminal.
 
 Never run a real updater in development, because it replaces your CLI. Use fake executables.
 

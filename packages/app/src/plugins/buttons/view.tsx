@@ -3,8 +3,8 @@ import {
   type ResolvedPluginButtonBehavior as PluginButtonBehavior,
   type ResolvedPluginButtonMenuEntry as PluginButtonMenuEntry,
 } from "./validation";
-import type { PluginButtonIcon, PluginHostProps } from "@getpaseo/plugin/client";
-import type { PluginTheme } from "@getpaseo/plugin";
+import type { PluginButtonIcon, PluginHostProps } from "@agentlink/plugin/client";
+import type { PluginTheme } from "@agentlink/plugin";
 import {
   useCallback,
   useId,

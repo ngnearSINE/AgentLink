@@ -5,7 +5,7 @@ import {
   normalizeNotificationPreferences,
   type NotificationPreferences,
   type NotificationPreferencesInput,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@agentlink/protocol/notification-preferences";
 
 import { ensurePrivateFile, writePrivateFileAtomicSync } from "../private-files.js";
 import { PushSubscriptionAuthSchema, type PushSubscriptionAuth } from "./subscription-auth.js";

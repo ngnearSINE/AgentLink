@@ -1,4 +1,4 @@
-import { TerminalInputModeTracker } from "@getpaseo/protocol/terminal-input-mode";
+import { TerminalInputModeTracker } from "@agentlink/protocol/terminal-input-mode";
 import { loadGhosttyVtModule, type GhosttyVtModule } from "./ghostty-vt/index.js";
 import {
   captureTerminalLines,
@@ -143,16 +143,16 @@ const OSC_TERMINATOR_ST = "\x1b\\";
 const DEFAULT_COLOR_OSC_REPLY_PREFIXES = ["\x1b]10;", "\x1b]11;", "\x1b]12;"];
 
 /**
- * Filters and normalizes libghostty-vt replies to match Paseo's terminal contract.
+ * Filters and normalizes libghostty-vt replies to match AgentLink's terminal contract.
  * Returns the reply to send to the program, or undefined to send nothing.
  *
  * - OSC 4 and OSC 21 replies carry libghostty's built-in palette, not the theme the user sees,
  *   and a client that answers them itself would double the reply.
  * - XTVERSION names libghostty, which programs read as a promise of Ghostty-only features.
  * - OSC 10/11/12 replies mirror the terminator of the query; normalize BEL to ST for consistency
- *   with programs and the Paseo app.
+ *   with programs and the AgentLink app.
  */
-function toPaseoReply(reply: string): string | undefined {
+function toAgentLinkReply(reply: string): string | undefined {
   if (reply.startsWith("\x1b]4;") || reply.startsWith("\x1b]21;") || reply.startsWith("\x1bP>|")) {
     return undefined;
   }
@@ -168,7 +168,7 @@ function toPaseoReply(reply: string): string | undefined {
 /**
  * Creates a libghostty-vt terminal emulator. Grapheme-cluster widths (DEC mode 2027) give every
  * emoji cluster (VS16, skin-tone, flags, ZWJ sequences) one two-column cell, matching color-emoji
- * fonts and Paseo clients so cells and the cursor line up after reconnect. See
+ * fonts and AgentLink clients so cells and the cursor line up after reconnect. See
  * docs/terminal.md.
  */
 export async function createHeadlessTerminalEmulator(
@@ -191,7 +191,7 @@ export async function createHeadlessTerminalEmulator(
     palette: currentPalette,
     callbacks: {
       onWritePty: (data) => {
-        const reply = toPaseoReply(data);
+        const reply = toAgentLinkReply(data);
         if (reply !== undefined) {
           callbacks.onWritePty(reply);
         }

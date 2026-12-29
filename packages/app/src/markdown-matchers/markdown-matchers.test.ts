@@ -33,7 +33,7 @@ function lookOf(variants: LinkVariants, text: string) {
   return Object.entries(variants ?? {}).find(([key]) => new RegExp(key).test(text))?.[1];
 }
 
-function paseoStyles(theme: Theme) {
+function agentLinkStyles(theme: Theme) {
   return createMarkdownStyles(theme, { blockGap: 16 }).markdownStyle;
 }
 
@@ -116,7 +116,7 @@ describe("createMarkdownMatchers", () => {
 
 describe("a matcher set's link variants", () => {
   const theme = darkTheme;
-  const { link } = paseoStyles(theme);
+  const { link } = agentLinkStyles(theme);
   const options = {
     theme,
     proseColor: theme.colors.foreground,

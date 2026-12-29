@@ -2,16 +2,19 @@ import { execFile as execFileCallback } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 import { afterEach, expect, test } from "vitest";
 
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { DaemonClient, type DaemonEvent } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "../test-utils/agentlink-daemon.js";
 import { type PersistedProjectRecord } from "../workspace-registry.js";
 
-const cleanupDaemons = new Set<TestPaseoDaemon>();
+const cleanupDaemons = new Set<TestAgentLinkDaemon>();
 const cleanupClients = new Set<DaemonClient>();
 const cleanupListeners = new Set<() => void>();
 const execFile = promisify(execFileCallback);
@@ -47,9 +50,9 @@ afterEach(async () => {
 });
 
 test("an empty project becomes Git without changing its identity or creating a workspace", async () => {
-  const projectRoot = await createTempDir("paseo-project-becomes-git-");
+  const projectRoot = await createTempDir("agentlink-project-becomes-git-");
 
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAgentLinkDaemon();
   cleanupDaemons.add(daemon);
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   cleanupClients.add(client);
@@ -106,7 +109,7 @@ test("an empty project becomes Git without changing its identity or creating a w
   });
 
   const persistedProjects = JSON.parse(
-    await readFile(path.join(daemon.paseoHome, "projects", "projects.json"), "utf8"),
+    await readFile(path.join(daemon.agentLinkHome, "projects", "projects.json"), "utf8"),
   ) as PersistedProjectRecord[];
   expect(persistedProjects).toContainEqual({
     projectId: project.projectId,
@@ -123,10 +126,10 @@ test("an empty project becomes Git without changing its identity or creating a w
 }, 30_000);
 
 test("a failed worktree attempt before git init does not prevent creation afterward", async () => {
-  const projectRoot = await createTempDir("paseo-init-worktree-");
+  const projectRoot = await createTempDir("agentlink-init-worktree-");
   await writeFile(path.join(projectRoot, "README.md"), "hi\n");
 
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAgentLinkDaemon();
   cleanupDaemons.add(daemon);
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   cleanupClients.add(client);
@@ -161,9 +164,9 @@ test("a failed worktree attempt before git init does not prevent creation afterw
     "git",
     [
       "-c",
-      "user.name=Paseo Test",
+      "user.name=AgentLink Test",
       "-c",
-      "user.email=test@getpaseo.dev",
+      "user.email=test@agentlink.dev",
       "-c",
       "commit.gpgSign=false",
       "commit",
@@ -196,7 +199,7 @@ function waitForGitStatus(client: DaemonClient, cwd: string): Promise<CheckoutSt
   });
 }
 
-async function connectStatusObserver(daemon: TestPaseoDaemon): Promise<DaemonClient> {
+async function connectStatusObserver(daemon: TestAgentLinkDaemon): Promise<DaemonClient> {
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     capabilities: { [CLIENT_CAPS.projectlessWorkspaces]: true },
@@ -234,8 +237,8 @@ async function expectGitStatusPushAfterGitInit(
 }
 
 test("a directory workspace pushes its Git status as soon as git init runs in it", async () => {
-  const projectRoot = await createTempDir("paseo-directory-git-");
-  const daemon = await createTestPaseoDaemon();
+  const projectRoot = await createTempDir("agentlink-directory-git-");
+  const daemon = await createTestAgentLinkDaemon();
   cleanupDaemons.add(daemon);
   const client = await connectStatusObserver(daemon);
 
@@ -250,7 +253,7 @@ test("a directory workspace pushes its Git status as soon as git init runs in it
 }, 30_000);
 
 test("a workspace with no project pushes its Git status as soon as git init runs in it", async () => {
-  const daemon = await createTestPaseoDaemon();
+  const daemon = await createTestAgentLinkDaemon();
   cleanupDaemons.add(daemon);
   const client = await connectStatusObserver(daemon);
 

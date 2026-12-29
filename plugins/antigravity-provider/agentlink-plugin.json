@@ -1,0 +1,1 @@
+{ "id": "antigravity-provider", "requirements": { "agentlink": ">=0.16.2" } }

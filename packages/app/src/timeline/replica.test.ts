@@ -15,13 +15,13 @@ import {
   type SqliteValue,
 } from "@/runtime/replica-cache/row-store-sqlite";
 import { afterEach, describe, expect, it } from "vitest";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { AgentTimelineItem } from "@agentlink/protocol/agent-types";
 import type {
   AgentSnapshotPayload,
   AgentStreamEventPayload,
   WorkspaceDescriptorPayload,
-} from "@getpaseo/protocol/messages";
-import type { FetchAgentsEntry } from "@getpaseo/client/internal/daemon-client";
+} from "@agentlink/protocol/messages";
+import type { FetchAgentsEntry } from "@agentlink/client/internal/daemon-client";
 import { AgentDirectoryReplica } from "@/runtime/directory-sync/agent-replica";
 import { WorkspaceDirectoryReplica } from "@/runtime/directory-sync/workspace-replica";
 import type { CachedTimeline } from "@/runtime/replica-cache";
@@ -2914,7 +2914,7 @@ describe("timeline memory lifetime", () => {
           currentBranch: null,
           remoteUrl: null,
           worktreeRoot: null,
-          isPaseoOwnedWorktree: false,
+          isAgentLinkOwnedWorktree: false,
           mainRepoRoot: null,
         },
       },

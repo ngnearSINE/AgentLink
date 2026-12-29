@@ -1,6 +1,6 @@
-import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import type { ProviderConfigField } from "@getpaseo/protocol/provider-config";
+import type { ProviderInstanceHooks } from "@agentlink/plugin/server/provider";
+import type { JsonValue } from "@agentlink/protocol/agent-types";
+import type { ProviderConfigField } from "@agentlink/protocol/provider-config";
 
 /** The instance cannot launch until the user fixes its configuration. */
 export class ProviderInstanceConfigurationError extends Error {

@@ -8,7 +8,7 @@ const WEBSITE_PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 // Each README invites sponsors to the sponsor page in its own language, where the website has one.
 const READMES = [
   { readme: "README.md", sponsorPage: "https://paseo.sh/sponsor" },
-  { readme: "README.zh-CN.md", sponsorPage: "https://paseo.sh/zh-CN/sponsor" },
+  { readme: "README.zh-CN.md", sponsorPage: "https://agentlink.ngnear.dev/zh-CN/sponsor" },
   { readme: "README.ja.md", sponsorPage: "https://paseo.sh/sponsor" },
   { readme: "README.ko.md", sponsorPage: "https://paseo.sh/sponsor" },
 ];
@@ -24,13 +24,13 @@ const ACME = {
 describe("sponsorHref", () => {
   it("tags a website link with the surface it is shown on", () => {
     expect(sponsorHref(ACME, "website", "docs-footer")).toBe(
-      "https://acme.dev/?utm_source=paseo&utm_medium=website&utm_campaign=sponsor&utm_content=docs-footer",
+      "https://acme.dev/?utm_source=agentlink&utm_medium=website&utm_campaign=sponsor&utm_content=docs-footer",
     );
   });
 
   it("tags a link outside the website with its channel only", () => {
     expect(sponsorHref(ACME, "x")).toBe(
-      "https://acme.dev/?utm_source=paseo&utm_medium=x&utm_campaign=sponsor",
+      "https://acme.dev/?utm_source=agentlink&utm_medium=x&utm_campaign=sponsor",
     );
   });
 });
@@ -85,6 +85,8 @@ describe("SPONSORS", () => {
 
 describe("SPONSOR_CONTACT_HREF", () => {
   it("opens an email to Mo about sponsorship", () => {
-    expect(SPONSOR_CONTACT_HREF).toBe("mailto:mo@paseo.sh?subject=Paseo%20sponsorship");
+    expect(SPONSOR_CONTACT_HREF).toBe(
+      "mailto:mo@agentlink.ngnear.dev?subject=AgentLink%20sponsorship",
+    );
   });
 });

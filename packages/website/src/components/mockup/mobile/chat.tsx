@@ -22,7 +22,7 @@ import {
   TabCountGlyph,
 } from "./atoms";
 
-// The conversation is the desktop mockup's: the "Paseo homepage" workspace on devbox.
+// The conversation is the desktop mockup's: the "AgentLink homepage" workspace on devbox.
 const TOOL_ROWS = [
   "sed -n '1,240p' src/components/hero.tsx",
   "npm run typecheck",
@@ -40,9 +40,9 @@ function Header() {
       </GlassButton>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[16px] font-medium leading-[20px]">
-          Paseo homepage
+          AgentLink homepage
         </span>
-        <span className="block text-[13px] leading-[17px] text-mock-fg-muted">paseo</span>
+        <span className="block text-[13px] leading-[17px] text-mock-fg-muted">agentlink</span>
       </span>
       <GlassCapsule>
         <TabCountGlyph count={2} />

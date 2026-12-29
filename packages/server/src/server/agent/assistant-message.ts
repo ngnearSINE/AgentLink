@@ -1,4 +1,4 @@
-import { continuesAssistantReply } from "@getpaseo/protocol/timeline-turn";
+import { continuesAssistantReply } from "@agentlink/protocol/timeline-turn";
 import type { AgentTimelineItem } from "./agent-sdk-types.js";
 import type { AgentTimelineRow } from "./agent-timeline-store-types.js";
 

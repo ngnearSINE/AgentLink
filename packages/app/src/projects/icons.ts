@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import type { QueryClient } from "@tanstack/react-query";
-import type { ProjectIcon } from "@getpaseo/protocol/messages";
+import type { ProjectIcon } from "@agentlink/protocol/messages";
 import { useHostQueries, useHostQuery } from "@/data/host-query";
 import { useHostFeatureAvailabilityMap } from "@/runtime/host-features";
 import { projectIconCache } from "@/projects/icon-cache";

@@ -9,10 +9,10 @@ import {
   type SyncSnapshot,
   type SyncStore,
   type SyncStreamDescriptor,
-} from "@getpaseo/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { ServerInfoStatusPayload } from "@getpaseo/protocol/messages";
-import type { SyncDescriptor } from "@getpaseo/protocol/sync/descriptor";
+} from "@agentlink/client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { ServerInfoStatusPayload } from "@agentlink/protocol/messages";
+import type { SyncDescriptor } from "@agentlink/protocol/sync/descriptor";
 import { getHostRuntimeStore, type HostRuntimeStore } from "@/runtime/host-runtime";
 import { type CachedSyncEntry, toPersistedSyncState } from "@/runtime/replica-cache";
 

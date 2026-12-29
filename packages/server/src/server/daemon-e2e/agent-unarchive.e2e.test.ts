@@ -4,7 +4,7 @@ import { createTempDir } from "../../test-utils/temp-dir.js";
 import type { AgentProvider } from "../agent/agent-sdk-types.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "../test-utils/agentlink-daemon.js";
 
 test("unarchiveAgent restores an archived agent without close/respawn/history-reload, is idempotent, and lazy-resumes across providers", async () => {
   const cwd = await createTempDir("agent-unarchive-");
@@ -68,13 +68,13 @@ test("unarchiveAgent restores an archived agent without close/respawn/history-re
     return base;
   }
 
-  let daemon: Awaited<ReturnType<typeof createTestPaseoDaemon>> | undefined;
+  let daemon: Awaited<ReturnType<typeof createTestAgentLinkDaemon>> | undefined;
   let client: DaemonClient | undefined;
   let observer: DaemonClient | undefined;
 
   try {
-    daemon = await createTestPaseoDaemon({
-      paseoHomeRoot: path.join(cwd, "home"),
+    daemon = await createTestAgentLinkDaemon({
+      agentLinkHomeRoot: path.join(cwd, "home"),
       workDir: path.join(cwd, "static"),
       cleanup: false,
       pluginsEnabled: false,

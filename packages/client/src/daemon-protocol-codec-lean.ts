@@ -4,12 +4,12 @@ import type {
   ServerInfoStatusPayload,
   SessionInboundMessage,
   WSOutboundMessage,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import {
   applyAgentSnapshotDefaults,
   applySessionInboundDefaults,
   applySessionOutboundDefaults,
-} from "@getpaseo/protocol/validation/message-defaults";
+} from "@agentlink/protocol/validation/message-defaults";
 import type {
   AgentCreateFailedStatusPayload,
   AgentCreatedStatusPayload,

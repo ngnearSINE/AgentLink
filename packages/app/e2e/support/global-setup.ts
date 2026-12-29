@@ -20,8 +20,8 @@ export interface WaitForServerOptions {
 type ServerProbe = (host: string, port: number) => Promise<void>;
 
 const RESERVED_LOCAL_PORTS = new Set([
-  6767, // Installed daemon.
-  6768, // Developer daemon.
+  6797, // Installed daemon.
+  6798, // Developer daemon.
   61680, // OpenCode's default local server.
 ]);
 
@@ -138,7 +138,7 @@ function startMetro(port: number, buffer: ReturnType<typeof createLineBuffer>): 
       BROWSER: "none",
       // Automation never opens native DevTools or installs its desktop shell.
       EXPO_UNSTABLE_HEADLESS: "1",
-      ...(process.env.E2E_DESKTOP_RUNTIME === "1" ? { PASEO_WEB_PLATFORM: "electron" } : {}),
+      ...(process.env.E2E_DESKTOP_RUNTIME === "1" ? { AGENTLINK_WEB_PLATFORM: "electron" } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
     detached: false,
@@ -202,9 +202,9 @@ export async function startMetroServer(options?: {
 }
 
 export default async function globalSetup() {
-  if (process.env.PASEO_REPLICA_CACHE_MEASUREMENT === "1") {
-    if (!process.env.PASEO_REPLICA_CACHE_MEASUREMENT_URL) {
-      throw new Error("PASEO_REPLICA_CACHE_MEASUREMENT_URL must be set for live measurement");
+  if (process.env.AGENTLINK_REPLICA_CACHE_MEASUREMENT === "1") {
+    if (!process.env.AGENTLINK_REPLICA_CACHE_MEASUREMENT_URL) {
+      throw new Error("AGENTLINK_REPLICA_CACHE_MEASUREMENT_URL must be set for live measurement");
     }
     return;
   }

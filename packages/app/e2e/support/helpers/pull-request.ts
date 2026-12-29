@@ -1,4 +1,4 @@
-import type { CheckoutPrStatusResponse } from "@getpaseo/protocol/messages";
+import type { CheckoutPrStatusResponse } from "@agentlink/protocol/messages";
 import type { Page } from "@playwright/test";
 import { daemonWsRoutePattern } from "./daemon-port";
 import { createWsFrameAssembler, parseWsJsonFrame, sendWsFrames } from "./ws-frames";

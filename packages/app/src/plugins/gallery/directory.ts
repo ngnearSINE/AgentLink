@@ -1,4 +1,4 @@
-import type { PluginListing, PluginListingIndex } from "@getpaseo/protocol/plugin-registry";
+import type { PluginListing, PluginListingIndex } from "@agentlink/protocol/plugin-registry";
 
 /** One host's directory. After a failed refresh it has both the error and what it listed before. */
 export interface HostDirectory {

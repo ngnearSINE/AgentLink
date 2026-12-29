@@ -19,7 +19,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { page } from "vitest/browser";
 import { fireEvent } from "@testing-library/react";
 import { UnistylesRuntime } from "react-native-unistyles";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { createMemoryRouteLocationStore, RouteLocationProvider } from "@/navigation/route-location";
 import { CoreActionsProvider } from "@/core-actions";
 import {
@@ -62,7 +62,7 @@ import type { HostProfile } from "@/types/host-connection";
 import { WindowChromeProvider } from "@/utils/desktop-window";
 import { workspaceRef } from "@/workspace/ref";
 import { toCssColor } from "@/test/highlight-dom";
-import { acceptWorkspaceRowPress } from "../../../../../modules/paseo-press-feedback/src/accept";
+import { acceptWorkspaceRowPress } from "../../../../../modules/agentlink-press-feedback/src/accept";
 import { useSidebarVisualSnapshot } from "./model-provider";
 
 beforeAll(async () => {
@@ -100,9 +100,9 @@ function makeWorkspace(
     createdAt: new Date("2026-12-10T00:00:00.000Z"),
     lastUserMessageAt: new Date("2026-12-10T00:00:00.000Z"),
     projectId: PROJECT_ID,
-    projectDisplayName: "paseo",
-    projectRootPath: "/repo/paseo",
-    workspaceDirectory: `/repo/paseo/${overrides.id}`,
+    projectDisplayName: "agentlink",
+    projectRootPath: "/repo/agentlink",
+    workspaceDirectory: `/repo/agentlink/${overrides.id}`,
     projectKind: "git",
     workspaceKind: "worktree",
     status: "done",
@@ -139,7 +139,7 @@ function makeAgent(id: string): Agent {
     pendingPermissions: [],
     persistence: null,
     title: "Cached Agent",
-    cwd: "/repo/paseo/ws-2",
+    cwd: "/repo/agentlink/ws-2",
     model: null,
     parentAgentId: null,
     labels: {},

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PluginListing, PluginListingIndex } from "@getpaseo/protocol/plugin-registry";
+import type { PluginListing, PluginListingIndex } from "@agentlink/protocol/plugin-registry";
 import {
   directoryFailures,
   directoryReader,

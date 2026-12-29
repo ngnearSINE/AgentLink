@@ -57,7 +57,7 @@ const styles = StyleSheet.create((theme) => ({
 }));
 
 AppRegistry.registerComponent(
-  "Paseo",
+  "AgentLink",
   () => () =>
     React.createElement(UnistylesProvider, null, React.createElement(SplashScreenRegression)),
 );

@@ -156,7 +156,7 @@ describe("git-metadata parity matrix", () => {
   const chmodRestores: Array<() => void> = [];
 
   beforeEach(() => {
-    tempDir = createTempDirSync("paseo-git-metadata-parity-", { cleanup: "manual" });
+    tempDir = createTempDirSync("agentlink-git-metadata-parity-", { cleanup: "manual" });
     restoreAmbientGitEnv = isolateTestGitEnv();
   });
 
@@ -798,15 +798,15 @@ describe("git-metadata parity matrix", () => {
     it("enforces managed workspace ceiling and keeps multiple reader instances completely isolated", async () => {
       const outerRepo = join(tempDir, "outer-managed");
       await initCommitRepo(outerRepo, "main");
-      const paseoHomeA = join(outerRepo, ".paseo-a");
-      const paseoHomeB = join(outerRepo, ".paseo-b");
-      const managedWsA = join(paseoHomeA, "workspaces", "wks_aaaaaaaaaaaaaaaa");
+      const agentLinkHomeA = join(outerRepo, ".agentlink-a");
+      const agentLinkHomeB = join(outerRepo, ".agentlink-b");
+      const managedWsA = join(agentLinkHomeA, "workspaces", "wks_aaaaaaaaaaaaaaaa");
       const repoB = join(tempDir, "repo-b");
       mkdirSync(managedWsA, { recursive: true });
       await initCommitRepo(repoB, "main");
 
-      const readerA = createGitMetadataReader({ paseoHome: paseoHomeA });
-      const readerB = createGitMetadataReader({ paseoHome: paseoHomeB });
+      const readerA = createGitMetadataReader({ agentLinkHome: agentLinkHomeA });
+      const readerB = createGitMetadataReader({ agentLinkHome: agentLinkHomeB });
 
       // Managed workspace under outerRepo must not discover outerRepo.
       expect(await readerA.readTopology(managedWsA, { runGit: runGitCommand })).toBeNull();
@@ -921,7 +921,7 @@ describe("git-metadata parity matrix", () => {
       await initCommitRepo(mainRepo, "main");
       git(mainRepo, "remote", "add", "origin", remoteDir);
       git(mainRepo, "push", "-u", "origin", "main");
-      git(mainRepo, "config", "paseo.sharedMarker", "initial-value");
+      git(mainRepo, "config", "agentlink.sharedMarker", "initial-value");
 
       const worktreePaths: string[] = [];
       for (let index = 1; index <= 5; index += 1) {
@@ -959,7 +959,7 @@ describe("git-metadata parity matrix", () => {
       expect(countCommands(concurrentMetrics, "remote")).toBe(0);
 
       for (let i = 0; i < worktreePaths.length; i += 1) {
-        expect(configs[i]?.get("paseo.sharedMarker")).toBe("initial-value");
+        expect(configs[i]?.get("agentlink.sharedMarker")).toBe("initial-value");
         expect(configs[i]?.get("remote.origin.url")).toBe(remoteDir);
         expect(configs[i]?.getRemotes()).toEqual(["origin"]);
         expect(refsSnapshots[i]?.refs.has("refs/heads/main")).toBe(true);
@@ -979,7 +979,7 @@ describe("git-metadata parity matrix", () => {
           runGit: runGitCommand,
           config: cfg,
         });
-        expect(cfg?.get("paseo.sharedMarker")).toBe("initial-value");
+        expect(cfg?.get("agentlink.sharedMarker")).toBe("initial-value");
         expect(refs?.refs.has("refs/heads/feature/wt-5")).toBe(true);
       }
       const warmMetrics = stopGitCommandMetrics();
@@ -996,7 +996,7 @@ describe("git-metadata parity matrix", () => {
 
       // 1. Plain [include] edit invalidates shared config cache immediately.
       const sharedInclude = join(tempDir, "shared-include.conf");
-      writeFileSync(sharedInclude, "[paseo]\n\tinc = v1\n");
+      writeFileSync(sharedInclude, "[agentlink]\n\tinc = v1\n");
       const repoConfigPath = join(repoDir, ".git", "config");
       const baseConfig = readFileSync(repoConfigPath, "utf8");
       writeFileSync(
@@ -1015,16 +1015,20 @@ describe("git-metadata parity matrix", () => {
       );
 
       expect(
-        (await reader.readConfig(wtMatch, dirsMatch, { runGit: runGitCommand }))?.get("paseo.inc"),
+        (await reader.readConfig(wtMatch, dirsMatch, { runGit: runGitCommand }))?.get(
+          "agentlink.inc",
+        ),
       ).toBe("v1");
-      writeFileSync(sharedInclude, "[paseo]\n\tinc = v2\n");
+      writeFileSync(sharedInclude, "[agentlink]\n\tinc = v2\n");
       expect(
-        (await reader.readConfig(wtOther, dirsOther, { runGit: runGitCommand }))?.get("paseo.inc"),
+        (await reader.readConfig(wtOther, dirsOther, { runGit: runGitCommand }))?.get(
+          "agentlink.inc",
+        ),
       ).toBe("v2");
 
       // 2. [includeIf "gitdir:..."] opts out of cross-worktree sharing (Git matches `gitdir:` against the worktree's gitDir).
       const gitdirConf = join(tempDir, "gitdir-only.conf");
-      writeFileSync(gitdirConf, "[paseo]\n\tgitdirOnly = matched\n");
+      writeFileSync(gitdirConf, "[agentlink]\n\tgitdirOnly = matched\n");
       const matchPrefix = toGitConfigPosixPath(dirsMatch.gitDir);
       writeFileSync(
         repoConfigPath,
@@ -1033,26 +1037,26 @@ describe("git-metadata parity matrix", () => {
 
       const matchCfg = await reader.readConfig(wtMatch, dirsMatch, { runGit: runGitCommand });
       const otherCfg = await reader.readConfig(wtOther, dirsOther, { runGit: runGitCommand });
-      expect(matchCfg?.get("paseo.gitdirOnly")).toBe("matched");
-      expect(otherCfg?.get("paseo.gitdirOnly")).toBeNull();
+      expect(matchCfg?.get("agentlink.gitdirOnly")).toBe("matched");
+      expect(otherCfg?.get("agentlink.gitdirOnly")).toBeNull();
 
       // Warm per-worktree cache hits without spawning git.
       startGitCommandMetrics();
       expect(
         (await reader.readConfig(wtMatch, dirsMatch, { runGit: runGitCommand }))?.get(
-          "paseo.gitdirOnly",
+          "agentlink.gitdirOnly",
         ),
       ).toBe("matched");
       expect(
         (await reader.readConfig(wtOther, dirsOther, { runGit: runGitCommand }))?.get(
-          "paseo.gitdirOnly",
+          "agentlink.gitdirOnly",
         ),
       ).toBeNull();
       expect(stopGitCommandMetrics().commands).toHaveLength(0);
 
       // 3. [includeIf "onbranch:..."] opts out of cross-worktree sharing and invalidates on branch switch.
       const onBranchConf = join(tempDir, "onbranch-a.conf");
-      writeFileSync(onBranchConf, "[paseo]\n\tbranchOnly = on-branch-a\n");
+      writeFileSync(onBranchConf, "[agentlink]\n\tbranchOnly = on-branch-a\n");
       writeFileSync(
         repoConfigPath,
         `${baseConfig}\n[includeIf "onbranch:branch-a"]\n\tpath = ${toGitConfigPosixPath(onBranchConf)}\n`,
@@ -1060,13 +1064,13 @@ describe("git-metadata parity matrix", () => {
 
       const onA = await reader.readConfig(wtMatch, dirsMatch, { runGit: runGitCommand });
       const onB = await reader.readConfig(wtOther, dirsOther, { runGit: runGitCommand });
-      expect(onA?.get("paseo.branchOnly")).toBe("on-branch-a");
-      expect(onB?.get("paseo.branchOnly")).toBeNull();
+      expect(onA?.get("agentlink.branchOnly")).toBe("on-branch-a");
+      expect(onB?.get("agentlink.branchOnly")).toBeNull();
 
       // Switch wtMatch off `branch-a` -> immediately invalidates cached worktree config.
       git(wtMatch, "checkout", "-b", "branch-c");
       const afterSwitch = await reader.readConfig(wtMatch, dirsMatch, { runGit: runGitCommand });
-      expect(afterSwitch?.get("paseo.branchOnly")).toBeNull();
+      expect(afterSwitch?.get("agentlink.branchOnly")).toBeNull();
     });
 
     it("isolates extensions.worktreeConfig + config.worktree per worktree while sharing clean siblings", async () => {
@@ -1080,13 +1084,13 @@ describe("git-metadata parity matrix", () => {
       git(repoDir, "worktree", "add", "-b", "w3", wt3, "main");
 
       git(repoDir, "config", "extensions.worktreeConfig", "true");
-      git(wt1, "config", "--worktree", "paseo.wtKey", "from-wt1");
+      git(wt1, "config", "--worktree", "agentlink.wtKey", "from-wt1");
 
       const reader = createGitMetadataReader();
       const [d1, d2, d3] = await readTopologiesOrThrow(reader, [wt1, wt2, wt3]);
 
       const cfg1 = await reader.readConfig(wt1, d1, { runGit: runGitCommand });
-      expect(cfg1?.get("paseo.wtKey")).toBe("from-wt1");
+      expect(cfg1?.get("agentlink.wtKey")).toBe("from-wt1");
 
       // wt2 and wt3 have no config.worktree -> they must NOT inherit wt1's worktree config,
       // and wt3 should reuse wt2's shared commonDir config with 0 spawns.
@@ -1094,16 +1098,16 @@ describe("git-metadata parity matrix", () => {
       const cfg2 = await reader.readConfig(wt2, d2, { runGit: runGitCommand });
       const cfg3 = await reader.readConfig(wt3, d3, { runGit: runGitCommand });
       const metrics = stopGitCommandMetrics();
-      expect(cfg2?.get("paseo.wtKey")).toBeNull();
-      expect(cfg3?.get("paseo.wtKey")).toBeNull();
+      expect(cfg2?.get("agentlink.wtKey")).toBeNull();
+      expect(cfg3?.get("agentlink.wtKey")).toBeNull();
       expect(countCommands(metrics, "config")).toBe(1);
 
       // Adding config.worktree to wt2 immediately opts wt2 out of the shared cache.
-      git(wt2, "config", "--worktree", "paseo.wtKey", "from-wt2");
+      git(wt2, "config", "--worktree", "agentlink.wtKey", "from-wt2");
       const cfg2After = await reader.readConfig(wt2, d2, { runGit: runGitCommand });
-      expect(cfg2After?.get("paseo.wtKey")).toBe("from-wt2");
+      expect(cfg2After?.get("agentlink.wtKey")).toBe("from-wt2");
       expect(
-        (await reader.readConfig(wt3, d3, { runGit: runGitCommand }))?.get("paseo.wtKey"),
+        (await reader.readConfig(wt3, d3, { runGit: runGitCommand }))?.get("agentlink.wtKey"),
       ).toBeNull();
     });
 
@@ -1112,7 +1116,7 @@ describe("git-metadata parity matrix", () => {
       await initCommitRepo(repoDir, "main");
 
       const globalCfgPath = join(tempDir, "custom-global.gitconfig");
-      writeFileSync(globalCfgPath, "[paseo]\n\tglobalKey = initial\n");
+      writeFileSync(globalCfgPath, "[agentlink]\n\tglobalKey = initial\n");
 
       const { env: envWithGlobal, runGit: runWithGlobalEnv } = createOverlayGitEnv({
         GIT_CONFIG_GLOBAL: globalCfgPath,
@@ -1127,15 +1131,15 @@ describe("git-metadata parity matrix", () => {
 
       expect(
         (await reader.readConfig(repoDir, dirs, { runGit: runWithGlobalEnv }))?.get(
-          "paseo.globalKey",
+          "agentlink.globalKey",
         ),
       ).toBe("initial");
 
       // Edit global config -> cache invalidates immediately.
-      writeFileSync(globalCfgPath, "[paseo]\n\tglobalKey = updated\n");
+      writeFileSync(globalCfgPath, "[agentlink]\n\tglobalKey = updated\n");
       expect(
         (await reader.readConfig(repoDir, dirs, { runGit: runWithGlobalEnv }))?.get(
-          "paseo.globalKey",
+          "agentlink.globalKey",
         ),
       ).toBe("updated");
 
@@ -1156,7 +1160,7 @@ describe("git-metadata parity matrix", () => {
       const paramsReader = createGitMetadataReader({
         env: {
           ...process.env,
-          GIT_CONFIG_PARAMETERS: "'paseo.paramKey=from-env'",
+          GIT_CONFIG_PARAMETERS: "'agentlink.paramKey=from-env'",
         },
       });
       startGitCommandMetrics();
@@ -1169,12 +1173,12 @@ describe("git-metadata parity matrix", () => {
       let cliCount = 0;
       const runWithCliFlag: RunGitCommand = (args, opts) => {
         cliCount += 1;
-        return runGitCommand(["-c", `paseo.cliVal=v${cliCount}`, ...args], opts);
+        return runGitCommand(["-c", `agentlink.cliVal=v${cliCount}`, ...args], opts);
       };
       const cli1 = await cliOverrideReader.readConfig(repoDir, dirs, { runGit: runWithCliFlag });
       const cli2 = await cliOverrideReader.readConfig(repoDir, dirs, { runGit: runWithCliFlag });
-      expect(cli1?.get("paseo.cliVal")).toBe("v1");
-      expect(cli2?.get("paseo.cliVal")).toBe("v2");
+      expect(cli1?.get("agentlink.cliVal")).toBe("v1");
+      expect(cli2?.get("agentlink.cliVal")).toBe("v2");
     });
 
     it("protects against racy writes (<50ms), mid-flight edits during git config / for-each-ref, and >64 KiB racy config files", async () => {
@@ -1192,16 +1196,16 @@ describe("git-metadata parity matrix", () => {
 
       // 1. Same-size racy rewrite with identical mtime inside 2s window invalidates config immediately.
       const racyTime = new Date(fakeNowMs - 20);
-      writeFileSync(repoConfigPath, `${baseConfig}\n[paseo]\n\tracy = valA\n`);
+      writeFileSync(repoConfigPath, `${baseConfig}\n[agentlink]\n\tracy = valA\n`);
       utimesSync(repoConfigPath, racyTime, racyTime);
       expect(
-        (await reader.readConfig(repoDir, dirs, { runGit: runGitCommand }))?.get("paseo.racy"),
+        (await reader.readConfig(repoDir, dirs, { runGit: runGitCommand }))?.get("agentlink.racy"),
       ).toBe("valA");
 
-      writeFileSync(repoConfigPath, `${baseConfig}\n[paseo]\n\tracy = valB\n`);
+      writeFileSync(repoConfigPath, `${baseConfig}\n[agentlink]\n\tracy = valB\n`);
       utimesSync(repoConfigPath, racyTime, racyTime);
       expect(
-        (await reader.readConfig(repoDir, dirs, { runGit: runGitCommand }))?.get("paseo.racy"),
+        (await reader.readConfig(repoDir, dirs, { runGit: runGitCommand }))?.get("agentlink.racy"),
       ).toBe("valB");
 
       // 2. Rapid loose-ref update (<50ms inside 2s window) invalidates readRefsSnapshot immediately.
@@ -1222,14 +1226,14 @@ describe("git-metadata parity matrix", () => {
         const res = await runGitCommand(args, opts);
         if (!mutatedConfigMidFlight && args[0] === "config") {
           mutatedConfigMidFlight = true;
-          writeFileSync(repoConfigPath, `${baseConfig}\n[paseo]\n\tracy = valC\n`);
+          writeFileSync(repoConfigPath, `${baseConfig}\n[agentlink]\n\tracy = valC\n`);
         }
         return res;
       };
       const midCfg = await reader.readConfig(repoDir, dirs, { runGit: midFlightConfigGit });
-      expect(midCfg?.get("paseo.racy")).toBe("valB");
+      expect(midCfg?.get("agentlink.racy")).toBe("valB");
       const afterMidCfg = await reader.readConfig(repoDir, dirs, { runGit: runGitCommand });
-      expect(afterMidCfg?.get("paseo.racy")).toBe("valC");
+      expect(afterMidCfg?.get("agentlink.racy")).toBe("valC");
 
       // 4. Mid-flight branch creation during async `git for-each-ref` is rejected and never cached.
       reader.clear();
@@ -1249,16 +1253,20 @@ describe("git-metadata parity matrix", () => {
 
       // 5. >64 KiB racy config file declines caching during 2s window and caches once aged out.
       const bigPadding = `# ${"x".repeat(70 * 1024)}\n`;
-      writeFileSync(repoConfigPath, `${baseConfig}\n${bigPadding}[paseo]\n\tbig = ok\n`);
+      writeFileSync(repoConfigPath, `${baseConfig}\n${bigPadding}[agentlink]\n\tbig = ok\n`);
       fakeNowMs = Date.now() + 100;
       const agedReader = createGitMetadataReader({ now: () => fakeNowMs });
 
       startGitCommandMetrics();
       expect(
-        (await agedReader.readConfig(repoDir, dirs, { runGit: runGitCommand }))?.get("paseo.big"),
+        (await agedReader.readConfig(repoDir, dirs, { runGit: runGitCommand }))?.get(
+          "agentlink.big",
+        ),
       ).toBe("ok");
       expect(
-        (await agedReader.readConfig(repoDir, dirs, { runGit: runGitCommand }))?.get("paseo.big"),
+        (await agedReader.readConfig(repoDir, dirs, { runGit: runGitCommand }))?.get(
+          "agentlink.big",
+        ),
       ).toBe("ok");
       expect(countCommands(stopGitCommandMetrics(), "config")).toBe(2);
 
@@ -1266,10 +1274,14 @@ describe("git-metadata parity matrix", () => {
       fakeNowMs += 5_000;
       startGitCommandMetrics();
       expect(
-        (await agedReader.readConfig(repoDir, dirs, { runGit: runGitCommand }))?.get("paseo.big"),
+        (await agedReader.readConfig(repoDir, dirs, { runGit: runGitCommand }))?.get(
+          "agentlink.big",
+        ),
       ).toBe("ok");
       expect(
-        (await agedReader.readConfig(repoDir, dirs, { runGit: runGitCommand }))?.get("paseo.big"),
+        (await agedReader.readConfig(repoDir, dirs, { runGit: runGitCommand }))?.get(
+          "agentlink.big",
+        ),
       ).toBe("ok");
       expect(countCommands(stopGitCommandMetrics(), "config")).toBe(1);
     });
@@ -1435,7 +1447,7 @@ describe("git-metadata parity matrix", () => {
 
         // includeIf "onbranch:" on a reftable repo fails closed (declines caching) and reflects branch switches.
         const onBranchConf = join(tempDir, "reftable-onbranch.conf");
-        writeFileSync(onBranchConf, "[paseo]\n\treftableBranch = yes\n");
+        writeFileSync(onBranchConf, "[agentlink]\n\treftableBranch = yes\n");
         const repoConfigPath = join(repoDir, ".git", "config");
         const baseConfig = readFileSync(repoConfigPath, "utf8");
         writeFileSync(
@@ -1447,12 +1459,12 @@ describe("git-metadata parity matrix", () => {
         const rtCfg1 = await reader.readConfig(repoDir, dirs, { runGit: runGitCommand });
         const rtCfg2 = await reader.readConfig(repoDir, dirs, { runGit: runGitCommand });
         expect(countCommands(stopGitCommandMetrics(), "config")).toBe(2);
-        expect(rtCfg1?.get("paseo.reftableBranch")).toBe("yes");
-        expect(rtCfg2?.get("paseo.reftableBranch")).toBe("yes");
+        expect(rtCfg1?.get("agentlink.reftableBranch")).toBe("yes");
+        expect(rtCfg2?.get("agentlink.reftableBranch")).toBe("yes");
 
         git(repoDir, "checkout", "reftable-feat");
         const rtCfgSwitched = await reader.readConfig(repoDir, dirs, { runGit: runGitCommand });
-        expect(rtCfgSwitched?.get("paseo.reftableBranch")).toBeNull();
+        expect(rtCfgSwitched?.get("agentlink.reftableBranch")).toBeNull();
       },
     );
 
@@ -1617,7 +1629,7 @@ describe("git-metadata parity matrix", () => {
       const racyBase = readFileSync(racyCfgPath, "utf8");
       clockMs = Date.now() + 100;
       const racyStampTime = new Date(clockMs - 30);
-      writeFileSync(racyCfgPath, `${racyBase}\n[paseo]\n\taged = v1\n`);
+      writeFileSync(racyCfgPath, `${racyBase}\n[agentlink]\n\taged = v1\n`);
       utimesSync(racyCfgPath, racyStampTime, racyStampTime);
       const racyAgingReader = createGitMetadataReader({ now: () => clockMs });
       const racyAgingDirs = requireDefined(
@@ -1627,15 +1639,15 @@ describe("git-metadata parity matrix", () => {
       expect(
         (
           await racyAgingReader.readConfig(racyAgingRepo, racyAgingDirs, { runGit: runGitCommand })
-        )?.get("paseo.aged"),
+        )?.get("agentlink.aged"),
       ).toBe("v1");
-      writeFileSync(racyCfgPath, `${racyBase}\n[paseo]\n\taged = v2\n`);
+      writeFileSync(racyCfgPath, `${racyBase}\n[agentlink]\n\taged = v2\n`);
       utimesSync(racyCfgPath, racyStampTime, racyStampTime);
       clockMs += 5_000;
       expect(
         (
           await racyAgingReader.readConfig(racyAgingRepo, racyAgingDirs, { runGit: runGitCommand })
-        )?.get("paseo.aged"),
+        )?.get("agentlink.aged"),
       ).toBe("v2");
     });
 
@@ -2345,7 +2357,7 @@ describe("git-metadata parity matrix", () => {
       await initCommitRepo(repoDir, "main");
       const fixture = await createGlobalConfigFixture({
         fileName: "racy-skew-global.gitconfig",
-        content: "[paseo]\n\tglobalKey = initial\n",
+        content: "[agentlink]\n\tglobalKey = initial\n",
         repoDir,
       });
 
@@ -2359,8 +2371,8 @@ describe("git-metadata parity matrix", () => {
       });
       const metrics = stopGitCommandMetrics();
 
-      expect(cfg1?.get("paseo.globalKey")).toBe("initial");
-      expect(cfg2?.get("paseo.globalKey")).toBe("initial");
+      expect(cfg1?.get("agentlink.globalKey")).toBe("initial");
+      expect(cfg2?.get("agentlink.globalKey")).toBe("initial");
       expect(countCommands(metrics, "config")).toBe(1);
     });
 
@@ -2407,7 +2419,7 @@ describe("git-metadata parity matrix", () => {
       await initCommitRepo(repoDir, "main");
       const fixture = await createGlobalConfigFixture({
         fileName: "racy-freshness-global.gitconfig",
-        content: "[paseo]\n\tfresh = valA\n",
+        content: "[agentlink]\n\tfresh = valA\n",
         repoDir,
       });
 
@@ -2419,25 +2431,25 @@ describe("git-metadata parity matrix", () => {
         const res = await fixture.envRunGit(args, opts);
         if (!mutated && args[0] === "config") {
           mutated = true;
-          writeFileSync(fixture.configPath, "[paseo]\n\tfresh = valB\n");
+          writeFileSync(fixture.configPath, "[agentlink]\n\tfresh = valB\n");
         }
         return res;
       };
       const midCfg = await fixture.reader.readConfig(repoDir, fixture.dirs, {
         runGit: midFlightGit,
       });
-      expect(midCfg?.get("paseo.fresh")).toBe("valA");
+      expect(midCfg?.get("agentlink.fresh")).toBe("valA");
       const freshCfg = await fixture.reader.readConfig(repoDir, fixture.dirs, {
         runGit: fixture.envRunGit,
       });
-      expect(freshCfg?.get("paseo.fresh")).toBe("valB");
+      expect(freshCfg?.get("agentlink.fresh")).toBe("valB");
 
       // 2. A >64 KiB older file that is still racy at stampedAtMs (+1995 ms) must remain
       // unsignable (fail closed, not cached) even if the clock ticks past 2 s (+2005 ms)
       // before `stampFile` stats it.
       const bigFixture = await createGlobalConfigFixture({
         fileName: "racy-freshness-big.gitconfig",
-        content: `# ${"x".repeat(70 * 1024)}\n[paseo]\n\tbig = yes\n`,
+        content: `# ${"x".repeat(70 * 1024)}\n[agentlink]\n\tbig = yes\n`,
         repoDir,
       });
 
@@ -2455,9 +2467,9 @@ describe("git-metadata parity matrix", () => {
       });
       const bigMetrics = stopGitCommandMetrics();
 
-      expect(bigCfg1?.get("paseo.big")).toBe("yes");
-      expect(bigCfg2?.get("paseo.big")).toBe("yes");
-      expect(bigCfg3?.get("paseo.big")).toBe("yes");
+      expect(bigCfg1?.get("agentlink.big")).toBe("yes");
+      expect(bigCfg2?.get("agentlink.big")).toBe("yes");
+      expect(bigCfg3?.get("agentlink.big")).toBe("yes");
       expect(countCommands(bigMetrics, "config")).toBe(2);
     });
   });

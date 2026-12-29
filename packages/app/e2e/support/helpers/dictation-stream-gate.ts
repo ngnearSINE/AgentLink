@@ -3,7 +3,7 @@ import {
   DictationStreamChunkMessageSchema,
   DictationStreamFinishMessageSchema,
   DictationStreamStartMessageSchema,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import { expect } from "../fixtures";
 import type { DaemonWebSocketGate } from "./daemon-websocket-gate";
 

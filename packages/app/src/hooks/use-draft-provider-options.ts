@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import type { AgentProvider, ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { AgentProvider, ProviderOptions } from "@agentlink/protocol/agent-types";
 import {
   type DraftOptionsModel,
   draftControlsRequest,

@@ -3,8 +3,8 @@
  */
 import type { PropsWithChildren } from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { DaemonSessionSummary } from "@agentlink/protocol/daemon-clients";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { HostRuntimeStoreProvider } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";

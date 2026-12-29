@@ -1,5 +1,5 @@
 import equal from "fast-deep-equal";
-import type { AgentStreamEventPayload } from "@getpaseo/protocol/messages";
+import type { AgentStreamEventPayload } from "@agentlink/protocol/messages";
 import {
   finalizeActiveThoughts,
   findProviderSwitchInsertionIndex,

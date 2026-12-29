@@ -59,11 +59,11 @@ const PLATFORM_MANIFESTS = {
 
 const RAW_GPUI_FILES = {
   macos: {
-    asset: "Paseo-GPUI-experimental-macos-arm64.dmg",
+    asset: "AgentLink-GPUI-experimental-macos-arm64.dmg",
     sums: "SHA256SUMS-gpui-experimental-macos-arm64.txt",
   },
   linux: {
-    asset: "paseo-gpui-experimental-linux-x64.tar.gz",
+    asset: "agentlink-gpui-experimental-linux-x64.tar.gz",
     sums: "SHA256SUMS-gpui-experimental-linux-x64.txt",
   },
 };
@@ -130,21 +130,21 @@ function copyMatchingFiles(sourceDir, targetDir, predicate) {
 }
 
 const LINUX_UNVERSIONED_ASSETS = new Set([
-  "Paseo-x86_64.AppImage",
-  "Paseo-x86_64.AppImage.blockmap",
+  "AgentLink-x86_64.AppImage",
+  "AgentLink-x86_64.AppImage.blockmap",
 ]);
 
 function isPlatformAsset(platform, version, fileName) {
   if (platform === "windows") {
     return (
-      fileName.startsWith(`Paseo-Setup-${version}-`) ||
-      fileName.startsWith(`Paseo-Setup-${version}.`)
+      fileName.startsWith(`AgentLink-Setup-${version}-`) ||
+      fileName.startsWith(`AgentLink-Setup-${version}.`)
     );
   }
   if (platform === "linux") {
-    return fileName.startsWith(`Paseo-${version}-`) || LINUX_UNVERSIONED_ASSETS.has(fileName);
+    return fileName.startsWith(`AgentLink-${version}-`) || LINUX_UNVERSIONED_ASSETS.has(fileName);
   }
-  return fileName.startsWith(`Paseo-${version}-`);
+  return fileName.startsWith(`AgentLink-${version}-`);
 }
 
 function recordUploadedPlatform(state, { version, platform, isDraft, now }) {
@@ -433,7 +433,7 @@ function buildMergedGpuiChecksums({
 /**
  * Stages verified GPUI NATIVE-EXPERIMENTAL artifacts for whichever platform(s)
  * succeeded (macOS requires `gpuiMacosSigned === true`), generates/merges
- * `Paseo-GPUI-NATIVE-EXPERIMENTAL-SHA256SUMS-<version>.txt`, and uploads them
+ * `AgentLink-GPUI-NATIVE-EXPERIMENTAL-SHA256SUMS-<version>.txt`, and uploads them
  * to the release. Never throws so GPUI failure cannot block Electron Nightly.
  */
 async function uploadGpuiPlatforms({
@@ -594,7 +594,7 @@ async function uploadAndroidPlatform({
       return state;
     }
 
-    const apkName = `Paseo-${version}-android.apk`;
+    const apkName = `AgentLink-${version}-android.apk`;
     const sourceApk = path.join(artifactDir, apkName);
     if (!existsSync(sourceApk)) {
       warn(`::warning::${apkName} was not found in ${artifact}.`);
@@ -934,7 +934,7 @@ function collectPublishedAssetPlatforms(remoteAssets, version) {
   const gpuiNames = gpuiNightlyAssetNames(version);
   const platforms = [...REQUIRED_DESKTOP_PLATFORMS];
   if (
-    remoteAssets.has(`Paseo-${version}-android.apk`) &&
+    remoteAssets.has(`AgentLink-${version}-android.apk`) &&
     remoteAssets.has(`SHA256SUMS-${version}-android.txt`)
   ) {
     platforms.push("android");
@@ -1020,7 +1020,7 @@ async function promoteDraftRelease({
     "-f",
     `target_commitish=${targetCommit}`,
     "-f",
-    `name=Paseo Nightly ${tag}`,
+    `name=AgentLink Nightly ${tag}`,
     "-F",
     `body=@${notesPath}`,
     "-F",

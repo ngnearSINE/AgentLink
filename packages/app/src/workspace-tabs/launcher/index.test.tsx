@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { pluginRegistry } from "@/plugins/registry";
@@ -23,7 +23,7 @@ describe("buildPluginWorkspaceTabLaunchItems", () => {
       [
         catalogFixture({
           id: "launcher-plugin",
-          requirements: { paseo: ">=0.8.0" },
+          requirements: { agentlink: ">=0.8.0" },
           clientBundle: `(function(require) {
             const { z } = require("zod");
             const Component = () => null;

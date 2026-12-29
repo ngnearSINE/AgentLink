@@ -1,13 +1,13 @@
 import type { BrowserWindow, HandlerDetails, WindowOpenHandlerResponse } from "electron";
-import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
-import { classifyLink } from "@getpaseo/protocol/link-classification";
+import type { AgentLinkInternalLinkTarget } from "@agentlink/protocol/internal-link";
+import { classifyLink } from "@agentlink/protocol/link-classification";
 import type { ExternalProtocolPolicy } from "./external-protocol-policy.js";
 import { extractOrigin } from "./session-permissions.js";
 
 export interface ExternalUrlOwner {
   openExternal(url: string): Promise<void>;
   openInternal(
-    target: PaseoInternalLinkTarget,
+    target: AgentLinkInternalLinkTarget,
     options?: { parentWindow?: BrowserWindow | null },
   ): Promise<void>;
   policy: Pick<ExternalProtocolPolicy, "authorize">;

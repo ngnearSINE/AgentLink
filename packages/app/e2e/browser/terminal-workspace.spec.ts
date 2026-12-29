@@ -146,7 +146,7 @@ async function setWindowFocused(page: Page, focused: boolean): Promise<void> {
 
 async function readRenderedSize(page: Page): Promise<TerminalSize> {
   return page.evaluate(() => {
-    const terminal = window.__paseoTerminal!;
+    const terminal = window.__agentLinkTerminal!;
     return { rows: terminal.rows, cols: terminal.cols };
   });
 }

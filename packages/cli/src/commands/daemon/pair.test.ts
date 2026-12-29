@@ -3,20 +3,20 @@ import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test, expect } from "vitest";
-import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
-import { serializeRelayConnectionUri } from "@getpaseo/protocol/daemon-endpoints";
+import { parseConnectionOfferFromUrl } from "@agentlink/protocol/connection-offer";
+import { serializeRelayConnectionUri } from "@agentlink/protocol/daemon-endpoints";
 import { resolveLocalPairingOffer } from "./pair.js";
 
 test("offline pairing requires relay consent and saves it in the selected home", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-offline-pair-"));
+  const root = await mkdtemp(path.join(tmpdir(), "agentlink-offline-pair-"));
   const home = path.join(root, "home");
   try {
-    expect(await resolveLocalPairingOffer({ paseoHome: home })).toMatchObject({
+    expect(await resolveLocalPairingOffer({ agentLinkHome: home })).toMatchObject({
       relayEnabled: false,
       url: null,
     });
     expect(existsSync(home)).toBe(false);
-    const offer = await resolveLocalPairingOffer({ paseoHome: home, enableRelay: true });
+    const offer = await resolveLocalPairingOffer({ agentLinkHome: home, enableRelay: true });
     expect(offer.relayEnabled).toBe(true);
     expect(offer.url).toContain("offer=");
     const parsedOffer = parseConnectionOfferFromUrl(offer.url!);
@@ -35,7 +35,7 @@ test("offline pairing requires relay consent and saves it in the selected home",
     persisted.daemon.relay.requireProtectedSecurity = false;
     await writeFile(configPath, JSON.stringify(persisted, null, 2));
 
-    const optOutOffer = await resolveLocalPairingOffer({ paseoHome: home });
+    const optOutOffer = await resolveLocalPairingOffer({ agentLinkHome: home });
     const parsedOptOutOffer = parseConnectionOfferFromUrl(optOutOffer.url!);
     expect(parsedOptOutOffer?.minimumSecurityMode).toBeUndefined();
     expect(serializeRelayConnectionUri({ offer: parsedOptOutOffer! })).not.toContain(

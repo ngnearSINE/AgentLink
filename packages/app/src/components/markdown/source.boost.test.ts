@@ -8,7 +8,7 @@ import { compileMarkdownMatcherPattern } from "@/markdown-matchers/pattern";
 import { prepareMarkdownSource } from "./source";
 
 // The GPUI desktop client matches these patterns with Boost.Regex, which reads some syntax
-// differently from JavaScript. This runs Paseo's patterns through the renderer's regex code.
+// differently from JavaScript. This runs AgentLink's patterns through the renderer's regex code.
 describe.skipIf(!canBuildGpuiRegex)("link patterns on the GPUI regex engine", () => {
   let gpui: ReturnType<typeof buildGpuiRegex>;
 
@@ -50,7 +50,7 @@ describe.skipIf(!canBuildGpuiRegex)("link patterns on the GPUI regex engine", ()
     expect(gpui.findLinks(String.raw`a\u002Eb[\u005D]`, "axb] a.b]")).toEqual(["a.b]"]);
   });
 
-  it("gives Paseo's own link variant precedence over a later matcher's", () => {
+  it("gives AgentLink's own link variant precedence over a later matcher's", () => {
     const url = "https://example.com/issue/ENG-123";
     const matcher = compileMarkdownMatcherPattern(/https:\/\/example\.com\/issue\/[A-Z]+-\d+/);
     if (!matcher.ok) throw new Error(matcher.problem);

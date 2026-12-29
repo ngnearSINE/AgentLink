@@ -1,8 +1,8 @@
-import type { PluginTheme } from "@getpaseo/plugin";
+import type { PluginTheme } from "@agentlink/plugin";
 import type {
   PluginMarkdownMatcherContribution,
   PluginMarkdownMatcherStyle,
-} from "@getpaseo/plugin/client";
+} from "@agentlink/plugin/client";
 import {
   compileMarkdownMatcherPattern,
   type MarkdownMatcherPattern,

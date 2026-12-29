@@ -1,13 +1,13 @@
 import { describe, expect, test } from "vitest";
-import { getBrowserPartition, PASEO_BROWSER_PROFILE_PARTITION } from "../browser-partition.js";
+import { getBrowserPartition, AGENTLINK_BROWSER_PROFILE_PARTITION } from "../browser-partition.js";
 import {
-  getPaseoBrowserIdForWebContents,
-  getPaseoBrowserScope,
-  isPaseoBrowserWebviewAttach,
-  preparePaseoBrowserWebContents,
-  registerAttachedPaseoBrowser,
-  unregisterPaseoBrowser,
-  unregisterPaseoBrowserFromHost,
+  getAgentLinkBrowserIdForWebContents,
+  getAgentLinkBrowserScope,
+  isAgentLinkBrowserWebviewAttach,
+  prepareAgentLinkBrowserWebContents,
+  registerAttachedAgentLinkBrowser,
+  unregisterAgentLinkBrowser,
+  unregisterAgentLinkBrowserFromHost,
 } from "./index.js";
 
 function hostPartitionFor(serverId: string, profileSlug = "default"): string {
@@ -54,35 +54,35 @@ describe("browser webview attachment", () => {
     const isAllowedHostPartition = (partition: string) => partition === hostPartition;
 
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAgentLinkBrowserWebviewAttach({
         src: "https://example.com",
-        partition: PASEO_BROWSER_PROFILE_PARTITION,
+        partition: AGENTLINK_BROWSER_PROFILE_PARTITION,
         isAllowedHostPartition,
       }),
     ).toBe(true);
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAgentLinkBrowserWebviewAttach({
         src: "http://localhost:3000",
         partition: hostPartition,
         isAllowedHostPartition,
       }),
     ).toBe(true);
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAgentLinkBrowserWebviewAttach({
         src: "http://localhost:3000",
         partition: unregisteredHostPartition,
         isAllowedHostPartition,
       }),
     ).toBe(false);
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAgentLinkBrowserWebviewAttach({
         src: "https://example.com",
-        partition: "persist:paseo-browser-tab-a",
+        partition: "persist:agentlink-browser-tab-a",
         isAllowedHostPartition,
       }),
     ).toBe(false);
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAgentLinkBrowserWebviewAttach({
         src: "https://example.com",
         partition: "persist:foreign",
         isAllowedHostPartition,
@@ -96,7 +96,7 @@ describe("browser webview attachment", () => {
     const renderer = new FakeRenderer(9);
     const guest = new FakeBrowserGuest(901, renderer, proxiedSession);
 
-    const registered = registerAttachedPaseoBrowser({
+    const registered = registerAttachedAgentLinkBrowser({
       browserId: "browser-proxied",
       serverId: "remote-host-a",
       workspaceId: "workspace-remote",
@@ -109,12 +109,12 @@ describe("browser webview attachment", () => {
     });
 
     expect(registered).toBe(true);
-    expect(getPaseoBrowserIdForWebContents(guest)).toBe("browser-proxied");
-    expect(getPaseoBrowserScope("browser-proxied")).toEqual({
+    expect(getAgentLinkBrowserIdForWebContents(guest)).toBe("browser-proxied");
+    expect(getAgentLinkBrowserScope("browser-proxied")).toEqual({
       serverId: "remote-host-a",
       workspaceId: "workspace-remote",
     });
-    unregisterPaseoBrowser("browser-proxied");
+    unregisterAgentLinkBrowser("browser-proxied");
   });
 
   test("rejects a host partition belonging to another serverId", () => {
@@ -123,7 +123,7 @@ describe("browser webview attachment", () => {
     const renderer = new FakeRenderer(91);
     const guest = new FakeBrowserGuest(911, renderer, proxiedSession);
 
-    const registered = registerAttachedPaseoBrowser({
+    const registered = registerAttachedAgentLinkBrowser({
       browserId: "browser-mismatched-host",
       serverId: "remote-host-a",
       workspaceId: "workspace-remote",
@@ -136,7 +136,7 @@ describe("browser webview attachment", () => {
     });
 
     expect(registered).toBe(false);
-    expect(getPaseoBrowserIdForWebContents(guest)).toBeNull();
+    expect(getAgentLinkBrowserIdForWebContents(guest)).toBeNull();
   });
 
   test("admits a host-proxied named profile only once its session is bound to the host proxy", () => {
@@ -145,21 +145,21 @@ describe("browser webview attachment", () => {
     const isAllowedHostPartition = (partition: string) => partition === boundWork;
 
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAgentLinkBrowserWebviewAttach({
         src: "http://localhost:3000",
         partition: boundWork,
         isAllowedHostPartition,
       }),
     ).toBe(true);
     expect(
-      isPaseoBrowserWebviewAttach({
+      isAgentLinkBrowserWebviewAttach({
         src: "http://localhost:3000",
         partition: unboundWork,
         isAllowedHostPartition,
       }),
     ).toBe(false);
     expect(
-      isPaseoBrowserWebviewAttach({ src: "http://localhost:3000", partition: boundWork }),
+      isAgentLinkBrowserWebviewAttach({ src: "http://localhost:3000", partition: boundWork }),
     ).toBe(false);
   });
 
@@ -169,7 +169,7 @@ describe("browser webview attachment", () => {
     const renderer = new FakeRenderer(10);
     const guest = new FakeBrowserGuest(1001, renderer, proxiedSession);
     const register = (isAllowedHostSession: (session: object) => boolean) =>
-      registerAttachedPaseoBrowser({
+      registerAttachedAgentLinkBrowser({
         browserId: "browser-proxied-work",
         serverId: "remote-host-a",
         workspaceId: "workspace-remote",
@@ -183,27 +183,31 @@ describe("browser webview attachment", () => {
 
     expect(register(() => false)).toBe(false);
     expect(register((session) => session === proxiedSession)).toBe(true);
-    expect(getPaseoBrowserIdForWebContents(guest)).toBe("browser-proxied-work");
-    unregisterPaseoBrowser("browser-proxied-work");
+    expect(getAgentLinkBrowserIdForWebContents(guest)).toBe("browser-proxied-work");
+    unregisterAgentLinkBrowser("browser-proxied-work");
   });
 
   test("admits only complete lowercase named profile partitions on allowed URLs", () => {
-    const valid = "persist:paseo-profile-work";
-    for (const partition of [valid, `persist:paseo-profile-${"a".repeat(48)}`]) {
-      expect(isPaseoBrowserWebviewAttach({ src: "about:blank", partition })).toBe(true);
+    const valid = "persist:agentlink-profile-work";
+    for (const partition of [valid, `persist:agentlink-profile-${"a".repeat(48)}`]) {
+      expect(isAgentLinkBrowserWebviewAttach({ src: "about:blank", partition })).toBe(true);
     }
-    expect(isPaseoBrowserWebviewAttach({ src: "file:///tmp/local", partition: valid })).toBe(false);
+    expect(isAgentLinkBrowserWebviewAttach({ src: "file:///tmp/local", partition: valid })).toBe(
+      false,
+    );
     for (const partition of [
       undefined,
-      "persist:paseo-profile-default",
-      `persist:paseo-profile-${"a".repeat(49)}`,
-      "persist:paseo-profile-Work",
+      "persist:agentlink-profile-default",
+      `persist:agentlink-profile-${"a".repeat(49)}`,
+      "persist:agentlink-profile-Work",
       `${valid}-`,
       `${valid}\n`,
-      "persist:paseo-profile-a--b",
-      "persist:paseo-shared-work",
+      "persist:agentlink-profile-a--b",
+      "persist:agentlink-shared-work",
     ]) {
-      expect(isPaseoBrowserWebviewAttach({ src: "https://example.com", partition })).toBe(false);
+      expect(isAgentLinkBrowserWebviewAttach({ src: "https://example.com", partition })).toBe(
+        false,
+      );
     }
   });
 
@@ -212,24 +216,24 @@ describe("browser webview attachment", () => {
     const renderer = new FakeRenderer(1);
     const guest = new FakeBrowserGuest(101, renderer, profileSession);
 
-    const registered = registerAttachedPaseoBrowser({
+    const registered = registerAttachedAgentLinkBrowser({
       browserId: "browser-a",
       serverId: "local-host",
       workspaceId: "workspace-a",
       webContentsId: guest.id,
       sender: renderer,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
+      partition: AGENTLINK_BROWSER_PROFILE_PARTITION,
       sessionFromPartition: () => profileSession,
       findWebContents: () => guest,
     });
 
     expect(registered).toBe(true);
-    expect(getPaseoBrowserIdForWebContents(guest)).toBe("browser-a");
-    expect(getPaseoBrowserScope("browser-a")).toEqual({
+    expect(getAgentLinkBrowserIdForWebContents(guest)).toBe("browser-a");
+    expect(getAgentLinkBrowserScope("browser-a")).toEqual({
       serverId: "local-host",
       workspaceId: "workspace-a",
     });
-    unregisterPaseoBrowser("browser-a");
+    unregisterAgentLinkBrowser("browser-a");
   });
 
   test("rejects a guest hosted by another renderer", () => {
@@ -238,19 +242,19 @@ describe("browser webview attachment", () => {
     const claimant = new FakeRenderer(2);
     const guest = new FakeBrowserGuest(201, owner, profileSession);
 
-    const registered = registerAttachedPaseoBrowser({
+    const registered = registerAttachedAgentLinkBrowser({
       browserId: "browser-rejected-owner",
       serverId: "local-host",
       workspaceId: "workspace-a",
       webContentsId: guest.id,
       sender: claimant,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
+      partition: AGENTLINK_BROWSER_PROFILE_PARTITION,
       sessionFromPartition: () => profileSession,
       findWebContents: () => guest,
     });
 
     expect(registered).toBe(false);
-    expect(getPaseoBrowserIdForWebContents(guest)).toBeNull();
+    expect(getAgentLinkBrowserIdForWebContents(guest)).toBeNull();
   });
 
   test("rejects a guest whose session differs from its claimed scoped partition", () => {
@@ -258,19 +262,19 @@ describe("browser webview attachment", () => {
     const renderer = new FakeRenderer(1);
     const guest = new FakeBrowserGuest(301, renderer, {});
 
-    const registered = registerAttachedPaseoBrowser({
+    const registered = registerAttachedAgentLinkBrowser({
       browserId: "browser-rejected-profile",
       serverId: "local-host",
       workspaceId: "workspace-a",
       webContentsId: guest.id,
       sender: renderer,
-      partition: "persist:paseo-profile-work",
+      partition: "persist:agentlink-profile-work",
       sessionFromPartition: () => profileSession,
       findWebContents: () => guest,
     });
 
     expect(registered).toBe(false);
-    expect(getPaseoBrowserIdForWebContents(guest)).toBeNull();
+    expect(getAgentLinkBrowserIdForWebContents(guest)).toBeNull();
   });
 
   test("concurrent windows cannot swap browser identities", () => {
@@ -284,31 +288,31 @@ describe("browser webview attachment", () => {
       [secondGuest.id, secondGuest],
     ]);
 
-    registerAttachedPaseoBrowser({
+    registerAttachedAgentLinkBrowser({
       browserId: "browser-second",
       serverId: "local-host",
       workspaceId: "workspace-second",
       webContentsId: secondGuest.id,
       sender: secondRenderer,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
+      partition: AGENTLINK_BROWSER_PROFILE_PARTITION,
       sessionFromPartition: () => profileSession,
       findWebContents: (id) => guests.get(id) ?? null,
     });
-    registerAttachedPaseoBrowser({
+    registerAttachedAgentLinkBrowser({
       browserId: "browser-first",
       serverId: "local-host",
       workspaceId: "workspace-first",
       webContentsId: firstGuest.id,
       sender: firstRenderer,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
+      partition: AGENTLINK_BROWSER_PROFILE_PARTITION,
       sessionFromPartition: () => profileSession,
       findWebContents: (id) => guests.get(id) ?? null,
     });
 
-    expect(getPaseoBrowserIdForWebContents(firstGuest)).toBe("browser-first");
-    expect(getPaseoBrowserIdForWebContents(secondGuest)).toBe("browser-second");
-    unregisterPaseoBrowser("browser-first");
-    unregisterPaseoBrowser("browser-second");
+    expect(getAgentLinkBrowserIdForWebContents(firstGuest)).toBe("browser-first");
+    expect(getAgentLinkBrowserIdForWebContents(secondGuest)).toBe("browser-second");
+    unregisterAgentLinkBrowser("browser-first");
+    unregisterAgentLinkBrowser("browser-second");
   });
 
   test("unregisters the same browser only from its requesting host", () => {
@@ -322,49 +326,49 @@ describe("browser webview attachment", () => {
       [firstRenderer, firstGuest],
       [secondRenderer, secondGuest],
     ] as const) {
-      registerAttachedPaseoBrowser({
+      registerAttachedAgentLinkBrowser({
         browserId: "browser-shared-hosts",
         serverId: "local-host",
         workspaceId: "workspace-shared",
         webContentsId: guest.id,
         sender: renderer,
-        partition: PASEO_BROWSER_PROFILE_PARTITION,
+        partition: AGENTLINK_BROWSER_PROFILE_PARTITION,
         sessionFromPartition: () => profileSession,
         findWebContents: () => guest,
       });
     }
 
-    unregisterPaseoBrowserFromHost(firstRenderer.id, "browser-shared-hosts");
+    unregisterAgentLinkBrowserFromHost(firstRenderer.id, "browser-shared-hosts");
 
-    expect(getPaseoBrowserIdForWebContents(firstGuest)).toBeNull();
-    expect(getPaseoBrowserIdForWebContents(secondGuest)).toBe("browser-shared-hosts");
-    expect(getPaseoBrowserScope("browser-shared-hosts")).toEqual({
+    expect(getAgentLinkBrowserIdForWebContents(firstGuest)).toBeNull();
+    expect(getAgentLinkBrowserIdForWebContents(secondGuest)).toBe("browser-shared-hosts");
+    expect(getAgentLinkBrowserScope("browser-shared-hosts")).toEqual({
       serverId: "local-host",
       workspaceId: "workspace-shared",
     });
-    unregisterPaseoBrowser("browser-shared-hosts");
+    unregisterAgentLinkBrowser("browser-shared-hosts");
   });
 
   test("removes registration when the guest is destroyed", () => {
     const profileSession = {};
     const renderer = new FakeRenderer(31);
     const guest = new FakeBrowserGuest(601, renderer, profileSession);
-    preparePaseoBrowserWebContents(guest);
-    registerAttachedPaseoBrowser({
+    prepareAgentLinkBrowserWebContents(guest);
+    registerAttachedAgentLinkBrowser({
       browserId: "browser-cleanup",
       serverId: "local-host",
       workspaceId: "workspace-cleanup",
       webContentsId: guest.id,
       sender: renderer,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
+      partition: AGENTLINK_BROWSER_PROFILE_PARTITION,
       sessionFromPartition: () => profileSession,
       findWebContents: () => guest,
     });
 
-    expect(getPaseoBrowserIdForWebContents(guest)).toBe("browser-cleanup");
+    expect(getAgentLinkBrowserIdForWebContents(guest)).toBe("browser-cleanup");
 
     guest.destroy();
 
-    expect(getPaseoBrowserIdForWebContents(guest)).toBeNull();
+    expect(getAgentLinkBrowserIdForWebContents(guest)).toBeNull();
   });
 });

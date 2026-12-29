@@ -1,12 +1,16 @@
-import { getErrorMessage } from "@getpaseo/protocol/error-utils";
-import { isNightlyVersion } from "@getpaseo/protocol/release-track";
+import { getErrorMessage } from "@agentlink/protocol/error-utils";
+import { isNightlyVersion } from "@agentlink/protocol/release-track";
 import {
   daemonInstallOriginRuntime,
   resolveNpmGlobalPrefix,
   validateDaemonInstallOrigin,
   type DaemonInstallOriginRuntime,
 } from "./install-origin.js";
-import { npmGlobalPaseoCli, type NpmDistTag, type NpmGlobalPaseoCli } from "./npm-global-cli.js";
+import {
+  npmGlobalAgentLinkCli,
+  type NpmDistTag,
+  type NpmGlobalAgentLinkCli,
+} from "./npm-global-cli.js";
 
 export type DaemonSelfUpdatePhase = "starting" | "downloading" | "installing" | "complete";
 
@@ -29,7 +33,7 @@ export interface DaemonSelfUpdateLogger {
 }
 
 export interface DaemonSelfUpdateRuntime {
-  npm: NpmGlobalPaseoCli;
+  npm: NpmGlobalAgentLinkCli;
   installOrigin: DaemonInstallOriginRuntime;
 }
 
@@ -41,12 +45,12 @@ export class DaemonSelfUpdateInProgressError extends Error {
 }
 
 const defaultRuntime: DaemonSelfUpdateRuntime = {
-  npm: npmGlobalPaseoCli,
+  npm: npmGlobalAgentLinkCli,
   installOrigin: daemonInstallOriginRuntime,
 };
 
 const DESKTOP_MANAGED_UPDATE_ERROR =
-  "This daemon is managed by Paseo Desktop. Update Paseo Desktop on the host.";
+  "This daemon is managed by AgentLink Desktop. Update AgentLink Desktop on the host.";
 
 export class DaemonSelfUpdater {
   private inProgress = false;

@@ -10,8 +10,8 @@ import type {
   AccessPolicy,
   DaemonPermission,
   KnownHelloRejectedReason,
-} from "@getpaseo/protocol/messages";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+} from "@agentlink/protocol/messages";
+import type { JsonValue } from "@agentlink/protocol/agent-types";
 import { isDaemonPermission, OWNER_PERMISSIONS } from "../../authorization/index.js";
 import type { DaemonDatabase, ReadSql, WriteSql } from "../../database/index.js";
 import { applyRecordPatch } from "../../record-patch.js";
@@ -730,7 +730,7 @@ export class AccessStore {
     const nowIso = nowDate.toISOString();
     const expiresAt = new Date(nowDate.getTime() + input.expiresInMs).toISOString();
     const id = `inv_${this.randomBytes(8).toString("hex")}`;
-    const token = `paseo_inv_${this.randomBytes(24).toString("base64url")}`;
+    const token = `agentlink_inv_${this.randomBytes(24).toString("base64url")}`;
     const tokenHash = sha256Hex(token);
 
     return this.database.write((sql) => {

@@ -1,8 +1,8 @@
 import { createRequire } from "node:module";
 import { QueryClient, CancelledError, QueryObserver, onlineManager } from "@tanstack/react-query";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import type { GetProvidersSnapshotResponseMessage } from "@getpaseo/protocol/messages";
-import { compactProviderSnapshot } from "@getpaseo/protocol/provider-snapshot-codec";
+import type { ProviderSnapshotEntry } from "@agentlink/protocol/agent-types";
+import type { GetProvidersSnapshotResponseMessage } from "@agentlink/protocol/messages";
+import { compactProviderSnapshot } from "@agentlink/protocol/provider-snapshot-codec";
 import { applyProvidersSnapshotUpdate } from "./push-router";
 import { withFreshness } from "@/data/query";
 import { createProviderSnapshotCache } from "./provider-snapshot-cache";
@@ -182,7 +182,7 @@ describe.each([
       let writes = 0;
       const storage = createStorage((key) => {
         // The boundaries are the stored snapshots, not the cache's own index of them.
-        if (!key.startsWith("@paseo/provider-snapshot/")) return;
+        if (!key.startsWith("@agentlink/provider-snapshot/")) return;
         writes += 1;
         if (writes === abortOnWrite) controller.abort();
       });

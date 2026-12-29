@@ -1,6 +1,6 @@
-import type { AgentSessionConfig } from "@getpaseo/protocol/agent-types";
-import type { AgentSnapshotPayload, CreateAgentRequestMessage } from "@getpaseo/protocol/messages";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { AgentSessionConfig } from "@agentlink/protocol/agent-types";
+import type { AgentSnapshotPayload, CreateAgentRequestMessage } from "@agentlink/protocol/messages";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { prepareImageAttachmentsForSend } from "@/attachments/service";
 import type { AttachmentMetadata } from "@/attachments/types";
 

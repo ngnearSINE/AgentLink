@@ -11,30 +11,30 @@ import {
   createStringCommandShellEnv,
   type StringCommandShellInvocation,
 } from "./string-command-shell.js";
-import type { ProjectConfigStore } from "./paseo-config-file.js";
+import type { ProjectConfigStore } from "./agentlink-config-file.js";
 export {
-  PaseoConfigRawSchema,
-  PaseoLifecycleCommandRawSchema,
-  PaseoScriptEntryRawSchema,
-  PaseoWorktreeConfigRawSchema,
-  PaseoConfigSchema,
-  type PaseoConfig,
-  type PaseoConfigRaw,
-} from "@getpaseo/protocol/paseo-config-schema";
-import { type PaseoConfig } from "@getpaseo/protocol/paseo-config-schema";
+  AgentLinkConfigRawSchema,
+  AgentLinkLifecycleCommandRawSchema,
+  AgentLinkScriptEntryRawSchema,
+  AgentLinkWorktreeConfigRawSchema,
+  AgentLinkConfigSchema,
+  type AgentLinkConfig,
+  type AgentLinkConfigRaw,
+} from "@agentlink/protocol/agentlink-config-schema";
+import { type AgentLinkConfig } from "@agentlink/protocol/agentlink-config-schema";
 import {
-  createPaseoWorktreeChangeRequestHint,
-  hasPaseoWorktreeMetadata,
-  findPaseoWorktreeRootForCwd,
+  createAgentLinkWorktreeChangeRequestHint,
+  hasAgentLinkWorktreeMetadata,
+  findAgentLinkWorktreeRootForCwd,
   normalizeBaseRefName,
   isQualifiedRef,
-  type PaseoWorktreeChangeRequestHint,
-  type PaseoWorktreeUntrustedSource,
-  readPaseoWorktreeMetadata,
-  readPaseoWorktreeRuntimePort,
+  type AgentLinkWorktreeChangeRequestHint,
+  type AgentLinkWorktreeUntrustedSource,
+  readAgentLinkWorktreeMetadata,
+  readAgentLinkWorktreeRuntimePort,
   UntrustedWorktreeSourceSchema,
-  writePaseoWorktreeMetadata,
-  writePaseoWorktreeRuntimeMetadata,
+  writeAgentLinkWorktreeMetadata,
+  writeAgentLinkWorktreeRuntimeMetadata,
 } from "./worktree-metadata.js";
 import { runWithRepositoryRoot } from "./git-repository-discovery.js";
 import { runGitCommand, type RunGitCommand } from "./run-git-command.js";
@@ -51,8 +51,8 @@ import {
 import { spawnProcess } from "./spawn.js";
 import { OutputTail } from "./output-tail.js";
 import { applyLaunchWrap } from "./launch-wrap.js";
-import { resolvePaseoHome } from "../server/paseo-home.js";
-import { createExternalProcessEnv } from "../server/paseo-env.js";
+import { resolveAgentLinkHome } from "../server/agentlink-home.js";
+import { createExternalProcessEnv } from "../server/agentlink-env.js";
 import type { CheckoutReadSession, WorktreeRegistration } from "./checkout-read-session.js";
 import { parseGitRevParsePath, resolveGitRevParsePath } from "./git-rev-parse-path.js";
 import {
@@ -71,7 +71,7 @@ import { validateWorktreePath } from "./worktree-path.js";
 import type { PluginWorktreeManagerRuntime } from "../server/plugins/runtime.js";
 import type { DaemonCaller } from "../server/authorization/index.js";
 
-export { slugify, validateBranchSlug } from "@getpaseo/protocol/branch-slug";
+export { slugify, validateBranchSlug } from "@agentlink/protocol/branch-slug";
 
 const READ_ONLY_GIT_ENV = {
   GIT_OPTIONAL_LOCKS: "0",
@@ -89,11 +89,11 @@ export interface CreatedWorktree extends WorktreeConfig {
 
 export interface WorktreeRuntimeEnv {
   [key: string]: string;
-  PASEO_SOURCE_CHECKOUT_PATH: string;
-  PASEO_ROOT_PATH: string;
-  PASEO_WORKTREE_PATH: string;
-  PASEO_BRANCH_NAME: string;
-  PASEO_WORKTREE_PORT: string;
+  AGENTLINK_SOURCE_CHECKOUT_PATH: string;
+  AGENTLINK_ROOT_PATH: string;
+  AGENTLINK_WORKTREE_PATH: string;
+  AGENTLINK_BRANCH_NAME: string;
+  AGENTLINK_WORKTREE_PORT: string;
 }
 
 export interface WorktreeSetupCommandResult {
@@ -157,7 +157,7 @@ export function isServiceScript(config: ScriptConfig): config is ServiceScriptCo
   return "type" in config && config.type === "service";
 }
 
-/** A lifecycle command, and the environment Paseo adds to the daemon's for it. */
+/** A lifecycle command, and the environment AgentLink adds to the daemon's for it. */
 export interface WorktreeLifecycleCommand {
   command: string;
   env: Record<string, string>;
@@ -214,7 +214,7 @@ export async function prepareLifecycleCommand(
   }
 }
 
-/** The shell invocation for a `paseo.json` command, started behind a plugin's wrap when set. */
+/** The shell invocation for an `agentlink.json` command, started behind a plugin's wrap when set. */
 function lifecycleCommandInvocation(
   command: string,
   wrap: PreparedWorktreeLifecycleCommand["wrap"],
@@ -240,7 +240,7 @@ export class WorktreeSetupError extends Error {
 
 export type WorktreeTeardownCommandResult = WorktreeSetupCommandResult;
 
-// paseo.json can change this with worktree.teardownTimeoutMs. Archive waits for teardown before it
+// agentlink.json can change this with worktree.teardownTimeoutMs. Archive waits for teardown before it
 // answers, and the app stops waiting for an archive answer after 60 seconds
 // (DEFAULT_SESSION_RPC_TIMEOUT_MS in the client). A teardown that runs to this limit, or to a longer
 // one, answers after the app has reported the archive as failed.
@@ -256,28 +256,28 @@ export class WorktreeTeardownError extends Error {
   }
 }
 
-export interface PaseoWorktreeInfo {
+export interface AgentLinkWorktreeInfo {
   path: string;
   createdAt: string;
   branchName?: string;
   head?: string;
 }
 
-export interface PaseoWorktreeOwnership {
+export interface AgentLinkWorktreeOwnership {
   allowed: boolean;
   repoRoot?: string;
   worktreeRoot?: string;
   worktreePath?: string;
 }
 
-export interface PaseoWorktreeOwnershipOptions extends WorktreeRootOptions {
+export interface AgentLinkWorktreeOwnershipOptions extends WorktreeRootOptions {
   knownGitCommonDir?: string | null;
   readSession?: CheckoutReadSession;
   runGitCommand?: RunGitCommand;
 }
 
 export interface WorktreeRootOptions {
-  paseoHome?: string;
+  agentLinkHome?: string;
   worktreesRoot?: string;
 }
 
@@ -311,7 +311,7 @@ export type WorktreeSource =
       pushRemoteUrl?: string;
       trackOriginHead?: boolean;
       /** Set for a head the forge does not trust; marks the push remote added for it. */
-      untrustedSource?: PaseoWorktreeUntrustedSource;
+      untrustedSource?: AgentLinkWorktreeUntrustedSource;
     }
   | {
       kind: "checkout-github-pr";
@@ -336,7 +336,7 @@ export interface CreateWorktreeOptions {
   worktreeSlug: string;
   source: WorktreeSource;
   preparedBranchOff?: PreparedWorktreeBranchOff;
-  paseoHome?: string;
+  agentLinkHome?: string;
   worktreesRoot?: string;
   worktreePath?: string;
 }
@@ -375,13 +375,13 @@ export class InvalidGitBranchNameError extends Error {
   }
 }
 
-export { type ReadPaseoConfigResult } from "./paseo-config-file.js";
+export { type ReadAgentLinkConfigResult } from "./agentlink-config-file.js";
 
 export type WorktreeProjectConfigReader = Pick<ProjectConfigStore, "read">;
 
-export function paseoConfigParseError(failure: { configPath: string; error: unknown }): Error {
+export function agentLinkConfigParseError(failure: { configPath: string; error: unknown }): Error {
   const detail = failure.error instanceof Error ? failure.error.message : String(failure.error);
-  return new Error(`Failed to parse paseo.json at ${failure.configPath}: ${detail}`, {
+  return new Error(`Failed to parse agentlink.json at ${failure.configPath}: ${detail}`, {
     cause: failure.error,
   });
 }
@@ -391,12 +391,12 @@ interface WorktreeProjectConfigOptions {
   projectConfigStore: WorktreeProjectConfigReader;
 }
 
-async function readPaseoConfigOrThrow(
+async function readAgentLinkConfigOrThrow(
   options: WorktreeProjectConfigOptions,
-): Promise<PaseoConfig | null> {
+): Promise<AgentLinkConfig | null> {
   const result = await options.projectConfigStore.read(options.repoRoot);
   if (!result.ok) {
-    throw paseoConfigParseError(result);
+    throw agentLinkConfigParseError(result);
   }
   return result.config;
 }
@@ -404,20 +404,20 @@ async function readPaseoConfigOrThrow(
 export async function getWorktreeSetupCommands(
   options: WorktreeProjectConfigOptions,
 ): Promise<string[]> {
-  return (await readPaseoConfigOrThrow(options))?.worktree?.setup ?? [];
+  return (await readAgentLinkConfigOrThrow(options))?.worktree?.setup ?? [];
 }
 
 export async function getWorktreeTeardownCommands(
   options: WorktreeProjectConfigOptions,
 ): Promise<string[]> {
-  return (await readPaseoConfigOrThrow(options))?.worktree?.teardown ?? [];
+  return (await readAgentLinkConfigOrThrow(options))?.worktree?.teardown ?? [];
 }
 
 export async function getWorktreeTeardownTimeoutMs(
   options: WorktreeProjectConfigOptions,
 ): Promise<number> {
   return (
-    (await readPaseoConfigOrThrow(options))?.worktree?.teardownTimeoutMs ??
+    (await readAgentLinkConfigOrThrow(options))?.worktree?.teardownTimeoutMs ??
     DEFAULT_WORKTREE_TEARDOWN_TIMEOUT_MS
   );
 }
@@ -425,7 +425,7 @@ export async function getWorktreeTeardownTimeoutMs(
 export async function getWorktreeTerminalSpecs(
   options: WorktreeProjectConfigOptions,
 ): Promise<WorktreeTerminalConfig[]> {
-  const terminals = (await readPaseoConfigOrThrow(options))?.worktree?.terminals;
+  const terminals = (await readAgentLinkConfigOrThrow(options))?.worktree?.terminals;
   if (!Array.isArray(terminals) || terminals.length === 0) {
     return [];
   }
@@ -458,7 +458,7 @@ export async function getWorktreeTerminalSpecs(
   return specs;
 }
 
-export function getScriptConfigs(config: PaseoConfig | null): Map<string, ScriptConfig> {
+export function getScriptConfigs(config: AgentLinkConfig | null): Map<string, ScriptConfig> {
   const scripts = config?.scripts;
   if (!scripts || typeof scripts !== "object") {
     return new Map();
@@ -762,7 +762,7 @@ export async function runWorktreeSetupCommands(options: {
   onEvent?: (event: WorktreeSetupCommandProgressEvent) => void;
   prepareCommand?: PrepareWorktreeLifecycleCommand;
 }): Promise<WorktreeSetupCommandResult[]> {
-  // Read paseo.json from the worktree (it will have the same content as the source repo)
+  // Read agentlink.json from the worktree (it will have the same content as the source repo)
   const setupCommands = await getWorktreeSetupCommands({
     repoRoot: options.worktreePath,
     projectConfigStore: options.projectConfigStore,
@@ -844,12 +844,12 @@ export async function resolveWorktreeRuntimeEnv(options: {
   const branchName =
     options.branchName ?? (await resolveBranchNameForWorktreePath(options.worktreePath));
 
-  let worktreePort = await readPaseoWorktreeRuntimePort(options.worktreePath);
+  let worktreePort = await readAgentLinkWorktreeRuntimePort(options.worktreePath);
   if (worktreePort === null) {
     worktreePort = await getAvailablePort();
-    const metadata = await readPaseoWorktreeMetadata(options.worktreePath);
+    const metadata = await readAgentLinkWorktreeMetadata(options.worktreePath);
     if (metadata) {
-      await writePaseoWorktreeRuntimeMetadata(options.worktreePath, { worktreePort });
+      await writeAgentLinkWorktreeRuntimeMetadata(options.worktreePath, { worktreePort });
     }
   } else {
     await assertPortAvailable(worktreePort);
@@ -859,12 +859,12 @@ export async function resolveWorktreeRuntimeEnv(options: {
     // Source checkout path is the original git repo root (shared across worktrees), not the
     // worktree itself. This allows setup scripts to copy local files (e.g. .env) from the
     // source checkout.
-    PASEO_SOURCE_CHECKOUT_PATH: repoRootPath,
+    AGENTLINK_SOURCE_CHECKOUT_PATH: repoRootPath,
     // Backward-compatible alias.
-    PASEO_ROOT_PATH: repoRootPath,
-    PASEO_WORKTREE_PATH: options.worktreePath,
-    PASEO_BRANCH_NAME: branchName,
-    PASEO_WORKTREE_PORT: String(worktreePort),
+    AGENTLINK_ROOT_PATH: repoRootPath,
+    AGENTLINK_WORKTREE_PATH: options.worktreePath,
+    AGENTLINK_BRANCH_NAME: branchName,
+    AGENTLINK_WORKTREE_PORT: String(worktreePort),
   };
 }
 
@@ -892,18 +892,18 @@ export async function runWorktreeTeardownCommands(options: {
     options.repoRootPath ?? (await inferRepoRootPathFromWorktreePath(options.worktreePath));
   const branchName =
     options.branchName ?? (await resolveBranchNameForWorktreePath(options.worktreePath));
-  const worktreePort = await readPaseoWorktreeRuntimePort(options.worktreePath);
+  const worktreePort = await readAgentLinkWorktreeRuntimePort(options.worktreePath);
 
   const runtimeEnv: Record<string, string> = {
     // Source checkout path is the original git repo root (shared across worktrees), not the
     // worktree itself. This allows lifecycle scripts to copy or clean resources using paths
     // from the source checkout.
-    PASEO_SOURCE_CHECKOUT_PATH: repoRootPath,
+    AGENTLINK_SOURCE_CHECKOUT_PATH: repoRootPath,
     // Backward-compatible alias.
-    PASEO_ROOT_PATH: repoRootPath,
-    PASEO_WORKTREE_PATH: options.worktreePath,
-    PASEO_BRANCH_NAME: branchName,
-    ...(worktreePort !== null ? { PASEO_WORKTREE_PORT: String(worktreePort) } : {}),
+    AGENTLINK_ROOT_PATH: repoRootPath,
+    AGENTLINK_WORKTREE_PATH: options.worktreePath,
+    AGENTLINK_BRANCH_NAME: branchName,
+    ...(worktreePort !== null ? { AGENTLINK_WORKTREE_PORT: String(worktreePort) } : {}),
   };
 
   // One deadline covers every command. Reaching it counts as failure and keeps the worktree.
@@ -950,12 +950,12 @@ export async function runWorktreeTeardownCommands(options: {
   return results;
 }
 
-export async function seedPaseoConfigFile(options: {
+export async function seedAgentLinkConfigFile(options: {
   sourceCwd: string;
   targetCwd: string;
 }): Promise<void> {
-  const sourceConfigPath = join(options.sourceCwd, "paseo.json");
-  const targetConfigPath = join(options.targetCwd, "paseo.json");
+  const sourceConfigPath = join(options.sourceCwd, "agentlink.json");
+  const targetConfigPath = join(options.targetCwd, "agentlink.json");
   await copyFile(sourceConfigPath, targetConfigPath, fsConstants.COPYFILE_EXCL).catch((error) => {
     const code = (error as NodeJS.ErrnoException).code;
     if (code !== "EEXIST" && code !== "ENOENT") throw error;
@@ -1004,26 +1004,26 @@ export async function deriveWorktreeProjectHash(cwd: string): Promise<string> {
   }
 }
 
-export function resolvePaseoWorktreesBaseRoot(options?: WorktreeRootOptions): string {
+export function resolveAgentLinkWorktreesBaseRoot(options?: WorktreeRootOptions): string {
   if (options?.worktreesRoot) {
     const expandedRoot = expandTilde(options.worktreesRoot);
     if (isAbsolute(expandedRoot)) {
       return resolve(expandedRoot);
     }
-    const home = options.paseoHome ? resolve(options.paseoHome) : resolvePaseoHome();
+    const home = options.agentLinkHome ? resolve(options.agentLinkHome) : resolveAgentLinkHome();
     return resolve(home, expandedRoot);
   }
 
-  const home = options?.paseoHome ? resolve(options.paseoHome) : resolvePaseoHome();
+  const home = options?.agentLinkHome ? resolve(options.agentLinkHome) : resolveAgentLinkHome();
   return join(home, "worktrees");
 }
 
-export async function getPaseoWorktreesRoot(
+export async function getAgentLinkWorktreesRoot(
   cwd: string,
-  paseoHome?: string,
+  agentLinkHome?: string,
   worktreesRoot?: string,
 ): Promise<string> {
-  const baseRoot = resolvePaseoWorktreesBaseRoot({ paseoHome, worktreesRoot });
+  const baseRoot = resolveAgentLinkWorktreesBaseRoot({ agentLinkHome, worktreesRoot });
   const projectHash = await deriveWorktreeProjectHash(cwd);
   return join(baseRoot, projectHash);
 }
@@ -1031,10 +1031,10 @@ export async function getPaseoWorktreesRoot(
 export async function computeWorktreePath(
   cwd: string,
   slug: string,
-  paseoHome?: string,
+  agentLinkHome?: string,
   worktreesRoot?: string,
 ): Promise<string> {
-  const projectWorktreesRoot = await getPaseoWorktreesRoot(cwd, paseoHome, worktreesRoot);
+  const projectWorktreesRoot = await getAgentLinkWorktreesRoot(cwd, agentLinkHome, worktreesRoot);
   return join(projectWorktreesRoot, slug);
 }
 
@@ -1132,7 +1132,7 @@ async function resolveRepoRootFromGitCommonDir(commonDir: string): Promise<strin
 
 async function resolveBestEffortRepoRoot(
   cwd: string,
-  options?: PaseoWorktreeOwnershipOptions,
+  options?: AgentLinkWorktreeOwnershipOptions,
 ): Promise<string | undefined> {
   if (options?.knownGitCommonDir) {
     return resolveRepoRootFromGitCommonDir(options.knownGitCommonDir);
@@ -1153,7 +1153,7 @@ async function resolvePathShapeOwnedWorktree(
   resolvedCwd: string,
   repoRoot: string | undefined,
   worktreesBaseRoot: string,
-  options?: PaseoWorktreeOwnershipOptions,
+  options?: AgentLinkWorktreeOwnershipOptions,
 ): Promise<{ worktreeRoot: string; worktreePath: string } | null> {
   const relativePath = await getOwnershipRelativePath(worktreesBaseRoot, resolvedCwd);
   if (relativePath === null) {
@@ -1180,14 +1180,14 @@ async function resolvePathShapeOwnedWorktree(
   return { worktreeRoot: worktreesRoot, worktreePath: pathShapeWorktreePath };
 }
 
-export async function isPaseoOwnedWorktreeCwd(
+export async function isAgentLinkOwnedWorktreeCwd(
   cwd: string,
-  options?: PaseoWorktreeOwnershipOptions,
-): Promise<PaseoWorktreeOwnership> {
+  options?: AgentLinkWorktreeOwnershipOptions,
+): Promise<AgentLinkWorktreeOwnership> {
   const resolvedCwd = await normalizePathForOwnership(cwd);
   if (
-    (await resolveManagedWorkspaceScopeAsync(resolvedCwd, options?.paseoHome)) ||
-    (resolvedCwd !== cwd && (await resolveManagedWorkspaceScopeAsync(cwd, options?.paseoHome)))
+    (await resolveManagedWorkspaceScopeAsync(resolvedCwd, options?.agentLinkHome)) ||
+    (resolvedCwd !== cwd && (await resolveManagedWorkspaceScopeAsync(cwd, options?.agentLinkHome)))
   ) {
     return { allowed: false };
   }
@@ -1196,11 +1196,11 @@ export async function isPaseoOwnedWorktreeCwd(
   // previous archive attempt removed the admin dir before the working tree
   // could be fully cleaned up). We still want to allow archiving in that case.
   const repoRoot = await resolveBestEffortRepoRoot(cwd, options);
-  const worktreesBaseRoot = resolvePaseoWorktreesBaseRoot(options);
+  const worktreesBaseRoot = resolveAgentLinkWorktreesBaseRoot(options);
 
   // Fast path: ownership for default-layout worktrees is defined by living under
   // `<worktrees-root>/<hash>/<slug>[/...]`. Checking this ahead of `git worktree list`
-  // eliminates a subprocess spawn on every Paseo worktree refresh.
+  // eliminates a subprocess spawn on every AgentLink worktree refresh.
   const pathShapeProof = await resolvePathShapeOwnedWorktree(
     cwd,
     resolvedCwd,
@@ -1219,7 +1219,7 @@ export async function isPaseoOwnedWorktreeCwd(
 
   // Worktrees placed at plugin-chosen paths outside `<worktrees-root>/<hash>/<slug>` are
   // proven by the marker createWorktree writes unconditionally: a
-  // paseo/worktree.json in the worktree's git admin dir, with the path
+  // agentlink/worktree.json in the worktree's git admin dir, with the path
   // still registered in the repo's `git worktree list`. The marker alone
   // is not proof — it lives in a git admin dir a user can copy into a
   // hand-made directory that git does not know about.
@@ -1251,11 +1251,11 @@ async function resolveMetadataOwnedWorktree(
   cwd: string,
   repoRoot: string | undefined,
   worktreesBaseRoot: string,
-  options?: PaseoWorktreeOwnershipOptions,
+  options?: AgentLinkWorktreeOwnershipOptions,
   constraints?: { requireStrictlyInside?: string },
 ): Promise<{ worktreePath: string; worktreeRoot: string } | null> {
   try {
-    const root = await findPaseoWorktreeRootForCwd(cwd);
+    const root = await findAgentLinkWorktreeRootForCwd(cwd);
     if (!root) return null;
     const candidate = await normalizePathForOwnership(root);
     if (constraints?.requireStrictlyInside) {
@@ -1272,9 +1272,9 @@ async function resolveMetadataOwnedWorktree(
     }
     if (repoRoot !== undefined && (await areEquivalentOwnershipPaths(candidate, repoRoot)))
       return null;
-    // The marker search walks up from a deleted worktree to any Paseo worktree
+    // The marker search walks up from a deleted worktree to any AgentLink worktree
     // above it. For a path under the worktrees root, one that holds the root,
-    // such as a daemon home kept inside another Paseo worktree, owns none of
+    // such as a daemon home kept inside another AgentLink worktree, owns none of
     // the worktrees beneath it. The path shape below decides those.
     if (
       (await getOwnershipRelativePath(worktreesBaseRoot, cwd)) !== null &&
@@ -1291,7 +1291,7 @@ async function resolveMetadataOwnedWorktree(
 
 async function isRegisteredGitWorktree(
   candidate: string,
-  options?: PaseoWorktreeOwnershipOptions,
+  options?: AgentLinkWorktreeOwnershipOptions,
 ): Promise<boolean> {
   if (options?.readSession && options.knownGitCommonDir) {
     const registration = await readWorktreeRegistration(
@@ -1353,9 +1353,9 @@ export async function readWorktreeRegistration(
   });
 }
 
-type ParsedPaseoWorktreeInfo = Omit<PaseoWorktreeInfo, "createdAt">;
+type ParsedAgentLinkWorktreeInfo = Omit<AgentLinkWorktreeInfo, "createdAt">;
 
-interface ParsedWorktreeEntry extends ParsedPaseoWorktreeInfo {
+interface ParsedWorktreeEntry extends ParsedAgentLinkWorktreeInfo {
   /** A bare repository or a worktree whose directory is gone; nothing can work there. */
   unusable?: true;
   isBare?: true;
@@ -1465,7 +1465,7 @@ export interface GitWorktree {
 /**
  * Every usable worktree of the repository `cwd` is in. The main worktree comes first; the rest
  * follow in no meaningful order.
- * Unlike `listPaseoWorktrees`, ownership plays no part.
+ * Unlike `listAgentLinkWorktrees`, ownership plays no part.
  */
 export async function listGitWorktrees({ cwd }: { cwd: string }): Promise<GitWorktree[]> {
   const { entries } = await readGitWorktreeEntries(cwd);
@@ -1491,35 +1491,35 @@ export async function listGitWorktrees({ cwd }: { cwd: string }): Promise<GitWor
   return worktrees;
 }
 
-export interface ListPaseoWorktreesOptions {
+export interface ListAgentLinkWorktreesOptions {
   cwd: string;
-  paseoHome?: string;
+  agentLinkHome?: string;
   worktreesRoot?: string;
 }
 
-export function listPaseoWorktrees(
-  options: ListPaseoWorktreesOptions,
-): Promise<PaseoWorktreeInfo[]> {
-  return runWithRepositoryRoot(options.cwd, () => listPaseoWorktreesAtRepositoryRoot(options));
+export function listAgentLinkWorktrees(
+  options: ListAgentLinkWorktreesOptions,
+): Promise<AgentLinkWorktreeInfo[]> {
+  return runWithRepositoryRoot(options.cwd, () => listAgentLinkWorktreesAtRepositoryRoot(options));
 }
 
-async function listPaseoWorktreesAtRepositoryRoot({
+async function listAgentLinkWorktreesAtRepositoryRoot({
   cwd,
-  paseoHome,
+  agentLinkHome,
   worktreesRoot,
-}: ListPaseoWorktreesOptions): Promise<PaseoWorktreeInfo[]> {
-  const projectWorktreesRoot = await getPaseoWorktreesRoot(cwd, paseoHome, worktreesRoot);
+}: ListAgentLinkWorktreesOptions): Promise<AgentLinkWorktreeInfo[]> {
+  const projectWorktreesRoot = await getAgentLinkWorktreesRoot(cwd, agentLinkHome, worktreesRoot);
   const { entries } = await readGitWorktreeEntries(cwd);
 
   const mainCheckoutPath = await resolveRepoRootFromGitCommonDir(await getGitCommonDir(cwd));
   const roots = await ownershipPathVariants(projectWorktreesRoot);
-  const worktrees: PaseoWorktreeInfo[] = [];
+  const worktrees: AgentLinkWorktreeInfo[] = [];
   // Inspect foreign paths sequentially; a large worktree list must not consume the FS pool.
   for (const { unusable: _unusable, isBare: _isBare, ...entry } of entries) {
     const path = await normalizePathForOwnership(entry.path);
     if (
       !roots.some((root) => getRelativePathInsideRoot(root, path) !== null) &&
-      !(path !== mainCheckoutPath && (await hasPaseoWorktreeMetadata(path)))
+      !(path !== mainCheckoutPath && (await hasAgentLinkWorktreeMetadata(path)))
     )
       continue;
     worktrees.push({ ...entry, path, createdAt: await resolveWorktreeCreatedAtIso(path) });
@@ -1542,7 +1542,7 @@ async function listExactGitWorktreePaths(cwd: string): Promise<Set<string> | nul
   return paths;
 }
 
-type DeletePaseoWorktreeTeardownOptions =
+type DeleteAgentLinkWorktreeTeardownOptions =
   | {
       teardownCwds: readonly [];
       projectConfigStore?: WorktreeProjectConfigReader;
@@ -1552,12 +1552,12 @@ type DeletePaseoWorktreeTeardownOptions =
       projectConfigStore: WorktreeProjectConfigReader;
     };
 
-export type DeletePaseoWorktreeOptions = {
+export type DeleteAgentLinkWorktreeOptions = {
   cwd: string | null;
   worktreePath?: string;
   worktreeSlug?: string;
   worktreesRoot?: string;
-  paseoHome?: string;
+  agentLinkHome?: string;
   worktreesBaseRoot?: string;
   // The caller has a workspace registry record backing worktreePath (the
   // record's cwd is this path). Registry membership is an ownership proof
@@ -1572,7 +1572,7 @@ export type DeletePaseoWorktreeOptions = {
   untrusted?: boolean;
   signal?: AbortSignal;
   caller?: DaemonCaller;
-} & DeletePaseoWorktreeTeardownOptions;
+} & DeleteAgentLinkWorktreeTeardownOptions;
 
 // Project scoping for delete: a proof for some other repo's worktree must
 // not make this repo's delete remove it. Only refuses on a positive
@@ -1588,7 +1588,7 @@ async function assertWorktreeBelongsToRepo(cwd: string, worktreePath: string): P
     return;
   }
   if ((await getOwnershipRelativePath(callerRepoRoot, targetRepoRoot)) !== "") {
-    throw new Error("Refusing to delete non-Paseo worktree");
+    throw new Error("Refusing to delete non-AgentLink worktree");
   }
 }
 
@@ -1630,18 +1630,18 @@ function resolveWorktreeTeardownPlan(options: {
   return { targets, projectConfigStore: options.projectConfigStore };
 }
 
-export function deletePaseoWorktree(options: DeletePaseoWorktreeOptions): Promise<void> {
-  const operation = () => deletePaseoWorktreeAtRepositoryRoot(options);
+export function deleteAgentLinkWorktree(options: DeleteAgentLinkWorktreeOptions): Promise<void> {
+  const operation = () => deleteAgentLinkWorktreeAtRepositoryRoot(options);
   return options.cwd ? runWithRepositoryRoot(options.cwd, operation) : operation();
 }
 
-async function deletePaseoWorktreeAtRepositoryRoot({
+async function deleteAgentLinkWorktreeAtRepositoryRoot({
   cwd,
   worktreePath,
   teardownCwds,
   worktreeSlug,
   worktreesRoot,
-  paseoHome,
+  agentLinkHome,
   worktreesBaseRoot,
   registryProven,
   worktreeManagers,
@@ -1652,7 +1652,7 @@ async function deletePaseoWorktreeAtRepositoryRoot({
   signal,
   caller,
   projectConfigStore,
-}: DeletePaseoWorktreeOptions): Promise<void> {
+}: DeleteAgentLinkWorktreeOptions): Promise<void> {
   if (!worktreePath && !worktreeSlug) {
     throw new Error("worktreePath or worktreeSlug is required");
   }
@@ -1664,18 +1664,18 @@ async function deletePaseoWorktreeAtRepositoryRoot({
   if (worktreesRoot) {
     resolvedWorktreesRoot = worktreesRoot;
   } else if (cwd) {
-    resolvedWorktreesRoot = await getPaseoWorktreesRoot(cwd, paseoHome, worktreesBaseRoot);
+    resolvedWorktreesRoot = await getAgentLinkWorktreesRoot(cwd, agentLinkHome, worktreesBaseRoot);
   } else {
-    throw new Error("cwd or worktreesRoot is required to delete a Paseo worktree");
+    throw new Error("cwd or worktreesRoot is required to delete an AgentLink worktree");
   }
 
   const requestedPath = worktreePath ?? join(resolvedWorktreesRoot, worktreeSlug!);
-  const ownership = await isPaseoOwnedWorktreeCwd(requestedPath, {
-    paseoHome,
+  const ownership = await isAgentLinkOwnedWorktreeCwd(requestedPath, {
+    agentLinkHome,
     worktreesRoot: worktreesBaseRoot,
   });
   // Deletion is gated on the ownership proof set (legacy shape, the
-  // paseo/worktree.json marker verified against `git worktree list`, or a
+  // agentlink/worktree.json marker verified against `git worktree list`, or a
   // caller-asserted registry record), not on living under the per-project
   // hashed root: plugin-placed worktrees live anywhere.
   let resolvedWorktree: string;
@@ -1684,7 +1684,7 @@ async function deletePaseoWorktreeAtRepositoryRoot({
   } else if (ownership.allowed && ownership.worktreePath) {
     resolvedWorktree = ownership.worktreePath;
   } else {
-    throw new Error("Refusing to delete non-Paseo worktree");
+    throw new Error("Refusing to delete non-AgentLink worktree");
   }
 
   if (cwd) {
@@ -2037,7 +2037,7 @@ async function prepareAndTryPluginWorktreeRemove(options: {
   const effectiveManagerPluginId =
     worktreeManagerPluginId !== undefined
       ? worktreeManagerPluginId
-      : ((await readPaseoWorktreeMetadata(resolvedWorktree).catch(() => null))
+      : ((await readAgentLinkWorktreeMetadata(resolvedWorktree).catch(() => null))
           ?.worktreeManagerPluginId ?? null);
   if (!force) {
     await assertCleanWorktree(resolvedWorktree, effectiveManagerPluginId ? "reject" : "inspect");
@@ -2049,7 +2049,7 @@ async function prepareAndTryPluginWorktreeRemove(options: {
     : null;
   const commit = await readWorktreeHead(resolvedWorktree);
   if (commit) {
-    await runGitCommand(["update-ref", `refs/paseo/kept-commits/${commit}`, commit], {
+    await runGitCommand(["update-ref", `refs/agentlink/kept-commits/${commit}`, commit], {
       cwd: resolvedWorktree,
     });
   }
@@ -2078,13 +2078,13 @@ async function prepareAndTryPluginWorktreeRemove(options: {
   return true;
 }
 
-export async function rollbackCreatedPaseoWorktree(
-  options: DeletePaseoWorktreeOptions,
+export async function rollbackCreatedAgentLinkWorktree(
+  options: DeleteAgentLinkWorktreeOptions,
   cause: unknown,
 ): Promise<never> {
   let cleanupError: unknown;
   try {
-    await deletePaseoWorktree(options);
+    await deleteAgentLinkWorktree(options);
   } catch (error) {
     cleanupError = error;
   }
@@ -2194,10 +2194,10 @@ async function readLocalBranchTip(cwd: string, branchName: string): Promise<stri
 
 /** Resolve the default placement once, before presenting it to creation hooks. */
 export async function resolveDefaultWorktreePath(
-  options: Pick<CreateWorktreeOptions, "cwd" | "paseoHome" | "worktreesRoot" | "worktreeSlug">,
+  options: Pick<CreateWorktreeOptions, "cwd" | "agentLinkHome" | "worktreesRoot" | "worktreeSlug">,
 ): Promise<string> {
   const original = join(
-    await getPaseoWorktreesRoot(options.cwd, options.paseoHome, options.worktreesRoot),
+    await getAgentLinkWorktreesRoot(options.cwd, options.agentLinkHome, options.worktreesRoot),
     options.worktreeSlug,
   );
   let candidate = original;
@@ -2226,7 +2226,7 @@ async function createWorktreeAtRepositoryRoot({
   source,
   preparedBranchOff,
   worktreeSlug,
-  paseoHome,
+  agentLinkHome,
   worktreesRoot,
   worktreePath: explicitWorktreePath,
 }: CreateWorktreeOptions): Promise<
@@ -2252,7 +2252,7 @@ async function createWorktreeAtRepositoryRoot({
   try {
     let worktreePath =
       explicitWorktreePath ??
-      (await resolveDefaultWorktreePath({ cwd, paseoHome, worktreesRoot, worktreeSlug }));
+      (await resolveDefaultWorktreePath({ cwd, agentLinkHome, worktreesRoot, worktreeSlug }));
     await mkdir(dirname(worktreePath), { recursive: true });
 
     // Primitive owner for `git worktree add`; callers route through createWorktreeCore.
@@ -2266,7 +2266,7 @@ async function createWorktreeAtRepositoryRoot({
       await applyWorktreeRemotePlan(cwd, sourcePlan.branchName, sourcePlan);
     }
 
-    await writePaseoWorktreeMetadata(worktreePath, {
+    await writeAgentLinkWorktreeMetadata(worktreePath, {
       baseRefName: sourcePlan.metadataBaseRefName,
       ...(sourcePlan.metadataBaseRef ? { baseRef: sourcePlan.metadataBaseRef } : {}),
       ...(sourcePlan.changeRequestLookupTarget
@@ -2274,7 +2274,7 @@ async function createWorktreeAtRepositoryRoot({
         : {}),
     });
 
-    await seedPaseoConfigFile({ sourceCwd: cwd, targetCwd: worktreePath });
+    await seedAgentLinkConfigFile({ sourceCwd: cwd, targetCwd: worktreePath });
 
     return {
       branchName: sourcePlan.branchName,
@@ -2312,7 +2312,7 @@ export interface RunPluginWorktreeManagerCheckoutOptions<
   operation: "create" | "restore";
   preferredPluginId?: string;
   untrusted: boolean;
-  paseoHome?: string;
+  agentLinkHome?: string;
   worktreesBaseRoot?: string;
   worktreeManagers?: Pick<PluginWorktreeManagerRuntime, "hasWorktreeManager" | "removeWorktree">;
   run: (context: {
@@ -2353,7 +2353,7 @@ async function runPluginWorktreeManagerCheckoutAtRepositoryRoot(
     operation,
     preferredPluginId,
     untrusted,
-    paseoHome,
+    agentLinkHome,
     worktreesBaseRoot,
     worktreeManagers,
     run,
@@ -2405,7 +2405,7 @@ async function runPluginWorktreeManagerCheckoutAtRepositoryRoot(
         worktreeManagers,
         worktreeManagerPluginId: managed.pluginId,
         untrusted,
-        paseoHome,
+        agentLinkHome,
         worktreesBaseRoot,
       },
       error,
@@ -2417,7 +2417,7 @@ async function runPluginWorktreeManagerCheckoutAtRepositoryRoot(
  * Roll back a newly created worktree that failed adoption or path verification.
  * Only touches a directory that was absent from `existingWorktreePaths` and
  * shares the source repository's Git common dir; preserves rollback failures
- * alongside the adoption error via `rollbackCreatedPaseoWorktree`.
+ * alongside the adoption error via `rollbackCreatedAgentLinkWorktree`.
  */
 async function cleanupFailedPluginWorktree(
   options: {
@@ -2427,7 +2427,7 @@ async function cleanupFailedPluginWorktree(
     worktreeManagers?: Pick<PluginWorktreeManagerRuntime, "removeWorktree">;
     worktreeManagerPluginId: string;
     untrusted?: boolean;
-    paseoHome?: string;
+    agentLinkHome?: string;
     worktreesBaseRoot?: string;
   },
   cause: unknown,
@@ -2439,7 +2439,7 @@ async function cleanupFailedPluginWorktree(
     worktreeManagers,
     worktreeManagerPluginId,
     untrusted,
-    paseoHome,
+    agentLinkHome,
     worktreesBaseRoot,
   } = options;
   let rootPath: string;
@@ -2471,12 +2471,12 @@ async function cleanupFailedPluginWorktree(
   ) {
     throw cause;
   }
-  return rollbackCreatedPaseoWorktree(
+  return rollbackCreatedAgentLinkWorktree(
     {
       cwd,
       worktreePath: rootPath,
       teardownCwds: [],
-      paseoHome,
+      agentLinkHome,
       worktreesBaseRoot,
       registryProven: true,
       worktreeManagers,
@@ -2521,7 +2521,7 @@ async function assertNonOverlappingWorktreePath(input: {
 
 /**
  * Verify and adopt a worktree created or restored by a worktree manager plugin.
- * Paseo validates Git worktree postconditions and writes `paseo/worktree.json`
+ * AgentLink validates Git worktree postconditions and writes `agentlink/worktree.json`
  * so diffs, PR/MR lookup hints, listing, ownership, and removal continue to work.
  */
 async function adoptPluginWorktree(
@@ -2603,7 +2603,7 @@ async function adoptPluginWorktree(
   }
 
   const metadata = await resolveWorktreeMetadata({ cwd, source, branchName, resolvedBaseRef });
-  await writePaseoWorktreeMetadata(normalizedPath, {
+  await writeAgentLinkWorktreeMetadata(normalizedPath, {
     baseRefName: metadata.metadataBaseRefName,
     ...(metadata.metadataBaseRef ? { baseRef: metadata.metadataBaseRef } : {}),
     ...(metadata.changeRequestLookupTarget
@@ -2611,7 +2611,7 @@ async function adoptPluginWorktree(
       : {}),
     worktreeManagerPluginId,
   });
-  await seedPaseoConfigFile({ sourceCwd: cwd, targetCwd: normalizedPath });
+  await seedAgentLinkConfigFile({ sourceCwd: cwd, targetCwd: normalizedPath });
 
   return {
     branchName,
@@ -2622,7 +2622,7 @@ async function adoptPluginWorktree(
 }
 
 /**
- * Fetch the remote change-request head once into `refs/paseo/change-requests/<n>` so both the
+ * Fetch the remote change-request head once into `refs/agentlink/change-requests/<n>` so both the
  * worktree manager (via `request.headSha`) and adoption verification agree on one commit.
  */
 async function fetchChangeRequestHead(
@@ -2631,7 +2631,7 @@ async function fetchChangeRequestHead(
 ): Promise<{ sha: string; remote: string }> {
   const changeRequestNumber =
     source.kind === "checkout-github-pr" ? source.githubPrNumber : source.changeRequestNumber;
-  const destination = `refs/paseo/change-requests/${changeRequestNumber}`;
+  const destination = `refs/agentlink/change-requests/${changeRequestNumber}`;
   const remote = await fetchFirstAvailableRef({
     cwd,
     destination,
@@ -2708,10 +2708,10 @@ async function tryResolveExactBaseRef(cwd: string, ref: string): Promise<string 
 
 function branchChangeRequestHint(
   branchName: string | null,
-): { changeRequestLookupTarget: PaseoWorktreeChangeRequestHint } | Record<string, never> {
+): { changeRequestLookupTarget: AgentLinkWorktreeChangeRequestHint } | Record<string, never> {
   if (!branchName) return {};
   return {
-    changeRequestLookupTarget: createPaseoWorktreeChangeRequestHint({
+    changeRequestLookupTarget: createAgentLinkWorktreeChangeRequestHint({
       headRef: branchName,
       localBranchName: branchName,
     }),
@@ -2721,7 +2721,7 @@ function branchChangeRequestHint(
 interface ResolvedWorktreeMetadata {
   metadataBaseRefName: string;
   metadataBaseRef?: string;
-  changeRequestLookupTarget?: PaseoWorktreeChangeRequestHint;
+  changeRequestLookupTarget?: AgentLinkWorktreeChangeRequestHint;
 }
 
 function resolveChangeRequestMetadata(
@@ -2732,7 +2732,7 @@ function resolveChangeRequestMetadata(
     source.kind === "checkout-github-pr" ? source.githubPrNumber : source.changeRequestNumber;
   return {
     metadataBaseRefName: normalizeRequiredBaseBranch(source.baseRefName),
-    changeRequestLookupTarget: createPaseoWorktreeChangeRequestHint({
+    changeRequestLookupTarget: createAgentLinkWorktreeChangeRequestHint({
       headRef: source.headRef,
       ...(source.headRepositoryOwner ? { headRepositoryOwner: source.headRepositoryOwner } : {}),
       changeRequestNumber,
@@ -2812,14 +2812,14 @@ interface WorktreeSourcePlan {
   // upstream — so comparisons and actions read the ref and the UI reads the name.
   metadataBaseRefName: string;
   metadataBaseRef?: string;
-  changeRequestLookupTarget?: PaseoWorktreeChangeRequestHint;
+  changeRequestLookupTarget?: AgentLinkWorktreeChangeRequestHint;
   addArguments: string[];
   pushRemote?: {
     name: string;
     url: string;
     headRef: string;
     track: boolean;
-    untrustedSource?: PaseoWorktreeUntrustedSource;
+    untrustedSource?: AgentLinkWorktreeUntrustedSource;
   };
   trackingRemote?: {
     name: string;
@@ -3062,7 +3062,7 @@ async function resolveChangeRequestRemotePlan(
     const untrustedSource =
       track && source.kind === "checkout-change-request" ? source.untrustedSource : undefined;
     remotePlan.pushRemote = {
-      name: `paseo-pr-${changeRequestNumber}-${destination}`,
+      name: `agentlink-pr-${changeRequestNumber}-${destination}`,
       url: pushRemoteUrl,
       headRef: source.headRef,
       track,
@@ -3104,7 +3104,7 @@ async function configureWorktreePushRemote(options: {
     url: string;
     headRef: string;
     track: boolean;
-    untrustedSource?: PaseoWorktreeUntrustedSource;
+    untrustedSource?: AgentLinkWorktreeUntrustedSource;
   };
 }): Promise<void> {
   await runGitCommand(["config", `remote.${options.remote.name}.url`, options.remote.url], {
@@ -3281,10 +3281,10 @@ async function validateGitBranchName(cwd: string, branchName: string): Promise<v
 function normalizeRequiredBaseBranch(baseBranch: string): string {
   const normalizedBaseBranch = normalizeBaseRefName(baseBranch);
   if (!normalizedBaseBranch) {
-    throw new Error("Base branch is required when creating a Paseo worktree");
+    throw new Error("Base branch is required when creating an AgentLink worktree");
   }
   if (normalizedBaseBranch === "HEAD") {
-    throw new Error("Base branch cannot be HEAD when creating a Paseo worktree");
+    throw new Error("Base branch cannot be HEAD when creating an AgentLink worktree");
   }
   return normalizedBaseBranch;
 }
@@ -3347,13 +3347,15 @@ async function uniqueRemoteTrackingBranch(cwd: string, branchName: string): Prom
   return candidates.length === 1 ? candidates[0] : null;
 }
 
-const UNTRUSTED_SOURCE_GIT_CONFIG_KEY = "paseoUntrustedSource";
+const UNTRUSTED_SOURCE_GIT_CONFIG_KEY = "agentLinkUntrustedSource";
 
 function hasControlChars(value: string): boolean {
   return value.includes("\r") || value.includes("\n") || value.includes("\0");
 }
 
-function encodeUntrustedSourceConfigValue(untrustedSource: PaseoWorktreeUntrustedSource): string {
+function encodeUntrustedSourceConfigValue(
+  untrustedSource: AgentLinkWorktreeUntrustedSource,
+): string {
   return JSON.stringify(UntrustedWorktreeSourceSchema.parse(untrustedSource));
 }
 
@@ -3361,7 +3363,7 @@ function encodeUntrustedSourceConfigValue(untrustedSource: PaseoWorktreeUntruste
 export async function setBranchUntrustedSource(options: {
   cwd: string;
   branchName: string;
-  untrustedSource: PaseoWorktreeUntrustedSource;
+  untrustedSource: AgentLinkWorktreeUntrustedSource;
 }): Promise<void> {
   const trimmed = options.branchName.trim();
   if (!trimmed || hasControlChars(trimmed)) return;
@@ -3380,7 +3382,7 @@ export async function setBranchUntrustedSource(options: {
 export async function setRemoteUntrustedSource(options: {
   cwd: string;
   remoteName: string;
-  untrustedSource: PaseoWorktreeUntrustedSource;
+  untrustedSource: AgentLinkWorktreeUntrustedSource;
 }): Promise<void> {
   const trimmed = options.remoteName.trim();
   if (!trimmed || hasControlChars(trimmed)) return;
@@ -3410,7 +3412,7 @@ async function readGitConfigString(cwd: string, key: string): Promise<string | n
 async function readUntrustedSourceGitConfig(
   cwd: string,
   key: string,
-): Promise<PaseoWorktreeUntrustedSource | undefined> {
+): Promise<AgentLinkWorktreeUntrustedSource | undefined> {
   const raw = await readGitConfigString(cwd, key);
   if (!raw) return undefined;
   let parsedJson: unknown;
@@ -3453,7 +3455,7 @@ function parseRepositoryNameFromRemoteUrl(url: string | null): string | undefine
 async function readRemoteUntrustedSource(
   cwd: string,
   remoteName: string,
-): Promise<PaseoWorktreeUntrustedSource | undefined> {
+): Promise<AgentLinkWorktreeUntrustedSource | undefined> {
   const configured = await readUntrustedSourceGitConfig(
     cwd,
     `remote.${remoteName}.${UNTRUSTED_SOURCE_GIT_CONFIG_KEY}`,
@@ -3463,7 +3465,7 @@ async function readRemoteUntrustedSource(
   // COMPAT(unmarkedForkPrRemote): added after v0.20.3, remove after 2027-06-10.
   // Cross-repository fork PR remotes configure a tracking fetch refspec, whereas same-repo
   // synthetic push remotes do not.
-  const prMatch = /^paseo-pr-(\d+)(?:-[a-f0-9]{64})?$/.exec(remoteName);
+  const prMatch = /^agentlink-pr-(\d+)(?:-[a-f0-9]{64})?$/.exec(remoteName);
   if (!prMatch) return undefined;
   const fetchSpec = await readGitConfigString(cwd, `remote.${remoteName}.fetch`);
   if (!fetchSpec) return undefined;
@@ -3480,7 +3482,7 @@ async function readRemoteUntrustedSource(
 async function readBranchUntrustedSource(
   cwd: string,
   branchName: string,
-): Promise<PaseoWorktreeUntrustedSource | undefined> {
+): Promise<AgentLinkWorktreeUntrustedSource | undefined> {
   const visited = new Set<string>();
   let current: string | null = branchName;
   while (current && !visited.has(current)) {
@@ -3512,7 +3514,7 @@ async function readBranchUntrustedSource(
 export async function resolveGitRefUntrustedSource(options: {
   cwd: string;
   ref: string;
-}): Promise<PaseoWorktreeUntrustedSource | undefined> {
+}): Promise<AgentLinkWorktreeUntrustedSource | undefined> {
   const { cwd, ref } = options;
   const trimmed = ref.trim();
   if (!trimmed || hasControlChars(trimmed)) return undefined;

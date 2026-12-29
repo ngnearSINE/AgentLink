@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TailscaleStatus } from "@getpaseo/protocol/messages";
+import type { TailscaleStatus } from "@agentlink/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 import { describeTailscale } from "./tailscale-hint";
 
@@ -23,18 +23,18 @@ describe("the Tailscale row's hint", () => {
     expect(hint({ ip: null, address: null, state: "unavailable", lockedBy: "launch" })).toBe(
       "Tailscale is not running on this host",
     );
-    expect(hint({ ...off, state: "waiting", address: "100.101.102.103:6767" })).toBe(
+    expect(hint({ ...off, state: "waiting", address: "100.101.102.103:6797" })).toBe(
       "Waiting for Tailscale to start on this host",
     );
-    expect(hint({ ...off, state: "on", address: "100.101.102.103:6767", lockedBy: "main" })).toBe(
+    expect(hint({ ...off, state: "on", address: "100.101.102.103:6797", lockedBy: "main" })).toBe(
       "Always on. This host already listens on Tailscale.",
     );
-    expect(hint({ ...off, lockedBy: "launch", lockedBySource: "PASEO_LISTEN" })).toBe(
-      "Set by PASEO_LISTEN",
+    expect(hint({ ...off, lockedBy: "launch", lockedBySource: "AGENTLINK_LISTEN" })).toBe(
+      "Set by AGENTLINK_LISTEN",
     );
     expect(hint({ ...off, lockedBy: "launch", lockedBySource: "--listen" })).toBe(
       "Set by --listen",
     );
-    expect(hint({ ...off, lockedBy: "launch" })).toBe("Set by PASEO_LISTEN or --listen");
+    expect(hint({ ...off, lockedBy: "launch" })).toBe("Set by AGENTLINK_LISTEN or --listen");
   });
 });

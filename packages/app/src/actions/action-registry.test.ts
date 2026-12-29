@@ -100,10 +100,10 @@ describe("ActionScopeStore overlays", () => {
   it("hides the scopes beneath an open overlay and keeps the scopes inside it", () => {
     const scopes = createActionScopeStore();
     const list = scopes.activate("inbox.list");
-    const dialog = scopes.activate("paseo.dialog", { covers: true });
+    const dialog = scopes.activate("agentlink.dialog", { covers: true });
     const field = scopes.activate("inbox.field", { parent: dialog });
 
-    expect(scopes.getActiveScopes()).toEqual(["paseo.dialog", "inbox.field"]);
+    expect(scopes.getActiveScopes()).toEqual(["agentlink.dialog", "inbox.field"]);
     expect(scopes.depthOf(list)).toBeNull();
     expect([scopes.depthOf(dialog), scopes.depthOf(field)]).toEqual([1, 2]);
 
@@ -116,10 +116,10 @@ describe("ActionScopeStore overlays", () => {
 
   it("keeps a scope that activates beneath an open overlay hidden until the overlay closes", () => {
     const scopes = createActionScopeStore();
-    const dialog = scopes.activate("paseo.dialog", { covers: true });
+    const dialog = scopes.activate("agentlink.dialog", { covers: true });
     const list = scopes.activate("inbox.list");
 
-    expect(scopes.getActiveScopes()).toEqual(["paseo.dialog"]);
+    expect(scopes.getActiveScopes()).toEqual(["agentlink.dialog"]);
     expect(scopes.depthOf(list)).toBeNull();
 
     dialog.release();
@@ -129,18 +129,18 @@ describe("ActionScopeStore overlays", () => {
 
   it("lets an overlay opened from inside another overlay hide the outer one's scopes", () => {
     const scopes = createActionScopeStore();
-    const dialog = scopes.activate("paseo.dialog", { covers: true });
+    const dialog = scopes.activate("agentlink.dialog", { covers: true });
     const list = scopes.activate("inbox.list", { parent: dialog });
-    const menu = scopes.activate("paseo.menu", { covers: true, parent: list });
+    const menu = scopes.activate("agentlink.menu", { covers: true, parent: list });
     const popoverList = scopes.activate("inbox.list", { parent: menu });
 
-    expect(scopes.getActiveScopes()).toEqual(["paseo.menu", "inbox.list"]);
+    expect(scopes.getActiveScopes()).toEqual(["agentlink.menu", "inbox.list"]);
     expect(scopes.depthOf(list)).toBeNull();
     expect(scopes.depthOf(popoverList)).toBe(2);
 
     popoverList.release();
     menu.release();
-    expect(scopes.getActiveScopes()).toEqual(["paseo.dialog", "inbox.list"]);
+    expect(scopes.getActiveScopes()).toEqual(["agentlink.dialog", "inbox.list"]);
     expect(scopes.depthOf(list)).toBe(2);
     list.release();
     dialog.release();
@@ -158,7 +158,7 @@ describe("ActionScopeStore overlays", () => {
       { scope: list },
     );
 
-    const dialog = scopes.activate("paseo.dialog", { covers: true });
+    const dialog = scopes.activate("agentlink.dialog", { covers: true });
     expect(registry.canDispatch("inbox.item.next")).toBe(false);
     expect(registry.dispatch("inbox.item.next")).toBe(false);
 
@@ -172,19 +172,24 @@ describe("ActionScopeStore overlays", () => {
     const { registry, scopes } = createHarness();
     const calls: string[] = [];
     registry.registerAction({
-      id: "paseo.workspace.archive",
+      id: "agentlink.workspace.archive",
       title: "Archive",
       run: () => void calls.push("run"),
     });
     // Like the archive handler for the open workspace, which no surface scope encloses.
-    registry.registerHandler("paseo.workspace.archive", () => void calls.push("open workspace"));
+    registry.registerHandler(
+      "agentlink.workspace.archive",
+      () => void calls.push("open workspace"),
+    );
 
-    const menu = scopes.activate("paseo.menu", { covers: true });
-    expect(registry.dispatch("paseo.workspace.archive")).toBe(true);
-    expect(registry.dispatch("paseo.workspace.archive", { beneath: "paseo.menu" })).toBe(true);
+    const menu = scopes.activate("agentlink.menu", { covers: true });
+    expect(registry.dispatch("agentlink.workspace.archive")).toBe(true);
+    expect(registry.dispatch("agentlink.workspace.archive", { beneath: "agentlink.menu" })).toBe(
+      true,
+    );
 
     menu.release();
-    expect(registry.dispatch("paseo.workspace.archive")).toBe(true);
+    expect(registry.dispatch("agentlink.workspace.archive")).toBe(true);
     expect(calls).toEqual(["run", "open workspace", "open workspace"]);
   });
 
@@ -193,19 +198,19 @@ describe("ActionScopeStore overlays", () => {
     const calls: string[] = [];
     const list = scopes.activate("inbox.list");
     registry.registerHandler("inbox.item.next", () => void calls.push("list"), { scope: list });
-    const dialog = scopes.activate("paseo.dialog", { covers: true });
-    const commandCenter = scopes.activate("paseo.command-center", { covers: true });
+    const dialog = scopes.activate("agentlink.dialog", { covers: true });
+    const commandCenter = scopes.activate("agentlink.command-center", { covers: true });
     registry.registerHandler("inbox.item.next", () => void calls.push("dialog"), {
       scope: scopes.activate("inbox.list", { parent: dialog }),
     });
 
-    const beneath = { beneath: "paseo.command-center" };
+    const beneath = { beneath: "agentlink.command-center" };
     expect(registry.canDispatch("inbox.item.next")).toBe(false);
     expect(registry.canDispatch("inbox.item.next", beneath)).toBe(true);
     expect(registry.dispatch("inbox.item.next", beneath)).toBe(true);
     // The dialog the Command Center opened over still hides the screen beneath it.
     expect(calls).toEqual(["dialog"]);
-    expect(scopes.getActiveScopes()).toEqual(["paseo.command-center"]);
+    expect(scopes.getActiveScopes()).toEqual(["agentlink.command-center"]);
 
     commandCenter.release();
     dialog.release();
@@ -214,7 +219,7 @@ describe("ActionScopeStore overlays", () => {
 });
 
 describe("ActionRegistry", () => {
-  it.each(["paseo.workspace.archive", "inbox.open", "my-plugin.item.next_page"])(
+  it.each(["agentlink.workspace.archive", "inbox.open", "my-plugin.item.next_page"])(
     "accepts %j, an author and a dot-separated name",
     (id) => {
       const { registry } = createHarness();
@@ -225,7 +230,7 @@ describe("ActionRegistry", () => {
 
   it.each([
     "open",
-    "paseo/workspace.archive",
+    "agentlink/workspace.archive",
     "inbox/item.next",
     "inbox.item/next",
     "inbox.",
@@ -253,9 +258,9 @@ describe("ActionRegistry", () => {
 
   it("defaults to the global context and no owner", () => {
     const { registry } = createHarness();
-    registry.registerAction({ id: "paseo.settings.open", title: "Open settings" });
-    expect(registry.getAction("paseo.settings.open")).toEqual({
-      id: "paseo.settings.open",
+    registry.registerAction({ id: "agentlink.settings.open", title: "Open settings" });
+    expect(registry.getAction("agentlink.settings.open")).toEqual({
+      id: "agentlink.settings.open",
       title: "Open settings",
       context: "global",
       owners: [null],
@@ -291,10 +296,10 @@ describe("ActionRegistry owners", () => {
     expect(() =>
       registry.registerAction({ id: "inbox.refresh", title: "Again", owner: "host-1" }),
     ).toThrow(DuplicateActionError);
-    registry.registerAction({ id: "paseo.settings.open", title: "Open settings" });
-    expect(() => registry.registerAction({ id: "paseo.settings.open", title: "Again" })).toThrow(
-      DuplicateActionError,
-    );
+    registry.registerAction({ id: "agentlink.settings.open", title: "Open settings" });
+    expect(() =>
+      registry.registerAction({ id: "agentlink.settings.open", title: "Again" }),
+    ).toThrow(DuplicateActionError);
     expect(registry.getAction("inbox.refresh")?.title).toBe("Refresh");
   });
 

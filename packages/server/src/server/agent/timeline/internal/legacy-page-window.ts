@@ -1,6 +1,6 @@
 // COMPAT(boundedTimelinePages): added in v0.23.0, remove after 2027-06-27 once client floor >= v0.23.0.
 // Delete this file, `legacyPages`, and `TimelinePageSource.spanStartAtOrBefore`.
-import { continuesTimelineTurn } from "@getpaseo/protocol/timeline-turn";
+import { continuesTimelineTurn } from "@agentlink/protocol/timeline-turn";
 import type {
   ProjectedTimelinePageOptions,
   TimelinePageBudget,

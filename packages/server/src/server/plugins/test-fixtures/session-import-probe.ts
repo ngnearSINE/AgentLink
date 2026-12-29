@@ -1,11 +1,11 @@
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 
 /**
  * Lists the sessions a directory holds, then imports one. Runs unchanged in a test and inside a
  * server plugin, so every plugin context is held to the same calls.
  */
 export async function probeSessionImport(
-  paseo: Pick<PluginServerContext["paseo"], "agents">,
+  agentlink: Pick<PluginServerContext["agentlink"], "agents">,
   input: { cwd: string; providerHandleId: string; workspaceId: string },
 ) {
   const { cwd, providerHandleId, workspaceId } = input;
@@ -18,7 +18,7 @@ export async function probeSessionImport(
   }
   return {
     list: await outcome(async () => {
-      const { entries } = await paseo.agents.listRecentProviderSessions({
+      const { entries } = await agentlink.agents.listRecentProviderSessions({
         cwd,
         providers: ["pi"],
       });
@@ -28,7 +28,7 @@ export async function probeSessionImport(
         .join(",");
     }),
     import: await outcome(async () => {
-      await paseo.agents.import({
+      await agentlink.agents.import({
         providerId: "pi",
         providerHandleId,
         cwd,

@@ -164,7 +164,7 @@ export interface FakeTwoWayAudioOptions {
 }
 
 /**
- * In-memory `@getpaseo/expo-two-way-audio` matching its iOS and Android modules:
+ * In-memory `@agentlink/expo-two-way-audio` matching its iOS and Android modules:
  * one native engine per app, `initialize()` reuses it, `tearDown()` frees it, and
  * `startRecording()` / `startDictation()` return false while no engine exists.
  * Session handling follows iOS: recording activates the OS audio session, stopping drains

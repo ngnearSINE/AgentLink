@@ -1,13 +1,13 @@
 /**
  * Test Daemon Helper
  *
- * Provides utilities for launching real Paseo daemons in E2E tests.
- * Each test gets an isolated daemon on an available local port with its own PASEO_HOME.
+ * Provides utilities for launching real AgentLink daemons in E2E tests.
+ * Each test gets an isolated daemon on an available local port with its own AGENTLINK_HOME.
  *
  * CRITICAL RULES (from design doc):
- * 1. Port: Use an available ephemeral local port - NEVER use 6767 (production)
+ * 1. Port: Use an available ephemeral local port - NEVER use 6797 (production)
  * 2. Protocol: WebSocket ONLY - daemon has no HTTP endpoints
- * 3. Temp dirs: Create temp directories for PASEO_HOME and agent --cwd
+ * 3. Temp dirs: Create temp directories for AGENTLINK_HOME and agent --cwd
  * 4. Model: Always use claude provider with haiku model for fast, cheap tests
  * 5. Cleanup: Kill daemon and remove temp dirs after each test
  */
@@ -18,17 +18,17 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { fileURLToPath } from "url";
 import { ChildProcess, spawn } from "child_process";
-import { readDaemonInstance } from "@getpaseo/server/daemon-control";
+import { readDaemonInstance } from "@agentlink/server/daemon-control";
 import { createIsolatedTestDaemonEnv } from "../../../server/src/test-utils/isolated-daemon-env.mjs";
-import { envWithoutPaseo, TEST_DAEMON_ENV_DEFAULTS } from "./daemon-env.ts";
+import { envWithoutAgentLink, TEST_DAEMON_ENV_DEFAULTS } from "./daemon-env.ts";
 
 export interface TestDaemonContext {
-  /** Available local port for test daemon (never 6767) */
+  /** Available local port for test daemon (never 6797) */
   port: number;
   /** WebSocket URL for connecting to daemon */
   wsUrl: string;
-  /** Temp directory for PASEO_HOME */
-  paseoHome: string;
+  /** Temp directory for AGENTLINK_HOME */
+  agentLinkHome: string;
   /** Temp directory for agent working directory */
   workDir: string;
   /** Running daemon process */
@@ -44,7 +44,7 @@ const TSX_ENTRY = fileURLToPath(import.meta.resolve("tsx/cli"));
 
 const DEFAULT_OUTPUT_CAPTURE_LIMIT = 256 * 1024;
 const TEST_OUTPUT_CAPTURE_LIMIT = Number.parseInt(
-  process.env.PASEO_TEST_OUTPUT_CAPTURE_BYTES ?? `${DEFAULT_OUTPUT_CAPTURE_LIMIT}`,
+  process.env.AGENTLINK_TEST_OUTPUT_CAPTURE_BYTES ?? `${DEFAULT_OUTPUT_CAPTURE_LIMIT}`,
   10,
 );
 
@@ -141,7 +141,7 @@ async function terminateProcessTree(processRef: ChildProcess, timeoutMs: number)
 /**
  * Generate a random port for test daemon
  * Uses range 20000-30000 to avoid conflicts
- * NEVER uses 6767 (user's running daemon)
+ * NEVER uses 6797 (user's running daemon)
  */
 export function getRandomPort(): number {
   return 20000 + Math.floor(Math.random() * 10000);
@@ -150,32 +150,32 @@ export function getRandomPort(): number {
 /**
  * Create isolated temp directories for testing
  */
-export async function createTempDirs(): Promise<{ paseoHome: string; workDir: string }> {
-  const paseoHome = await mkdtemp(join(tmpdir(), "paseo-e2e-home-"));
-  const workDir = await mkdtemp(join(tmpdir(), "paseo-e2e-work-"));
+export async function createTempDirs(): Promise<{ agentLinkHome: string; workDir: string }> {
+  const agentLinkHome = await mkdtemp(join(tmpdir(), "agentlink-e2e-home-"));
+  const workDir = await mkdtemp(join(tmpdir(), "agentlink-e2e-work-"));
 
   // Create the agents directory that the daemon expects
-  const agentsDir = join(paseoHome, "agents");
+  const agentsDir = join(agentLinkHome, "agents");
   await mkdir(agentsDir, { recursive: true });
 
-  return { paseoHome, workDir };
+  return { agentLinkHome, workDir };
 }
 
 /**
- * Wait for daemon to be ready by running `paseo agent ls`
+ * Wait for daemon to be ready by running `agentlink agent ls`
  * This connects via WebSocket and ensures the daemon is responsive
  */
 async function probeDaemonReady(
   port: number,
-  paseoHome: string,
+  agentLinkHome: string,
   env?: NodeJS.ProcessEnv,
   viaHome = false,
 ): Promise<boolean> {
   try {
-    const { exitCode } = await runPaseoCli(
-      { paseoHome, workDir: "" },
+    const { exitCode } = await runAgentLinkCli(
+      { agentLinkHome, workDir: "" },
       viaHome
-        ? ["agent", "ls", "--home", paseoHome]
+        ? ["agent", "ls", "--home", agentLinkHome]
         : ["agent", "ls", "--host", `${TEST_DAEMON_HOST}:${port}`],
       { env },
     );
@@ -186,7 +186,7 @@ async function probeDaemonReady(
 }
 
 async function waitForDaemonReady(
-  paseoHome: string,
+  agentLinkHome: string,
   timeout = 30000,
   env?: NodeJS.ProcessEnv,
   viaHome = false,
@@ -194,10 +194,10 @@ async function waitForDaemonReady(
   const deadline = Date.now() + timeout;
 
   async function poll(): Promise<number> {
-    const instance = await readDaemonInstance(paseoHome);
+    const instance = await readDaemonInstance(agentLinkHome);
     if (instance?.listen) {
       const port = Number(new URL(`http://${instance.listen}`).port);
-      if (await probeDaemonReady(port, paseoHome, env, viaHome)) return port;
+      if (await probeDaemonReady(port, agentLinkHome, env, viaHome)) return port;
     }
     if (Date.now() >= deadline) {
       throw new Error(`Daemon failed to publish a ready endpoint within ${timeout}ms`);
@@ -217,11 +217,11 @@ function sleep(ms: number): Promise<void> {
  * Start a test daemon programmatically using the server's bootstrap API
  *
  * This starts the daemon in a separate process using the CLI's daemon start command
- * with isolated PASEO_HOME and PASEO_LISTEN environment variables.
+ * with isolated AGENTLINK_HOME and AGENTLINK_LISTEN environment variables.
  */
 export async function startTestDaemon(options?: {
   port?: number;
-  paseoHome?: string;
+  agentLinkHome?: string;
   workDir?: string;
   cwd?: string;
   timeout?: number;
@@ -233,9 +233,9 @@ export async function startTestDaemon(options?: {
 }): Promise<TestDaemonContext> {
   // Let the listening process allocate its port, without a reserve/release race.
   const requestedPort = options?.port ?? 0;
-  const { paseoHome, workDir } =
-    options?.paseoHome && options?.workDir
-      ? { paseoHome: options.paseoHome, workDir: options.workDir }
+  const { agentLinkHome, workDir } =
+    options?.agentLinkHome && options?.workDir
+      ? { agentLinkHome: options.agentLinkHome, workDir: options.workDir }
       : await createTempDirs();
   const timeout = options?.timeout ?? 30000;
 
@@ -247,15 +247,15 @@ export async function startTestDaemon(options?: {
   const daemonProcess = spawn(process.execPath, [TSX_ENTRY, cliSrcPath, "daemon", "run"], {
     cwd: options?.cwd,
     env: {
-      ...createIsolatedTestDaemonEnv(envWithoutPaseo(options?.baseEnv), paseoHome),
+      ...createIsolatedTestDaemonEnv(envWithoutAgentLink(options?.baseEnv), agentLinkHome),
       ...TEST_DAEMON_ENV_DEFAULTS,
-      PASEO_HOME: paseoHome,
-      PASEO_LISTEN: `${TEST_DAEMON_HOST}:${requestedPort}`,
+      AGENTLINK_HOME: agentLinkHome,
+      AGENTLINK_LISTEN: `${TEST_DAEMON_HOST}:${requestedPort}`,
       // Force no TTY to prevent QR code output
       CI: "true",
       ...options?.env,
-      HOME: paseoHome,
-      USERPROFILE: paseoHome,
+      HOME: agentLinkHome,
+      USERPROFILE: agentLinkHome,
     },
     stdio: ["ignore", "pipe", "pipe"],
     detached: process.platform !== "win32",
@@ -279,8 +279,8 @@ export async function startTestDaemon(options?: {
 
     // Clean up temp directories
     try {
-      if (existsSync(paseoHome)) {
-        await rm(paseoHome, { recursive: true, force: true });
+      if (existsSync(agentLinkHome)) {
+        await rm(agentLinkHome, { recursive: true, force: true });
       }
     } catch {
       // Ignore cleanup errors
@@ -312,11 +312,16 @@ export async function startTestDaemon(options?: {
 
   // Wait for daemon to be ready
   try {
-    const port = await waitForDaemonReady(paseoHome, timeout, options?.env, options?.probeViaHome);
+    const port = await waitForDaemonReady(
+      agentLinkHome,
+      timeout,
+      options?.env,
+      options?.probeViaHome,
+    );
     return {
       port,
       wsUrl: `ws://${TEST_DAEMON_HOST}:${port}`,
-      paseoHome,
+      agentLinkHome,
       workDir,
       process: daemonProcess,
       isReady: true,
@@ -334,13 +339,13 @@ export async function startTestDaemon(options?: {
 }
 
 /**
- * Run a paseo CLI command against a test daemon
+ * Run an agentlink CLI command against a test daemon
  *
  * This is a helper that sets the correct environment variables
  * to point at the test daemon.
  */
-export async function runPaseoCli(
-  ctx: Pick<TestDaemonContext, "paseoHome" | "workDir">,
+export async function runAgentLinkCli(
+  ctx: Pick<TestDaemonContext, "agentLinkHome" | "workDir">,
   args: string[],
   options?: {
     timeout?: number;
@@ -363,12 +368,12 @@ export async function runPaseoCli(
   return new Promise((resolve, reject) => {
     const proc = spawn(process.execPath, [TSX_ENTRY, cliSrcPath, ...args], {
       env: {
-        ...createIsolatedTestDaemonEnv(envWithoutPaseo(), ctx.paseoHome),
+        ...createIsolatedTestDaemonEnv(envWithoutAgentLink(), ctx.agentLinkHome),
         ...TEST_DAEMON_ENV_DEFAULTS,
-        PASEO_HOME: ctx.paseoHome,
+        AGENTLINK_HOME: ctx.agentLinkHome,
         ...options?.env,
-        HOME: ctx.paseoHome,
-        USERPROFILE: ctx.paseoHome,
+        HOME: ctx.agentLinkHome,
+        USERPROFILE: ctx.agentLinkHome,
       },
       cwd,
       stdio: ["ignore", "pipe", "pipe"],
@@ -396,7 +401,7 @@ export async function runPaseoCli(
       if (proc.pid) {
         signalProcessTree(proc.pid, "SIGKILL");
       }
-      reject(new Error(`CLI command timed out after ${timeout}ms: paseo ${args.join(" ")}`));
+      reject(new Error(`CLI command timed out after ${timeout}ms: agentlink ${args.join(" ")}`));
     }, timeout);
 
     proc.on("exit", (code) => {
@@ -427,8 +432,8 @@ export async function createE2ETestContext(options?: {
   env?: NodeJS.ProcessEnv;
 }): Promise<
   TestDaemonContext & {
-    /** Run a paseo CLI command against this daemon */
-    paseo: (
+    /** Run an agentlink CLI command against this daemon */
+    agentlink: (
       args: string[],
       opts?: { timeout?: number; cwd?: string; env?: NodeJS.ProcessEnv },
     ) => Promise<{
@@ -440,13 +445,13 @@ export async function createE2ETestContext(options?: {
 > {
   const ctx = await startTestDaemon(options);
 
-  const paseo = (
+  const agentlink = (
     args: string[],
     opts?: { timeout?: number; cwd?: string; env?: NodeJS.ProcessEnv },
-  ) => runPaseoCli(ctx, args, opts);
+  ) => runAgentLinkCli(ctx, args, opts);
 
   return {
     ...ctx,
-    paseo,
+    agentlink,
   };
 }

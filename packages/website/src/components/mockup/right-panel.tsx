@@ -156,7 +156,7 @@ function ShipPanel() {
             <GitPullRequest size={12} />
             {t("landing.mockup.app.prOpen")}
           </span>
-          <span className="text-mock-fg-muted">getpaseo/paseo</span>
+          <span className="text-mock-fg-muted">ngnearSINE/AgentLink</span>
         </div>
       </div>
 

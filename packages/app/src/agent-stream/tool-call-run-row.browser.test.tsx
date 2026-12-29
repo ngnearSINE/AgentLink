@@ -356,7 +356,7 @@ describe("Create agent rows", () => {
         data: {
           provider: "claude",
           callId: "create",
-          name: "mcp__paseo__create_agent",
+          name: "mcp__agentlink__create_agent",
           status,
           error: null,
           detail: {

@@ -1,7 +1,7 @@
-import type { PaseoApi } from "@getpaseo/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { PluginHostSummary } from "@getpaseo/plugin/client";
-import { createHostServerChannel, createServerPaseoApi } from "../server-channel";
+import type { AgentLinkApi } from "@agentlink/client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { PluginHostSummary } from "@agentlink/plugin/client";
+import { createHostServerChannel, createServerAgentLinkApi } from "../server-channel";
 
 export interface PluginHostsSource {
   getHosts(): readonly { serverId: string; label: string }[];
@@ -15,7 +15,7 @@ export interface PluginHostsSource {
 
 /** Each evaluated installation owns its borrowed server-anchored APIs and registry subscriptions. */
 export function createPluginHosts(source: PluginHostsSource, signal: AbortSignal) {
-  const clients = new Map<string, { api: PaseoApi; lifetime: AbortController }>();
+  const clients = new Map<string, { api: AgentLinkApi; lifetime: AbortController }>();
   const listeners = new Set<() => void>();
   let snapshot: readonly PluginHostSummary[] = [];
 
@@ -30,11 +30,11 @@ export function createPluginHosts(source: PluginHostsSource, signal: AbortSignal
   function assertOnlineHost(serverId: string): void {
     if (signal.aborted) throw new Error("Plugin has stopped");
     if (!source.getHosts().some((host) => host.serverId === serverId)) {
-      throw new Error(`Unknown Paseo host: ${serverId}`);
+      throw new Error(`Unknown AgentLink host: ${serverId}`);
     }
     const host = source.getSnapshot(serverId);
     if (host?.connectionStatus !== "online" || !host.client) {
-      throw new Error(`Paseo host is disconnected: ${serverId}`);
+      throw new Error(`AgentLink host is disconnected: ${serverId}`);
     }
   }
 
@@ -76,13 +76,13 @@ export function createPluginHosts(source: PluginHostsSource, signal: AbortSignal
         listeners.delete(listener);
       };
     },
-    getPaseoClient(serverId: string): PaseoApi {
+    getAgentLinkClient(serverId: string): AgentLinkApi {
       assertOnlineHost(serverId);
       const existing = clients.get(serverId);
       if (existing) return existing.api;
       const lifetime = new AbortController();
       const channel = createHostServerChannel(source, serverId);
-      const api = createServerPaseoApi({
+      const api = createServerAgentLinkApi({
         channel,
         signal: lifetime.signal,
         requireOnline: true,

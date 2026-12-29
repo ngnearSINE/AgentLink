@@ -1,5 +1,5 @@
-import { runAcpProvider } from "@getpaseo/plugin/server/acp";
-import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
+import { runAcpProvider } from "@agentlink/plugin/server/acp";
+import type { ProviderRegistration } from "@agentlink/plugin/server/provider";
 import { gooseConfigFingerprint } from "./catalog-cache-key.js";
 import { gooseModels } from "./models.js";
 

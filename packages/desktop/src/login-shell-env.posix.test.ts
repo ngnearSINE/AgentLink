@@ -67,8 +67,8 @@ describe.skipIf(process.platform === "win32")("login shell env", { timeout: 20_0
   let started: LoginShellEnv[];
 
   beforeEach(async () => {
-    home = await mkdtemp(path.join(os.tmpdir(), "paseo-login-shell-env-"));
-    env = { HOME: home, USER: "paseo-test", LOGNAME: "paseo-test", PATH: basePath };
+    home = await mkdtemp(path.join(os.tmpdir(), "agentlink-login-shell-env-"));
+    env = { HOME: home, USER: "agentlink-test", LOGNAME: "agentlink-test", PATH: basePath };
     logger = new RecordingLogger();
     started = [];
   });
@@ -87,7 +87,7 @@ describe.skipIf(process.platform === "win32")("login shell env", { timeout: 20_0
 
   /**
    * Installs a shell whose `body` runs in place of the user's startup files. `$command` is the
-   * command Paseo asked for, and `$1` is `-i` only in the interactive attempt.
+   * command AgentLink asked for, and `$1` is `-i` only in the interactive attempt.
    */
   async function useShell(body: string): Promise<void> {
     const shell = path.join(home, "test-shell");
@@ -134,21 +134,21 @@ describe.skipIf(process.platform === "win32")("login shell env", { timeout: 20_0
     await useShell(`
       : > "$HOME/running"
       while [ ! -e "$HOME/finish" ]; do sleep 0.02; done
-      PASEO_HOME=/custom/home exec /bin/sh -c "$command"
+      AGENTLINK_HOME=/custom/home exec /bin/sh -c "$command"
     `);
 
     const loginShellEnv = start();
-    const homeWhenReady = loginShellEnv.whenReady().then((ready) => ready.PASEO_HOME);
+    const homeWhenReady = loginShellEnv.whenReady().then((ready) => ready.AGENTLINK_HOME);
     await waitUntil(() => existsSync(path.join(home, "running")));
-    expect(env.PASEO_HOME).toBeUndefined();
+    expect(env.AGENTLINK_HOME).toBeUndefined();
     await writeFile(path.join(home, "finish"), "");
 
     await expect(homeWhenReady).resolves.toBe("/custom/home");
-    expect(env.PASEO_HOME).toBe("/custom/home");
+    expect(env.AGENTLINK_HOME).toBe("/custom/home");
   });
 
   it("kills a shell that ignores SIGTERM, with its children, and does not use its output", async () => {
-    env.PASEO_SHELL_ENV_TIMEOUT_MS = "4000";
+    env.AGENTLINK_SHELL_ENV_TIMEOUT_MS = "4000";
     await useShell(`
       if [ "$1" = "-i" ]; then
         trap '' TERM
@@ -215,14 +215,14 @@ describe.skipIf(process.platform === "win32")("login shell env", { timeout: 20_0
     env.SHELL = bash;
     await writeFile(
       path.join(home, ".bash_profile"),
-      'read -r answer; export PASEO_TEST_STDIN="end of file:$?"\n' +
-        'read -r answer 2>/dev/null </dev/tty; export PASEO_TEST_TTY="end of file:$?"\n',
+      'read -r answer; export AGENTLINK_TEST_STDIN="end of file:$?"\n' +
+        'read -r answer 2>/dev/null </dev/tty; export AGENTLINK_TEST_TTY="end of file:$?"\n',
     );
 
     await start().whenReady();
 
-    expect(env.PASEO_TEST_STDIN).toBe("end of file:1");
-    expect(env.PASEO_TEST_TTY).toBe("end of file:1");
+    expect(env.AGENTLINK_TEST_STDIN).toBe("end of file:1");
+    expect(env.AGENTLINK_TEST_TTY).toBe("end of file:1");
     expect(logger.warnings).toEqual([]);
   });
 
@@ -234,7 +234,7 @@ describe.skipIf(process.platform === "win32")("login shell env", { timeout: 20_0
 
     loginShellEnv.cancel();
 
-    await expect(ready).rejects.toThrow("Paseo is quitting");
+    await expect(ready).rejects.toThrow("AgentLink is quitting");
     await waitUntilExited(pids);
     expect(readFileSync(path.join(home, "attempts"), "utf8")).toBe("-i\n");
     expect(env.PATH).toBe(basePath);
@@ -290,23 +290,23 @@ describe.skipIf(process.platform === "win32")("login shell env", { timeout: 20_0
     env.SHELL = path.join(home, "tcsh");
     await symlink(bash, env.SHELL);
     await writeFile(path.join(home, ".bashrc"), "exit 3\n");
-    await writeFile(path.join(home, ".bash_profile"), "export PASEO_TEST_LOGIN=1\n");
+    await writeFile(path.join(home, ".bash_profile"), "export AGENTLINK_TEST_LOGIN=1\n");
 
     await start().whenReady();
 
-    expect(env.PASEO_TEST_LOGIN).toBe("1");
+    expect(env.AGENTLINK_TEST_LOGIN).toBe("1");
     expect(logger.warnings[0]?.fields).toMatchObject({ shellArgs: ["-ic"], status: 3 });
     expect(logger.infos[1]?.fields).toMatchObject({ argv0: "-tcsh", shellArgs: ["-c"] });
   });
 
   it("strips AppImage runtime vars from the shell while keeping env.APPIMAGE", async () => {
-    const appImagePath = "/home/paseo-test/app/Paseo-x86_64.AppImage";
-    const appDir = "/tmp/.mount_Paseo-xyz123";
+    const appImagePath = "/home/agentlink-test/app/AgentLink-x86_64.AppImage";
+    const appDir = "/tmp/.mount_AgentLink-xyz123";
     Object.assign(env, {
       APPIMAGE: appImagePath,
       APPDIR: appDir,
       ARGV0: appImagePath,
-      OWD: "/home/paseo-test",
+      OWD: "/home/agentlink-test",
       APPIMAGE_LIBRARY_PATH: `${appDir}/usr/lib`,
       PATH: `${appDir}:${appDir}/usr/sbin:${basePath}`,
       XDG_DATA_DIRS: `${appDir}/usr/share:/usr/share`,
@@ -335,12 +335,12 @@ describe.skipIf(process.platform === "win32")("login shell env", { timeout: 20_0
       const binDir = path.join(home, "tools");
       await mkdir(binDir);
       await writeFile(path.join(home, ".zprofile"), 'export PATH="$HOME/tools:$PATH"\n');
-      await writeFile(path.join(home, ".zshrc"), "export PASEO_TEST_ZSHRC_LOADED=1\n");
+      await writeFile(path.join(home, ".zshrc"), "export AGENTLINK_TEST_ZSHRC_LOADED=1\n");
 
       await start().whenReady();
 
       expect(env.PATH?.split(path.delimiter)[0]).toBe(binDir);
-      expect(env.PASEO_TEST_ZSHRC_LOADED).toBe("1");
+      expect(env.AGENTLINK_TEST_ZSHRC_LOADED).toBe("1");
       expect(messages(logger.infos)).toEqual(APPLIED);
       expect(logger.warnings).toEqual([]);
     });
@@ -365,7 +365,7 @@ describe.skipIf(process.platform === "win32")("login shell env", { timeout: 20_0
     });
 
     it("kills an interactive zsh stuck in its startup files, with its children", async () => {
-      env.PASEO_SHELL_ENV_TIMEOUT_MS = "4000";
+      env.AGENTLINK_SHELL_ENV_TIMEOUT_MS = "4000";
       await writeFile(path.join(home, ".zshrc"), `${hangWithChild}\n`);
 
       const ready = start().whenReady();
@@ -379,17 +379,17 @@ describe.skipIf(process.platform === "win32")("login shell env", { timeout: 20_0
     it.runIf(process.platform === "linux")(
       "keeps ARGV0 from rewriting argv[0] of commands in startup files",
       async () => {
-        env.ARGV0 = "/home/paseo-test/app/Paseo-x86_64.AppImage";
+        env.ARGV0 = "/home/agentlink-test/app/AgentLink-x86_64.AppImage";
         env.APPIMAGE = env.ARGV0;
-        env.APPDIR = "/tmp/.mount_Paseo-zsh-test";
+        env.APPDIR = "/tmp/.mount_AgentLink-zsh-test";
         await writeFile(
           path.join(home, ".zshrc"),
-          "export PASEO_TEST_SH_ARGV0=\"$(sh -c 'echo $0')\"\n",
+          "export AGENTLINK_TEST_SH_ARGV0=\"$(sh -c 'echo $0')\"\n",
         );
 
         await start("linux").whenReady();
 
-        expect(env.PASEO_TEST_SH_ARGV0).toBe("sh");
+        expect(env.AGENTLINK_TEST_SH_ARGV0).toBe("sh");
         expect(logger.warnings).toEqual([]);
       },
     );

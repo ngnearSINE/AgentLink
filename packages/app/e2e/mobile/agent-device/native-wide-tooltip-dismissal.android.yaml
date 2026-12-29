@@ -1,4 +1,4 @@
-appId: sh.paseo.debug
+appId: dev.ngnear.agentlink.debug
 ---
 - launchApp
 - extendedWaitUntil:

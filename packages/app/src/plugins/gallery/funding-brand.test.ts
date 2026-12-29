@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import { describe, expect, it } from "vitest";
-import { KNOWN_PLUGIN_FUNDING_PLATFORMS } from "@getpaseo/protocol/plugin-registry";
+import { KNOWN_PLUGIN_FUNDING_PLATFORMS } from "@agentlink/protocol/plugin-registry";
 import { pluginGallery } from "@/i18n/resources/plugin-gallery";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { contrastRatio } from "@/utils/color";
@@ -60,7 +60,7 @@ describe("gallery funding branding", () => {
     });
   });
 
-  it("clears WCAG non-text contrast for brand icons on built-in light and dark Paseo card surfaces", () => {
+  it("clears WCAG non-text contrast for brand icons on built-in light and dark AgentLink card surfaces", () => {
     const builtInThemes = [
       { name: "light", theme: lightTheme },
       { name: "dark", theme: darkTheme },

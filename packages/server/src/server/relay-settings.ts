@@ -2,8 +2,8 @@ import {
   parseRelayAddress,
   parseRelayEndpointInput,
   resolveRelayEndpoints,
-} from "@getpaseo/protocol/relay-endpoints";
-import type { DaemonRelaySetRequest } from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/relay-endpoints";
+import type { DaemonRelaySetRequest } from "@agentlink/protocol/messages";
 import type { PersistedConfig } from "./persisted-config.js";
 import type { RelayRuntimeConfig } from "./relay-runtime.js";
 

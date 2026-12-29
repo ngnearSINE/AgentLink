@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { CheckoutPrMergeMethod } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { CheckoutPrMergeMethod } from "@agentlink/protocol/messages";
 import { create } from "zustand";
 import { queryClient as appQueryClient } from "@/data/query-client";
 import { useSessionStore } from "@/stores/session-store";

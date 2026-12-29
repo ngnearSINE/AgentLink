@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { findDesktopApp } from "./open.js";
 
 describe("findDesktopApp (Windows)", () => {
-  it("finds Paseo installed in Program Files", () => {
-    const programFilesExe = "C:\\Program Files\\Paseo\\Paseo.exe";
+  it("finds AgentLink installed in Program Files", () => {
+    const programFilesExe = "C:\\Program Files\\AgentLink\\AgentLink.exe";
     const found = findDesktopApp({
       platform: "win32",
       env: {
@@ -34,10 +34,10 @@ describe("findDesktopApp (Windows)", () => {
 
     expect(found).toBeNull();
     expect(probed).toEqual([
-      "C:\\Users\\alice\\AppData\\Local\\Programs\\Paseo\\Paseo.exe",
-      "C:\\Program Files\\Paseo\\Paseo.exe",
-      "D:\\Program Files\\Paseo\\Paseo.exe",
-      "C:\\Program Files (x86)\\Paseo\\Paseo.exe",
+      "C:\\Users\\alice\\AppData\\Local\\Programs\\AgentLink\\AgentLink.exe",
+      "C:\\Program Files\\AgentLink\\AgentLink.exe",
+      "D:\\Program Files\\AgentLink\\AgentLink.exe",
+      "C:\\Program Files (x86)\\AgentLink\\AgentLink.exe",
     ]);
   });
 
@@ -55,11 +55,11 @@ describe("findDesktopApp (Windows)", () => {
       },
     });
 
-    expect(probed).toEqual(["C:\\Program Files\\Paseo\\Paseo.exe"]);
+    expect(probed).toEqual(["C:\\Program Files\\AgentLink\\AgentLink.exe"]);
   });
 
   it("still checks Program Files when LOCALAPPDATA is unset", () => {
-    const programFilesExe = "C:\\Program Files\\Paseo\\Paseo.exe";
+    const programFilesExe = "C:\\Program Files\\AgentLink\\AgentLink.exe";
     const found = findDesktopApp({
       platform: "win32",
       env: {
@@ -72,8 +72,8 @@ describe("findDesktopApp (Windows)", () => {
   });
 
   it("prefers per-user install when both per-user and Program Files exist", () => {
-    const perUserExe = "C:\\Users\\alice\\AppData\\Local\\Programs\\Paseo\\Paseo.exe";
-    const programFilesExe = "C:\\Program Files\\Paseo\\Paseo.exe";
+    const perUserExe = "C:\\Users\\alice\\AppData\\Local\\Programs\\AgentLink\\AgentLink.exe";
+    const programFilesExe = "C:\\Program Files\\AgentLink\\AgentLink.exe";
     const found = findDesktopApp({
       platform: "win32",
       env: {

@@ -7,21 +7,21 @@ import {
   getDaemonHelloRejection,
   parseHostTarget,
   type DaemonClientCore,
-} from "@getpaseo/client/node/lean";
-import type { HelloClientInfo, HelloClientPlatform } from "@getpaseo/protocol/daemon-clients";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+} from "@agentlink/client/node/lean";
+import type { HelloClientInfo, HelloClientPlatform } from "@agentlink/protocol/daemon-clients";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 import {
   readDaemonInstance,
   waitForDaemonReady,
-  resolvePaseoHome,
+  resolveAgentLinkHome,
   type DaemonInstance,
-} from "@getpaseo/server/daemon-files";
+} from "@agentlink/server/daemon-files";
 import { describeDaemonTarget, type DaemonTarget } from "./daemon-target.js";
 export type { DaemonTarget } from "./daemon-target.js";
 import {
   normalizeLoopbackToLocalhost,
   parseConnectionUri,
-} from "@getpaseo/protocol/daemon-endpoints";
+} from "@agentlink/protocol/daemon-endpoints";
 import { getOrCreateCliClientId } from "./client-id.js";
 import { resolveCliVersion } from "../version.js";
 
@@ -32,11 +32,11 @@ export interface ConnectOptions {
   timeout?: number;
   instance?: DaemonInstance;
 }
-export function resolveClientPaseoHome(
+export function resolveClientAgentLinkHome(
   target: DaemonTarget,
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): string {
-  return target.kind === "instance" ? target.home : resolvePaseoHome(env);
+  return target.kind === "instance" ? target.home : resolveAgentLinkHome(env);
 }
 export function defaultConnectTimeout(target: DaemonTarget, directTimeout = 15_000): number {
   if (target.kind === "endpoint") {
@@ -84,17 +84,17 @@ const HELLO_REJECTION_CODES: Readonly<Record<string, string>> = {
 
 function describeConnectionRemedy(code: string, target: DaemonTarget, message: string): string {
   if (code === "AUTH_REQUIRED")
-    return "The daemon requires a password. Set PASEO_PASSWORD and retry.";
+    return "The daemon requires a password. Set AGENTLINK_PASSWORD and retry.";
   if (code === "PAIRING_REQUIRED")
-    return "This host requires an invite. Ask its owner to run paseo access invite, then connect once with the full link it prints: paseo --host '<link>' ls.";
+    return "This host requires an invite. Ask its owner to run agentlink access invite, then connect once with the full link it prints: agentlink --host '<link>' ls.";
   if (code === "INVITE_REJECTED")
     return "The invite was already used, has expired, or was revoked. Ask the owner for a new one.";
   if (code === "ACCOUNT_REVOKED")
     return "This account was revoked by the daemon's owner. Ask for a new invite.";
   if (code === "AUTH_FAILED")
-    return "The daemon rejected the password. Check PASEO_PASSWORD and retry.";
+    return "The daemon rejected the password. Check AGENTLINK_PASSWORD and retry.";
   if (target.kind === "instance")
-    return `Start with: paseo daemon start --home ${JSON.stringify(target.home)}`;
+    return `Start with: agentlink daemon start --home ${JSON.stringify(target.home)}`;
   const tlsUrl =
     message === "Unexpected server response: 400" ? tlsUrlForBareHost(target.host.trim()) : null;
   if (tlsUrl)
@@ -125,7 +125,7 @@ function resolveDaemonPasswordFromTarget(
   target: ReturnType<typeof parseHostTarget>,
 ): string | undefined {
   if (target.password) return target.password;
-  const fromEnv = process.env.PASEO_PASSWORD;
+  const fromEnv = process.env.AGENTLINK_PASSWORD;
   return fromEnv && fromEnv.length > 0 ? fromEnv : undefined;
 }
 
@@ -140,7 +140,7 @@ export function shouldAttachCliDeviceKeyStore(input: {
 
 // COMPAT(ownerIpc): added in v0.21.4, remove after 2027-06-15.
 // Client-only fallback for authenticating against an already-running pre-IPC daemon
-// whose paseo.pid publishes `listen` with no `ownerEndpoint` (status, stop --keep-terminals,
+// whose agentlink.pid publishes `listen` with no `ownerEndpoint` (status, stop --keep-terminals,
 // restart, and Desktop auto-upgrade version probing). New daemons never accept this token.
 const LEGACY_LOCAL_CREDENTIAL_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
@@ -215,7 +215,7 @@ function resolveCliClientInfo(): HelloClientInfo {
 
 async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonClient> {
   const timeout = options.timeout ?? defaultConnectTimeout(options.target);
-  const home = resolveClientPaseoHome(options.target);
+  const home = resolveClientAgentLinkHome(options.target);
   // COMPAT(ownerIpc): added in v0.21.4, remove after 2027-06-15.
   // Already running pre-IPC supervisors publish only listen (no ownerEndpoint).
   // Never retry a failed owner socket over TCP.
@@ -254,7 +254,7 @@ async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonCli
       invite,
     })
       ? {
-          deviceKeyStore: createFileDeviceKeyStore({ paseoHome: home }),
+          deviceKeyStore: createFileDeviceKeyStore({ agentLinkHome: home }),
           deviceAuthMode: "enroll" as const,
         }
       : {}),

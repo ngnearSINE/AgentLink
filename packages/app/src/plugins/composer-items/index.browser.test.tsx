@@ -1,4 +1,4 @@
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -98,10 +98,10 @@ function installComposerItemPlugin() {
     [
       catalogFixture({
         id: PLUGIN_ID,
-        requirements: { paseo: ">=0.8.0" },
+        requirements: { agentlink: ">=0.8.0" },
         clientBundle: `(function(require) {
           const React = require("react");
-          const { useComposer, useComposers } = require("@getpaseo/plugin/client");
+          const { useComposer, useComposers } = require("@agentlink/plugin/client");
           function Item() {
             const own = useComposer();
             const [byReference] = useComposers({ agentId: "${AGENT_ID}" });

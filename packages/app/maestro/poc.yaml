@@ -1,4 +1,4 @@
-appId: sh.paseo
+appId: dev.ngnear.agentlink
 ---
 - launchApp:
     clearState: true

@@ -99,7 +99,7 @@ function getGlobalWebSocketPair(): (new () => WebSocketPair) | undefined {
 
 interface Env {
   RELAY: DurableObjectNamespace;
-  PASEO_RELAY_UPSTREAM?: string;
+  AGENTLINK_RELAY_UPSTREAM?: string;
 }
 
 interface DurableObjectNamespace {
@@ -595,8 +595,8 @@ export class RelayDurableObject {
  */
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    if (env.PASEO_RELAY_UPSTREAM) {
-      return createCutoverProxy(env.PASEO_RELAY_UPSTREAM).fetch(request);
+    if (env.AGENTLINK_RELAY_UPSTREAM) {
+      return createCutoverProxy(env.AGENTLINK_RELAY_UPSTREAM).fetch(request);
     }
 
     const url = new URL(request.url);
@@ -628,7 +628,7 @@ export default {
         if (!auth.ok) {
           return new Response("Forbidden", {
             status: 403,
-            headers: { "x-paseo-relay-error": auth.reason },
+            headers: { "x-agentlink-relay-error": auth.reason },
           });
         }
       }

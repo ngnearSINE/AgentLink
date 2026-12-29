@@ -1,4 +1,4 @@
-import { setProcessSpawnBackend } from "@getpaseo/plugin/internal/process-backend";
+import { setProcessSpawnBackend } from "@agentlink/plugin/internal/process-backend";
 import { ChildProcess } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -39,10 +39,10 @@ describe("git command trace", () => {
   });
 
   async function traceGitCommands() {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-git-trace-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "agentlink-git-trace-"));
     tempDirectories.push(directory);
     const tracePath = path.join(directory, "git.jsonl");
-    vi.stubEnv("PASEO_GIT_TRACE_FILE", tracePath);
+    vi.stubEnv("AGENTLINK_GIT_TRACE_FILE", tracePath);
 
     return {
       directory,

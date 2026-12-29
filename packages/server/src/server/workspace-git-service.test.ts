@@ -75,7 +75,7 @@ function createSnapshot(
       mainRepoRoot: null,
       currentBranch: "main",
       remoteUrl: "https://github.com/acme/repo.git",
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
       isDirty: false,
       baseRef: "main",
       aheadBehind: { ahead: 0, behind: 0 },
@@ -175,7 +175,7 @@ function createCheckoutStatus(
     behindOfOrigin: 0,
     hasRemote: true,
     remoteUrl: "https://github.com/acme/repo.git",
-    isPaseoOwnedWorktree: false,
+    isAgentLinkOwnedWorktree: false,
     ...overrides,
   };
 }
@@ -188,7 +188,7 @@ function createCheckoutSnapshotFacts(cwd: string): CheckoutSnapshotFacts {
     remoteUrl: "https://github.com/acme/repo.git",
     absoluteGitDir: join(cwd, ".git"),
     gitCommonDir: join(cwd, ".git"),
-    paseoWorktree: { isPaseoOwnedWorktree: false },
+    agentLinkWorktree: { isAgentLinkOwnedWorktree: false },
     storedBaseRef: null,
     resolvedBaseRef: "main",
     mainRepoRoot: null,
@@ -324,7 +324,7 @@ function buildDefaultTestServiceDeps() {
         mainRepoRoot: null,
         currentBranch: "main",
         remoteUrl: "https://github.com/acme/repo.git",
-        isPaseoOwnedWorktree: false,
+        isAgentLinkOwnedWorktree: false,
       }),
     ),
     readCheckoutCoverageState: vi.fn(async () => ({
@@ -386,7 +386,7 @@ function createService(options?: CreateServiceTestOptions) {
     });
   return new WorkspaceGitServiceImpl({
     logger: (options?.logger ?? createLogger()) as unknown as pino.Logger,
-    paseoHome: "/tmp/paseo-test",
+    agentLinkHome: "/tmp/agentlink-test",
     deps,
   });
 }
@@ -432,7 +432,7 @@ function createFolderBackedGit(options?: FolderBackedGitOptions) {
             mainRepoRoot: null,
             currentBranch: "main",
             remoteUrl: "https://github.com/acme/repo.git",
-            isPaseoOwnedWorktree: false,
+            isAgentLinkOwnedWorktree: false,
           }
         : ({ isGit: false } as const),
   );
@@ -860,7 +860,7 @@ describe("WorkspaceGitServiceImpl", () => {
     let mode: "initial" | "stale" | "newer" | "forced" = "initial";
     const service = new WorkspaceGitServiceImpl({
       logger: createLogger() as unknown as pino.Logger,
-      paseoHome: "/tmp/paseo-test",
+      agentLinkHome: "/tmp/agentlink-test",
       releaseGraceMs: 0,
       deps: {
         ...buildDefaultTestServiceDeps(),
@@ -960,7 +960,7 @@ describe("WorkspaceGitServiceImpl", () => {
     let reads = 0;
     const service = new WorkspaceGitServiceImpl({
       logger: createLogger() as unknown as pino.Logger,
-      paseoHome: "/tmp/paseo-test",
+      agentLinkHome: "/tmp/agentlink-test",
       releaseGraceMs: 0,
       deps: {
         ...buildDefaultTestServiceDeps(),
@@ -1077,7 +1077,7 @@ describe("WorkspaceGitServiceImpl", () => {
   test("getSnapshot keeps plain git classification when shortstat lookup fails", async () => {
     const getCheckoutShortstat = vi.fn(async () => {
       throw new Error(
-        "Missing Paseo worktree base metadata: /tmp/repo/.git/worktrees/feature/paseo/worktree.json",
+        "Missing AgentLink worktree base metadata: /tmp/repo/.git/worktrees/feature/agentlink/worktree.json",
       );
     });
     const service = createService({
@@ -1085,7 +1085,7 @@ describe("WorkspaceGitServiceImpl", () => {
         createCheckoutStatus(cwd, {
           repoRoot: cwd,
           currentBranch: "feature/worktree",
-          isPaseoOwnedWorktree: false,
+          isAgentLinkOwnedWorktree: false,
           mainRepoRoot: "/tmp/main-repo",
         }),
       ),
@@ -1097,7 +1097,7 @@ describe("WorkspaceGitServiceImpl", () => {
         git: {
           repoRoot: REPO_CWD,
           currentBranch: "feature/worktree",
-          isPaseoOwnedWorktree: false,
+          isAgentLinkOwnedWorktree: false,
           mainRepoRoot: "/tmp/main-repo",
           diffStat: null,
         },
@@ -2385,7 +2385,7 @@ describe("WorkspaceGitServiceImpl", () => {
           return true;
         },
         createWatcherLivenessCanary: (watchRoot: string) => ({
-          path: join(watchRoot, ".paseo-watcher-canary-test"),
+          path: join(watchRoot, ".agentlink-watcher-canary-test"),
           filterEvents: (events) => events,
           verify: () => reachMount("canary write", watchRoot),
         }),
@@ -2771,7 +2771,7 @@ describe("WorkspaceGitServiceImpl", () => {
 
     expect(getCheckoutWorktreeState).toHaveBeenCalledWith(
       REPO_CWD,
-      expect.objectContaining({ paseoHome: "/tmp/paseo-test" }),
+      expect.objectContaining({ agentLinkHome: "/tmp/agentlink-test" }),
     );
     expect(workspaceListener).toHaveBeenCalledWith({
       ...createSnapshot(REPO_CWD, {
@@ -2814,7 +2814,7 @@ describe("WorkspaceGitServiceImpl", () => {
 
 describe("WorkspaceGitServiceImpl with workspace folders that no longer exist", () => {
   function createTemporaryFolder(): Promise<string> {
-    return createTempDir("paseo-workspace-git-");
+    return createTempDir("agentlink-workspace-git-");
   }
 
   beforeEach(() => {
@@ -3345,7 +3345,7 @@ describe("WorkspaceGitServiceImpl with workspace folders that no longer exist", 
 
 describe("WorkspaceGitServiceImpl background fetch backoff", () => {
   function createTemporaryFolder(): Promise<string> {
-    return createTempDir("paseo-git-fetch-backoff-");
+    return createTempDir("agentlink-git-fetch-backoff-");
   }
 
   beforeEach(() => {

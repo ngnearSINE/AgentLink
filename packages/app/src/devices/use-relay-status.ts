@@ -1,5 +1,5 @@
-import type { SetRelayConfigInput } from "@getpaseo/client";
-import type { DaemonRelayStatus } from "@getpaseo/protocol/messages";
+import type { SetRelayConfigInput } from "@agentlink/client";
+import type { DaemonRelayStatus } from "@agentlink/protocol/messages";
 import { useCallback } from "react";
 import {
   useChangeHostStatus,

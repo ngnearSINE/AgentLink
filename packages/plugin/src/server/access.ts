@@ -1,7 +1,7 @@
-import type { PaseoApi } from "@getpaseo/client";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
-import type { SessionScope } from "@getpaseo/protocol/session-scope";
+import type { AgentLinkApi } from "@agentlink/client";
+import type { JsonValue } from "@agentlink/protocol/agent-types";
+import type { DaemonPermission } from "@agentlink/protocol/daemon-permissions";
+import type { SessionScope } from "@agentlink/protocol/session-scope";
 
 export type { SessionScope };
 
@@ -117,7 +117,7 @@ export type PluginAccessAuthResult =
 
 /** Context passed to an access authenticator callback. */
 export interface AccessAuthenticatorContext {
-  readonly paseo: PaseoApi;
+  readonly agentlink: AgentLinkApi;
   readonly signal: AbortSignal;
 }
 

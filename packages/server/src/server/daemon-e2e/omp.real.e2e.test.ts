@@ -19,7 +19,10 @@ import {
   formatOmpVersionSupport,
 } from "../agent/providers/omp/agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "../test-utils/agentlink-daemon.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
 import { createRealProviderClients, getRealProviderConfig } from "./real-provider-test-config.js";
 
@@ -30,10 +33,10 @@ const SHELL_TOOL_PATTERN = /(?:bash|shell|%!)/i;
 const roots = new Set<string>();
 
 interface Harness {
-  daemon: TestPaseoDaemon;
+  daemon: TestAgentLinkDaemon;
   client: DaemonClient;
   cwd: string;
-  paseoHomeRoot: string;
+  agentLinkHomeRoot: string;
   workDir: string;
 }
 
@@ -61,7 +64,7 @@ function createOfflineOmpHome(
   options: { baseUrl?: string; askTimeoutSeconds?: number } = {},
 ): string {
   const baseUrl = options.baseUrl ?? "http://127.0.0.1:9/v1";
-  const home = mkdtempSync(path.join(tmpdir(), "paseo-real-omp-offline-"));
+  const home = mkdtempSync(path.join(tmpdir(), "agentlink-real-omp-offline-"));
   roots.add(home);
   const agentDir = path.join(home, ".omp", "agent");
   mkdirSync(agentDir, { recursive: true });
@@ -95,12 +98,12 @@ function createOfflineOmpHome(
 }
 
 async function createHarness(options: { ompHome?: string } = {}): Promise<Harness> {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-real-omp-"));
-  const paseoHomeRoot = mkdtempSync(path.join(tmpdir(), "paseo-real-omp-home-"));
-  const workDir = mkdtempSync(path.join(tmpdir(), "paseo-real-omp-static-"));
-  for (const root of [cwd, paseoHomeRoot, workDir]) roots.add(root);
+  const cwd = mkdtempSync(path.join(tmpdir(), "agentlink-real-omp-"));
+  const agentLinkHomeRoot = mkdtempSync(path.join(tmpdir(), "agentlink-real-omp-home-"));
+  const workDir = mkdtempSync(path.join(tmpdir(), "agentlink-real-omp-static-"));
+  for (const root of [cwd, agentLinkHomeRoot, workDir]) roots.add(root);
   const logger = pino({ level: process.env.OMP_E2E_LOG_LEVEL ?? "silent" });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     agentClients: options.ompHome
       ? {
           omp: new OmpAgentClient({
@@ -113,7 +116,7 @@ async function createHarness(options: { ompHome?: string } = {}): Promise<Harnes
       : createRealProviderClients(["omp"], logger),
     providerOverrides: { omp: { enabled: true } },
     logger,
-    paseoHomeRoot,
+    agentLinkHomeRoot,
     workDir,
     cleanup: false,
   });
@@ -125,7 +128,7 @@ async function createHarness(options: { ompHome?: string } = {}): Promise<Harnes
   await client.fetchAgents({
     subscribe: {},
   });
-  return { daemon, client, cwd, paseoHomeRoot, workDir };
+  return { daemon, client, cwd, agentLinkHomeRoot, workDir };
 }
 
 async function installedOmpVersion(): Promise<string | null> {
@@ -243,7 +246,7 @@ async function askWithForm(harness: Harness) {
 async function closeHarness(harness: Harness): Promise<void> {
   await harness.client.close().catch(() => undefined);
   await harness.daemon.close().catch(() => undefined);
-  for (const root of [harness.cwd, harness.paseoHomeRoot, harness.workDir]) {
+  for (const root of [harness.cwd, harness.agentLinkHomeRoot, harness.workDir]) {
     rmSync(root, { recursive: true, force: true });
     roots.delete(root);
   }
@@ -392,7 +395,7 @@ async function contextWindowUsedTokens(client: DaemonClient, agentId: string) {
 
 describe("daemon E2E (real OMP)", () => {
   test(
-    "appends Paseo instructions to the discovered OMP workspace prompt",
+    "appends AgentLink instructions to the discovered OMP workspace prompt",
     async () => {
       const prompts: string[] = [];
       const model = await startScriptedModel({ onSystemPrompt: (text) => prompts.push(text) });
@@ -409,12 +412,12 @@ describe("daemon E2E (real OMP)", () => {
             title: "system prompts",
             provider: "omp",
             model: "offline/offline-1",
-            systemPrompt: "PASEO_APPEND_PROMPT",
+            systemPrompt: "AGENTLINK_APPEND_PROMPT",
           });
           await harness.client.sendMessage(agent.id, "Say hi.");
           const finish = await harness.client.waitForFinish(agent.id, TIMEOUT_MS);
           expect(finish.status).toBe("idle");
-          expect(prompts).toEqual([expect.stringContaining("PASEO_APPEND_PROMPT")]);
+          expect(prompts).toEqual([expect.stringContaining("AGENTLINK_APPEND_PROMPT")]);
           expect(prompts[0]?.includes("OMP_WORKSPACE_PROMPT")).toBe(true);
         } finally {
           await closeHarness(harness);
@@ -483,7 +486,7 @@ describe("daemon E2E (real OMP)", () => {
                 if (
                   item.type === "tool_call" &&
                   item.name === "agent_finished" &&
-                  item.callId.startsWith("paseo-agent-message:") &&
+                  item.callId.startsWith("agentlink-agent-message:") &&
                   item.detail.type === "plain_text" &&
                   item.detail.text?.includes(child.id)
                 )
@@ -868,7 +871,7 @@ describe("daemon E2E (real OMP)", () => {
   );
 
   test(
-    "native Paseo host tools execute through RPC-UI",
+    "native AgentLink host tools execute through RPC-UI",
     async () => {
       const harness = await createHarness();
       try {
@@ -876,7 +879,7 @@ describe("daemon E2E (real OMP)", () => {
         const items = await promptAndFinish(
           harness,
           agent.id,
-          "Use the Paseo host tool list_agents exactly once. Find the agent titled native-host-tool in the result, then reply exactly HOST_TOOL_OK:<its id>.",
+          "Use the AgentLink host tool list_agents exactly once. Find the agent titled native-host-tool in the result, then reply exactly HOST_TOOL_OK:<its id>.",
         );
         const hostTools = completedTools(items, /^list_agents$/i);
         expect(hostTools).toHaveLength(1);
@@ -898,7 +901,7 @@ describe("daemon E2E (real OMP)", () => {
     "a compaction shows as a compaction row after a daemon restart",
     async () => {
       const harness = await createHarness();
-      let restarted: TestPaseoDaemon | null = null;
+      let restarted: TestAgentLinkDaemon | null = null;
       let restartedClient: DaemonClient | null = null;
       try {
         const agent = await createAgent(harness, "compact-restart");
@@ -914,11 +917,11 @@ describe("daemon E2E (real OMP)", () => {
 
         await harness.client.close();
         await harness.daemon.close();
-        restarted = await createTestPaseoDaemon({
+        restarted = await createTestAgentLinkDaemon({
           agentClients: createRealProviderClients(["omp"], pino({ level: "silent" })),
           providerOverrides: { omp: { enabled: true } },
           logger: pino({ level: "silent" }),
-          paseoHomeRoot: harness.paseoHomeRoot,
+          agentLinkHomeRoot: harness.agentLinkHomeRoot,
           workDir: harness.workDir,
           cleanup: false,
         });

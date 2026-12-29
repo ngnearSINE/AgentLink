@@ -11,7 +11,7 @@ import {
   importPublicKey,
   importSecretKey,
   type KeyPair,
-} from "@getpaseo/relay/e2ee";
+} from "@agentlink/relay/e2ee";
 import { ensurePrivateFile, writePrivateFileAtomicSync } from "./private-files.js";
 
 const KeyPairSchema = z.object({
@@ -39,11 +39,11 @@ export interface DaemonKeyPairBundle {
 }
 
 export async function loadOrCreateDaemonKeyPair(
-  paseoHome: string,
+  agentLinkHome: string,
   logger?: pino.Logger,
 ): Promise<DaemonKeyPairBundle> {
   const log = logger?.child({ module: "daemon-keypair" });
-  const filePath = path.join(paseoHome, KEYPAIR_FILENAME);
+  const filePath = path.join(agentLinkHome, KEYPAIR_FILENAME);
 
   if (existsSync(filePath)) {
     try {

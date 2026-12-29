@@ -3,9 +3,9 @@ import type {
   ScriptStatusUpdateMessage,
   SessionOutboundMessage,
   WorkspaceScriptPayload,
-} from "@getpaseo/protocol/messages";
-import type { PaseoConfig } from "@getpaseo/protocol/paseo-config-schema";
-import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+} from "@agentlink/protocol/messages";
+import type { AgentLinkConfig } from "@agentlink/protocol/agentlink-config-schema";
+import type { ProjectConfigStore } from "../utils/agentlink-config-file.js";
 import { getScriptConfigs, isServiceScript } from "../utils/worktree.js";
 import type { ScriptHealthEntry, ScriptHealthState } from "./script-health-monitor.js";
 import {
@@ -21,21 +21,21 @@ interface SessionEmitter {
 
 interface BuildWorkspaceScriptPayloadsOptions {
   workspaceId: string;
-  paseoConfig: PaseoConfig | null;
+  agentLinkConfig: AgentLinkConfig | null;
   runtimeStore: WorkspaceScriptRuntimeStore;
   tunnelManager?: Pick<TunnelManager, "getExposure"> | null;
   resolveHealth?: (scriptName: string) => ScriptHealthState | null;
 }
 
-export interface ReadPaseoConfigForProjectionOptions {
+export interface ReadAgentLinkConfigForProjectionOptions {
   workspaceDirectory: string;
   logger: Logger;
   projectConfigStore: Pick<ProjectConfigStore, "readForProjection">;
 }
 
-export async function readPaseoConfigForProjection(
-  options: ReadPaseoConfigForProjectionOptions,
-): Promise<PaseoConfig | null> {
+export async function readAgentLinkConfigForProjection(
+  options: ReadAgentLinkConfigForProjectionOptions,
+): Promise<AgentLinkConfig | null> {
   const { workspaceDirectory, logger, projectConfigStore } = options;
   const result = await projectConfigStore.readForProjection(workspaceDirectory);
   if (result.ok) {
@@ -43,7 +43,7 @@ export async function readPaseoConfigForProjection(
   }
   logger.warn(
     { configPath: result.configPath, workspaceDirectory, err: result.error },
-    "Failed to parse paseo.json; treating workspace as having no scripts",
+    "Failed to parse agentlink.json; treating workspace as having no scripts",
   );
   return null;
 }
@@ -181,7 +181,7 @@ export function buildWorkspaceScriptPayloads(
   options: BuildWorkspaceScriptPayloadsOptions,
 ): WorkspaceScriptPayload[] {
   const workspaceId = options.workspaceId;
-  const scriptConfigs = getScriptConfigs(options.paseoConfig);
+  const scriptConfigs = getScriptConfigs(options.agentLinkConfig);
   const runtimeEntries = new Map(
     options.runtimeStore
       .listForWorkspace(workspaceId)
@@ -253,7 +253,7 @@ export function createScriptStatusEmitter({
 
       const projected = buildWorkspaceScriptPayloads({
         workspaceId,
-        paseoConfig: await readPaseoConfigForProjection({
+        agentLinkConfig: await readAgentLinkConfigForProjection({
           workspaceDirectory,
           logger,
           projectConfigStore,

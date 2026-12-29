@@ -110,7 +110,7 @@ describe("DaemonPasswordStore", () => {
     ).rejects.toMatchObject({ code: "invalid_password" });
   });
 
-  test("rejects mutations with managed_by_env when PASEO_PASSWORD controls auth", async () => {
+  test("rejects mutations with managed_by_env when AGENTLINK_PASSWORD controls auth", async () => {
     const store = new DaemonPasswordStore({
       initialHash: hashDaemonPassword("env-secret"),
       managedByEnv: true,
@@ -378,7 +378,7 @@ describe("DaemonPasswordStore", () => {
     expect(compares).toBe(2);
   });
 
-  test("warms, fast-paths, and coalesces 128-byte PASEO_PASSWORD secrets", async () => {
+  test("warms, fast-paths, and coalesces 128-byte AGENTLINK_PASSWORD secrets", async () => {
     const longSecret = "a".repeat(128);
     const seed = createEnvironmentPasswordSeed(longSecret);
     expect(Object.keys(seed)).toEqual(["hash"]);
@@ -639,13 +639,15 @@ describe("DaemonPasswordStore", () => {
   });
 
   test("keeps loadConfig() pure data so two DaemonPasswordStore instances from one config stay isolated", async () => {
-    const root = await createTempDir("paseo-env-seed-", { cleanup: "manual" });
+    const root = await createTempDir("agentlink-env-seed-", { cleanup: "manual" });
     try {
-      const paseoHome = path.join(root, ".paseo");
-      await mkdir(paseoHome, { recursive: true });
-      await writeFile(path.join(paseoHome, "config.json"), JSON.stringify({ version: 1 }));
+      const agentLinkHome = path.join(root, ".agentlink");
+      await mkdir(agentLinkHome, { recursive: true });
+      await writeFile(path.join(agentLinkHome, "config.json"), JSON.stringify({ version: 1 }));
 
-      const config = loadConfig(paseoHome, { env: { PASEO_PASSWORD: "env-shared-secret" } });
+      const config = loadConfig(agentLinkHome, {
+        env: { AGENTLINK_PASSWORD: "env-shared-secret" },
+      });
       expect(config.auth?.passwordStore).toBeUndefined();
       expect(config.auth?.envSeed).toBeDefined();
       expect(Object.keys(config.auth!.envSeed!)).toEqual(["hash"]);

@@ -1,6 +1,6 @@
-import { createMemoryDeviceKeyStore } from "@getpaseo/client";
-import { createHostClient } from "@getpaseo/client/node";
-import { ACCESS_PERMISSION_PRESETS } from "@getpaseo/protocol/access";
+import { createMemoryDeviceKeyStore } from "@agentlink/client";
+import { createHostClient } from "@agentlink/client/node";
+import { ACCESS_PERMISSION_PRESETS } from "@agentlink/protocol/access";
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { ClientRequestRouteHandle, DaemonWebSocketGate } from "./daemon-websocket-gate";
 import { connectAsOwner } from "./host-owner";
@@ -378,12 +378,12 @@ export async function expectDisconnectedConnection(
   await expect(row).not.toContainText("Reconnecting");
 }
 
-/** `paseo access <command>`, run on the host machine while the app is open somewhere else. */
+/** `agentlink access <command>`, run on the host machine while the app is open somewhere else. */
 export async function changeAccessFromHostCli(
   daemon: IsolatedHostDaemon,
   command: "enable" | "disable" | "require-relay-invites",
 ): Promise<void> {
-  await runBuiltCli(["access", command, "--home", daemon.paseoHome]);
+  await runBuiltCli(["access", command, "--home", daemon.agentLinkHome]);
 }
 
 /** Another of the owner's devices sets the host password, or removes it with `null`. */

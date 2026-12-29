@@ -1,4 +1,4 @@
-import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+import { parseConnectionOfferFromUrl } from "@agentlink/protocol/connection-offer";
 import {
   directEndpoint,
   parseRelayConnectionUri,

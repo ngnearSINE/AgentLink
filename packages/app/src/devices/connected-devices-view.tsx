@@ -3,9 +3,9 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import type { TFunction } from "i18next";
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
-import type { DaemonPermission } from "@getpaseo/protocol/messages";
-import type { HostDirectory, HostSummary } from "@getpaseo/protocol/hosts";
+import type { DaemonSessionSummary } from "@agentlink/protocol/daemon-clients";
+import type { DaemonPermission } from "@agentlink/protocol/messages";
+import type { HostDirectory, HostSummary } from "@agentlink/protocol/hosts";
 import {
   SettingsCard,
   SettingsCollapsibleRow,

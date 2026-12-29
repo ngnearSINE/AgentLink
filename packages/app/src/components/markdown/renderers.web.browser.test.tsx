@@ -76,12 +76,12 @@ function renderAnchor(link: { url: string; sourceType?: "markdown" | "text" | "i
 it("marks a link it recognized from a path for selection copy", () => {
   const anchor = renderAnchor({ url: LINK_TEXT, sourceType: "text" });
   expect(anchor.getAttribute("href")).toBe(LINK_TEXT);
-  expect(anchor.getAttribute("data-paseo-markdown-recognized-link")).toBe("true");
+  expect(anchor.getAttribute("data-agentlink-markdown-recognized-link")).toBe("true");
 });
 
 it("leaves an authored link wrapped", () => {
   const anchor = renderAnchor({ url: "https://example.test/doc", sourceType: "markdown" });
-  expect(anchor.hasAttribute("data-paseo-markdown-recognized-link")).toBe(false);
+  expect(anchor.hasAttribute("data-agentlink-markdown-recognized-link")).toBe(false);
 });
 
 const FORWARDED_CLICKS: string[] = [];
@@ -119,9 +119,9 @@ it("keeps what the library forwards on a press-only link, apart from the navigat
   expect(FORWARDED_CLICKS).toEqual(["click"]);
 });
 
-it("rewrites navigable paseo:// links to in-app web routes on browser web and keeps custom app schemes", () => {
+it("rewrites navigable agentlink:// links to in-app web routes on browser web and keeps custom app schemes", () => {
   const internalAnchor = renderAnchor({
-    url: "paseo://h/srv-1/agent/agent-2",
+    url: "agentlink://h/srv-1/agent/agent-2",
     sourceType: "markdown",
   });
   expect(internalAnchor.getAttribute("href")).toBe("/h/srv-1/agent/agent-2");
@@ -136,11 +136,11 @@ it("rewrites navigable paseo:// links to in-app web routes on browser web and ke
 const BLOCKED_LINKS = [
   { url: "javascript:alert(1)", sourceType: "markdown" as const },
   { url: "ms-msdt:/id%20PCWDiagnostic", sourceType: "markdown" as const },
-  { url: "paseo://pair#offer=secret", sourceType: "markdown" as const },
-  { url: "paseo://app/chat", sourceType: "markdown" as const },
+  { url: "agentlink://pair#offer=secret", sourceType: "markdown" as const },
+  { url: "agentlink://app/chat", sourceType: "markdown" as const },
 ];
 
-it("renders blocked and unroutable paseo:// links as inert spans without an anchor", () => {
+it("renders blocked and unroutable agentlink:// links as inert spans without an anchor", () => {
   if (!Link) {
     throw new Error("Expected a web link renderer");
   }
@@ -162,7 +162,7 @@ it("renders blocked and unroutable paseo:// links as inert spans without an anch
 });
 
 const NOOP_TOAST = { show: () => () => {}, copied: () => {}, error: () => {} };
-const TEST_FORGE_WEB = { host: "github.com", referenceRepository: "paseo-app/paseo" };
+const TEST_FORGE_WEB = { host: "github.com", referenceRepository: "agentlink-app/agentlink" };
 const TEST_ACTION_SCOPES = createActionScopeStore();
 const TEST_ACTIONS = createActionRegistry({ scopes: TEST_ACTION_SCOPES });
 
@@ -211,7 +211,7 @@ function renderMarkdownWithProviders(
     content = (
       <ForgeShorthandProvider
         forge="github"
-        remoteUrl="https://github.com/paseo-app/paseo.git"
+        remoteUrl="https://github.com/agentlink-app/agentlink.git"
         forgeWeb={TEST_FORGE_WEB}
       >
         {content}
@@ -242,14 +242,14 @@ describe("web Markdown link tooltips", () => {
   });
 
   it("shows destination URL tooltip on hover and keyboard focus for external aliased links", async () => {
-    renderMarkdownWithProviders("Read [Paseo Docs](https://paseo.sh/docs).");
+    renderMarkdownWithProviders("Read [AgentLink Docs](https://agentlink.ngnear.dev/docs).");
 
-    const link = page.getByRole("link", { name: "Paseo Docs", exact: true });
+    const link = page.getByRole("link", { name: "AgentLink Docs", exact: true });
     const tooltip = page.getByRole("tooltip");
 
     await link.hover();
     await expect.element(tooltip, { timeout: 2000 }).toBeVisible();
-    await expect.element(tooltip).toHaveTextContent("https://paseo.sh/docs");
+    await expect.element(tooltip).toHaveTextContent("https://agentlink.ngnear.dev/docs");
 
     await page.getByRole("button", { name: "Before" }).hover();
     await expect.element(tooltip).not.toBeInTheDocument();
@@ -258,23 +258,23 @@ describe("web Markdown link tooltips", () => {
     await userEvent.keyboard("{Tab}");
     await expect.element(link).toHaveFocus();
     await expect.element(tooltip).toBeVisible();
-    await expect.element(tooltip).toHaveTextContent("https://paseo.sh/docs");
+    await expect.element(tooltip).toHaveTextContent("https://agentlink.ngnear.dev/docs");
 
     await userEvent.keyboard("{Tab}");
     await expect.element(page.getByRole("button", { name: "After" })).toHaveFocus();
     await expect.element(tooltip).not.toBeInTheDocument();
   });
 
-  it("shows destination tooltips for paseo:// and custom-scheme links", async () => {
+  it("shows destination tooltips for agentlink:// and custom-scheme links", async () => {
     renderMarkdownWithProviders(
-      "Open [worker](paseo://h/srv-1/agent/agent-2) or [editor](vscode://file/tmp/a.ts).",
+      "Open [worker](agentlink://h/srv-1/agent/agent-2) or [editor](vscode://file/tmp/a.ts).",
     );
 
     const tooltip = page.getByRole("tooltip");
 
     await page.getByRole("link", { name: "worker", exact: true }).hover();
     await expect.element(tooltip, { timeout: 2000 }).toBeVisible();
-    await expect.element(tooltip).toHaveTextContent("paseo://h/srv-1/agent/agent-2");
+    await expect.element(tooltip).toHaveTextContent("agentlink://h/srv-1/agent/agent-2");
 
     await page.getByRole("button", { name: "Before" }).hover();
     await expect.element(tooltip).not.toBeInTheDocument();
@@ -348,7 +348,7 @@ describe("web Markdown link tooltips", () => {
     await expect.element(tooltip, { timeout: 2000 }).toBeVisible();
     await expect
       .element(tooltip)
-      .toHaveTextContent("https://github.com/paseo-app/paseo/issues/123");
+      .toHaveTextContent("https://github.com/agentlink-app/agentlink/issues/123");
   });
 
   it("shows destination tooltips for www autolinks and mailto links", async () => {
@@ -370,7 +370,7 @@ describe("web Markdown link tooltips", () => {
 
   it("renders Markdown link titles in TooltipContent and strips native anchor title", async () => {
     renderMarkdownWithProviders(
-      'See [Docs](https://paseo.sh/docs "Official documentation"), [Same](https://paseo.sh/same "https://paseo.sh/same"), and [https://example.com](https://example.com "Titled bare URL").',
+      'See [Docs](https://agentlink.ngnear.dev/docs "Official documentation"), [Same](https://agentlink.ngnear.dev/same "https://agentlink.ngnear.dev/same"), and [https://example.com](https://example.com "Titled bare URL").',
     );
 
     const tooltip = page.getByRole("tooltip");
@@ -380,7 +380,7 @@ describe("web Markdown link tooltips", () => {
     await docsLink.hover();
     await expect.element(tooltip, { timeout: 2000 }).toBeVisible();
     await expect.element(tooltip).toHaveTextContent("Official documentation");
-    await expect.element(tooltip).toHaveTextContent("https://paseo.sh/docs");
+    await expect.element(tooltip).toHaveTextContent("https://agentlink.ngnear.dev/docs");
 
     await page.getByRole("button", { name: "Before" }).hover();
     await expect.element(tooltip).not.toBeInTheDocument();
@@ -390,7 +390,7 @@ describe("web Markdown link tooltips", () => {
 
     await sameLink.hover();
     await expect.element(tooltip, { timeout: 2000 }).toBeVisible();
-    expect(tooltip.element().textContent).toBe("https://paseo.sh/same");
+    expect(tooltip.element().textContent).toBe("https://agentlink.ngnear.dev/same");
 
     await page.getByRole("button", { name: "Before" }).hover();
     await expect.element(tooltip).not.toBeInTheDocument();
@@ -522,7 +522,7 @@ describe("web Markdown strikethrough", () => {
       [
         "Add sponsors (~€1,100/mo) and `example.app` (~€400/mo), and core recurring revenue...",
         "",
-        "Latencies ~10ms to ~20ms, (~$500) and (~$400), (~/dev/paseo) and (~/Downloads), `~foo~`.",
+        "Latencies ~10ms to ~20ms, (~$500) and (~$400), (~/dev/agentlink) and (~/Downloads), `~foo~`.",
       ].join("\n"),
     );
 
@@ -530,7 +530,7 @@ describe("web Markdown strikethrough", () => {
     expect(container.textContent).toContain("(~€1,100/mo)");
     expect(container.textContent).toContain("(~€400/mo)");
     expect(container.textContent).toContain("(~$500) and (~$400)");
-    expect(container.textContent).toContain("(~/dev/paseo) and (~/Downloads)");
+    expect(container.textContent).toContain("(~/dev/agentlink) and (~/Downloads)");
     expect(container.querySelector("code")?.textContent).toBe("example.app");
   });
 
@@ -626,7 +626,7 @@ describe("web Markdown code fence renderers", () => {
     expect(container.querySelectorAll(".enrm-text").length).toBeGreaterThan(1);
     renderMarkdownWithProviders(reply);
 
-    const blocks = container.querySelectorAll('pre, [data-paseo-markdown-tag="pre"]');
+    const blocks = container.querySelectorAll('pre, [data-agentlink-markdown-tag="pre"]');
     expect(
       Array.from(blocks, (block) => block.textContent?.match(/const last\d+ = \d+;/)?.[0]),
     ).toEqual(lastLines);
@@ -702,7 +702,7 @@ describe("web Markdown matchers", () => {
     expect(getComputedStyle(link).cursor).toBe("pointer");
   }
 
-  /** Right-clicks a link and reports whether Paseo's link menu took the event. */
+  /** Right-clicks a link and reports whether AgentLink's link menu took the event. */
   function opensLinkMenu(label: string) {
     const link = linkReading(label);
     const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
@@ -714,7 +714,7 @@ describe("web Markdown matchers", () => {
 
   const issueKey = /\bENG-\d+\b/;
 
-  it("presses a matcher's match and leaves Paseo's file link alone", async () => {
+  it("presses a matcher's match and leaves AgentLink's file link alone", async () => {
     const { matchers, pressed } = recordingMatchers(issueKey);
     const openedFiles: string[] = [];
     renderMarkdownWithProviders("ENG-412 is in src/ENG-1.ts today.", {
@@ -731,12 +731,12 @@ describe("web Markdown matchers", () => {
   });
 
   it.each(["host", "https"] as const)(
-    "keeps Paseo's URLs and references ahead of matchers on %s destinations",
+    "keeps AgentLink's URLs and references ahead of matchers on %s destinations",
     (destinations) => {
       const { matchers, pressed } = recordingMatchers(issueKey);
-      // The parser leaves a bracketed host alone, so Paseo's own text pattern is what links it.
+      // The parser leaves a bracketed host alone, so AgentLink's own text pattern is what links it.
       const url = "https://[::1]/ENG-1";
-      renderMarkdownWithProviders(`ENG-412, ${url} and paseo-app/paseo#12.`, {
+      renderMarkdownWithProviders(`ENG-412, ${url} and agentlink-app/agentlink#12.`, {
         destinations,
         forgeShorthand: true,
         matchers,
@@ -750,12 +750,12 @@ describe("web Markdown matchers", () => {
       expect(pressed).toEqual(["ENG-412"]);
       // A match handed to a matcher gets no menu, and these matchers claim anything.
       expect(opensLinkMenu(url)).toBe(true);
-      expect(opensLinkMenu("paseo-app/paseo#12")).toBe(true);
+      expect(opensLinkMenu("agentlink-app/agentlink#12")).toBe(true);
     },
   );
 
-  it("opens a match as Paseo would when no matcher owns it", async () => {
-    // Paseo's text pattern leaves a lone file after `/` alone, but still knows how to open one.
+  it("opens a match as AgentLink would when no matcher owns it", async () => {
+    // AgentLink's text pattern leaves a lone file after `/` alone, but still knows how to open one.
     const { matchers } = recordingMatchers(/\/notes\.md/);
     const openedFiles: string[] = [];
     renderMarkdownWithProviders("See /notes.md today.", {

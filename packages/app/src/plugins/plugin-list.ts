@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@agentlink/protocol/messages";
 import { useHostQueries, useHostQuery, type HostQueriesInput } from "@/data/host-query";
 import { useHostFeature, useHostFeatureMap } from "@/runtime/host-features";
 import { useHosts } from "@/runtime/host-runtime";

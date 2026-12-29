@@ -5,7 +5,7 @@ import { resolveForkNewWorkspace, type ForkAgentSource } from "./use-fork-agent"
 function forkSource(projectPlacement: ForkAgentSource["projectPlacement"]): ForkAgentSource {
   return {
     provider: "codex",
-    cwd: "/home/me/.paseo/workspaces/scratch",
+    cwd: "/home/me/.agentlink/workspaces/scratch",
     currentModeId: null,
     model: null,
     thinkingOptionId: null,
@@ -23,20 +23,20 @@ describe("resolveForkNewWorkspace", () => {
       agent: {
         ...forkSource({
           projectKey: "prj-1",
-          projectName: "Paseo",
-          checkout: { cwd: "/repo/paseo" },
+          projectName: "AgentLink",
+          checkout: { cwd: "/repo/agentlink" },
         }),
-        cwd: "/repo/paseo/packages/app",
+        cwd: "/repo/agentlink/packages/app",
       },
       hostCreatesWithNoProject: true,
     });
 
     expect(fork).toEqual({
-      sourceDirectory: "/repo/paseo",
+      sourceDirectory: "/repo/agentlink",
       route: buildNewWorkspaceRoute({
         serverId: "srv",
-        sourceDirectory: "/repo/paseo",
-        displayName: "Paseo",
+        sourceDirectory: "/repo/agentlink",
+        displayName: "AgentLink",
         projectId: "prj-1",
         draftId: "draft-1",
       }),

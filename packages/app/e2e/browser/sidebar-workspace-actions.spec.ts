@@ -149,7 +149,7 @@ async function readCachedRowIds(
   return page.evaluate(
     async ({ serverId, kind }) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open("paseo-replica-row-store");
+        const request = indexedDB.open("agentlink-replica-row-store");
         request.addEventListener("success", () => resolve(request.result));
         request.addEventListener("error", () => reject(request.error));
       });
@@ -190,7 +190,7 @@ async function simulateDamagedLegacyDirectoryCache(
   await page.evaluate(
     async ({ serverId, missingWorkspaceId }) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open("paseo-replica-row-store");
+        const request = indexedDB.open("agentlink-replica-row-store");
         request.addEventListener("success", () => resolve(request.result));
         request.addEventListener("error", () => reject(request.error));
       });
@@ -601,7 +601,7 @@ async function runRowIdentityAndHoverJourney(page: Page): Promise<void> {
         },
       });
       if (!worktreeResult.workspace) {
-        throw new Error(worktreeResult.error ?? "Failed to create Paseo-owned worktree");
+        throw new Error(worktreeResult.error ?? "Failed to create AgentLink-owned worktree");
       }
       expect(path.basename(worktreeResult.workspace.workspaceDirectory)).toBe(worktreeSlug);
       const worktreeId = worktreeResult.workspace.id;
@@ -631,7 +631,7 @@ async function runRowIdentityAndHoverJourney(page: Page): Promise<void> {
         );
       });
 
-      await test.step("hover card shows host metadata and Paseo-owned worktree directory name", async () => {
+      await test.step("hover card shows host metadata and AgentLink-owned worktree directory name", async () => {
         await movePointerAwayFromWorkspaceHoverCard(page);
         await expectWorkspaceHoverCardClosed(page);
         const hoverCard = await openWorkspaceHoverCard(page, gitProject.workspaceId);
@@ -1293,7 +1293,7 @@ async function runConcurrentArchiveTeardownJourney(page: Page): Promise<void> {
   const teardown = createGatedTeardown();
   const project = await seedWorkspace({
     repoPrefix: "archive-shortcut-teardown-",
-    repo: { paseoConfig: teardown.paseoConfig },
+    repo: { agentLinkConfig: teardown.agentLinkConfig },
   });
   const next = await seedWorkspace({ repoPrefix: "archive-shortcut-next-" });
   await withCleanups(

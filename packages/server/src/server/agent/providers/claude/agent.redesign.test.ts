@@ -315,11 +315,11 @@ test("does not keep a query started in a mode that Claude Code rejected", async 
 });
 
 test("logs redacted query summary and never leaks sentinel secrets", async () => {
-  const envSecret = "PASEO_ENV_SENTINEL_SECRET";
-  const runtimeSecret = "PASEO_RUNTIME_SENTINEL_SECRET";
-  const systemSecret = "PASEO_SYSTEM_PROMPT_SENTINEL_SECRET";
-  const previousEnv = process.env.PASEO_TEST_SENTINEL_SECRET;
-  process.env.PASEO_TEST_SENTINEL_SECRET = envSecret;
+  const envSecret = "AGENTLINK_ENV_SENTINEL_SECRET";
+  const runtimeSecret = "AGENTLINK_RUNTIME_SENTINEL_SECRET";
+  const systemSecret = "AGENTLINK_SYSTEM_PROMPT_SENTINEL_SECRET";
+  const previousEnv = process.env.AGENTLINK_TEST_SENTINEL_SECRET;
+  process.env.AGENTLINK_TEST_SENTINEL_SECRET = envSecret;
 
   sdkQueryFactory.mockImplementation(() => {
     let step = 0;
@@ -371,7 +371,7 @@ test("logs redacted query summary and never leaks sentinel secrets", async () =>
     queryFactory: sdkQueryFactory,
     runtimeSettings: {
       env: {
-        PASEO_RUNTIME_SENTINEL_SECRET: runtimeSecret,
+        AGENTLINK_RUNTIME_SENTINEL_SECRET: runtimeSecret,
       },
     },
     resolveBinary: async () => "/test/claude/bin",
@@ -404,9 +404,9 @@ test("logs redacted query summary and never leaks sentinel secrets", async () =>
   } finally {
     await session.close();
     if (previousEnv === undefined) {
-      delete process.env.PASEO_TEST_SENTINEL_SECRET;
+      delete process.env.AGENTLINK_TEST_SENTINEL_SECRET;
     } else {
-      process.env.PASEO_TEST_SENTINEL_SECRET = previousEnv;
+      process.env.AGENTLINK_TEST_SENTINEL_SECRET = previousEnv;
     }
   }
 });
@@ -1519,7 +1519,7 @@ test("an interrupt after Claude took the message but before it started stops it"
 
   await session.startTurn("hello");
   await claude.received("hello");
-  // No command_lifecycle "started" or init has reached Paseo yet.
+  // No command_lifecycle "started" or init has reached AgentLink yet.
   const stopping = session.interrupt();
 
   await vi.waitFor(() => expect(claude.interrupt).toHaveBeenCalledTimes(1));

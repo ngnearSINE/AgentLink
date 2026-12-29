@@ -1,4 +1,4 @@
-import { formatShortTerminalId } from "@getpaseo/protocol/terminal-id";
+import { formatShortTerminalId } from "@agentlink/protocol/terminal-id";
 import type { WorkspaceTabDescriptor } from "@/screens/workspace/workspace-tabs-types";
 import { i18n } from "@/i18n/i18next";
 import { encodeFilePathForPathSegment, encodeWorkspaceIdForPathSegment } from "@/utils/host-routes";

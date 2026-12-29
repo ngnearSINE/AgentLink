@@ -1,6 +1,6 @@
 import appPackage from "../../package.json";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { pluginExecutionApprovals } from "./execution-approval";
 import { pluginRegistry as registry } from "./registry";
 import { catalogFixture } from "./catalog-fixture";
@@ -12,7 +12,7 @@ vi.mock("./navigation", () => ({
 }));
 vi.mock("./client-runtime", () => ({
   createPluginClientRuntime: () => ({
-    paseo: { dispose: async () => {} },
+    agentlink: { dispose: async () => {} },
     rpc: async () => undefined,
     openSurface: () => undefined,
     openPanel: () => undefined,
@@ -37,7 +37,7 @@ const pluginRegistry = {
     return registry.installCatalog(
       serverId,
       catalog.map((entry) =>
-        catalogFixture({ ...entry, requirements: { paseo: `>=${appPackage.version}` } }),
+        catalogFixture({ ...entry, requirements: { agentlink: `>=${appPackage.version}` } }),
       ),
       { client: daemonClient, ...options, audio },
     );

@@ -20,7 +20,7 @@ function transcript(messageId: string, blocks: string[]): HTMLElement {
     const row = document.createElement("div");
     row.setAttribute("data-history-row-id", `${messageId}:block:${index}`);
     row.setAttribute("data-message-id", messageId);
-    row.innerHTML = `<div data-message-text="true"><div data-paseo-markdown-tag="p">${text}</div></div>`;
+    row.innerHTML = `<div data-message-text="true"><div data-agentlink-markdown-tag="p">${text}</div></div>`;
     root.append(row);
   }
   document.body.append(root);
@@ -47,12 +47,12 @@ function viewport(root: HTMLElement, capture: Capture) {
   return createFindViewport({
     getBindings: () => bindings,
     getRoot: () => root,
-    highlightName: "paseo-chat-find-test",
+    highlightName: "agentlink-chat-find-test",
   });
 }
 
 afterEach(() => {
-  CSS.highlights.delete("paseo-chat-find-test");
+  CSS.highlights.delete("agentlink-chat-find-test");
   unmountPromptRows();
   document.head.querySelector("[data-find-test]")?.remove();
   document.body.replaceChildren();
@@ -95,7 +95,7 @@ it("keeps the chosen occurrence when an earlier row unmounts mid-scroll", async 
 });
 
 function highlightedRanges(): Range[] {
-  const highlight = CSS.highlights.get("paseo-chat-find-test");
+  const highlight = CSS.highlights.get("agentlink-chat-find-test");
   return highlight ? Array.from(highlight).filter((range) => range instanceof Range) : [];
 }
 
@@ -192,7 +192,8 @@ async function magentaShare(element: Element): Promise<number> {
 it("paints the highlight on a pill found by a directory its label leaves out", async () => {
   const style = document.head.appendChild(document.createElement("style"));
   style.dataset.findTest = "true";
-  style.textContent = "::highlight(paseo-chat-find-test) { background-color: rgb(255, 0, 255); }";
+  style.textContent =
+    "::highlight(agentlink-chat-find-test) { background-color: rgb(255, 0, 255); }";
   const root = promptTranscript('Read @"docs/release notes.md"');
   const label = page.getByText("release notes.md", { exact: true }).element();
   expect(await magentaShare(label)).toBe(0);

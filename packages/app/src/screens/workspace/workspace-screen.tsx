@@ -34,8 +34,8 @@ export const WorkspaceScreen = memo(function WorkspaceScreen({
   ensurePanelsRegistered();
   useEffect(() => {
     const { serverId, workspaceId } = workspace;
-    traceInstant("paseo.workspace.mount", { serverId, workspaceId });
-    return () => traceInstant("paseo.workspace.unmount", { serverId, workspaceId });
+    traceInstant("agentlink.workspace.mount", { serverId, workspaceId });
+    return () => traceInstant("agentlink.workspace.unmount", { serverId, workspaceId });
   }, [workspace]);
   return (
     <WorkspaceProvider workspace={workspace}>

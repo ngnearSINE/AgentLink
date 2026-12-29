@@ -1,6 +1,6 @@
-import { isNightlyVersion } from "@getpaseo/protocol/release-track";
+import { isNightlyVersion } from "@agentlink/protocol/release-track";
 
-const GITHUB_RELEASES_BASE = "https://github.com/getpaseo/paseo/releases";
+const GITHUB_RELEASES_BASE = "https://github.com/ngnearSINE/AgentLink/releases";
 
 export const NIGHTLY_ISSUE_URL =
   "https://github.com/getpaseo/paseo/issues/new?template=bug-report.yml";
@@ -53,9 +53,9 @@ const PLATFORMS = [
 
 // Must match gpuiNightlyAssetNames in scripts/nightly-release.mjs.
 const gpuiMacosAsset = (version: string) =>
-  `Paseo-GPUI-NATIVE-EXPERIMENTAL-macOS-arm64-${version}.dmg`;
+  `AgentLink-GPUI-NATIVE-EXPERIMENTAL-macOS-arm64-${version}.dmg`;
 const gpuiLinuxAsset = (version: string) =>
-  `Paseo-GPUI-NATIVE-EXPERIMENTAL-Linux-x64-${version}.tar.gz`;
+  `AgentLink-GPUI-NATIVE-EXPERIMENTAL-Linux-x64-${version}.tar.gz`;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -88,7 +88,7 @@ function isOptionalWindowsAsset(value: unknown, version: string | null): boolean
   if (value === undefined || value === null) return true;
   if (typeof value !== "string" || version === null) return false;
   const escaped = version.replaceAll(".", "\\.");
-  return new RegExp(`^Paseo-Setup-${escaped}(?:-(?:x64|arm64))?\\.exe$`).test(value);
+  return new RegExp(`^AgentLink-Setup-${escaped}(?:-(?:x64|arm64))?\\.exe$`).test(value);
 }
 
 function hasValidNightlyVersions(record: Record<string, unknown>): boolean {
@@ -118,9 +118,9 @@ function hasAllAssets(release: NightlyGitHubRelease, names: string[]): boolean {
 
 function pickNightlyWindowsAssets(release: NightlyGitHubRelease, version: string) {
   const present = new Set(release.assets.map((asset) => asset.name));
-  const x64 = `Paseo-Setup-${version}-x64.exe`;
-  const arm64 = `Paseo-Setup-${version}-arm64.exe`;
-  const combined = `Paseo-Setup-${version}.exe`;
+  const x64 = `AgentLink-Setup-${version}-x64.exe`;
+  const arm64 = `AgentLink-Setup-${version}-arm64.exe`;
+  const combined = `AgentLink-Setup-${version}.exe`;
   if (present.has(x64) && present.has(arm64)) {
     return { x64, arm64 };
   }
@@ -172,15 +172,15 @@ export function selectNightlyRelease(
     candidates.find(({ release, version }) => hasAllAssets(release, requiredAssets(version)))
       ?.version ?? null;
 
-  const macos = findFor((v) => [`Paseo-${v}-arm64.dmg`, `Paseo-${v}-x64.dmg`]);
+  const macos = findFor((v) => [`AgentLink-${v}-arm64.dmg`, `AgentLink-${v}-x64.dmg`]);
   const windowsMatch = findNightlyWindowsRelease(candidates);
   const windows = windowsMatch?.version ?? null;
   const linux = findFor((v) => [
-    "Paseo-x86_64.AppImage",
-    `Paseo-${v}-amd64.deb`,
-    `Paseo-${v}-x86_64.rpm`,
+    "AgentLink-x86_64.AppImage",
+    `AgentLink-${v}-amd64.deb`,
+    `AgentLink-${v}-x86_64.rpm`,
   ]);
-  const android = findFor((v) => [`Paseo-${v}-android.apk`]);
+  const android = findFor((v) => [`AgentLink-${v}-android.apk`]);
   const gpuiMacos = findFor((v) => [gpuiMacosAsset(v)]);
   const gpuiLinux = findFor((v) => [gpuiLinuxAsset(v)]);
   const npm = record?.npm ?? null;
@@ -214,7 +214,7 @@ export async function fetchNightlyRecordForVersion(
 ): Promise<NightlyRecord | null> {
   const url = `${GITHUB_RELEASES_BASE}/download/v${version}/nightly.json`;
   const response = await fetchGitHub(url, {
-    headers: { "User-Agent": "paseo-website" },
+    headers: { "User-Agent": "agentlink-website" },
     signal,
     cf: { cacheEverything: true, cacheTtl: 60, cacheKey: `github-nightly-record:v${version}` },
   } as RequestInit);
@@ -230,23 +230,23 @@ export function nightlyDownloadUrls(release: NightlyRelease) {
   if (release.windowsArm64Asset !== null) {
     windowsExeArm64 = file(
       release.windows,
-      (v) => release.windowsArm64Asset ?? `Paseo-Setup-${v}-arm64.exe`,
+      (v) => release.windowsArm64Asset ?? `AgentLink-Setup-${v}-arm64.exe`,
     );
   }
   return {
-    macAppleSilicon: file(release.macos, (v) => `Paseo-${v}-arm64.dmg`),
-    macIntel: file(release.macos, (v) => `Paseo-${v}-x64.dmg`),
+    macAppleSilicon: file(release.macos, (v) => `AgentLink-${v}-arm64.dmg`),
+    macIntel: file(release.macos, (v) => `AgentLink-${v}-x64.dmg`),
     windowsExeX64: file(
       release.windows,
-      (v) => release.windowsX64Asset ?? `Paseo-Setup-${v}-x64.exe`,
+      (v) => release.windowsX64Asset ?? `AgentLink-Setup-${v}-x64.exe`,
     ),
     windowsExeArm64,
     // Unversioned filename matches Stable so electron-updater replaces the
     // installed AppImage in place and preserves shortcuts and CLI symlinks.
-    linuxAppImage: file(release.linux, () => "Paseo-x86_64.AppImage"),
-    linuxDeb: file(release.linux, (v) => `Paseo-${v}-amd64.deb`),
-    linuxRpm: file(release.linux, (v) => `Paseo-${v}-x86_64.rpm`),
-    androidApk: file(release.android, (v) => `Paseo-${v}-android.apk`),
+    linuxAppImage: file(release.linux, () => "AgentLink-x86_64.AppImage"),
+    linuxDeb: file(release.linux, (v) => `AgentLink-${v}-amd64.deb`),
+    linuxRpm: file(release.linux, (v) => `AgentLink-${v}-x86_64.rpm`),
+    androidApk: file(release.android, (v) => `AgentLink-${v}-android.apk`),
     gpuiMacAppleSilicon: file(release.gpuiMacos, gpuiMacosAsset),
     gpuiLinuxX64: file(release.gpuiLinux, gpuiLinuxAsset),
   };

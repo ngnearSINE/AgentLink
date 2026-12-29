@@ -23,7 +23,7 @@ const FORBIDDEN_PATTERNS = [
   /node_modules\/mime-db\//,
   /node_modules\/bcryptjs\//,
   /packages\/relay\//,
-  /@getpaseo\/relay/,
+  /@agentlink\/relay/,
   /node_modules\/chalk\//,
   /node_modules\/@clack\//,
   /persisted-config\.[jt]s$/,
@@ -92,7 +92,7 @@ describe("CLI startup import boundary", () => {
       });
 
       expect(run.status, run.stderr).toBe(0);
-      expect(run.stdout).toContain("Usage: paseo");
+      expect(run.stdout).toContain("Usage: agentlink");
     },
   );
 
@@ -114,7 +114,7 @@ describe("CLI startup import boundary", () => {
             writeSync(2, loaded.map((url) => "LOAD:" + url + "\\n").join(""));
           }
         });
-        process.argv = ["node", "paseo", "--version"];
+        process.argv = ["node", "agentlink", "--version"];
         await import(${JSON.stringify(distEntry)});
       `;
       const run = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
@@ -129,7 +129,7 @@ describe("CLI startup import boundary", () => {
         .map((line) => line.slice("LOAD:".length))
         .filter((url) => url.startsWith("file://"));
       expect(loadedFileUrls.length).toBeGreaterThan(0);
-      // The entry resolves the Paseo home for the compile cache before it loads run.js.
+      // The entry resolves the AgentLink home for the compile cache before it loads run.js.
       expect(loadedFileUrls.length).toBeLessThan(13);
       const forbiddenLoaded = loadedFileUrls.filter(isForbiddenImport);
       expect(forbiddenLoaded).toEqual([]);

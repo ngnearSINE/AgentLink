@@ -7,10 +7,10 @@ import { hostname, tmpdir } from "node:os";
 import path from "node:path";
 import type { Command } from "commander";
 import { WebSocketServer } from "ws";
-import { readPersistedConfig } from "@getpaseo/server/configuration";
-import { readDaemonInstance } from "@getpaseo/server/daemon-control";
-import { openOfflineAccess } from "@getpaseo/server/access-offline";
-import { isBearerTokenValidAsync } from "@getpaseo/server/auth";
+import { readPersistedConfig } from "@agentlink/server/configuration";
+import { readDaemonInstance } from "@agentlink/server/daemon-control";
+import { openOfflineAccess } from "@agentlink/server/access-offline";
+import { isBearerTokenValidAsync } from "@agentlink/server/auth";
 import { connectToDaemon } from "../../utils/client.js";
 import {
   persistDaemonPasswordHash,
@@ -102,7 +102,7 @@ async function startFakeSetPasswordServer(home: string, ipc: boolean) {
 
   const testIpcEndpoint =
     process.platform === "win32"
-      ? `\\\\.\\pipe\\paseo-test-${randomBytes(8).toString("hex")}`
+      ? `\\\\.\\pipe\\agentlink-test-${randomBytes(8).toString("hex")}`
       : path.join(home, "test-owner.sock");
 
   await new Promise<void>((resolve) => {
@@ -132,7 +132,7 @@ describe("daemon set-password command", () => {
   });
 
   test("sets and removes password offline when daemon is stopped without telling user to restart", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-"));
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-pw-"));
     homes.push(home);
 
     const setRes = await runSetPasswordCommand(
@@ -163,11 +163,11 @@ describe("daemon set-password command", () => {
     expect(removeRes.data.message).not.toMatch(/Restart the daemon/i);
     expect(readPersistedConfig(home).daemon?.auth?.password).toBeUndefined();
     // Looking for who loses access creates no access state.
-    expect(existsSync(path.join(home, "paseo.db"))).toBe(false);
+    expect(existsSync(path.join(home, "agentlink.db"))).toBe(false);
   });
 
   test("preserves other config fields and replaces the hash already saved", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-preserve-"));
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-pw-preserve-"));
     homes.push(home);
     const configPath = path.join(home, "config.json");
     await writeFile(
@@ -175,17 +175,17 @@ describe("daemon set-password command", () => {
       JSON.stringify({
         version: 1,
         daemon: { listen: "127.0.0.1:9999", relay: { enabled: false } },
-        app: { baseUrl: "https://app.paseo.sh" },
+        app: { baseUrl: "https://agentlink.ngnear.dev" },
       }),
     );
 
     const written = await setDaemonPasswordInConfig("shared-secret", { home });
     expect(written.configPath).toBe(configPath);
-    expect(written.restartCommand).toBe(`paseo daemon restart --home ${JSON.stringify(home)}`);
+    expect(written.restartCommand).toBe(`agentlink daemon restart --home ${JSON.stringify(home)}`);
     const config = JSON.parse(await readFile(configPath, "utf-8"));
     expect(config.daemon.listen).toBe("127.0.0.1:9999");
     expect(config.daemon.relay.enabled).toBe(false);
-    expect(config.app.baseUrl).toBe("https://app.paseo.sh");
+    expect(config.app.baseUrl).toBe("https://agentlink.ngnear.dev");
     const firstHash = config.daemon.auth.password;
     expect(firstHash).toMatch(/^\$2[aby]\$12\$/);
     expect(await isBearerTokenValidAsync({ password: firstHash, token: "shared-secret" })).toBe(
@@ -207,7 +207,7 @@ describe("daemon set-password command", () => {
   }, 30_000);
 
   test("refuses a mismatched confirmation", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-mismatch-"));
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-pw-mismatch-"));
     homes.push(home);
 
     await expect(
@@ -223,7 +223,7 @@ describe("daemon set-password command", () => {
   });
 
   test("rejects passwords over 72 UTF-8 bytes", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-len-"));
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-pw-len-"));
     homes.push(home);
 
     const tooLong = "🔐".repeat(19);
@@ -240,7 +240,7 @@ describe("daemon set-password command", () => {
   });
 
   test("applies live via RPC when a daemon client is reachable", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-live-"));
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-pw-live-"));
     homes.push(home);
     const calls: Array<{ password: string | null }> = [];
     let closed = false;
@@ -298,7 +298,7 @@ describe("daemon set-password command", () => {
   ])(
     "says how many sessions a removal disconnected: $disconnected",
     async ({ disconnected, message }) => {
-      const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-removed-"));
+      const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-pw-removed-"));
       homes.push(home);
 
       const result = await runSetPasswordCommand(
@@ -348,7 +348,7 @@ describe("daemon set-password command", () => {
   async function removeFromRunningHost(
     client: Pick<LivePasswordClient, "getLastServerInfoMessage" | "getAccessStatus">,
   ): Promise<string> {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-running-"));
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-pw-running-"));
     homes.push(home);
     const result = await runSetPasswordCommand(
       {
@@ -376,10 +376,10 @@ describe("daemon set-password command", () => {
   test.each(removals)(
     "says who can connect after a removal on a stopped host: $mode, relay invites $relayRequiresAuth",
     async ({ mode, relayRequiresAuth, whoCanConnect }) => {
-      const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-stopped-"));
+      const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-pw-stopped-"));
       homes.push(home);
       await setDaemonPasswordInConfig("shared-secret", { home });
-      const access = await openOfflineAccess({ paseoHome: home });
+      const access = await openOfflineAccess({ agentLinkHome: home });
       access.setPolicy({ mode, ...(relayRequiresAuth ? { relayRequiresAuth } : {}) });
       access.close();
 
@@ -436,10 +436,10 @@ describe("daemon set-password command", () => {
   });
 
   test("removes the password of a stopped host whose database cannot be read", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-damaged-"));
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-pw-damaged-"));
     homes.push(home);
     await setDaemonPasswordInConfig("shared-secret", { home });
-    await writeFile(path.join(home, "paseo.db"), "not a database");
+    await writeFile(path.join(home, "agentlink.db"), "not a database");
 
     const result = await runSetPasswordCommand(
       { home, remove: true, daemonTarget: { kind: "instance", home } },
@@ -451,7 +451,7 @@ describe("daemon set-password command", () => {
   });
 
   test("persistDaemonPasswordHash removes empty auth object cleanly", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-persist-"));
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-pw-persist-"));
     homes.push(home);
 
     const validHash = "$2b$12$OLxyuuP9uLK30Uzc4wQX0O6liuU/Q1t5P2b0Ebf36mULvpVK3DRZW";
@@ -463,12 +463,12 @@ describe("daemon set-password command", () => {
   });
 
   test("does not silently write offline config when a daemon process is running but unreachable", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-running-fail-"));
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-pw-running-fail-"));
     homes.push(home);
 
     // Write a valid live PID lock (current process PID) pointing to an unreachable loopback port.
     await writeFile(
-      path.join(home, "paseo.pid"),
+      path.join(home, "agentlink.pid"),
       JSON.stringify({
         pid: process.pid,
         startedAt: new Date().toISOString(),
@@ -503,12 +503,12 @@ describe("daemon set-password command", () => {
   test.each([true, false])(
     "sets the password using the advertised transport (IPC available: %s)",
     async (ipc) => {
-      const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pw-fallback-"));
+      const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-pw-fallback-"));
       homes.push(home);
-      const previousPassword = process.env.PASEO_PASSWORD;
+      const previousPassword = process.env.AGENTLINK_PASSWORD;
       const fakeServer = await startFakeSetPasswordServer(home, ipc);
       await writeFile(
-        path.join(home, "paseo.pid"),
+        path.join(home, "agentlink.pid"),
         JSON.stringify({
           pid: process.pid,
           startedAt: new Date().toISOString(),
@@ -520,7 +520,7 @@ describe("daemon set-password command", () => {
       );
 
       try {
-        process.env.PASEO_PASSWORD = "old-secret";
+        process.env.AGENTLINK_PASSWORD = "old-secret";
         const okRes = await runSetPasswordCommand(
           {
             home,
@@ -538,22 +538,22 @@ describe("daemon set-password command", () => {
           { password: "new-secret", ...(ipc ? {} : { currentPassword: "old-secret" }) },
         ]);
       } finally {
-        if (previousPassword === undefined) delete process.env.PASEO_PASSWORD;
-        else process.env.PASEO_PASSWORD = previousPassword;
+        if (previousPassword === undefined) delete process.env.AGENTLINK_PASSWORD;
+        else process.env.AGENTLINK_PASSWORD = previousPassword;
         await fakeServer.close();
       }
     },
   );
 
   test("COMPAT(ownerIpc): authenticates against a pre-IPC daemon (no ownerEndpoint) using legacy local-credential", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-pre-ipc-compat-"));
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-pre-ipc-compat-"));
     homes.push(home);
-    const previousPassword = process.env.PASEO_PASSWORD;
-    const previousHome = process.env.PASEO_HOME;
+    const previousPassword = process.env.AGENTLINK_PASSWORD;
+    const previousHome = process.env.AGENTLINK_HOME;
     const legacyToken = randomBytes(32).toString("base64url");
     const fakeServer = await startFakeSetPasswordServer(home, false);
     await writeFile(
-      path.join(home, "paseo.pid"),
+      path.join(home, "agentlink.pid"),
       JSON.stringify({
         pid: process.pid,
         startedAt: new Date().toISOString(),
@@ -565,8 +565,8 @@ describe("daemon set-password command", () => {
     await writeFile(path.join(home, "local-credential"), `${legacyToken}\n`, { mode: 0o600 });
 
     try {
-      delete process.env.PASEO_PASSWORD;
-      process.env.PASEO_HOME = home;
+      delete process.env.AGENTLINK_PASSWORD;
+      process.env.AGENTLINK_HOME = home;
 
       // 1. Instance target (--home): used by daemon status, daemon restart, daemon stop --keep-terminals, Desktop version probe.
       const instanceClient = await connectToDaemon({
@@ -587,9 +587,9 @@ describe("daemon set-password command", () => {
         { auth: { kind: "localCredential", token: legacyToken } },
       ]);
 
-      // 3. Once paseo.pid advertises ownerEndpoint, explicit --host must never send legacy local-credential.
+      // 3. Once agentlink.pid advertises ownerEndpoint, explicit --host must never send legacy local-credential.
       await writeFile(
-        path.join(home, "paseo.pid"),
+        path.join(home, "agentlink.pid"),
         JSON.stringify({
           pid: process.pid,
           startedAt: new Date().toISOString(),
@@ -606,10 +606,10 @@ describe("daemon set-password command", () => {
       await explicitTcpClient.close();
       expect(fakeServer.seenHellos[2]).toEqual({ auth: undefined });
     } finally {
-      if (previousPassword === undefined) delete process.env.PASEO_PASSWORD;
-      else process.env.PASEO_PASSWORD = previousPassword;
-      if (previousHome === undefined) delete process.env.PASEO_HOME;
-      else process.env.PASEO_HOME = previousHome;
+      if (previousPassword === undefined) delete process.env.AGENTLINK_PASSWORD;
+      else process.env.AGENTLINK_PASSWORD = previousPassword;
+      if (previousHome === undefined) delete process.env.AGENTLINK_HOME;
+      else process.env.AGENTLINK_HOME = previousHome;
       await fakeServer.close();
     }
   });

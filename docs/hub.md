@@ -1,6 +1,6 @@
-# Paseo Hub relationship
+# AgentLink Hub relationship
 
-Hub is opt-in. A user connects one daemon to one Hub with `paseo hub connect`. The user guide is [Hub daemons](../public-docs/hub/daemons.md).
+Hub is opt-in. A user connects one daemon to one Hub with `agentlink hub connect`. The user guide is [Hub daemons](../public-docs/hub/daemons.md).
 
 ## Boundaries
 
@@ -13,4 +13,4 @@ Hub is opt-in. A user connects one daemon to one Hub with `paseo hub connect`. T
 
 ## Compatibility
 
-Paseo Cloud keeps its own copy of the Hub wire schemas and has no build dependency on Paseo. A wire change needs the cross-repository end-to-end run.
+AgentLink Cloud keeps its own copy of the Hub wire schemas and has no build dependency on AgentLink. A wire change needs the cross-repository end-to-end run.

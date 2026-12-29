@@ -13,13 +13,13 @@ import { DaemonPasswordStore } from "../auth/daemon-password-store.js";
 import { CreationService } from "../creation/index.js";
 import { closeAfterTest, openTestReceiptDatabase } from "./receipt-stores.js";
 import { FileObserver } from "../file-explorer/observer.js";
-import { ProjectConfigStore } from "../../utils/paseo-config-file.js";
+import { ProjectConfigStore } from "../../utils/agentlink-config-file.js";
 
 import {
   AGENT_PROVIDER_DEFINITIONS,
   DEV_AGENT_PROVIDER_DEFINITIONS,
   getAgentProviderDefinition,
-} from "@getpaseo/protocol/provider-manifest";
+} from "@agentlink/protocol/provider-manifest";
 import {
   classifyModePrivilege,
   isDefaultAgentCreateConfigUnattended,
@@ -34,7 +34,7 @@ import {
   ProviderSnapshotManager,
 } from "../agent/provider-snapshot-manager.js";
 import type { SessionOptions } from "../session.js";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@agentlink/protocol/messages";
 import { asInternals, createStub } from "./class-mocks.js";
 
 // ---------------------------------------------------------------------------
@@ -447,7 +447,7 @@ export function createTestServerAuth(options?: {
   database?: ReturnType<typeof openTestReceiptDatabase>;
   password?: string;
   passwordStore?: DaemonPasswordStore;
-  paseoHome?: string;
+  agentLinkHome?: string;
   serverId?: string;
 }): ResolvedDaemonAuthConfig {
   const database = options?.database ?? openTestReceiptDatabase();
@@ -458,7 +458,7 @@ export function createTestServerAuth(options?: {
     });
   const accessService = new AccessService({
     database,
-    paseoHome: options?.paseoHome ?? "/tmp/paseo-test",
+    agentLinkHome: options?.agentLinkHome ?? "/tmp/agentlink-test",
     serverId: options?.serverId ?? "srv-test",
     daemonPublicKeyB64: Buffer.alloc(32, 1).toString("base64"),
     passwordStore,

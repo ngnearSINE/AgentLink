@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
+import type { LocalSpeechModel } from "@agentlink/protocol/speech/rpc-schemas";
 import { useHostQuery } from "@/data/host-query";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { isLocalModelBusy } from "./voice-settings";

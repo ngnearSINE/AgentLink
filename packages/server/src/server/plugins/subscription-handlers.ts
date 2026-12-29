@@ -1,8 +1,8 @@
-import type { PluginSubscriptionContract } from "@getpaseo/plugin";
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
-import type { PluginSubscriptionContext } from "@getpaseo/plugin/server";
-import type { PaseoApi } from "@getpaseo/client";
-import { assertPluginWireValue } from "@getpaseo/protocol/binary-frames/index";
+import type { PluginSubscriptionContract } from "@agentlink/plugin";
+import type { DaemonPermission } from "@agentlink/protocol/daemon-permissions";
+import type { PluginSubscriptionContext } from "@agentlink/plugin/server";
+import type { AgentLinkApi } from "@agentlink/client";
+import { assertPluginWireValue } from "@agentlink/protocol/binary-frames/index";
 import { EMPTY_PLUGIN_ORIGIN, SYSTEM_PLUGIN_ACCOUNT } from "../authorization/index.js";
 import {
   buildContractPermissionsCatalog,
@@ -67,7 +67,9 @@ export class PluginSubscriptionHandlers {
 
   start(
     message: SubscribeRequest,
-    paseo: PaseoApi | (() => Promise<{ paseo: PaseoApi; dispose: () => Promise<void> }>),
+    agentlink:
+      | AgentLinkApi
+      | (() => Promise<{ agentlink: AgentLinkApi; dispose: () => Promise<void> }>),
   ): void {
     const { requestId, subscriptionId } = message;
     const registered = this.registered.get(message.method);
@@ -91,11 +93,11 @@ export class PluginSubscriptionHandlers {
     const controller = new AbortController();
     const active: ActiveSubscription = { controller };
     this.active.set(subscriptionId, active);
-    if (typeof paseo !== "function") {
-      this.runRegistered(message, registered, parsed.data, active, paseo);
+    if (typeof agentlink !== "function") {
+      this.runRegistered(message, registered, parsed.data, active, agentlink);
       return;
     }
-    const opening = paseo()
+    const opening = agentlink()
       .then(
         (scoped) => {
           if (controller.signal.aborted || this.active.get(subscriptionId) !== active) {
@@ -103,7 +105,7 @@ export class PluginSubscriptionHandlers {
             return undefined;
           }
           active.dispose = scoped.dispose;
-          this.runRegistered(message, registered, parsed.data, active, scoped.paseo);
+          this.runRegistered(message, registered, parsed.data, active, scoped.agentlink);
           return undefined;
         },
         (error: unknown) => {
@@ -130,7 +132,7 @@ export class PluginSubscriptionHandlers {
     },
     input: unknown,
     active: ActiveSubscription,
-    paseo: PaseoApi,
+    agentlink: AgentLinkApi,
   ): void {
     const { requestId, subscriptionId } = message;
     const { controller } = active;
@@ -152,7 +154,7 @@ export class PluginSubscriptionHandlers {
     let result: unknown;
     try {
       result = registered.handler(input, {
-        paseo,
+        agentlink,
         account: message.account ?? SYSTEM_PLUGIN_ACCOUNT,
         origin: message.origin ?? EMPTY_PLUGIN_ORIGIN,
         push,

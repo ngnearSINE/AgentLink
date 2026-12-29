@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@agentlink/protocol/messages";
 import { useHostQueries, useHostQuery, type HostQueriesInput } from "@/data/host-query";
 import { daemonConfigQueryKey, patchDaemonConfig } from "@/data/daemon-config";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";

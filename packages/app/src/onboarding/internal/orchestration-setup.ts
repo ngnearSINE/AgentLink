@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfigPatch } from "@agentlink/protocol/messages";
 import {
   areSkillsInstalled,
   hasSelectedSkills,

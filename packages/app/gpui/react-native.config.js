@@ -6,18 +6,18 @@ module.exports = {
   commands: ["build-android", "build-ios", "log-android", "log-ios", "run-android", "run-ios"].map(
     (name) => ({
       name,
-      description: `${name} is not configured for Paseo GPUI`,
+      description: `${name} is not configured for AgentLink GPUI`,
       func: () => {
-        throw new Error(`${name} is not configured for Paseo GPUI`);
+        throw new Error(`${name} is not configured for AgentLink GPUI`);
       },
     }),
   ),
   project: { desktop: {} },
   dependencies: {
-    "@paseo/gpui-ghostty-terminal": {
-      root: path.resolve(__dirname, "../../paseo-ghostty-terminal"),
+    "@agentlink/gpui-ghostty-terminal": {
+      root: path.resolve(__dirname, "../../agentlink-ghostty-terminal"),
     },
-    "@paseo/gpui-masked-view": {
+    "@agentlink/gpui-masked-view": {
       root: path.resolve(__dirname, "masked-view"),
     },
     "react-native-enriched-markdown": {

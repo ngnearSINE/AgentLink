@@ -10,8 +10,8 @@ import { escapeRegex } from "./regex";
  * build daemon WebSocket URLs, route patterns, or host endpoints share this
  * accessor instead of re-reading the env var.
  *
- * The port-6767 guard is a hard guardrail: 6767 is the developer's default
- * daemon, which manages real agents. The e2e port is never legitimately 6767,
+ * The port-6797 guard is a hard guardrail: 6797 is the developer's default
+ * daemon, which manages real agents. The e2e port is never legitimately 6797,
  * so refusing it here keeps every test off the developer daemon.
  */
 export function getE2EDaemonPort(): string {
@@ -19,8 +19,8 @@ export function getE2EDaemonPort(): string {
   if (!port) {
     throw new Error("E2E_DAEMON_PORT is not set (expected from the Playwright worker fixture).");
   }
-  if (port === "6767") {
-    throw new Error("E2E_DAEMON_PORT must not point at the developer daemon (6767).");
+  if (port === "6797") {
+    throw new Error("E2E_DAEMON_PORT must not point at the developer daemon (6797).");
   }
   return port;
 }
@@ -34,13 +34,15 @@ export function getE2EDaemonHome(): string {
 }
 
 export function getE2EMcpRequestInit(): RequestInit {
-  const paseoHome = process.env.E2E_PASEO_HOME;
-  if (!paseoHome) {
-    throw new Error("E2E_PASEO_HOME is not set (expected from the Playwright worker fixture).");
+  const agentLinkHome = process.env.E2E_AGENTLINK_HOME;
+  if (!agentLinkHome) {
+    throw new Error("E2E_AGENTLINK_HOME is not set (expected from the Playwright worker fixture).");
   }
-  const endpoint = readOwnerEndpointFromHome(paseoHome);
+  const endpoint = readOwnerEndpointFromHome(agentLinkHome);
   if (!endpoint) {
-    throw new Error(`E2E daemon in ${paseoHome} has not published an ownerEndpoint in paseo.pid.`);
+    throw new Error(
+      `E2E daemon in ${agentLinkHome} has not published an ownerEndpoint in agentlink.pid.`,
+    );
   }
   return ownerRequest(endpoint);
 }

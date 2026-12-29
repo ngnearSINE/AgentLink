@@ -1,4 +1,4 @@
-import type { AccessAccountSummary } from "@getpaseo/protocol/access";
+import type { AccessAccountSummary } from "@agentlink/protocol/access";
 import {
   isUnreconciledLocalUserMessage,
   type ResolvedAuthor,

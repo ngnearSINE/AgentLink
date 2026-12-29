@@ -1,5 +1,5 @@
 // Fixed usage figures for the sidebar, the same ones the homepage shows.
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { z } from "zod";
 
 const HOUR = 3_600_000;

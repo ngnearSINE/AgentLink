@@ -1,15 +1,15 @@
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 
 /**
  * Lists usage, keeping what `onReport` heard apart from the result. Runs unchanged in a test and
  * inside a server plugin, so every plugin context is held to the same call.
  */
-export async function probeUsage(paseo: Pick<PluginServerContext["paseo"], "usage">) {
+export async function probeUsage(agentlink: Pick<PluginServerContext["agentlink"], "usage">) {
   const heard: string[] = [];
   let listed: string[] = [];
   let error = "";
   try {
-    const { reports } = await paseo.usage.list({
+    const { reports } = await agentlink.usage.list({
       onReport: (entry) => heard.push(entry.id),
       // A reply the host drops must fail here rather than after the default minute.
       timeoutMs: 15_000,

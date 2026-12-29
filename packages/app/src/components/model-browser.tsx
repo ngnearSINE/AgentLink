@@ -39,7 +39,7 @@ import ChevronRight from "lucide-react-native/icons/chevron-right";
 import Pencil from "lucide-react-native/icons/pencil";
 import Plus from "lucide-react-native/icons/plus";
 import Search from "lucide-react-native/icons/search";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
+import type { AgentProvider } from "@agentlink/protocol/agent-types";
 import {
   AgentProfileGlyph,
   type AgentProfile,

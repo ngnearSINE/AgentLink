@@ -153,7 +153,7 @@ describe("saveLocalFile", () => {
   });
 
   it("writes a multi-part file through the GPUI file-system adapter and hands its cache URI to sharing", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "paseo-local-save-gpui-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "agentlink-local-save-gpui-"));
     tempDirs.push(root);
     const { Directory, File, Paths } = createFileSystem({
       fs,

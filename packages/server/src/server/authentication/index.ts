@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { AuthenticationSource } from "@getpaseo/plugin/server/authentication";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { AuthenticationSource } from "@agentlink/plugin/server/authentication";
+import type { JsonValue } from "@agentlink/protocol/agent-types";
 import {
   AuthProblemSchema,
   AuthStatusSchema,
@@ -8,8 +8,8 @@ import {
   type AuthAttempt,
   type AuthSource,
   type AuthStatus,
-} from "@getpaseo/protocol/messages";
-import type { AuthAttemptState, AuthStep } from "@getpaseo/protocol/authentication";
+} from "@agentlink/protocol/messages";
+import type { AuthAttemptState, AuthStep } from "@agentlink/protocol/authentication";
 import { z } from "zod";
 import type { Logger } from "pino";
 import {

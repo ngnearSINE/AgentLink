@@ -5,8 +5,8 @@ import {
   runAcpProvider,
   type AcpModeMetadata,
   type AcpTransformer,
-} from "@getpaseo/plugin/server/acp";
-import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
+} from "@agentlink/plugin/server/acp";
+import type { ProviderRegistration } from "@agentlink/plugin/server/provider";
 import { z } from "zod";
 import { mapToolCall, mapToolCallTimeline } from "./tool-calls.js";
 import { createAntigravitySubagentObserver } from "./subagents.js";
@@ -180,7 +180,7 @@ export function createAntigravityProvider(): ProviderRegistration {
   });
   return {
     ...provider,
-    docsUrl: "https://paseo.sh/docs/supported-providers/antigravity#troubleshooting",
+    docsUrl: "https://agentlink.ngnear.dev/docs/supported-providers/antigravity#troubleshooting",
     installation: createAntigravityInstallation(),
     async status({ launch }) {
       if (!launch) {

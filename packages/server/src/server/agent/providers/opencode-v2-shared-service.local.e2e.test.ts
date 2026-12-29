@@ -9,10 +9,10 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 
 import { DaemonClient } from "../../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../../test-utils/paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "../../test-utils/agentlink-daemon.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import type { AgentLaunchContext, AgentSession, AgentSessionConfig } from "../agent-sdk-types.js";
-import type { PaseoToolCatalog, PaseoToolDefinition } from "../tools/types.js";
+import type { AgentLinkToolCatalog, AgentLinkToolDefinition } from "../tools/types.js";
 import { OpenCodeBridge } from "./opencode/bridge.js";
 import { provisionLocalBridge } from "./opencode/v2/bridge-provisioning.js";
 import { OpenCodeV2AgentClient } from "./opencode/v2/agent.js";
@@ -38,7 +38,7 @@ import {
   collectProviderSubagents,
 } from "./opencode/test-utils/v2-local-e2e-helpers.js";
 
-/** Where the OpenCode server runs: named by the user, found running, or started by Paseo. */
+/** Where the OpenCode server runs: named by the user, found running, or started by AgentLink. */
 type Mode = "explicit" | "discovered" | "owned";
 
 interface Fixture {
@@ -60,11 +60,11 @@ interface FixtureOptions {
 }
 
 async function startFixture(mode: Mode, options: FixtureOptions = {}): Promise<Fixture> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-v2-shared-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "agentlink-opencode-v2-shared-"));
   const project = path.join(root, "project");
   await mkdir(project, { recursive: true });
   const bridge = new OpenCodeBridge({
-    paseoHome: path.join(root, "paseo"),
+    agentLinkHome: path.join(root, "agentlink"),
     logger: createTestLogger(),
   });
   bridge.setManifestCatalogFactory(() => ({ tools: new Map() }));
@@ -87,7 +87,7 @@ async function startFixture(mode: Mode, options: FixtureOptions = {}): Promise<F
           },
         }
       : {}),
-    // A user installs the plugin on an explicit server; Paseo installs it on a discovered one.
+    // A user installs the plugin on an explicit server; AgentLink installs it on a discovered one.
     beforeStart:
       mode === "explicit"
         ? async ({ configDirectory }) =>
@@ -127,13 +127,13 @@ async function startFixture(mode: Mode, options: FixtureOptions = {}): Promise<F
         [EXTERNAL_SERVER_PASSWORD_ENV]: service.password,
         ...(bridgeProxy
           ? {
-              PASEO_OPENCODE_BRIDGE_URL: `http://127.0.0.1:${(bridgeProxy.address() as AddressInfo).port}`,
+              AGENTLINK_OPENCODE_BRIDGE_URL: `http://127.0.0.1:${(bridgeProxy.address() as AddressInfo).port}`,
             }
           : {}),
       },
     },
     discovered: { env: service.discoveryEnvironment },
-    // Process environment makes Paseo start its own server despite the registered service.
+    // Process environment makes AgentLink start its own server despite the registered service.
     owned: {
       command: { mode: "replace" as const, argv: [OPENCODE_V2_COMMAND] },
       env: service.ownedEnvironment,
@@ -189,10 +189,10 @@ function hubLaunch(input: {
       agentId: input.agentId,
       env: {
         HUB_SECRET: input.secret,
-        PASEO_AGENT_PROVIDER: "opencode",
-        PASEO_HUB_CONFIG_JSON: JSON.stringify({ execution: input.agentId }),
-        PASEO_AGENT_ID: input.agentId,
-        PASEO_AGENT_CWD: input.cwd,
+        AGENTLINK_AGENT_PROVIDER: "opencode",
+        AGENTLINK_HUB_CONFIG_JSON: JSON.stringify({ execution: input.agentId }),
+        AGENTLINK_AGENT_ID: input.agentId,
+        AGENTLINK_AGENT_CWD: input.cwd,
       },
     },
   };
@@ -294,7 +294,7 @@ describe.each([
   ({ mode, proxyFailureStatus }) => {
     const state = useFixture(mode, { userHub: true, proxyFailureStatus });
 
-    test("compacts a bound session after the Paseo bridge stops", async () => {
+    test("compacts a bound session after the AgentLink bridge stops", async () => {
       const { cleanups } = state;
       const { bridge, client, project, root, service } = state.fixture!;
       const hub = await HttpMcpFixture.start({ token: "agent-token", marker: "AGENT_OK" });
@@ -387,7 +387,7 @@ describe.each<Mode>(["explicit", "discovered"])("OpenCode v2 %s shared service",
         (tool) =>
           tool.name.startsWith("hub_") ||
           tool.name.startsWith("local_") ||
-          tool.name === "paseo_structured_output",
+          tool.name === "agentlink_structured_output",
       );
     const ordinaryTools = compactionRelevantTools(service.requestsFor(secondCall).at(-1)!);
     const beforeCompaction = service.agentRequests.length;
@@ -398,7 +398,7 @@ describe.each<Mode>(["explicit", "discovered"])("OpenCode v2 %s shared service",
       expect(compactionRelevantTools(request)).toEqual(ordinaryTools);
     }
 
-    // A session the user opens in OpenCode itself sees no Paseo MCP tools. It keeps the
+    // A session the user opens in OpenCode itself sees no AgentLink MCP tools. It keeps the
     // same-named tool from the user's own OpenCode configuration.
     const unrelatedPrompt = `unrelated ${scriptedCall("hub_marker")}`;
     const opencode = OpenCode.make({
@@ -520,10 +520,10 @@ describe("OpenCode v2 discovered concurrent launches", () => {
   }, 120_000);
 });
 
-/** One built-in Paseo tool that records every execution. */
+/** One built-in AgentLink tool that records every execution. */
 function echoTool() {
   const executed: unknown[] = [];
-  const definition: PaseoToolDefinition = {
+  const definition: AgentLinkToolDefinition = {
     name: "echo",
     description: "Echo a value",
     inputSchema: { value: z.string() },
@@ -533,7 +533,7 @@ function echoTool() {
     handler: async () => ({ content: [] }),
   };
   const tools = new Map([[definition.name, definition]]);
-  const catalog: PaseoToolCatalog = {
+  const catalog: AgentLinkToolCatalog = {
     tools,
     getTool: (name) => tools.get(name),
     executeTool: async (_name, input) => {
@@ -548,7 +548,7 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
   "OpenCode v2 %s server whose configuration asks before tools",
   (mode) => {
     const state = useFixture(mode, {
-      permissions: [{ action: "paseo_*", resource: "*", effect: "ask" }],
+      permissions: [{ action: "agentlink_*", resource: "*", effect: "ask" }],
     });
 
     async function startSession(config: Partial<AgentSessionConfig> = {}) {
@@ -556,24 +556,24 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
       const echo = echoTool();
       const session = await client.createSession(
         { provider: "opencode", cwd: project, model: SCRIPTED_MODEL, ...config },
-        { agentId: "agent", paseoTools: echo.catalog },
+        { agentId: "agent", agentLinkTools: echo.catalog },
         { persistSession: false },
       );
       state.cleanups.push(() => session.close());
       return { session, executed: echo.executed, permissions: collectPermissions(session) };
     }
 
-    const call = scriptedCall("paseo_echo", { value: "hello" });
+    const call = scriptedCall("agentlink_echo", { value: "hello" });
 
     test.each(["plan", "build"])(
-      "runs a Paseo tool in %s mode only after the user allows it",
+      "runs an AgentLink tool in %s mode only after the user allows it",
       async (modeId) => {
         const { session, executed } = await startSession({ modeId });
         for (const behavior of ["deny", "allow"] as const) {
           const turn = session.run(call);
           await expect
             .poll(() => session.getPendingPermissions(), { timeout: 30_000 })
-            .toEqual([expect.objectContaining({ name: "paseo_echo", kind: "tool" })]);
+            .toEqual([expect.objectContaining({ name: "agentlink_echo", kind: "tool" })]);
           expect(executed).toEqual([]);
           await session.respondToPermission(session.getPendingPermissions()[0]!.id, { behavior });
           await turn;
@@ -585,7 +585,7 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
       120_000,
     );
 
-    test("asks for a subagent's Paseo tool call", async () => {
+    test("asks for a subagent's AgentLink tool call", async () => {
       const { session, executed } = await startSession();
       const turn = session.run(
         scriptedCall("subagent", { agent: "general", description: "Echo", prompt: call }),
@@ -604,12 +604,14 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
       {
         grant: "a preapproved tool",
         config: {
-          toolPolicy: { preapproved: [{ kind: "mcp" as const, server: "paseo", tool: "echo" }] },
+          toolPolicy: {
+            preapproved: [{ kind: "mcp" as const, server: "agentlink", tool: "echo" }],
+          },
         },
       },
       { grant: "an allow rule", config: { providerOptions: { permission: "allow" as const } } },
     ])(
-      "runs a Paseo tool without asking the user with $grant",
+      "runs an AgentLink tool without asking the user with $grant",
       async ({ config }) => {
         const { session, executed, permissions } = await startSession(config);
         expect((await session.run(call)).finalText).toBe("RESULT ECHOED");
@@ -623,9 +625,12 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
       const { session, permissions } = await startSession({
         providerOptions: { permission: "ask" },
       });
-      const result = await session.run(scriptedCall("paseo_structured_output", { value: "done" }), {
-        outputSchema: { type: "string" },
-      });
+      const result = await session.run(
+        scriptedCall("agentlink_structured_output", { value: "done" }),
+        {
+          outputSchema: { type: "string" },
+        },
+      );
       expect(result.finalText).toContain("done");
       expect(permissions).toEqual([]);
     }, 120_000);
@@ -637,44 +642,44 @@ describe("OpenCode v2 server with default permissions", () => {
   const state = useFixture("owned");
 
   test.each(["plan", "build"])(
-    "runs a Paseo tool in %s mode without asking",
+    "runs an AgentLink tool in %s mode without asking",
     async (modeId) => {
       const { client, project } = state.fixture!;
       const echo = echoTool();
       const session = await client.createSession(
         { provider: "opencode", cwd: project, model: SCRIPTED_MODEL, modeId },
-        { agentId: "agent", paseoTools: echo.catalog },
+        { agentId: "agent", agentLinkTools: echo.catalog },
         { persistSession: false },
       );
       state.cleanups.push(() => session.close());
       const permissions = collectPermissions(session);
-      expect((await session.run(scriptedCall("paseo_echo", { value: "hello" }))).finalText).toBe(
-        "RESULT ECHOED",
-      );
+      expect(
+        (await session.run(scriptedCall("agentlink_echo", { value: "hello" }))).finalText,
+      ).toBe("RESULT ECHOED");
       expect(permissions).toEqual([]);
     },
     120_000,
   );
 });
 
-describe("OpenCode v2 server whose configuration denies Paseo tools", () => {
+describe("OpenCode v2 server whose configuration denies AgentLink tools", () => {
   const state = useFixture("owned", {
-    permissions: [{ action: "paseo_*", resource: "*", effect: "deny" }],
+    permissions: [{ action: "agentlink_*", resource: "*", effect: "deny" }],
   });
 
-  test("does not offer a Paseo tool to the model", async () => {
+  test("does not offer an AgentLink tool to the model", async () => {
     const { client, project, service } = state.fixture!;
     const echo = echoTool();
     const session = await client.createSession(
       { provider: "opencode", cwd: project, model: SCRIPTED_MODEL },
-      { agentId: "agent", paseoTools: echo.catalog },
+      { agentId: "agent", agentLinkTools: echo.catalog },
       { persistSession: false },
     );
     state.cleanups.push(() => session.close());
-    const call = scriptedCall("paseo_echo", { value: "hello" });
+    const call = scriptedCall("agentlink_echo", { value: "hello" });
     await session.run(call);
     expect(service.requestsFor(call)[0]!.tools.map((tool) => tool.name)).not.toContain(
-      "paseo_echo",
+      "agentlink_echo",
     );
     expect(echo.executed).toEqual([]);
   }, 120_000);
@@ -695,8 +700,8 @@ test("v2 opens the parent timeline and accepts prompts after a child working dir
         },
       },
     });
-    const daemon = await createTestPaseoDaemon({
-      paseoHomeRoot: path.join(root, "daemon"),
+    const daemon = await createTestAgentLinkDaemon({
+      agentLinkHomeRoot: path.join(root, "daemon"),
       staticDir: root,
       cleanup: false,
       agentClients: { opencode: provider },

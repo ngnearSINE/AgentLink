@@ -4,8 +4,8 @@ import {
   formatResolvedCommand,
   profileTakesPrompt,
   substitutePrompt,
-} from "@getpaseo/protocol/terminal-profiles";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/terminal-profiles";
+import type { TerminalProfile } from "@agentlink/protocol/messages";
 import type { AgentInputDraft } from "@/composer/draft/input-draft";
 import type { ComposerTextSource } from "@/composer/text-source";
 import type { TextReplacement } from "@/composer/types";

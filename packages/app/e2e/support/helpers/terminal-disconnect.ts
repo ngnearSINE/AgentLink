@@ -39,7 +39,7 @@ export async function expectTerminalReconnected(
 /** Marks the view on screen, for `expectKeptTerminalView` to recognize it later. */
 export async function rememberTerminalView(page: Page): Promise<void> {
   const remembered = await page.evaluate(() => {
-    const terminal = window.__paseoTerminal;
+    const terminal = window.__agentLinkTerminal;
     if (!terminal) return false;
     (window as TerminalDisconnectWindow).__keptTerminal = terminal;
     return true;
@@ -50,7 +50,7 @@ export async function rememberTerminalView(page: Page): Promise<void> {
 export async function expectKeptTerminalView(page: Page): Promise<void> {
   const kept = await page.evaluate(() => {
     const remembered = (window as TerminalDisconnectWindow).__keptTerminal;
-    return Boolean(remembered) && window.__paseoTerminal === remembered;
+    return Boolean(remembered) && window.__agentLinkTerminal === remembered;
   });
   expect(kept).toBe(true);
 }

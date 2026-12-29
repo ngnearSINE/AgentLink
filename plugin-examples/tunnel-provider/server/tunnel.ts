@@ -3,7 +3,7 @@ import {
   spawnProcess,
   terminateProcess,
   type TunnelProviderRegistration,
-} from "@getpaseo/plugin/server";
+} from "@agentlink/plugin/server";
 
 const URL_PATTERN = /https:\/\/[a-z0-9.-]+/i;
 

@@ -1,8 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { createMemoryDeviceKeyStore, generateDeviceKeypair } from "@getpaseo/client";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import { createMemoryDeviceKeyStore, generateDeviceKeypair } from "@agentlink/client";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { expect, test } from "vitest";
@@ -11,7 +11,7 @@ import type { AgentLaunchContext } from "../agent/agent-sdk-types.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "../test-utils/agentlink-daemon.js";
 
 interface HookRecord {
   hook: string;
@@ -98,8 +98,8 @@ async function connectCollaborator(input: {
 }
 
 test("propagates caller identity across launchWrap, queues, service callers, mixed batches, cross-account steer, delegation, and providerSwitch", async () => {
-  const pluginDirectory = await createTempDir("paseo-caller-plugin-");
-  const workspaceDirectory = await createTempDir("paseo-caller-workspace-");
+  const pluginDirectory = await createTempDir("agentlink-caller-plugin-");
+  const workspaceDirectory = await createTempDir("agentlink-caller-workspace-");
   const version = resolveDaemonVersion(import.meta.url);
   const launches: Array<{ provider: string; context?: AgentLaunchContext }> = [];
   const gatesByPrompt = new Map<string, TurnGate>();
@@ -114,12 +114,12 @@ test("propagates caller identity across launchWrap, queues, service callers, mix
   let steeredCount = 0;
 
   await writeFile(
-    path.join(pluginDirectory, "paseo-plugin.json"),
-    JSON.stringify({ id: "caller-guard", requirements: { paseo: `>=${version}` } }),
+    path.join(pluginDirectory, "agentlink-plugin.json"),
+    JSON.stringify({ id: "caller-guard", requirements: { agentlink: `>=${version}` } }),
   );
   await writeFile(
     path.join(pluginDirectory, "index.server.ts"),
-    `import { defineRpc } from "@getpaseo/plugin";
+    `import { defineRpc } from "@agentlink/plugin";
 import { z } from "zod";
 
 const queueAsService = defineRpc({
@@ -153,8 +153,8 @@ export default function contribute(server) {
       ...request,
       env: {
         ...request.env,
-        PASEO_CALLER_ID: ctx.account.id,
-        PASEO_CALLER_DEPT: String(ctx.account.metadata?.dept ?? ""),
+        AGENTLINK_CALLER_ID: ctx.account.id,
+        AGENTLINK_CALLER_DEPT: String(ctx.account.metadata?.dept ?? ""),
       },
       wrap: wrapFor(ctx.account),
     };
@@ -178,12 +178,12 @@ export default function contribute(server) {
     record("terminal.create.before", { name: request.name }, ctx);
     return {
       ...request,
-      env: { ...request.env, PASEO_CALLER_ID: ctx.account.id },
+      env: { ...request.env, AGENTLINK_CALLER_ID: ctx.account.id },
       wrap: wrapFor(ctx.account),
     };
   });
   server.handle(queueAsService, async (input) => {
-    await server.paseo.agents.ref(input.agentId).send(input.prompt, {
+    await server.agentlink.agents.ref(input.agentId).send(input.prompt, {
       activeTurnBehavior: "queue",
     });
     return { ok: true };
@@ -223,7 +223,7 @@ export default function contribute(server) {
       permissionDelivered.signalReached();
     },
   };
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     daemonVersion: version,
     agentClients: {
       claude: createTestAgentClient("claude", clientOptions),
@@ -295,8 +295,8 @@ export default function contribute(server) {
       prompt: "Alice turn 1",
     });
     expect(launches[0]?.context?.env).toMatchObject({
-      PASEO_CALLER_ID: aliceId,
-      PASEO_CALLER_DEPT: "platform",
+      AGENTLINK_CALLER_ID: aliceId,
+      AGENTLINK_CALLER_DEPT: "platform",
     });
     expect(launches[0]?.context?.wrap?.at(-1)).toBe(aliceId);
 

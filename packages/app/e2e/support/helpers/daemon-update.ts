@@ -35,7 +35,7 @@ export async function startOutdatedDaemon(options?: {
     throw new Error("E2E_METRO_PORT is not set - globalSetup must run first");
   }
 
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-e2e-outdated-home-"));
+  const home = await mkdtemp(path.join(tmpdir(), "agentlink-e2e-outdated-home-"));
   const cleanup = async () => {
     await killProcessTree(child);
     await rm(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

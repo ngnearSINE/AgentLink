@@ -12,7 +12,7 @@ export function createNoGitWorkspaceRuntimeSnapshot(cwd: string): WorkspaceGitRu
       worktreeRelativeCwd: null,
       currentBranch: null,
       remoteUrl: null,
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
       isDirty: null,
       baseRef: null,
       aheadBehind: null,
@@ -52,7 +52,7 @@ export function createNoopWorkspaceGitService(
       currentBranch: null,
       remoteUrl: null,
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
       mainRepoRoot: null,
     }),
     getGitSnapshot: async (cwd: string) => {

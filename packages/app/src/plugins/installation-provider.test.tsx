@@ -1,22 +1,22 @@
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
+import { PluginTranslationRuntime } from "@agentlink/plugin/client/host";
 import {
-  usePaseo,
+  useAgentLink,
   useRpc,
   useWorkspace,
   useWorkspaceLayout,
   useWorkspaces,
   type PluginWorkspaceLayout,
-} from "@getpaseo/plugin/client";
-import { defineRpc } from "@getpaseo/plugin";
-import { createPaseoApi, type PaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@agentlink/plugin/client";
+import { defineRpc } from "@agentlink/plugin";
+import { createAgentLinkApi, type AgentLinkApi } from "@agentlink/client";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { QueryClient } from "@tanstack/react-query";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { z } from "zod";
-import type { PluginWorkspaceSnapshot } from "@getpaseo/plugin";
-import type { PluginClientStateSource } from "@getpaseo/plugin/client/host";
+import type { PluginWorkspaceSnapshot } from "@agentlink/plugin";
+import type { PluginClientStateSource } from "@agentlink/plugin/client/host";
 import type { ToastApi } from "@/components/toast-host";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
 import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
@@ -41,7 +41,7 @@ function installation(invoked: string[]): InstalledPlugin {
     lifetime: new AbortController(),
     locale: "en",
     i18n: new PluginTranslationRuntime({ getLocale: () => "en", subscribe: () => () => {} }),
-    paseo: createPaseoApi(
+    agentlink: createAgentLinkApi(
       new DaemonClient({
         url: "ws://127.0.0.1:1",
         clientId: "installation-provider",
@@ -63,10 +63,10 @@ function installation(invoked: string[]): InstalledPlugin {
 it("gives every surface the installation's client and RPCs on its first frame", async () => {
   const invoked: string[] = [];
   const plugin = installation(invoked);
-  const received: PaseoApi[] = [];
+  const received: AgentLinkApi[] = [];
   let rpc: ((input: Record<string, never>) => Promise<unknown>) | null = null;
   function Surface({ name }: { name: string }) {
-    received.push(usePaseo());
+    received.push(useAgentLink());
     rpc = useRpc(status);
     return <span>{name}</span>;
   }
@@ -82,12 +82,12 @@ it("gives every surface the installation's client and RPCs on its first frame", 
     .join("");
 
   expect(markup).toBe("<span>Screen</span><span>Sidebar item</span><span>Popover</span>");
-  expect(received).toEqual([plugin.paseo, plugin.paseo, plugin.paseo]);
-  expect(received.every((paseo) => paseo === plugin.paseo)).toBe(true);
+  expect(received).toEqual([plugin.agentlink, plugin.agentlink, plugin.agentlink]);
+  expect(received.every((agentlink) => agentlink === plugin.agentlink)).toBe(true);
   await expect(rpc!({})).resolves.toEqual({ state: "green" });
   expect(invoked).toEqual(["deploys.status"]);
   plugin.lifetime.abort();
-  await plugin.paseo.dispose();
+  await plugin.agentlink.dispose();
 });
 
 it("lets every surface read state through the plugin state hooks", async () => {
@@ -104,7 +104,7 @@ it("lets every surface read state through the plugin state hooks", async () => {
 
   expect(markup).toBe("<span>0 workspaces</span>");
   plugin.lifetime.abort();
-  await plugin.paseo.dispose();
+  await plugin.agentlink.dispose();
 });
 
 function pluginEnvironment(plugin: InstalledPlugin, state: PluginClientStateSource) {
@@ -137,7 +137,7 @@ it("lets a surface read the state source its host passes", async () => {
 
   expect(markup).toBe("<span>ws-on-another-host</span>");
   plugin.lifetime.abort();
-  await plugin.paseo.dispose();
+  await plugin.agentlink.dispose();
 });
 
 it("lets a surface arrange a workspace's layout and read it reactively", async () => {
@@ -175,9 +175,9 @@ it("lets a surface arrange a workspace's layout and read it reactively", async (
       </PluginInstallationProvider>,
     );
 
-  expect(render()).toBe("<span>paseo/new_tab</span>");
-  handle!.open({ panelId: "paseo/file", params: { path: "src/a.ts" } });
-  expect(render()).toBe("<span>paseo/file</span>");
+  expect(render()).toBe("<span>agentlink/new_tab</span>");
+  handle!.open({ panelId: "agentlink/file", params: { path: "src/a.ts" } });
+  expect(render()).toBe("<span>agentlink/file</span>");
   plugin.lifetime.abort();
-  await plugin.paseo.dispose();
+  await plugin.agentlink.dispose();
 });

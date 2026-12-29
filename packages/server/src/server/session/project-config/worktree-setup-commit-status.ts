@@ -1,9 +1,9 @@
 import { resolve } from "node:path";
 import {
-  PaseoConfigRawSchema,
+  AgentLinkConfigRawSchema,
   normalizeLifecycleCommands,
-  type PaseoConfigRaw,
-} from "@getpaseo/protocol/paseo-config-schema";
+  type AgentLinkConfigRaw,
+} from "@agentlink/protocol/agentlink-config-schema";
 import {
   readValidatedHeadState,
   resolveGitDirsFromAncestors,
@@ -60,11 +60,11 @@ async function readCommittedSetupFromGit(
   revision: string,
 ): Promise<readonly string[]> {
   try {
-    const { stdout } = await runGitCommand(["show", `${revision}:./paseo.json`], {
+    const { stdout } = await runGitCommand(["show", `${revision}:./agentlink.json`], {
       cwd: repoRoot,
       envOverlay: GIT_SHOW_ENV,
     });
-    const parsed = PaseoConfigRawSchema.parse(parseConfigText(stdout));
+    const parsed = AgentLinkConfigRawSchema.parse(parseConfigText(stdout));
     return normalizeLifecycleCommands(parsed.worktree?.setup);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -114,11 +114,11 @@ async function resolveCommittedWorktreeSetup(repoRoot: string): Promise<readonly
 }
 
 /**
- * Compares the normalized `worktree.setup` commands in `currentConfig` against `HEAD:./paseo.json`.
+ * Compares the normalized `worktree.setup` commands in `currentConfig` against `HEAD:./agentlink.json`.
  */
 export async function hasUncommittedWorktreeSetupChanges(input: {
   repoRoot: string;
-  currentConfig: PaseoConfigRaw | null;
+  currentConfig: AgentLinkConfigRaw | null;
 }): Promise<boolean> {
   const currentSetup = normalizeLifecycleCommands(input.currentConfig?.worktree?.setup);
   const committedSetup = await resolveCommittedWorktreeSetup(input.repoRoot);

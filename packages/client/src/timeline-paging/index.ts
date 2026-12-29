@@ -10,7 +10,7 @@ import { toRequestAbortError } from "../request-options/index.js";
 /** Default bounded page size for timeline page walks. */
 export const DEFAULT_TIMELINE_PAGE_LIMIT = 200;
 
-export interface PaseoAgentTimelinePagesOptions {
+export interface AgentLinkAgentTimelinePagesOptions {
   /**
    * Traversal direction: `"tail"` (default when `cursor` is omitted) walks backward via `"before"`,
    * `"before"` walks backward from `cursor`, and `"after"` (default when `cursor` is provided)
@@ -33,7 +33,7 @@ export interface PaseoAgentTimelinePagesOptions {
   signal?: AbortSignal;
 }
 
-export interface PaseoAgentTimelineFetchAllOptions {
+export interface AgentLinkAgentTimelineFetchAllOptions {
   /** Positive per-page entry limit used for each underlying `pages()` RPC. Defaults to `200`. */
   pageSize?: number;
   /**
@@ -49,7 +49,7 @@ export interface PaseoAgentTimelineFetchAllOptions {
   signal?: AbortSignal;
 }
 
-export interface PaseoAgentTimelineFetchAllResult {
+export interface AgentLinkAgentTimelineFetchAllResult {
   readonly agentId: string;
   readonly agent: FetchAgentTimelinePayload["agent"];
   readonly epoch: string;
@@ -111,7 +111,7 @@ function throwIfAborted(signal: AbortSignal | undefined): void {
   if (signal?.aborted) throw toRequestAbortError(signal);
 }
 
-function normalizePagesOptions(options: PaseoAgentTimelinePagesOptions): {
+function normalizePagesOptions(options: AgentLinkAgentTimelinePagesOptions): {
   limit: number;
   initialDirection: FetchAgentTimelineDirection;
   isForward: boolean;
@@ -147,7 +147,7 @@ function buildPageRequest(input: {
   cursor: FetchAgentTimelineCursor | undefined;
   limit: number;
   isForward: boolean;
-  options: PaseoAgentTimelinePagesOptions;
+  options: AgentLinkAgentTimelinePagesOptions;
 }): FetchAgentTimelineOptions {
   const { direction, cursor, limit, isForward, options } = input;
   return {
@@ -170,7 +170,7 @@ async function fetchPageWithOversizedRetry(input: {
   cursor: FetchAgentTimelineCursor | undefined;
   limit: number;
   isForward: boolean;
-  options: PaseoAgentTimelinePagesOptions;
+  options: AgentLinkAgentTimelinePagesOptions;
 }): Promise<{ page: FetchAgentTimelinePayload; nextLimit: number }> {
   let limit = input.limit;
   for (;;) {
@@ -207,7 +207,7 @@ async function fetchPageWithOversizedRetry(input: {
  */
 export async function* iterateAgentTimelinePages(
   fetchPage: FetchAgentTimelinePage,
-  options: PaseoAgentTimelinePagesOptions = {},
+  options: AgentLinkAgentTimelinePagesOptions = {},
 ): AsyncGenerator<FetchAgentTimelinePayload, void, undefined> {
   const {
     limit: initialLimit,
@@ -247,7 +247,7 @@ export async function* iterateAgentTimelinePages(
   }
 }
 
-function resolveFetchAllBounds(options: PaseoAgentTimelineFetchAllOptions): {
+function resolveFetchAllBounds(options: AgentLinkAgentTimelineFetchAllOptions): {
   limit: number;
   maxEntries: number | undefined;
 } {
@@ -271,8 +271,8 @@ function resolveFetchAllBounds(options: PaseoAgentTimelineFetchAllOptions): {
  */
 export async function fetchAllAgentTimeline(
   fetchPage: FetchAgentTimelinePage,
-  options: PaseoAgentTimelineFetchAllOptions = {},
-): Promise<PaseoAgentTimelineFetchAllResult> {
+  options: AgentLinkAgentTimelineFetchAllOptions = {},
+): Promise<AgentLinkAgentTimelineFetchAllResult> {
   const { limit, maxEntries } = resolveFetchAllBounds(options);
 
   const chunks: FetchAgentTimelinePayload["entries"][] = [];

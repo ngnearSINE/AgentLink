@@ -1,4 +1,7 @@
-import { ProjectConfigStore, type ProjectConfigFileObserver } from "../utils/paseo-config-file.js";
+import {
+  ProjectConfigStore,
+  type ProjectConfigFileObserver,
+} from "../utils/agentlink-config-file.js";
 
 const UNWATCHED_TEST_FILE_OBSERVER: ProjectConfigFileObserver = {
   async subscribe() {

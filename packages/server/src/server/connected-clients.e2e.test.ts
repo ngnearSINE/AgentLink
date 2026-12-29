@@ -1,13 +1,16 @@
 import { afterEach, describe, expect, test } from "vitest";
 import {
   createMemoryDeviceKeyStore,
-  createPaseoApi,
+  createAgentLinkApi,
   type DaemonClientsSnapshot,
-} from "@getpaseo/client";
-import { createHostClient } from "@getpaseo/client/node";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+} from "@agentlink/client";
+import { createHostClient } from "@agentlink/client/node";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 import { hashDaemonPassword } from "./auth.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "./test-utils/agentlink-daemon.js";
 
 const cleanup: Array<() => Promise<unknown>> = [];
 
@@ -17,8 +20,8 @@ afterEach(async () => {
   }
 });
 
-async function startDaemon(): Promise<TestPaseoDaemon> {
-  const instance = await createTestPaseoDaemon();
+async function startDaemon(): Promise<TestAgentLinkDaemon> {
+  const instance = await createTestAgentLinkDaemon();
   cleanup.push(() => instance.close());
   return instance;
 }
@@ -38,8 +41,8 @@ function findHostLinkSession(snapshot: DaemonClientsSnapshot) {
   return snapshot.sessions.find((entry) => entry.servesHostLink);
 }
 
-async function startPasswordDaemon(): Promise<TestPaseoDaemon> {
-  const instance = await createTestPaseoDaemon({
+async function startPasswordDaemon(): Promise<TestAgentLinkDaemon> {
+  const instance = await createTestAgentLinkDaemon({
     auth: { password: hashDaemonPassword("first") },
   });
   cleanup.push(() => instance.close());
@@ -48,7 +51,7 @@ async function startPasswordDaemon(): Promise<TestPaseoDaemon> {
 
 /** A browser signed in with the host password. `name` is how the session list shows it. */
 async function connectWithPassword(
-  host: TestPaseoDaemon,
+  host: TestAgentLinkDaemon,
   name: string,
   config: Partial<Parameters<typeof createHostClient>[1]> = {},
 ) {
@@ -310,9 +313,9 @@ describe("daemon.clients.list", () => {
       reconnect: { enabled: false },
     });
     await clientA.connect();
-    const paseoA = createPaseoApi(clientA);
+    const agentLinkA = createAgentLinkApi(clientA);
     cleanup.push(async () => {
-      await paseoA.dispose();
+      await agentLinkA.dispose();
       await clientA.close();
     });
 
@@ -325,16 +328,18 @@ describe("daemon.clients.list", () => {
     await clientB.connect();
     cleanup.push(() => clientB.close());
 
-    await paseoA.hosts.add({
+    await agentLinkA.hosts.add({
       connection: `127.0.0.1:${b.port}`,
       label: "build-box",
     });
 
-    let outboundHost: Awaited<ReturnType<typeof paseoA.hosts.list>>["hosts"][number] | undefined;
+    let outboundHost:
+      | Awaited<ReturnType<typeof agentLinkA.hosts.list>>["hosts"][number]
+      | undefined;
     await expect
       .poll(
         async () => {
-          const dir = await paseoA.hosts.list();
+          const dir = await agentLinkA.hosts.list();
           outboundHost = dir.hosts[0];
           return outboundHost?.status;
         },
@@ -364,7 +369,7 @@ describe("daemon.clients.list", () => {
 
     // Open a routed client from A to B so B observes both A (servesHostLink) and the via session.
     const serverIdB = clientB.getLastServerInfoMessage()!.serverId;
-    const remoteB = await paseoA.hosts.client(serverIdB);
+    const remoteB = await agentLinkA.hosts.client(serverIdB);
     cleanup.push(() => remoteB.dispose());
 
     await expect
@@ -384,7 +389,7 @@ describe("daemon.clients.list", () => {
     });
 
     // Disconnecting A keeps its session in reconnect grace (socketCount: 0) with servesHostLink intact.
-    await paseoA.hosts.update(outboundHost!.registrationId, { enabled: false });
+    await agentLinkA.hosts.update(outboundHost!.registrationId, { enabled: false });
     await expect
       .poll(async () => findHostLinkSession(await clientB.listConnectedClients())?.socketCount, {
         timeout: 10000,

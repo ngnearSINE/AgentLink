@@ -50,7 +50,7 @@ test.skipIf(isPlatform("win32"))(
   "a killed daemon leaves a compile cache that its next start reads",
   async () => {
     // Removed last, after both daemons are dead.
-    const home = await createTempDir("paseo-supervisor-compile-cache-");
+    const home = await createTempDir("agentlink-supervisor-compile-cache-");
 
     await bootUntilNodeReports(home, compileCacheWriteOf);
     await bootUntilNodeReports(home, compileCacheReadOf);

@@ -2,8 +2,8 @@ import { useCallback, useMemo, useState, type RefObject } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import type { DaemonRelayStatus } from "@getpaseo/protocol/messages";
-import type { RelayEndpoint } from "@getpaseo/protocol/relay-endpoints";
+import type { DaemonRelayStatus } from "@agentlink/protocol/messages";
+import type { RelayEndpoint } from "@agentlink/protocol/relay-endpoints";
 import { StyleSheet } from "react-native-unistyles";
 import { FULL_SHEET_SNAP_POINTS } from "@/components/adaptive-modal-sheet";
 import { SettingsCard, SettingsChoiceRow, SettingsCollapsibleRow } from "@/components/settings";
@@ -34,7 +34,7 @@ import { createChangeLock, runFromSheet, type SheetOutcome } from "./change-lock
 import { ConfirmChangeSheet, SheetIntro, type SheetForm } from "./confirm-change-sheet";
 
 const TEST_ID = "relay-server";
-const RELAY_ENCRYPTION_DOCS_URL = "https://paseo.sh/docs/security/relay-encryption";
+const RELAY_ENCRYPTION_DOCS_URL = "https://agentlink.ngnear.dev/docs/security/relay-encryption";
 // An address, the same in every language.
 const ENDPOINT_PLACEHOLDER = "wss://relay.example.com";
 
@@ -60,7 +60,7 @@ function describeRelayServerView(
   return { form, disconnects: disconnectsAnyone(disconnects) ? disconnects : null };
 }
 
-/** Picks the relay a host connects to: the one Paseo hosts, or the user's own. */
+/** Picks the relay a host connects to: the one AgentLink hosts, or the user's own. */
 export function RelayServerSheet({
   hostName,
   status,

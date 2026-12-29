@@ -140,7 +140,7 @@ test.describe("file explorer collapse and refresh", () => {
     await workspace?.cleanup();
   });
 
-  async function createFileOutsidePaseo(filePath: string): Promise<void> {
+  async function createFileOutsideAgentLink(filePath: string): Promise<void> {
     await writeFile(path.join(workspace.repoPath, filePath), "# New output\n");
   }
 
@@ -165,7 +165,7 @@ test.describe("file explorer collapse and refresh", () => {
     await test.step("Refresh and reopen the cached folder after a file is created", async () => {
       await collapseFolder(page, "docs");
       await expectExplorerEntryHidden(page, "guide.md");
-      await createFileOutsidePaseo("docs/NEW.md");
+      await createFileOutsideAgentLink("docs/NEW.md");
       await refreshFiles(page);
       await expandFolder(page, "docs");
       await expectExplorerEntryVisible(page, "guide.md");
@@ -173,13 +173,13 @@ test.describe("file explorer collapse and refresh", () => {
     });
 
     await test.step("Refresh the expanded folder after another file is created", async () => {
-      await createFileOutsidePaseo("docs/NEXT.md");
+      await createFileOutsideAgentLink("docs/NEXT.md");
       await refreshFiles(page);
       await expectExplorerEntryVisible(page, "NEXT.md");
     });
   });
 
-  test("Files Refresh drops an expanded folder deleted outside Paseo", async ({ page }) => {
+  test("Files Refresh drops an expanded folder deleted outside AgentLink", async ({ page }) => {
     await gotoWorkspace(page, workspace.workspaceId);
     await openFileExplorer(page);
     await expandFolder(page, "assets");
@@ -189,13 +189,13 @@ test.describe("file explorer collapse and refresh", () => {
 
     const docs = path.join(workspace.repoPath, "docs");
     await rm(docs, { recursive: true });
-    await createFileOutsidePaseo("assets/NEW.md");
+    await createFileOutsideAgentLink("assets/NEW.md");
     await refreshFiles(page);
     await expectExplorerEntryVisible(page, "NEW.md");
     await expectExplorerEntryHidden(page, "docs");
 
     await mkdir(docs);
-    await createFileOutsidePaseo("docs/replacement.md");
+    await createFileOutsideAgentLink("docs/replacement.md");
     await refreshFiles(page);
     await expectExplorerEntryVisible(page, "docs");
     await expectExplorerEntryHidden(page, "replacement.md");
@@ -214,7 +214,7 @@ test.describe("file explorer collapse and refresh", () => {
     await expandFolder(page, "docs");
     await gate.waitForHeldDirectoryListingResponse("docs");
     await collapseFolder(page, "docs");
-    await createFileOutsidePaseo("docs/DELAYED.md");
+    await createFileOutsideAgentLink("docs/DELAYED.md");
     await refreshFiles(page);
     await releaseAndFlushDirectoryListing(page, gate, "docs", {
       folder: "assets",
@@ -237,7 +237,7 @@ test.describe("file explorer collapse and refresh", () => {
     await page.reload();
     await openFileExplorer(page);
     await gate.waitForHeldDirectoryListingResponse("docs");
-    await createFileOutsidePaseo("docs/RESTORED.md");
+    await createFileOutsideAgentLink("docs/RESTORED.md");
     await refreshFiles(page);
     await expectExplorerEntryVisible(page, "RESTORED.md");
     await expectExplorerEntryVisible(page, "guide.md");

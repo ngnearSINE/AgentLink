@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { PluginRegistriesSchema } from "@getpaseo/protocol/plugin-registry";
+import { PluginRegistriesSchema } from "@agentlink/protocol/plugin-registry";
 import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod";
 import {
@@ -21,12 +21,12 @@ import {
   writePrivateFileAtomic,
   writePrivateFileAtomicSync,
 } from "./private-files.js";
-import { AgentProfileSchema, AgentSkillSelectionSchema } from "@getpaseo/protocol/agent-profile";
-import { DirectoryPluginSourceSchema, PluginIdSchema } from "@getpaseo/protocol/plugin-config";
-import { TerminalProfileSchema } from "@getpaseo/protocol/terminal-profile";
-import { parseRelayEndpointInput } from "@getpaseo/protocol/relay-endpoints";
-import { DaemonPermissionSchema } from "@getpaseo/protocol/daemon-permissions";
-import { PaseoServicePortAllocationSchema } from "@getpaseo/protocol/paseo-config-schema";
+import { AgentProfileSchema, AgentSkillSelectionSchema } from "@agentlink/protocol/agent-profile";
+import { DirectoryPluginSourceSchema, PluginIdSchema } from "@agentlink/protocol/plugin-config";
+import { TerminalProfileSchema } from "@agentlink/protocol/terminal-profile";
+import { parseRelayEndpointInput } from "@agentlink/protocol/relay-endpoints";
+import { DaemonPermissionSchema } from "@agentlink/protocol/daemon-permissions";
+import { AgentLinkServicePortAllocationSchema } from "@agentlink/protocol/agentlink-config-schema";
 
 const RelayEndpointSchema = z.string().superRefine((value, context) => {
   const parsed = parseRelayEndpointInput(value);
@@ -35,7 +35,7 @@ const RelayEndpointSchema = z.string().superRefine((value, context) => {
 
 // config.json rejects unknown keys so a typo fails at load. The shapes it shares with the
 // protocol are wire schemas there, which ignore unknown keys, so tighten them here.
-const ConfigServicePortAllocationSchema = PaseoServicePortAllocationSchema.strict();
+const ConfigServicePortAllocationSchema = AgentLinkServicePortAllocationSchema.strict();
 const ConfigPluginSourceSchema = z.discriminatedUnion("source", [
   DirectoryPluginSourceSchema.strict(),
 ]);
@@ -283,7 +283,7 @@ export const DaemonMcpServerAuthConfigSchema = z
       .boolean()
       .optional()
       .describe(
-        "Accept Bearer tokens created in Paseo. Defaults to true. When this and oauth are both false, /mcp accepts requests without a token and grants them defaultPermissions.",
+        "Accept Bearer tokens created in AgentLink. Defaults to true. When this and oauth are both false, /mcp accepts requests without a token and grants them defaultPermissions.",
       ),
     oauth: z
       .boolean()
@@ -305,7 +305,7 @@ export const DaemonMcpServerConfigSchema = z
     enabled: z
       .boolean()
       .optional()
-      .describe("Serve Paseo tools to outside MCP clients at /mcp. Defaults to false."),
+      .describe("Serve AgentLink tools to outside MCP clients at /mcp. Defaults to false."),
     tunnelProviderId: z
       .string()
       .min(1)
@@ -446,7 +446,7 @@ export const PersistedConfigSchema = z
           ),
         auth: DaemonAuthSchema.optional(),
         mcpServer: DaemonMcpServerConfigSchema.optional().describe(
-          "MCP Server: Paseo's tools over HTTP at /mcp for clients outside Paseo.",
+          "MCP Server: AgentLink's tools over HTTP at /mcp for clients outside AgentLink.",
         ),
       })
       .strict()
@@ -509,14 +509,14 @@ const DEFAULT_PERSISTED_CONFIG = PersistedConfigSchema.parse({
   daemon: {
     listen: DEFAULT_DAEMON_LISTEN,
     cors: {
-      allowedOrigins: ["https://app.paseo.sh"],
+      allowedOrigins: ["https://agentlink.ngnear.dev"],
     },
     relay: {
       enabled: false,
     },
   },
   app: {
-    baseUrl: "https://app.paseo.sh",
+    baseUrl: "https://agentlink.ngnear.dev",
   },
 }) as PersistedConfig;
 
@@ -526,8 +526,8 @@ interface LoggerLike {
   warn?(...args: unknown[]): void;
 }
 
-function getConfigPath(paseoHome: string): string {
-  return getDaemonConfigPath(paseoHome);
+function getConfigPath(agentLinkHome: string): string {
+  return getDaemonConfigPath(agentLinkHome);
 }
 
 function getLogger(logger: LoggerLike | undefined): LoggerLike | undefined {
@@ -624,9 +624,9 @@ function warnDiscardedSpeechKeys(
   }
 }
 
-export function loadPersistedConfig(paseoHome: string, logger?: LoggerLike): PersistedConfig {
+export function loadPersistedConfig(agentLinkHome: string, logger?: LoggerLike): PersistedConfig {
   const log = getLogger(logger);
-  const configPath = getConfigPath(paseoHome);
+  const configPath = getConfigPath(agentLinkHome);
 
   if (!existsSync(configPath)) {
     try {
@@ -659,11 +659,11 @@ export function loadPersistedConfig(paseoHome: string, logger?: LoggerLike): Per
 
 /** Runtime config IO. Startup and offline CLI consumers retain their synchronous entry points. */
 export async function loadPersistedConfigAsync(
-  paseoHome: string,
+  agentLinkHome: string,
   logger?: LoggerLike,
 ): Promise<PersistedConfig> {
   const log = getLogger(logger);
-  const configPath = getConfigPath(paseoHome);
+  const configPath = getConfigPath(agentLinkHome);
   let raw: string;
   await ensurePrivateFileAsync(configPath);
   try {
@@ -693,10 +693,10 @@ export async function loadPersistedConfigAsync(
 
 /** Observe the file without initializing a home, identity, or default configuration. */
 export function readPersistedConfig(
-  paseoHome: string,
+  agentLinkHome: string,
   options: { defaultsIfMissing?: boolean } = {},
 ): PersistedConfig {
-  const configPath = getConfigPath(paseoHome);
+  const configPath = getConfigPath(agentLinkHome);
   let raw: string;
   try {
     raw = readFileSync(configPath, "utf8");
@@ -771,7 +771,7 @@ export function getPersistedConfigValue(config: PersistedConfig, field: string):
 }
 
 export function editPersistedConfig(
-  paseoHome: string,
+  agentLinkHome: string,
   field: string,
   edit: { value: unknown } | { unset: true },
 ): PersistedConfig {
@@ -779,7 +779,7 @@ export function editPersistedConfig(
   if (field === "daemon.auth" || field.startsWith("daemon.auth.")) {
     throw new Error("Use daemon set-password to change the daemon password.");
   }
-  const config = readPersistedConfig(paseoHome, { defaultsIfMissing: true });
+  const config = readPersistedConfig(agentLinkHome, { defaultsIfMissing: true });
   let object = config as Record<string, unknown>;
   for (const part of parts.slice(0, -1)) {
     object[part] ??= {};
@@ -797,17 +797,17 @@ export function editPersistedConfig(
   }
   if ("unset" in edit) delete object[key];
   else object[key] = edit.value;
-  savePersistedConfig(paseoHome, config);
+  savePersistedConfig(agentLinkHome, config);
   return config;
 }
 
 export function savePersistedConfig(
-  paseoHome: string,
+  agentLinkHome: string,
   config: PersistedConfig,
   logger?: LoggerLike,
 ): void {
   const log = getLogger(logger);
-  const configPath = getConfigPath(paseoHome);
+  const configPath = getConfigPath(agentLinkHome);
 
   const data = serializePersistedConfig(config);
 
@@ -835,11 +835,11 @@ function serializePersistedConfig(config: PersistedConfig): string {
 }
 
 export async function savePersistedConfigAsync(
-  paseoHome: string,
+  agentLinkHome: string,
   config: PersistedConfig,
   logger?: LoggerLike,
 ): Promise<void> {
-  const configPath = getConfigPath(paseoHome);
+  const configPath = getConfigPath(agentLinkHome);
   const data = serializePersistedConfig(config);
   try {
     await writePrivateFileAtomic(configPath, data);

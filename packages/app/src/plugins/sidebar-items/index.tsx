@@ -4,8 +4,8 @@ import type {
   PluginScreenLocation,
   PluginSidebarItemProps,
   PluginSurfaceProps,
-} from "@getpaseo/plugin/client";
-import type { PluginTheme } from "@getpaseo/plugin";
+} from "@agentlink/plugin/client";
+import type { PluginTheme } from "@agentlink/plugin";
 import { useCallback, useMemo, useRef, useState, type ComponentType, type RefObject } from "react";
 import { View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";

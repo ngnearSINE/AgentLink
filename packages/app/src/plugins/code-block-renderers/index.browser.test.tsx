@@ -17,13 +17,13 @@ import { I18nextProvider } from "react-i18next";
 import { preloadMarkdownParser } from "react-native-enriched-markdown";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
-import type { PluginCleanup } from "@getpaseo/plugin";
+import type { PluginCleanup } from "@agentlink/plugin";
 import {
-  usePaseo,
+  useAgentLink,
   type PluginClientContext,
   type PluginCodeBlockRendererContribution,
   type PluginCodeBlockRenderInput,
-} from "@getpaseo/plugin/client";
+} from "@agentlink/plugin/client";
 import { AgentStreamView, type AgentStreamViewProps } from "@/agent-stream/view";
 import { createElementClipboardContent } from "@/assistant-selection-copy/content.web";
 import { CodeFenceRegistryContext, type CodeFenceRegistry } from "@/components/markdown/fence";
@@ -135,7 +135,7 @@ function install(...specs: PluginSpec[]): void {
         ofHost.map(({ id }) =>
           catalogFixture({
             id,
-            requirements: { paseo: ">=0.8.0" },
+            requirements: { agentlink: ">=0.8.0" },
             clientBundle: clientBundle(`${serverId}/${id}`),
           }),
         ),
@@ -339,7 +339,7 @@ describe("plugin code block renderers", () => {
   it("runs the rendered component under its plugin installation", () => {
     const seen: unknown[] = [];
     function Chart(): ReactElement {
-      seen.push(usePaseo());
+      seen.push(useAgentLink());
       return <output data-renderer="hooks">ok</output>;
     }
     install(plugin("alpha", [{ id: "chart", languages: ["chart"], render: () => <Chart /> }]));

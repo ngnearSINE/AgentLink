@@ -18,7 +18,7 @@ async function makeTempRoot(prefix: string): Promise<string> {
 
 describe("SessionScope path normalization and matching", () => {
   test("matches on path boundaries, rejects sibling prefixes/traversal, and resolves symlinks or junctions via SessionAuthorization", async () => {
-    const root = await makeTempRoot("paseo-scope-path-");
+    const root = await makeTempRoot("agentlink-scope-path-");
     const dirA = path.join(root, "a");
     const dirASibling = path.join(root, "ab");
     const dirB = path.join(root, "b");
@@ -325,16 +325,16 @@ describe("ownership of a directory saved twice", () => {
 
 describe("filterOutboundScope worktree lists", () => {
   test("drops linked worktrees outside allowed pathPrefixes", async () => {
-    const root = await makeTempRoot("paseo-wt-scope-");
+    const root = await makeTempRoot("agentlink-wt-scope-");
     const allowedWt = path.join(root, "repo-a");
     const siblingWt = path.join(root, "repo-b");
     const resolver = makeTestResolver(
       new SessionAuthorization(["workspace.read"], { pathPrefixes: [allowedWt] }),
     );
 
-    const paseoList = filterOutboundScope(
+    const agentLinkList = filterOutboundScope(
       {
-        type: "paseo_worktree_list_response",
+        type: "agentlink_worktree_list_response",
         payload: {
           requestId: "r1",
           error: null,
@@ -347,8 +347,8 @@ describe("filterOutboundScope worktree lists", () => {
       resolver,
     );
     expect(
-      paseoList?.type === "paseo_worktree_list_response" &&
-        paseoList.payload.worktrees.map((w) => w.worktreePath),
+      agentLinkList?.type === "agentlink_worktree_list_response" &&
+        agentLinkList.payload.worktrees.map((w) => w.worktreePath),
     ).toEqual([allowedWt]);
 
     const checkoutList = filterOutboundScope(
@@ -385,7 +385,7 @@ describe("filterOutboundScope worktree lists", () => {
   });
 
   test("fails closed on unimported/conflicting resume handles, missing import targets, disjoint projectIds+workspaceIds, and partial project removal", async () => {
-    const root = await makeTempRoot("paseo-resume-scope-");
+    const root = await makeTempRoot("agentlink-resume-scope-");
     const allowedDir = path.join(root, "dirA");
     const deniedDir = path.join(root, "dirB");
     const resolver = makeTestResolver(
@@ -469,7 +469,7 @@ describe("filterOutboundScope worktree lists", () => {
     expect(removeShared.allowed).toBe(false);
 
     // Real AgentStorage nativeHandle alias lookup matches unarchiveAgentByHandle semantics.
-    const storageRoot = await makeTempRoot("paseo-alias-storage-");
+    const storageRoot = await makeTempRoot("agentlink-alias-storage-");
     const storage = new AgentStorage(storageRoot, createTestLogger());
     await storage.upsert({
       id: "agent-b-alias",

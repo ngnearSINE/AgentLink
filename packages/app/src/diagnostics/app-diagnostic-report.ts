@@ -1,7 +1,7 @@
-import { DaemonRpcError } from "@getpaseo/client";
-import { describeDaemonRpcError } from "@getpaseo/client/internal/daemon-client";
-import { RELAY_ROUTE_ID_PATTERN } from "@getpaseo/protocol/connection-offer";
-import type { ServerInfoStatusPayload } from "@getpaseo/protocol/messages";
+import { DaemonRpcError } from "@agentlink/client";
+import { describeDaemonRpcError } from "@agentlink/client/internal/daemon-client";
+import { RELAY_ROUTE_ID_PATTERN } from "@agentlink/protocol/connection-offer";
+import type { ServerInfoStatusPayload } from "@agentlink/protocol/messages";
 import type { HostRuntimeSnapshot } from "@/runtime/host-runtime";
 import type { HostConnection, HostProfile } from "@/types/host-connection";
 import { toErrorMessage } from "@/utils/error-messages";
@@ -31,7 +31,7 @@ export function formatAppDiagnosticHeader(input: {
   isDesktopApp: boolean;
   hostCount: number;
 }): string {
-  return formatDiagnosticSection("Paseo app diagnostics", [
+  return formatDiagnosticSection("AgentLink app diagnostics", [
     { label: "Collected at", value: new Date().toISOString() },
     { label: "App version", value: input.appVersion ?? "unknown" },
     { label: "Platform", value: input.platform },
@@ -123,7 +123,7 @@ const RELAY_ROUTE_ID_GLOBAL_PATTERN = new RegExp(
 
 export function redactAppDiagnosticReport(report: string, hosts: HostProfile[]): string {
   let redacted = report
-    .replace(/paseo:\/\/\S+/gi, "paseo://[redacted]")
+    .replace(/agentlink:\/\/\S+/gi, "agentlink://[redacted]")
     .replace(/(#(?:offer|connect)=)[^\s"']+/gi, "$1[redacted]")
     .replace(RELAY_ROUTE_ID_GLOBAL_PATTERN, "rt-[redacted]")
     .replace(/\b(?:preimage|grant)\.v1\.[^\s"']+/gi, "[redacted]");

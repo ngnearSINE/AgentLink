@@ -1,7 +1,7 @@
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
+import type { DaemonSessionSummary } from "@agentlink/protocol/daemon-clients";
 import { SettingsCard, SettingsRow } from "@/components/settings";
 import { formatSessionConnection, formatSessionTitle } from "./device-display";
 import { StatusDot } from "@/components/ui/status-dot";

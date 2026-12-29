@@ -33,7 +33,7 @@ test.use({
         {
           id: "broken-shell",
           name: "Broken Shell",
-          command: "/nonexistent-paseo-terminal-binary",
+          command: "/nonexistent-agentlink-terminal-binary",
         },
       ],
     },

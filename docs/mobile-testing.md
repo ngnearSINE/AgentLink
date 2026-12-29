@@ -6,7 +6,7 @@ Agent Device `.ad` scripts are the primary mobile E2E format (`npm run test:e2e:
 
 - `agent-device close --session <name>` writes the recorded `.ad` script. Keep selectors based on stable IDs and assert with `wait`, `get`, `is`, or `find`. Screenshots are evidence, not assertions.
 - `--update` is retained for compatibility but no longer rewrites scripts. Edit diverged scripts deliberately and rerun from the start.
-- Set `PASEO_MOBILE_E2E_METRO_PORT` when reusing an existing worktree Metro port.
+- Set `AGENTLINK_MOBILE_E2E_METRO_PORT` when reusing an existing worktree Metro port.
 
 ## Emulator and simulator traps
 
@@ -20,7 +20,7 @@ Agent Device `.ad` scripts are the primary mobile E2E format (`npm run test:e2e:
 - **Android `adb` drag-hold:** `adb shell input swipe` does not hold still long enough to arm a 180 ms drag. Send `input motionevent DOWN`, wait 500 ms, then send `MOVE` events and `UP`.
 - **iOS visibility lookup:** Agent Device includes offscreen scroll descendants on iOS, so `assertNotVisible` cannot prove starting scroll position. Compare screen bounds and screenshots instead.
 - **Maestro `inputText`:** Controlled `TextInput`s drop characters silently under character-by-character typing. Use uncontrolled ref-backed inputs (`defaultValue` + `useRef`) for E2E-typed fields.
-- **Maestro screenshots and app launch:** `takeScreenshot` writes to the current working directory (`cd` into a temp directory first). Omit `launchApp` against a running dev app. Prefer direct connection (`127.0.0.1:6767`) over relay pairing.
+- **Maestro screenshots and app launch:** `takeScreenshot` writes to the current working directory (`cd` into a temp directory first). Omit `launchApp` against a running dev app. Prefer direct connection (`127.0.0.1:6797`) over relay pairing.
 
 ## UIKit modal presenters (iOS)
 
@@ -36,7 +36,7 @@ APP_VARIANT=development npx expo prebuild --platform ios
 APP_VARIANT=development npx expo run:ios --device
 ```
 
-- **`APP_VARIANT=development` is required:** The default is `production`, which builds `sh.paseo` and collides with the App Store install.
+- **`APP_VARIANT=development` is required:** The default is `production`, which builds `dev.ngnear.agentlink` and collides with the App Store install.
 - **Stale dev client symptoms:** `Cannot find native module ...` aborts `_layout.tsx` and triggers misleading `Route "./X.tsx" is missing default export` warnings.
 - **Xcode `No Accounts` error:** Check the build log line above it for `missing Xcode-Token`. Verify with `security find-generic-password -s "Xcode-Token"`, then re-sign in via Xcode → Settings → Accounts. `CODE_SIGN_STYLE=Manual` fails on Xcode-managed profiles.
 - **Headless launch exit:** `xcrun devicectl device process launch` exits `0` immediately when the screen is off. Confirm with a control app before blaming the build.
@@ -45,7 +45,7 @@ APP_VARIANT=development npx expo run:ios --device
 
 Both audio fixes require a native rebuild (not OTA):
 
-- **Telephony focus check:** Start voice mode, background Paseo, run `adb emu gsm call 5551234`, foreground while ringing, then run `adb emu gsm cancel 5551234`. Expect no `RuntimeException: Audio focus request failed`.
+- **Telephony focus check:** Start voice mode, background AgentLink, run `adb emu gsm call 5551234`, foreground while ringing, then run `adb emu gsm cancel 5551234`. Expect no `RuntimeException: Audio focus request failed`.
 - **iOS background-music release:** Play music on Bluetooth earbuds, run dictation once, stop, and verify music resumes at full quality before and after backgrounding (`packages/app/src/audio/audio-engine.native.ts`).
 
 For Unistyles + `Animated.View` crashes, see [unistyles.md](unistyles.md).

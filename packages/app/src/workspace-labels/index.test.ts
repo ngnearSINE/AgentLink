@@ -1,4 +1,4 @@
-import { DaemonRpcError } from "@getpaseo/client";
+import { DaemonRpcError } from "@agentlink/client";
 import { describe, expect, test } from "vitest";
 import {
   buildWorkspaceLabelPickerRows,

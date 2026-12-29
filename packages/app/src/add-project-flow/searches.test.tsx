@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { connectReconnectingHost } from "@/test/reconnecting-host";
@@ -18,29 +18,29 @@ describe("add-project-flow searches", () => {
         getDirectorySuggestions: async () =>
           ({
             requestId: "dir-1",
-            entries: [{ path: "/code/paseo", kind: "directory" }],
+            entries: [{ path: "/code/agentlink", kind: "directory" }],
           }) as DirectorySuggestions,
       },
     });
     const { result } = connection.render(() =>
-      useDirectorySearch({ hostId: "dir-search-host", query: "paseo", enabled: true }),
+      useDirectorySearch({ hostId: "dir-search-host", query: "agentlink", enabled: true }),
     );
-    await waitFor(() => expect(result.current.items).toEqual(["/code/paseo"]));
+    await waitFor(() => expect(result.current.items).toEqual(["/code/agentlink"]));
     expect(result.current.pending).toBe(false);
 
     await connection.disconnect();
-    expect(result.current).toEqual({ items: ["/code/paseo"], pending: false, error: null });
+    expect(result.current).toEqual({ items: ["/code/agentlink"], pending: false, error: null });
 
     await connection.reconnect();
-    expect(result.current).toEqual({ items: ["/code/paseo"], pending: false, error: null });
+    expect(result.current).toEqual({ items: ["/code/agentlink"], pending: false, error: null });
   });
 
   it("keeps cached GitHub search results across disconnect and reconnect", async () => {
     const repo = {
       id: "repo-1",
-      nameWithOwner: "getpaseo/paseo",
-      cloneUrl: "https://github.com/getpaseo/paseo.git",
-      description: "Paseo",
+      nameWithOwner: "ngnearSINE/AgentLink",
+      cloneUrl: "https://github.com/ngnearSINE/AgentLink.git",
+      description: "AgentLink",
     };
     const connection = await connectReconnectingHost({
       serverId: "gh-search-host",
@@ -54,7 +54,7 @@ describe("add-project-flow searches", () => {
       },
     });
     const { result } = connection.render(() =>
-      useGithubRepositorySearch({ hostId: "gh-search-host", query: "paseo", enabled: true }),
+      useGithubRepositorySearch({ hostId: "gh-search-host", query: "agentlink", enabled: true }),
     );
     await waitFor(() => expect(result.current.items).toEqual([repo]));
     expect(result.current.pending).toBe(false);

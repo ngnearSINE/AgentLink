@@ -1,15 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
+import type { SessionOutboundMessage } from "@agentlink/protocol/messages";
 import {
   AgentProviderSwitchError,
   DaemonClient,
   type WebSocketLike,
-} from "@getpaseo/client/internal/daemon-client";
+} from "@agentlink/client/internal/daemon-client";
 import { WebSocket } from "ws";
 import { createTempDirSync } from "../test-utils/temp-dir.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "./test-utils/agentlink-daemon.js";
 import type {
   AgentClient,
   AgentPersistenceHandle,
@@ -231,7 +234,7 @@ async function connectClient(
 }
 
 describe("Legacy compound switch-and-send RPC, receipts, and capability gating", () => {
-  let daemon: TestPaseoDaemon | null = null;
+  let daemon: TestAgentLinkDaemon | null = null;
 
   afterEach(async () => {
     await daemon?.close();
@@ -239,11 +242,11 @@ describe("Legacy compound switch-and-send RPC, receipts, and capability gating",
   });
 
   it("handles switch RPC, idempotent retry, post-commit start failure, and gates provider_switch items for legacy clients", async () => {
-    const cwd = createTempDirSync("paseo-e2e-switch-");
+    const cwd = createTempDirSync("agentlink-e2e-switch-");
 
     const claude = new E2EFakeClient("claude");
     const codex = new E2EFakeClient("codex", true);
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestAgentLinkDaemon({
       agentClients: { claude, codex },
     });
 
@@ -347,11 +350,11 @@ describe("Legacy compound switch-and-send RPC, receipts, and capability gating",
   });
 
   it("delivers the original switch request after a restart between switch commit and dispatch, and keeps archived switched chats archived when resuming a prior native handle", async () => {
-    const cwd = createTempDirSync("paseo-provider-switch-recovery-e2e-");
+    const cwd = createTempDirSync("agentlink-provider-switch-recovery-e2e-");
 
     const claude = new E2EFakeClient("claude");
     const codex = new E2EFakeClient("codex", true);
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestAgentLinkDaemon({
       agentClients: { claude, codex },
     });
 
@@ -417,12 +420,12 @@ describe("Legacy compound switch-and-send RPC, receipts, and capability gating",
   });
 
   it("rejects an overlapping provider switch from a second client instead of cutting off the first switch's running turn", async () => {
-    const cwd = createTempDirSync("paseo-provider-switch-overlap-e2e-");
+    const cwd = createTempDirSync("agentlink-provider-switch-overlap-e2e-");
 
     const claude = new E2EFakeClient("claude");
     const codex = new E2EFakeClient("codex", true);
     const copilot = new E2EFakeClient("copilot");
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestAgentLinkDaemon({
       agentClients: { claude, codex, copilot },
     });
 
@@ -502,11 +505,11 @@ describe("Legacy compound switch-and-send RPC, receipts, and capability gating",
   });
 
   it("aborts a provider switch cleanly when a concurrent plain message starts a turn during target session creation", async () => {
-    const cwd = createTempDirSync("paseo-provider-switch-plain-race-e2e-");
+    const cwd = createTempDirSync("agentlink-provider-switch-plain-race-e2e-");
 
     const claude = new E2EFakeClient("claude");
     const codex = new E2EFakeClient("codex", true);
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestAgentLinkDaemon({
       agentClients: { claude, codex },
     });
 
@@ -583,11 +586,11 @@ describe("Legacy compound switch-and-send RPC, receipts, and capability gating",
   });
 
   it("excludes turns rewound during target session startup from the switch handoff", async () => {
-    const cwd = createTempDirSync("paseo-provider-switch-rewind-race-e2e-");
+    const cwd = createTempDirSync("agentlink-provider-switch-rewind-race-e2e-");
 
     const claude = new E2EFakeClient("claude");
     const codex = new E2EFakeClient("codex", true);
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestAgentLinkDaemon({
       agentClients: { claude, codex },
     });
 
@@ -659,11 +662,11 @@ describe("Legacy compound switch-and-send RPC, receipts, and capability gating",
   });
 
   it("rejects stale expectedProvider model edits that arrive during a provider switch instead of applying them to the new provider", async () => {
-    const cwd = createTempDirSync("paseo-provider-switch-expected-provider-e2e-");
+    const cwd = createTempDirSync("agentlink-provider-switch-expected-provider-e2e-");
 
     const claude = new E2EFakeClient("claude");
     const codex = new E2EFakeClient("codex", true);
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestAgentLinkDaemon({
       agentClients: { claude, codex },
     });
 
@@ -759,11 +762,11 @@ describe("Legacy compound switch-and-send RPC, receipts, and capability gating",
   });
 
   it("keeps waitForFinish following a provider switch started while the target session is still opening", async () => {
-    const cwd = createTempDirSync("paseo-provider-switch-wait-startup-e2e-");
+    const cwd = createTempDirSync("agentlink-provider-switch-wait-startup-e2e-");
 
     const claude = new E2EFakeClient("claude");
     const codex = new E2EFakeClient("codex", true);
-    daemon = await createTestPaseoDaemon({
+    daemon = await createTestAgentLinkDaemon({
       agentClients: { claude, codex },
     });
 
@@ -843,7 +846,7 @@ function deferred(): { promise: Promise<void>; resolve: () => void } {
 }
 
 describe("Provider switching with the daemon message queue", () => {
-  let daemon: TestPaseoDaemon | null = null;
+  let daemon: TestAgentLinkDaemon | null = null;
 
   afterEach(async () => {
     await daemon?.close();
@@ -852,10 +855,10 @@ describe("Provider switching with the daemon message queue", () => {
 
   /** A Claude chat whose first turn finished, with Codex available to switch to. */
   async function startClaudeChat() {
-    const cwd = createTempDirSync("paseo-provider-switch-queue-e2e-");
+    const cwd = createTempDirSync("agentlink-provider-switch-queue-e2e-");
     const claude = new E2EFakeClient("claude");
     const codex = new E2EFakeClient("codex", true);
-    const started = await createTestPaseoDaemon({ agentClients: { claude, codex } });
+    const started = await createTestAgentLinkDaemon({ agentClients: { claude, codex } });
     daemon = started;
     const { client } = await connectClient(`ws://127.0.0.1:${started.port}/ws`);
     // Titled, so no send waits on a title write.

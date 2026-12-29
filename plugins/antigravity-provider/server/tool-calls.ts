@@ -2,11 +2,11 @@ import {
   parseMcpToolName,
   type AcpToolCallSnapshot,
   type AcpTransformer,
-} from "@getpaseo/plugin/server/acp";
+} from "@agentlink/plugin/server/acp";
 import type {
   ProviderTimelineItem,
   ProviderToolCallDetail,
-} from "@getpaseo/plugin/server/provider";
+} from "@agentlink/plugin/server/provider";
 import { z } from "zod";
 
 export type JsonValue = AcpToolCallSnapshot["input"];
@@ -504,8 +504,8 @@ function mapMcpCall(
   wireName: string,
   serverNames: readonly string[],
 ): AcpToolCallSnapshot {
-  // Paseo's own server can also appear when replaying with MCP disabled.
-  const mcp = parseMcpToolName(wireName, [...serverNames, "paseo"]);
+  // AgentLink's own server can also appear when replaying with MCP disabled.
+  const mcp = parseMcpToolName(wireName, [...serverNames, "agentlink"]);
   let input = call.input;
   if (typeof input === "object" && input !== null && !Array.isArray(input)) {
     const { toolSummary: _summary, ...args } = input;

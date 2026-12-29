@@ -1,4 +1,4 @@
-import type { AgentProfile } from "@getpaseo/protocol/messages";
+import type { AgentProfile } from "@agentlink/protocol/messages";
 
 /**
  * The profiles a composer can offer: those naming a provider it can run, one

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { WorkspaceArchiveWarning } from "@agentlink/protocol/messages";
 import {
   buildWorkspaceArchiveWarningPrompt,
   describeWorkspaceArchiveWarning,

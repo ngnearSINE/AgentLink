@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
+import type { ProviderAgentLinkToolsPolicy } from "@agentlink/protocol/provider-config";
 
 import { createTempDirSync } from "../../test-utils/temp-dir.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -13,11 +13,11 @@ import type { AgentSessionConfig } from "./agent-sdk-types.js";
 import { BUILTIN_TOOL_METADATA } from "./tools/tool-metadata.js";
 
 const BASE =
-  "You are running in Paseo, a graphical user interface for agents. Paseo supports Markdown with Mermaid diagrams, images, links, and tables.";
+  "You are running in AgentLink, a graphical user interface for agents. AgentLink supports Markdown with Mermaid diagrams, images, links, and tables.";
 const ORCHESTRATION =
-  "Paseo orchestration tools are enabled for managing agents, workspaces, worktrees, and terminals. For details on using them, read the `paseo` skill.";
+  "AgentLink orchestration tools are enabled for managing agents, workspaces, worktrees, and terminals. For details on using them, read the `agentlink` skill.";
 const BROWSER =
-  "Paseo browser tools are enabled. You can open a browser tab that the user can view and share with you.";
+  "AgentLink browser tools are enabled. You can open a browser tab that the user can view and share with you.";
 
 interface Host {
   manager: AgentManager;
@@ -80,7 +80,7 @@ describe("default system prompt", () => {
     "names the enabled tool groups: orchestration $orchestration, browser $browser",
     async ({ orchestration, browser, expected }) => {
       const host = createHost({
-        resolvePaseoToolsConfig: toolGroups({ orchestration, browser }),
+        resolveAgentLinkToolsConfig: toolGroups({ orchestration, browser }),
       });
 
       expect(await launchPrompt(host)).toBe(expected);
@@ -92,19 +92,19 @@ describe("default system prompt", () => {
     options?: Parameters<typeof createHost>[0];
     config?: Partial<AgentSessionConfig>;
   }>([
-    { reason: "host tools are off", options: { paseoToolsEnabled: false } },
+    { reason: "host tools are off", options: { agentLinkToolsEnabled: false } },
     {
-      reason: "the provider turns Paseo tools off",
-      options: { resolvePaseoToolPolicy: () => ({ enabled: false }) },
+      reason: "the provider turns AgentLink tools off",
+      options: { resolveAgentLinkToolPolicy: () => ({ enabled: false }) },
     },
     { reason: "the provider cannot take tools", options: { supportsMcpServers: false } },
     {
-      reason: "the agent brings its own `paseo` MCP server",
-      config: { mcpServers: { paseo: { type: "stdio", command: "custom-paseo" } } },
+      reason: "the agent brings its own `agentlink` MCP server",
+      config: { mcpServers: { agentlink: { type: "stdio", command: "custom-agentlink" } } },
     },
   ])("names no tools when $reason", async ({ options, config }) => {
     const host = createHost({
-      resolvePaseoToolsConfig: toolGroups({ orchestration: true, browser: true }),
+      resolveAgentLinkToolsConfig: toolGroups({ orchestration: true, browser: true }),
       ...options,
     });
 
@@ -112,10 +112,10 @@ describe("default system prompt", () => {
   });
 
   test("drops the orchestration section only once every one of its tools is disabled", async () => {
-    let policy: ProviderPaseoToolsPolicy = { disabledTools: toolsOf("orchestration").slice(1) };
+    let policy: ProviderAgentLinkToolsPolicy = { disabledTools: toolsOf("orchestration").slice(1) };
     const host = createHost({
-      resolvePaseoToolsConfig: toolGroups({ orchestration: true, browser: true }),
-      resolvePaseoToolPolicy: () => policy,
+      resolveAgentLinkToolsConfig: toolGroups({ orchestration: true, browser: true }),
+      resolveAgentLinkToolPolicy: () => policy,
     });
 
     expect(await launchPrompt(host)).toBe(`${BASE}\n\n${ORCHESTRATION}\n\n${BROWSER}`);
@@ -126,8 +126,8 @@ describe("default system prompt", () => {
 
   test("promises a browser tab only when the agent can open one", async () => {
     const host = createHost({
-      resolvePaseoToolsConfig: toolGroups({ orchestration: false, browser: true }),
-      resolvePaseoToolPolicy: () => ({ disabledTools: ["browser_new_tab"] }),
+      resolveAgentLinkToolsConfig: toolGroups({ orchestration: false, browser: true }),
+      resolveAgentLinkToolPolicy: () => ({ disabledTools: ["browser_new_tab"] }),
     });
 
     expect(await launchPrompt(host)).toBe(BASE);
@@ -150,7 +150,7 @@ describe("default system prompt", () => {
     expect(record?.config?.systemPrompt).toBe("Saved instructions.");
     for (const saved of [record, toAgentPayload(host.manager.getAgent(agent.id)!)]) {
       expect(JSON.stringify(saved)).not.toContain("Host instructions.");
-      expect(JSON.stringify(saved)).not.toContain("running in Paseo");
+      expect(JSON.stringify(saved)).not.toContain("running in AgentLink");
     }
   });
 

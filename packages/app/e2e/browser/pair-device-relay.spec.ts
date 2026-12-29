@@ -1,4 +1,4 @@
-import { createHostClient } from "@getpaseo/client/node";
+import { createHostClient } from "@agentlink/client/node";
 import { expect } from "@playwright/test";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
 import {
@@ -231,7 +231,7 @@ test("hides Invite someone while access control is off, and shows honest role ca
     await submitInvite(page);
     await expect(page.getByTestId("pair-or-invite-sheet")).toContainText("Invite Alex");
     await expect(page.getByTestId("pair-or-invite-share-hint")).toHaveText(
-      "Alex can scan this with Paseo or open the link",
+      "Alex can scan this with AgentLink or open the link",
     );
     await expectPairingOffer(page, daemon);
     await closePairOrInviteSheet(page);
@@ -1096,7 +1096,7 @@ test("moves a host between relays from Devices, warning before it cuts a phone o
       await expectConnection(page, "iPhone 18");
     });
 
-    await test.step("Default goes back to the relay Paseo hosts", async () => {
+    await test.step("Default goes back to the relay AgentLink hosts", async () => {
       // Off, so the test never dials the hosted relay.
       await openTurnOffRelay(page);
       await confirmTurnOffRelay(page);
@@ -1132,13 +1132,13 @@ test("warns a device connected through Relay before it disconnects itself", asyn
 });
 
 test("offers no way to turn Relay on when the host was started with it off", async ({ page }) => {
-  // Without `mutableRelay`, the test daemon starts with PASEO_RELAY_ENABLED=0.
+  // Without `mutableRelay`, the test daemon starts with AGENTLINK_RELAY_ENABLED=0.
   const daemon = await startIsolatedHostDaemon("devices-relay-locked");
   try {
     await preparePairingHost(page, daemon);
-    await expectRelayLockedOff(page, "PASEO_RELAY_ENABLED");
+    await expectRelayLockedOff(page, "AGENTLINK_RELAY_ENABLED");
     await openConnectAnotherDevice(page);
-    await expectRelayLockedOffInPairOrInvite(page, "PASEO_RELAY_ENABLED");
+    await expectRelayLockedOffInPairOrInvite(page, "AGENTLINK_RELAY_ENABLED");
   } finally {
     await daemon.close();
   }

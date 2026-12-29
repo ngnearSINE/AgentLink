@@ -111,8 +111,8 @@ import {
   workspaceDeckEntryLocator,
 } from "../support/helpers/workspace-ui";
 
-const DISABLE_DEFAULT_SEED_ONCE_KEY = "@paseo:e2e-disable-default-seed-once";
-const SEED_NONCE_KEY = "@paseo:e2e-seed-nonce";
+const DISABLE_DEFAULT_SEED_ONCE_KEY = "@agentlink:e2e-disable-default-seed-once";
+const SEED_NONCE_KEY = "@agentlink:e2e-seed-nonce";
 const LEGACY_AGENT_ID = "10000000-0000-4000-8000-000000000001";
 const RESTART_SERVER_ID = `srv_restart_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
 
@@ -169,7 +169,7 @@ interface RestartDaemonClientConfig {
 }
 
 interface SeededRestartHome {
-  paseoHome: string;
+  agentLinkHome: string;
   cwd: string;
   projectId: string;
   projectDisplayName: string;
@@ -227,7 +227,7 @@ async function reloadWithPersistedPreferences(page: Page): Promise<void> {
 
 async function readRememberedThinking(page: Page, modelId: string): Promise<string | null> {
   return page.evaluate((selectedModelId) => {
-    const raw = localStorage.getItem("@paseo:create-agent-preferences");
+    const raw = localStorage.getItem("@agentlink:create-agent-preferences");
     if (!raw) return null;
     const preferences = JSON.parse(raw) as {
       providerPreferences?: { mock?: { thinkingByModel?: Record<string, string> } };
@@ -238,7 +238,7 @@ async function readRememberedThinking(page: Page, modelId: string): Promise<stri
 
 async function seedLegacyModelPreference(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const storageKey = "@paseo:create-agent-preferences";
+    const storageKey = "@agentlink:create-agent-preferences";
     const raw = localStorage.getItem(storageKey);
     const preferences = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
     localStorage.setItem(
@@ -470,10 +470,10 @@ function projectDirNameFromCwd(cwd: string): string {
 }
 
 async function seedRestartHome(): Promise<SeededRestartHome> {
-  const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-playwright-restart-home-"));
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-playwright-restart-cwd-"));
-  const projectsDir = path.join(paseoHome, "projects");
-  const agentDir = path.join(paseoHome, "agents", projectDirNameFromCwd(cwd));
+  const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-playwright-restart-home-"));
+  const cwd = mkdtempSync(path.join(tmpdir(), "agentlink-playwright-restart-cwd-"));
+  const projectsDir = path.join(agentLinkHome, "projects");
+  const agentDir = path.join(agentLinkHome, "agents", projectDirNameFromCwd(cwd));
   mkdirSync(projectsDir, { recursive: true });
   mkdirSync(agentDir, { recursive: true });
 
@@ -540,14 +540,14 @@ async function seedRestartHome(): Promise<SeededRestartHome> {
   );
 
   return {
-    paseoHome,
+    agentLinkHome,
     cwd,
     projectId: project.projectId,
     projectDisplayName,
     workspaceA: workspaceA.workspaceId,
     workspaceB: workspaceB.workspaceId,
     cleanup: () => {
-      rmSync(paseoHome, { recursive: true, force: true });
+      rmSync(agentLinkHome, { recursive: true, force: true });
       rmSync(cwd, { recursive: true, force: true });
     },
   };
@@ -605,16 +605,16 @@ async function waitForServer(port: number, child: ChildProcess): Promise<void> {
 }
 
 async function startRestartDaemon(input: {
-  paseoHome: string;
+  agentLinkHome: string;
   origin: string;
 }): Promise<StartedDaemon> {
   const port = await getAvailablePort();
-  if (port === 6767 || String(port) === process.env.E2E_DAEMON_PORT) {
+  if (port === 6797 || String(port) === process.env.E2E_DAEMON_PORT) {
     return startRestartDaemon(input);
   }
 
   const serverDir = path.resolve(__dirname, "../../../server");
-  const daemonHome = mkdtempSync(path.join(tmpdir(), "paseo-e2e-restart-home-"));
+  const daemonHome = mkdtempSync(path.join(tmpdir(), "agentlink-e2e-restart-home-"));
   const cleanup = async () => {
     await killProcessTree(child);
     rmSync(daemonHome, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
@@ -623,12 +623,12 @@ async function startRestartDaemon(input: {
     cwd: serverDir,
     env: withDisabledE2ESpeechEnv({
       ...createIsolatedTestDaemonEnv(process.env, daemonHome),
-      PASEO_HOME: input.paseoHome,
-      PASEO_SERVER_ID: RESTART_SERVER_ID,
-      PASEO_LISTEN: `127.0.0.1:${port}`,
-      PASEO_CORS_ORIGINS: input.origin,
-      PASEO_RELAY_ENABLED: "0",
-      PASEO_NODE_ENV: "development",
+      AGENTLINK_HOME: input.agentLinkHome,
+      AGENTLINK_SERVER_ID: RESTART_SERVER_ID,
+      AGENTLINK_LISTEN: `127.0.0.1:${port}`,
+      AGENTLINK_CORS_ORIGINS: input.origin,
+      AGENTLINK_RELAY_ENABLED: "0",
+      AGENTLINK_NODE_ENV: "development",
       NODE_ENV: "development",
     }),
     stdio: ["ignore", "ignore", "pipe"],
@@ -705,10 +705,10 @@ async function seedBrowserForDaemon(page: Page, input: { serverId: string; port:
   });
   await page.evaluate(
     ({ daemon, preferences }) => {
-      localStorage.setItem("@paseo:e2e", "1");
-      localStorage.setItem("@paseo:daemon-registry", JSON.stringify([daemon]));
-      localStorage.removeItem("@paseo:settings");
-      localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(preferences));
+      localStorage.setItem("@agentlink:e2e", "1");
+      localStorage.setItem("@agentlink:daemon-registry", JSON.stringify([daemon]));
+      localStorage.removeItem("@agentlink:settings");
+      localStorage.setItem("@agentlink:create-agent-preferences", JSON.stringify(preferences));
     },
     {
       daemon: host,
@@ -1005,7 +1005,7 @@ test.describe("Workspace model regressions", () => {
 
       await page.addInitScript(() => {
         localStorage.setItem(
-          "@paseo:create-agent-preferences",
+          "@agentlink:create-agent-preferences",
           JSON.stringify({
             provider: "mock",
             providerPreferences: {
@@ -1227,7 +1227,7 @@ metroTest.describe("Workspace model restart regressions", () => {
       metroTest.setTimeout(90_000);
       const seeded = await seedRestartHome();
       const origin = new URL(baseURL ?? "http://localhost").origin;
-      const daemon = await startRestartDaemon({ paseoHome: seeded.paseoHome, origin });
+      const daemon = await startRestartDaemon({ agentLinkHome: seeded.agentLinkHome, origin });
       const serverId = RESTART_SERVER_ID;
       const client = await connectRestartDaemonClient(daemon.port);
 
@@ -1602,7 +1602,7 @@ test.describe("Workspace navigation regression", () => {
       await ws.close({ code: 1008, reason: "Blocked cold offline workspace route test." });
     });
 
-    await page.goto(buildHostWorkspaceRoute(serverId, "/tmp/paseo-missing-workspace"));
+    await page.goto(buildHostWorkspaceRoute(serverId, "/tmp/agentlink-missing-workspace"));
 
     await expectHostConnectingOrOffline(page);
     await expectMenuButtonVisible(page);

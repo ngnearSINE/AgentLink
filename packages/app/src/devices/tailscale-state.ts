@@ -1,4 +1,4 @@
-import type { TailscaleStatus } from "@getpaseo/protocol/messages";
+import type { TailscaleStatus } from "@agentlink/protocol/messages";
 
 export type TailscaleErrorKey =
   | "devices.tailscale.turnOnError"

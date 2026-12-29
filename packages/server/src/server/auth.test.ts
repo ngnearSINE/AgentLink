@@ -91,19 +91,19 @@ describe("daemon bearer validator", () => {
     expect(extractHttpBearerToken(undefined)).toBeNull();
   });
 
-  test("extracts WebSocket paseo bearer subprotocol tokens", () => {
-    const protocol = extractWsBearerProtocol("chat, paseo.bearer.secret.with.dots");
+  test("extracts WebSocket agentlink bearer subprotocol tokens", () => {
+    const protocol = extractWsBearerProtocol("chat, agentlink.bearer.secret.with.dots");
 
-    expect(protocol).toBe("paseo.bearer.secret.with.dots");
+    expect(protocol).toBe("agentlink.bearer.secret.with.dots");
     expect(extractWsBearerToken(protocol)).toBe("secret.with.dots");
-    expect(extractWsBearerToken("paseo.other.secret")).toBeNull();
+    expect(extractWsBearerToken("agentlink.other.secret")).toBeNull();
   });
 
   test("separates the password from the rest of an upgrade's headers, wherever it was sent", () => {
     const host = "daemon.local";
     const password = "secret";
     const authorization = "Bearer secret";
-    const protocol = { "sec-websocket-protocol": "paseo.bearer.secret" };
+    const protocol = { "sec-websocket-protocol": "agentlink.bearer.secret" };
     const separated = { password, otherHeaders: { host } };
 
     expect(separateUpgradePassword({ host, authorization })).toEqual(separated);
@@ -315,16 +315,16 @@ describe("agent MCP caller resolver", () => {
 
 describe("unified HTTP & MCP admission with AccessService", () => {
   test("fails closed on protected passwordless HTTP & MCP routes while permitting password or local IPC", async () => {
-    const dir = await createTempDir("paseo-auth-access-", { cleanup: "manual" });
+    const dir = await createTempDir("agentlink-auth-access-", { cleanup: "manual" });
     const database = openDaemonDatabase({
-      path: path.join(dir, "paseo.db"),
+      path: path.join(dir, "agentlink.db"),
       modules: [accessSchema],
       logger: pino({ level: "silent" }),
     });
     const passwordStore = new DaemonPasswordStore();
     const accessService = new AccessService({
       database,
-      paseoHome: dir,
+      agentLinkHome: dir,
       serverId: "srv-auth-test",
       daemonPublicKeyB64: Buffer.alloc(32, 1).toString("base64"),
       passwordStore,

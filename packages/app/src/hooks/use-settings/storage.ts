@@ -1,10 +1,10 @@
-import { isSyntaxThemeId, type SyntaxThemeId } from "@getpaseo/highlight/themes";
-import type { ActiveTurnBehavior } from "@getpaseo/protocol/messages";
+import { isSyntaxThemeId, type SyntaxThemeId } from "@agentlink/highlight/themes";
+import type { ActiveTurnBehavior } from "@agentlink/protocol/messages";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   normalizeNotificationPreferences,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@agentlink/protocol/notification-preferences";
 import type { QueryClient } from "@tanstack/react-query";
 import type { DesktopSettings } from "@/desktop/settings/desktop-settings";
 import type { AppLanguage } from "@/i18n/locales";

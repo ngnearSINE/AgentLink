@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import type { UsageReport, UsageReportEntry } from "@getpaseo/protocol/messages";
+import type { UsageReport, UsageReportEntry } from "@agentlink/protocol/messages";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { gate } from "../support/helpers/context-window";
@@ -885,7 +885,7 @@ test.describe("usage modal and settings", () => {
       });
 
       await test.step("phone host selection switches from the primary host and keeps Usage open", async () => {
-        await removeStorageKey(page, "@paseo:app-settings");
+        await removeStorageKey(page, "@agentlink:app-settings");
         await page.setViewportSize({ width: 375, height: 812 });
         await gotoAppShell(page);
         await addConnectedHostAndReload(page, {

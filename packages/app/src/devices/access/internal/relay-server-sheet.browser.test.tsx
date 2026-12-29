@@ -1,7 +1,7 @@
 import { act } from "react";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
-import type { DaemonRelayStatus } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { DaemonSessionSummary } from "@agentlink/protocol/daemon-clients";
+import type { DaemonRelayStatus } from "@agentlink/protocol/messages";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { SettingsCard } from "@/components/settings";
@@ -15,8 +15,8 @@ type RelayChange = Parameters<DaemonClient["setRelayConfig"]>[0];
 
 const HOSTED: DaemonRelayStatus = {
   enabled: true,
-  endpoint: "relay.paseo.sh:443",
-  publicEndpoint: "relay.paseo.sh:443",
+  endpoint: "agentlink.ngnear.dev:443",
+  publicEndpoint: "agentlink.ngnear.dev:443",
   useTls: true,
   publicUseTls: true,
   state: "connected",
@@ -164,7 +164,7 @@ const inputLocked = (testID: string) => {
 describe("RelayServerSheet", () => {
   it("explains the hosted relay and has nothing to save", async () => {
     await openRelayServer({ serverId: "relay-server-default", relay: HOSTED });
-    expect(textOf("relay-server-default")).toContain("relay.paseo.sh (hosted by Paseo)");
+    expect(textOf("relay-server-default")).toContain("agentlink.ngnear.dev (hosted by AgentLink)");
     expect(textOf("relay-server-encryption")).toBe(
       "Traffic is end-to-end encrypted. The relay can't read it.",
     );
@@ -267,7 +267,7 @@ describe("RelayServerSheet", () => {
       relay: { ...SPLIT, publicEndpointLockedBy: "launch" },
     });
     expect(textOf("relay-server-public-endpoint-field")).toContain(
-      "Set by PASEO_RELAY_PUBLIC_ENDPOINT",
+      "Set by AGENTLINK_RELAY_PUBLIC_ENDPOINT",
     );
     expect(inputLocked("relay-server-public-endpoint")).toBe(true);
     expect(inputLocked("relay-server-endpoint")).toBe(false);

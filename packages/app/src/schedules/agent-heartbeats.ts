@@ -1,4 +1,4 @@
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@agentlink/protocol/schedule/types";
 import { i18n } from "@/i18n/i18next";
 import { formatTimeOfDay, localCalendarDaysBetween } from "@/utils/time";
 

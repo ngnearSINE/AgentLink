@@ -42,7 +42,7 @@ const DEFAULT_MAX_REFS_ENTRIES = 256;
 export type { RepoWatchSnapshotState };
 
 export interface RefsCacheOptions {
-  readonly paseoHome?: string;
+  readonly agentLinkHome?: string;
   readonly logger?: GitConfigLogger;
   readonly getEnv: () => NodeJS.ProcessEnv;
   readonly configSigner: ConfigSigner;
@@ -176,7 +176,7 @@ export function createRefsCache(options: RefsCacheOptions): RefsCache {
     const configRevisionBefore = isWatchFastPathActive(dirs.commonDir)?.configRevision ?? 0;
     const snapshot = await runForEachRefSnapshotForCache({
       cwd,
-      runGit: withOptionalManagedCeiling(readOptions.runGit, options.paseoHome),
+      runGit: withOptionalManagedCeiling(readOptions.runGit, options.agentLinkHome),
       config,
       hasLegacyRemotes,
       logger: options.logger,

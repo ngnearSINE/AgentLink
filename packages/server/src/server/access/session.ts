@@ -1,5 +1,5 @@
 import type { Logger } from "pino";
-import type { UserMessageAuthor } from "@getpaseo/protocol/agent-types";
+import type { UserMessageAuthor } from "@agentlink/protocol/agent-types";
 import type {
   AccessCredentialSummary,
   AccessInvitationRequest,
@@ -8,7 +8,7 @@ import type {
   SessionInboundMessage,
   SessionOutboundMessage,
   SessionScope,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import type { SessionDelivery } from "../session/owned-subscriptions/index.js";
 import {
   type AccessCallerContext,

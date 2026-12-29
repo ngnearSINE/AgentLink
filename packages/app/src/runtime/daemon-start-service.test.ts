@@ -36,7 +36,7 @@ function makeStatus(overrides: Partial<DesktopDaemonStatus> = {}): DesktopDaemon
   return {
     serverId: "srv_desktop",
     status: "running",
-    listen: "127.0.0.1:6767",
+    listen: "127.0.0.1:6797",
     hostname: "desktop",
     pid: 1234,
     home: "/home",
@@ -112,7 +112,7 @@ describe("DaemonStartService", () => {
       expect(await result).toEqual({ ok: true });
       expect(startDesktopDaemon).toHaveBeenCalledTimes(1);
       expect(fake.upserts).toEqual([
-        { listenAddress: "127.0.0.1:6767", serverId: "srv_desktop", hostname: "desktop" },
+        { listenAddress: "127.0.0.1:6797", serverId: "srv_desktop", hostname: "desktop" },
       ]);
       expect(service.isRunning()).toBe(false);
     } finally {
@@ -174,7 +174,7 @@ describe("DaemonStartService", () => {
 
     expect(result).toEqual({ ok: true });
     expect(fake.upserts).toEqual([
-      { listenAddress: "127.0.0.1:6767", serverId: "srv_desktop", hostname: "desktop" },
+      { listenAddress: "127.0.0.1:6797", serverId: "srv_desktop", hostname: "desktop" },
     ]);
     expect(service.getLastError()).toBeNull();
     expect(service.isRunning()).toBe(false);
@@ -411,7 +411,7 @@ describe("upsertDesktopDaemonConnection", () => {
 
     expect(result).toEqual({ ok: true });
     expect(fake.upserts).toEqual([
-      { listenAddress: "127.0.0.1:6767", serverId: "srv_desktop", hostname: "desktop" },
+      { listenAddress: "127.0.0.1:6797", serverId: "srv_desktop", hostname: "desktop" },
     ]);
   });
 
@@ -420,13 +420,13 @@ describe("upsertDesktopDaemonConnection", () => {
       ...makeRelayOnlyHost("srv_desktop"),
       connections: [
         {
-          id: "direct:127.0.0.1:6767",
+          id: "direct:127.0.0.1:6797",
           type: "directTcp",
-          endpoint: "127.0.0.1:6767",
+          endpoint: "127.0.0.1:6797",
           useTls: false,
         },
       ],
-      preferredConnectionId: "direct:127.0.0.1:6767",
+      preferredConnectionId: "direct:127.0.0.1:6797",
     };
     const fake = createFakeStore([legacyDirectHost]);
     await upsertDesktopDaemonConnection(
@@ -448,9 +448,9 @@ describe("upsertDesktopDaemonConnection", () => {
       ...makeRelayOnlyHost("srv_desktop"),
       connections: [
         {
-          id: "direct:127.0.0.1:6767",
+          id: "direct:127.0.0.1:6797",
           type: "directTcp",
-          endpoint: "127.0.0.1:6767",
+          endpoint: "127.0.0.1:6797",
           useTls: false,
         },
         {
@@ -459,7 +459,7 @@ describe("upsertDesktopDaemonConnection", () => {
           path: "/tmp/owner.sock",
         },
       ],
-      preferredConnectionId: "direct:127.0.0.1:6767",
+      preferredConnectionId: "direct:127.0.0.1:6797",
     };
     const fake = createFakeStore([unpreferredOwnerHost]);
     await upsertDesktopDaemonConnection(

@@ -15,10 +15,10 @@ import { isPlatform } from "../../server/src/test-utils/platform.js";
 const CLI_ENTRY = fileURLToPath(new URL("./index.ts", import.meta.url));
 const TSX = pathToFileURL(createRequire(import.meta.url).resolve("tsx")).href;
 
-function runCliVersion(paseoHome: string): string {
+function runCliVersion(agentLinkHome: string): string {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    PASEO_HOME: paseoHome,
+    AGENTLINK_HOME: agentLinkHome,
     NODE_DEBUG_NATIVE: "COMPILE_CACHE",
   };
   delete env.NODE_COMPILE_CACHE;
@@ -34,9 +34,9 @@ function runCliVersion(paseoHome: string): string {
 
 // Windows leaves the cache off.
 test.skipIf(isPlatform("win32"))(
-  "the CLI caches its command code under the Paseo home",
+  "the CLI caches its command code under the AgentLink home",
   async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-cli-compile-cache-"));
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-compile-cache-"));
     try {
       const first = runCliVersion(home);
       const second = runCliVersion(home);
@@ -51,8 +51,8 @@ test.skipIf(isPlatform("win32"))(
   60_000,
 );
 
-test("the CLI does not create a Paseo home that does not exist yet", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-cli-compile-cache-"));
+test("the CLI does not create an AgentLink home that does not exist yet", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "agentlink-cli-compile-cache-"));
   try {
     const home = path.join(root, "home");
 

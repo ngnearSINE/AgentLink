@@ -1,5 +1,5 @@
-import { createHostClient } from "@getpaseo/client/node";
-import { ACCESS_PERMISSION_PRESETS } from "@getpaseo/protocol/access";
+import { createHostClient } from "@agentlink/client/node";
+import { ACCESS_PERMISSION_PRESETS } from "@agentlink/protocol/access";
 import { readOwnerEndpointFromHome } from "../../../../server/src/server/test-utils/owner-request";
 import type { IsolatedHostDaemon } from "./isolated-host-daemon";
 
@@ -19,8 +19,8 @@ export interface HostOwner {
 
 /** A connection the host lets in as its owner, changing nothing on it. The caller closes it. */
 export async function connectAsOwner(daemon: IsolatedHostDaemon, clientId: string) {
-  const endpoint = readOwnerEndpointFromHome(daemon.paseoHome);
-  if (!endpoint) throw new Error(`Daemon in ${daemon.paseoHome} published no owner endpoint`);
+  const endpoint = readOwnerEndpointFromHome(daemon.agentLinkHome);
+  if (!endpoint) throw new Error(`Daemon in ${daemon.agentLinkHome} published no owner endpoint`);
   const client = createHostClient(endpoint, {
     clientId,
     clientType: "cli",

@@ -8,7 +8,7 @@ import {
   type SyncCollectionSnapshot,
   type SyncResponsePayload,
   type SyncUpdatePayload,
-} from "@getpaseo/protocol/sync/descriptor";
+} from "@agentlink/protocol/sync/descriptor";
 import { afterEach, describe, expect, test } from "vitest";
 import { type SyncBackend, type SyncLiveFrame, SyncRefusedError } from "./handler.js";
 import { createMemoryCollectionBackend } from "./memory-collection.js";
@@ -540,7 +540,7 @@ const timelineStores: Array<[string, () => TimelineStore]> = [
   [
     "sqlite",
     () => {
-      const dir = mkdtempSync(join(tmpdir(), "paseo-sync-timeline-"));
+      const dir = mkdtempSync(join(tmpdir(), "agentlink-sync-timeline-"));
       cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
       return openSqliteTimelineStore(join(dir, "timeline.sqlite"));
     },
@@ -634,7 +634,7 @@ describe.each(timelineStores)("proof: chat timeline over %s storage", (_name, op
 });
 
 test("proof: a SQLite timeline keeps its epoch across a restart and answers old cursors with changes", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "paseo-sync-restart-"));
+  const dir = mkdtempSync(join(tmpdir(), "agentlink-sync-restart-"));
   const path = join(dir, "timeline.sqlite");
   cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
   const before = openSqliteTimelineStore(path);

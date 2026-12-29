@@ -5,7 +5,7 @@ import type {
   AgentPermissionRequest,
   AgentUsage,
   JsonValue,
-} from "@getpaseo/protocol/agent-types";
+} from "@agentlink/protocol/agent-types";
 import type { PluginSerializableIcon } from "./icons.js";
 import type { PluginRpcContract } from "./rpc.js";
 

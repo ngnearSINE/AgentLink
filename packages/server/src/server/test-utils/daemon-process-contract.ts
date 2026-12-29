@@ -2,7 +2,7 @@
  * What `daemon-process.ts` takes and reports. Kept apart from it so a test in another package can
  * import the types without compiling the daemon.
  */
-import { AgentTimelineItemPayloadSchema } from "@getpaseo/protocol/messages";
+import { AgentTimelineItemPayloadSchema } from "@agentlink/protocol/messages";
 import { z } from "zod";
 
 /** Passed to the process as its one JSON argument. */

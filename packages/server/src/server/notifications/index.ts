@@ -1,7 +1,7 @@
 import type pino from "pino";
-import { BUILT_IN_OWNER_ACCOUNT_ID } from "@getpaseo/protocol/access";
-import type { NotificationPreferencesInput } from "@getpaseo/protocol/notification-preferences";
-import type { SessionScope } from "@getpaseo/protocol/session-scope";
+import { BUILT_IN_OWNER_ACCOUNT_ID } from "@agentlink/protocol/access";
+import type { NotificationPreferencesInput } from "@agentlink/protocol/notification-preferences";
+import type { SessionScope } from "@agentlink/protocol/session-scope";
 
 import { AccessError } from "../access/index.js";
 import { computeNotificationPlan, type ClientPresenceState } from "../agent-attention-policy.js";

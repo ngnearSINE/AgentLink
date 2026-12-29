@@ -1,10 +1,10 @@
 import {
-  createPaseoApi,
+  createAgentLinkApi,
   type OwnedSubscription,
-  type PaseoApi,
+  type AgentLinkApi,
   type SubscriptionObserver,
-} from "@getpaseo/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@agentlink/client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { decodeProviderSnapshotUpdates, readDecodedProvidersSnapshot } from "./provider-snapshots";
 
 type SubscriptionSnapshot<T> = T & { subscriptionId: string };
@@ -427,25 +427,25 @@ function createServerAgentQueueStore(
 }
 
 /**
- * Creates a server-anchored `PaseoApi` whose calls resolve `channel.getClient()` at call time
+ * Creates a server-anchored `AgentLinkApi` whose calls resolve `channel.getClient()` at call time
  * and whose subscriptions survive `C1 -> null -> C2` and `C1 -> C2` client swaps.
  */
-export function createServerPaseoApi(input: {
+export function createServerAgentLinkApi(input: {
   channel: ServerChannel;
   signal: AbortSignal;
   requireOnline?: boolean;
   onDispose?: () => void;
-}): PaseoApi {
+}): AgentLinkApi {
   const { channel, requireOnline = false } = input;
   const lifetime = new AbortController();
 
   const resolveClient = (): DaemonClient => {
     if (lifetime.signal.aborted) {
-      throw new Error(`Paseo client is released: ${channel.serverId}`);
+      throw new Error(`AgentLink client is released: ${channel.serverId}`);
     }
     const client = channel.getClient();
     if (!client || (requireOnline && !channel.isOnline())) {
-      throw new Error(`Paseo host is disconnected: ${channel.serverId}`);
+      throw new Error(`AgentLink host is disconnected: ${channel.serverId}`);
     }
     return client;
   };
@@ -455,7 +455,7 @@ export function createServerPaseoApi(input: {
     callerSignal?: AbortSignal,
   ): OwnedSubscription<T> => {
     if (lifetime.signal.aborted) {
-      throw new Error(`Paseo client is released: ${channel.serverId}`);
+      throw new Error(`AgentLink client is released: ${channel.serverId}`);
     }
     if (requireOnline) resolveClient();
     const linked = linkSignals(lifetime.signal, callerSignal);
@@ -564,7 +564,7 @@ export function createServerPaseoApi(input: {
       if (key === "agentQueue") {
         return (agentId: string) => {
           if (lifetime.signal.aborted) {
-            throw new Error(`Paseo client is released: ${channel.serverId}`);
+            throw new Error(`AgentLink client is released: ${channel.serverId}`);
           }
           if (requireOnline) resolveClient();
           return createServerAgentQueueStore(channel, agentId, lifetime.signal);
@@ -580,7 +580,7 @@ export function createServerPaseoApi(input: {
     },
   });
 
-  const api = createPaseoApi(proxy, { signal: lifetime.signal });
+  const api = createAgentLinkApi(proxy, { signal: lifetime.signal });
   const originalDispose = api.dispose;
 
   const dispose = (): Promise<void> => {
@@ -592,7 +592,7 @@ export function createServerPaseoApi(input: {
   };
 
   const onParentAbort = () => {
-    void dispose().catch((error) => console.error("Server Paseo API cleanup failed", error));
+    void dispose().catch((error) => console.error("Server AgentLink API cleanup failed", error));
   };
 
   if (input.signal.aborted) {
@@ -618,7 +618,7 @@ export function createServerPluginInvoke(input: {
     }
     const client = channel.getClient();
     if (!client) {
-      throw new Error(`Paseo host is disconnected: ${channel.serverId}`);
+      throw new Error(`AgentLink host is disconnected: ${channel.serverId}`);
     }
     return client.invokePluginRpc(pluginId, method, rpcInput);
   };

@@ -1,4 +1,4 @@
-import type { DaemonRelayStatus } from "@getpaseo/protocol/messages";
+import type { DaemonRelayStatus } from "@agentlink/protocol/messages";
 import type { TFunction } from "i18next";
 import type { SettingsRowHintStatus } from "@/components/settings";
 

@@ -1,0 +1,32 @@
+{
+  "worktree": {
+    "setup": [
+      "npm ci",
+      "node ./scripts/seed-ios-native-cache.mjs",
+      "node ./scripts/seed-worktree-dev-state.mjs",
+      "npm run build:server",
+      "npm run build --workspace=@agentlink/expo-two-way-audio"
+    ]
+  },
+  "scripts": {
+    "daemon": {
+      "type": "service",
+      "command": "AGENTLINK_DEV_MANAGED_HOME=1 AGENTLINK_DEV_ROOT=\"${AGENTLINK_WORKTREE_PATH:-$PWD}\" AGENTLINK_HOME=\"${AGENTLINK_WORKTREE_PATH:-$PWD}/.dev/agentlink-home\" AGENTLINK_SKIP_DEV_SERVER_BUILD=1 AGENTLINK_LISTEN=0.0.0.0:${AGENTLINK_PORT:-6798} ./scripts/dev-daemon.sh"
+    },
+    "app": {
+      "type": "service",
+      "command": "AGENTLINK_DEV_MANAGED_HOME=1 AGENTLINK_DEV_ROOT=\"${AGENTLINK_WORKTREE_PATH:-$PWD}\" AGENTLINK_HOME=\"${AGENTLINK_WORKTREE_PATH:-$PWD}/.dev/agentlink-home\" AGENTLINK_LISTEN=0.0.0.0:${AGENTLINK_SERVICE_DAEMON_PORT:-6798} AGENTLINK_DEV_DAEMON_ENDPOINT=localhost:${AGENTLINK_SERVICE_DAEMON_PORT:-6798} EXPO_PORT=${AGENTLINK_PORT:-} ./scripts/dev-app.sh"
+    },
+    "desktop": {
+      "type": "service",
+      "command": "AGENTLINK_DEV_MANAGED_HOME=1 AGENTLINK_DEV_ROOT=\"${AGENTLINK_WORKTREE_PATH:-$PWD}\" AGENTLINK_HOME=\"${AGENTLINK_WORKTREE_PATH:-$PWD}/.dev/agentlink-home\" AGENTLINK_LISTEN=0.0.0.0:${AGENTLINK_SERVICE_DAEMON_PORT:-6798} AGENTLINK_DEV_DAEMON_ENDPOINT=localhost:${AGENTLINK_SERVICE_DAEMON_PORT:-6798} EXPO_PORT=${AGENTLINK_PORT:-} exec ./packages/desktop/scripts/dev.sh"
+    },
+    "ios-simulator": {
+      "type": "service",
+      "command": "AGENTLINK_DEV_MANAGED_HOME=1 AGENTLINK_DEV_ROOT=\"$PWD\" AGENTLINK_HOME=\"$PWD/.dev/agentlink-home\" AGENTLINK_LISTEN=0.0.0.0:${AGENTLINK_SERVICE_DAEMON_PORT} AGENTLINK_DEV_DAEMON_ENDPOINT=localhost:${AGENTLINK_SERVICE_DAEMON_PORT} ./scripts/agentlink-ios-simulator-service.sh"
+    },
+    "typecheck": {
+      "command": "npm run typecheck"
+    }
+  }
+}

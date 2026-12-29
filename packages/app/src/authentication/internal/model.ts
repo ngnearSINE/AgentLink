@@ -1,10 +1,10 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import {
   isAuthAttemptInProgress,
   parseAuthAttemptState,
   type AuthAttempt,
   type AuthSource,
-} from "@getpaseo/protocol/authentication";
+} from "@agentlink/protocol/authentication";
 
 export type AuthenticationClient = Pick<DaemonClient, "subscribeConnectionStatus"> & {
   authentication: Pick<

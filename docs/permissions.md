@@ -32,4 +32,4 @@ A redeemed invite and a cancelled one both report `invite_used`.
 
 - The app keeps one keypair per host, so hosts cannot correlate a device.
 - A refused connection never deletes a keypair. The relay can refuse one that a direct connection is using.
-- Never fall back to the old shared `@paseo:device-keypair-v1`. It would sign a removed and re-added host back in.
+- Never fall back to the old shared `@agentlink:device-keypair-v1`. It would sign a removed and re-added host back in.

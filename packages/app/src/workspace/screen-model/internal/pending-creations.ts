@@ -1,5 +1,5 @@
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
-import { createTerminalId } from "@getpaseo/protocol/terminal-id";
+import type { TerminalProfile } from "@agentlink/protocol/messages";
+import { createTerminalId } from "@agentlink/protocol/terminal-id";
 import type { WorkspaceRef } from "@/workspace/ref";
 import { toErrorMessage } from "@/utils/error-messages";
 import type {

@@ -2,11 +2,11 @@ import { mkdir, rename } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@agentlink/protocol/notification-preferences";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 import { hashDaemonPassword } from "../auth.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
@@ -16,7 +16,10 @@ import {
   writeTestPlugin,
 } from "../plugins/test-fixtures/access-e2e-harness.js";
 import { createPushNotifications, type PushPayload } from "../push/index.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "../test-utils/agentlink-daemon.js";
 
 const VERSION = resolveDaemonVersion(import.meta.url);
 
@@ -36,7 +39,7 @@ interface Delivery {
 
 /** One daemon, three people: the owner, Alice (only dirA) and Bob (only dirB). */
 interface SharedHost {
-  daemon: TestPaseoDaemon;
+  daemon: TestAgentLinkDaemon;
   dirA: string;
   dirB: string;
   deliveries: Delivery[];
@@ -49,7 +52,7 @@ let host: SharedHost;
 let clients: DaemonClient[];
 
 async function startSharedHost(): Promise<SharedHost> {
-  const root = await createTempDir("paseo-shared-host-");
+  const root = await createTempDir("agentlink-shared-host-");
   const dirA = path.join(root, "dirA");
   const dirB = path.join(root, "dirB");
   await Promise.all([mkdir(dirA), mkdir(dirB)]);
@@ -57,8 +60,8 @@ async function startSharedHost(): Promise<SharedHost> {
   const pluginDir = await writeTestPlugin(
     "team",
     VERSION,
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginNotificationSendInput, PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@agentlink/plugin";
+import type { PluginNotificationSendInput, PluginServerContext } from "@agentlink/plugin/server";
 import { z } from "zod";
 
 const notify = defineRpc({
@@ -99,10 +102,10 @@ export default function contribute(server: PluginServerContext) {
 
   const deliveries: Delivery[] = [];
   const pushTokensFile = path.join(
-    await createTempDir("paseo-shared-host-push-"),
+    await createTempDir("agentlink-shared-host-push-"),
     "push-tokens.json",
   );
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     daemonVersion: VERSION,
     pluginsEnabled: true,
     auth: { password: hashDaemonPassword("owner-pw") },

@@ -1,4 +1,4 @@
-import { DaemonRpcError } from "@getpaseo/client";
+import { DaemonRpcError } from "@agentlink/client";
 import { describe, expect, test } from "vitest";
 import {
   formatDiagnosticError,
@@ -17,14 +17,14 @@ function makeHost(): HostProfile {
     label: "Secret host",
     appearance: defaultHostAppearance(),
     lifecycle: {},
-    preferredConnectionId: "direct:secret.example.test:6767",
+    preferredConnectionId: "direct:secret.example.test:6797",
     createdAt: "2026-06-25T00:00:00.000Z",
     updatedAt: "2026-06-25T00:00:00.000Z",
     connections: [
       {
-        id: "direct:secret.example.test:6767",
+        id: "direct:secret.example.test:6797",
         type: "directTcp",
-        endpoint: "secret.example.test:6767",
+        endpoint: "secret.example.test:6797",
         useTls: true,
       },
       {
@@ -35,14 +35,14 @@ function makeHost(): HostProfile {
         daemonPublicKeyB64: "daemon-public-key-secret",
       },
       {
-        id: "socket:/tmp/paseo-secret.sock",
+        id: "socket:/tmp/agentlink-secret.sock",
         type: "directSocket",
-        path: "/tmp/paseo-secret.sock",
+        path: "/tmp/agentlink-secret.sock",
       },
       {
-        id: "pipe:\\\\.\\pipe\\paseo-secret",
+        id: "pipe:\\\\.\\pipe\\agentlink-secret",
         type: "directPipe",
-        path: "\\\\.\\pipe\\paseo-secret",
+        path: "\\\\.\\pipe\\agentlink-secret",
       },
     ],
   };
@@ -66,7 +66,7 @@ function makeSnapshot(host: HostProfile): HostRuntimeSnapshot {
     hasEverLoadedAgentDirectory: true,
     hasEverSettledConnection: true,
     probeByConnectionId: new Map([
-      ["direct:secret.example.test:6767", { status: "available", latencyMs: 42 }],
+      ["direct:secret.example.test:6797", { status: "available", latencyMs: 42 }],
       ["relay:relay.secret.test:443", { status: "available", latencyMs: 8 }],
     ]),
     clientGeneration: 1,
@@ -75,7 +75,7 @@ function makeSnapshot(host: HostProfile): HostRuntimeSnapshot {
 }
 
 describe("app diagnostics report", () => {
-  test("reports whether the connected daemon is managed by Paseo Desktop", () => {
+  test("reports whether the connected daemon is managed by AgentLink Desktop", () => {
     const report = formatServerInfoSection({
       status: "server_info",
       serverId: "srv-desktop-managed",
@@ -101,7 +101,7 @@ describe("app diagnostics report", () => {
     expect(report).not.toContain("secret.example.test");
     expect(report).not.toContain("relay.secret.test");
     expect(report).not.toContain("daemon-public-key-secret");
-    expect(report).not.toContain("/tmp/paseo-secret.sock");
+    expect(report).not.toContain("/tmp/agentlink-secret.sock");
     expect(report).not.toContain("tcp-password");
   });
 
@@ -173,22 +173,22 @@ describe("app diagnostics report", () => {
     const redacted = redactAppDiagnosticReport(
       [
         "Desktop app log tail",
-        "secret.example.test:6767",
+        "secret.example.test:6797",
         "relay.secret.test:443",
         "daemon-public-key-secret",
-        "/tmp/paseo-secret.sock",
-        "\\\\.\\pipe\\paseo-secret",
+        "/tmp/agentlink-secret.sock",
+        "\\\\.\\pipe\\agentlink-secret",
         "password=tcp-password",
-        "paseo://pairing-secret",
+        "agentlink://pairing-secret",
         `route=${otherRouteId}`,
         `route: directTcp`,
         `routeId: ${otherRouteId}`,
         `routeSecret=super-secret-value`,
         `{"routeSecret":"json-route-secret","secretB64Url":"json-secret-b64url"}`,
         `Authorization: Bearer preimage.v1.${"A".repeat(43)}`,
-        `tcp://secret.example.test:6767?invite=inv_query_secret`,
+        `tcp://secret.example.test:6797?invite=inv_query_secret`,
         `{"invite":"inv_json_secret"}`,
-        `https://app.paseo.sh/#offer=secretOfferPayloadWithInvite`,
+        `https://agentlink.ngnear.dev/#offer=secretOfferPayloadWithInvite`,
       ].join("\n"),
       [host],
     );
@@ -196,8 +196,8 @@ describe("app diagnostics report", () => {
     expect(redacted).not.toContain("secret.example.test");
     expect(redacted).not.toContain("relay.secret.test");
     expect(redacted).not.toContain("daemon-public-key-secret");
-    expect(redacted).not.toContain("/tmp/paseo-secret.sock");
-    expect(redacted).not.toContain("\\\\.\\pipe\\paseo-secret");
+    expect(redacted).not.toContain("/tmp/agentlink-secret.sock");
+    expect(redacted).not.toContain("\\\\.\\pipe\\agentlink-secret");
     expect(redacted).not.toContain("tcp-password");
     expect(redacted).not.toContain("pairing-secret");
     expect(redacted).not.toContain(routeId);

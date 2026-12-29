@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+IMAGE_HOME="/home/agentlink"
+
+: "${HOME:=$IMAGE_HOME}"
+: "${AGENTLINK_HOME:=${HOME}/.agentlink}"
+: "${AGENTLINK_LISTEN:=0.0.0.0:6797}"
+: "${AGENTLINK_WEB_UI_ENABLED:=true}"
+: "${AGENTLINK_LOG_LEVEL:=info}"
+: "${AGENTLINK_LOG_FORMAT:=json}"
+: "${CLAUDE_CONFIG_DIR:=${HOME}/.claude}"
+: "${CODEX_HOME:=${HOME}/.codex}"
+: "${XDG_CONFIG_HOME:=${HOME}/.config}"
+: "${XDG_DATA_HOME:=${HOME}/.local/share}"
+: "${XDG_STATE_HOME:=${HOME}/.local/state}"
+: "${XDG_CACHE_HOME:=${HOME}/.cache}"
+
+export HOME
+export AGENTLINK_HOME
+export AGENTLINK_LISTEN
+export AGENTLINK_WEB_UI_ENABLED
+export AGENTLINK_LOG_LEVEL
+export AGENTLINK_LOG_FORMAT
+export CLAUDE_CONFIG_DIR
+export CODEX_HOME
+export XDG_CONFIG_HOME
+export XDG_DATA_HOME
+export XDG_STATE_HOME
+export XDG_CACHE_HOME
+
+ensure_dir() {
+  local dir="$1"
+  mkdir -p "$dir"
+  if [[ "$(id -u)" == "0" ]]; then
+    local owner
+    owner="$(stat -c "%u" "$dir")"
+    if [[ "$owner" == "0" ]]; then
+      chown agentlink:agentlink "$dir"
+    fi
+  fi
+}
+
+ensure_dir "$HOME"
+ensure_dir "$AGENTLINK_HOME"
+ensure_dir "$CLAUDE_CONFIG_DIR"
+ensure_dir "$CODEX_HOME"
+ensure_dir "$XDG_CONFIG_HOME"
+ensure_dir "$XDG_DATA_HOME"
+ensure_dir "$XDG_STATE_HOME"
+ensure_dir "$XDG_CACHE_HOME"
+
+if [[ "$#" -gt 0 ]]; then
+  if [[ "$(id -u)" == "0" ]]; then
+    exec gosu agentlink "$@"
+  fi
+  exec "$@"
+fi
+
+if [[ -z "${AGENTLINK_PASSWORD:-}" ]]; then
+  {
+    echo "[agentlink] WARNING: AGENTLINK_PASSWORD is not set."
+    echo "[agentlink] The daemon accepts unauthenticated control connections from any client that can reach it."
+    echo "[agentlink] Set AGENTLINK_PASSWORD for any published port or network-reachable deployment."
+  } >&2
+fi
+
+if [[ ! -f /etc/agentlink-server-entry ]]; then
+  echo "[agentlink] FATAL: /etc/agentlink-server-entry is missing." >&2
+  exit 1
+fi
+
+entry="$(cat /etc/agentlink-server-entry)"
+echo "[agentlink] starting daemon on ${AGENTLINK_LISTEN} with web UI ${AGENTLINK_WEB_UI_ENABLED}"
+if [[ "$(id -u)" == "0" ]]; then
+  exec gosu agentlink node "$entry"
+fi
+exec node "$entry"

@@ -1,5 +1,5 @@
-import { parseHostTarget } from "@getpaseo/protocol/host-target";
-import { resolvePaseoHome } from "@getpaseo/server/daemon-files";
+import { parseHostTarget } from "@agentlink/protocol/host-target";
+import { resolveAgentLinkHome } from "@agentlink/server/daemon-files";
 
 export type DaemonTarget = { kind: "instance"; home: string } | { kind: "endpoint"; host: string };
 
@@ -22,19 +22,20 @@ export function selectDaemonTarget(
       };
     return {
       kind: "instance",
-      home: resolvePaseoHome({ PASEO_HOME: options.home ?? env.PASEO_HOME }),
+      home: resolveAgentLinkHome({ AGENTLINK_HOME: options.home ?? env.AGENTLINK_HOME }),
     };
   }
   if (options.home !== undefined)
-    return { kind: "instance", home: resolvePaseoHome({ PASEO_HOME: options.home }) };
+    return { kind: "instance", home: resolveAgentLinkHome({ AGENTLINK_HOME: options.home }) };
   if (options.host !== undefined) return { kind: "endpoint", host: options.host };
-  if (env.PASEO_HOME && env.PASEO_HOST)
+  if (env.AGENTLINK_HOME && env.AGENTLINK_HOST)
     throw {
       code: "TARGET_AMBIGUOUS",
-      message: "PASEO_HOME and PASEO_HOST are both set. Choose --home or --host explicitly.",
+      message:
+        "AGENTLINK_HOME and AGENTLINK_HOST are both set. Choose --home or --host explicitly.",
     };
-  if (env.PASEO_HOST) return { kind: "endpoint", host: env.PASEO_HOST };
-  return { kind: "instance", home: resolvePaseoHome({ PASEO_HOME: env.PASEO_HOME }) };
+  if (env.AGENTLINK_HOST) return { kind: "endpoint", host: env.AGENTLINK_HOST };
+  return { kind: "instance", home: resolveAgentLinkHome({ AGENTLINK_HOME: env.AGENTLINK_HOME }) };
 }
 
 export function describeDaemonTarget(target: DaemonTarget): string {

@@ -2,10 +2,10 @@ import {
   AgentQueueCollection,
   formatSyncPartitionKey,
   LiveHeartbeatCollection,
-} from "@getpaseo/client";
+} from "@agentlink/client";
 import { expect, type Page } from "@playwright/test";
 
-const DATABASE_NAME = "paseo-replica-row-store";
+const DATABASE_NAME = "agentlink-replica-row-store";
 const STORE_NAME = "rows";
 const SINGLETON_ID = "singleton";
 

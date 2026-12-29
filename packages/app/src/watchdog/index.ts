@@ -5,7 +5,7 @@ import { createRecorder, type NativeRecorder } from "./internal/recorder";
 
 const native =
   Constants.expoConfig?.extra?.watchdogBuild === true
-    ? requireOptionalNativeModule<NativeRecorder>("PaseoNativeTrace")
+    ? requireOptionalNativeModule<NativeRecorder>("AgentLinkNativeTrace")
     : null;
 export const watchdog = native
   ? createRecorder(

@@ -10,14 +10,14 @@ function formatStars(count: number): string {
   return `${k % 1 === 0 ? k.toFixed(0) : k.toFixed(1)}k`;
 }
 
-const GITHUB_REPO_URL = "https://api.github.com/repos/getpaseo/paseo";
+const GITHUB_REPO_URL = "https://api.github.com/repos/ngnearSINE/AgentLink";
 const STARS_CACHE_KEY = "github-stars:v1";
 
 async function fetchStarCount(fetchGitHub: typeof fetch): Promise<string> {
   const res = await fetchGitHub(GITHUB_REPO_URL, {
     headers: {
       Accept: "application/vnd.github+json",
-      "User-Agent": "paseo-website",
+      "User-Agent": "agentlink-website",
     },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     cf: {

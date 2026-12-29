@@ -368,7 +368,7 @@ describe("iOS Liquid Glass PillSurface and PillGroup", () => {
       UnistylesRuntime.setTheme("darkTeal");
     });
 
-    // When Paseo theme differs from OS appearance, PillGroup drops GlassContainer (which lacks a
+    // When AgentLink theme differs from OS appearance, PillGroup drops GlassContainer (which lacks a
     // colorScheme override in expo-glass-effect) while keeping explicit colorScheme on each GlassView.
     expect(
       host

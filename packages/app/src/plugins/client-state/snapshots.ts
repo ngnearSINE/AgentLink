@@ -1,11 +1,11 @@
-import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
-import { countedBackgroundWork } from "@getpaseo/protocol/agent-state-bucket";
+import { getParentAddressFromLabels } from "@agentlink/protocol/agent-labels";
+import { countedBackgroundWork } from "@agentlink/protocol/agent-state-bucket";
 import { i18n } from "@/i18n/i18next";
 import type {
   PluginAgentSnapshot,
   PluginWorkspaceSnapshot,
   PluginProjectSnapshot,
-} from "@getpaseo/plugin";
+} from "@agentlink/plugin";
 import type { Agent, WorkspaceDescriptor, ProjectDescriptor } from "@/stores/session-store";
 import { cloneAndFreeze } from "../freeze";
 

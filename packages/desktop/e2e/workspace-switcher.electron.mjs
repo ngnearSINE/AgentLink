@@ -23,7 +23,7 @@ async function sendNativeElectronKey(evaluateMain, input) {
 }
 
 async function focusGuestWebview(page, evaluateMain, browserId) {
-  const webview = page.locator(`webview[data-paseo-browser-id="${browserId}"]`).first();
+  const webview = page.locator(`webview[data-agentlink-browser-id="${browserId}"]`).first();
   await expect(webview).toBeVisible({ timeout: 30_000 });
   const box = await webview.boundingBox();
   if (!box) {
@@ -185,10 +185,10 @@ export async function runWorkspaceSwitcherDesktopRegression({
   await call("browser_evaluate", {
     browserId,
     function: `() => {
-      window.__paseoGuestEscapeCount = 0;
+      window.__agentLinkGuestEscapeCount = 0;
       window.addEventListener("keydown", (event) => {
         if (event.key === "Escape" || event.code === "Escape") {
-          window.__paseoGuestEscapeCount += 1;
+          window.__agentLinkGuestEscapeCount += 1;
         }
       });
       return true;
@@ -219,7 +219,7 @@ export async function runWorkspaceSwitcherDesktopRegression({
       async () => {
         const evaluated = await call("browser_evaluate", {
           browserId,
-          function: "() => window.__paseoGuestEscapeCount",
+          function: "() => window.__agentLinkGuestEscapeCount",
         });
         return JSON.parse(evaluated.resultJson);
       },

@@ -1,11 +1,11 @@
 import { NavigationContainer } from "expo-router/react-navigation";
-import type { ProviderConfigField } from "@getpaseo/protocol/provider-config";
+import type { ProviderConfigField } from "@agentlink/protocol/provider-config";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, useCallback, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
+import { MutableDaemonConfigSchema } from "@agentlink/protocol/messages";
 import { SettingsLeaveGuard } from "@/components/settings/unsaved-changes";
 import type { ToastApi } from "@/components/toast-host";
 import { ToastApiProvider } from "@/contexts/toast-api-context";
@@ -725,14 +725,14 @@ let sheetCloseCount = 0;
 
 function installConfirmSpy() {
   const prompts: { title: string; answer: (discard: boolean) => void }[] = [];
-  const prev = window.paseoDesktop;
-  window.paseoDesktop = {
+  const prev = window.agentLinkDesktop;
+  window.agentLinkDesktop = {
     dialog: {
       ask: (_m: string, o?: { title?: string }) =>
         new Promise<boolean>((r) => void prompts.push({ title: o?.title ?? "", answer: r })),
     },
-  } as unknown as typeof window.paseoDesktop;
-  onTestFinished(() => void (window.paseoDesktop = prev));
+  } as unknown as typeof window.agentLinkDesktop;
+  onTestFinished(() => void (window.agentLinkDesktop = prev));
   return prompts;
 }
 

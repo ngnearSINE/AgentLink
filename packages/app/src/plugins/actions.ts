@@ -1,14 +1,14 @@
 import { pluginComposersSource } from "./composer-items/source";
 import { getPluginClientApi } from "./client-state/api";
-import { callPluginRpc } from "@getpaseo/plugin/client/host";
+import { callPluginRpc } from "@agentlink/plugin/client/host";
 import type {
   PluginAgentCommandContext,
   PluginCommandCapabilities,
   PluginPanelLocation,
   PluginScreenParams,
   PluginWorkspaceCommandContext,
-} from "@getpaseo/plugin/client";
-import type { PluginClientStateSource } from "@getpaseo/plugin/client/host";
+} from "@agentlink/plugin/client";
+import type { PluginClientStateSource } from "@agentlink/plugin/client/host";
 import { resolvePluginPanelOpenLocation } from "./workspace-panels/locations";
 import { buildPluginPanelTarget } from "./workspace-panels/resolution";
 import { parsePluginOpenScreenInput } from "./surface-contribution";
@@ -80,7 +80,7 @@ export function createPluginCapabilities(
     navigation.openSurface(plugin.id, screenId, params);
   }
   return {
-    paseo: getPluginClientApi(plugin).paseo,
+    agentlink: getPluginClientApi(plugin).agentlink,
     rpc: (contract, input) => callPluginRpc(contract, plugin.invoke, input),
     openSettings(screenId) {
       if (!plugin.settingsScreens.some((screen) => screen.id === screenId))

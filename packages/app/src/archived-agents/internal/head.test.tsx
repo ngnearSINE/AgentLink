@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -155,7 +155,7 @@ test("keeps compat fallback archived agents across disconnect and failed reconne
                   currentBranch: null,
                   remoteUrl: null,
                   worktreeRoot: null,
-                  isPaseoOwnedWorktree: false,
+                  isAgentLinkOwnedWorktree: false,
                   mainRepoRoot: null,
                 },
               },

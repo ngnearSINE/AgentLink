@@ -13,7 +13,7 @@ import {
   resolveWorkspaceMapKeyByIdentity,
 } from "@/utils/workspace-identity";
 import { i18n } from "@/i18n/i18next";
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { WorkspaceArchiveWarning } from "@agentlink/protocol/messages";
 
 export interface WorkspaceArchiveTarget {
   serverId: string;

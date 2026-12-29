@@ -1,7 +1,7 @@
-import { createPaseoClient, type PaseoClient } from "@getpaseo/client";
+import { createAgentLinkClient, type AgentLinkClient } from "@agentlink/client";
 
-export function createClient(url: string): PaseoClient {
-  return createPaseoClient({
+export function createClient(url: string): AgentLinkClient {
+  return createAgentLinkClient({
     url,
   });
 }

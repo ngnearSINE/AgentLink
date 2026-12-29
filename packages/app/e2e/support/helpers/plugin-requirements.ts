@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { spawnTsx, killProcessTree } from "./spawn-node";
 import { expect, type Page } from "../fixtures";
 import { connectDaemonClient } from "./daemon-client-loader";
@@ -28,7 +28,7 @@ export interface RequirementHost {
 export async function withRequirementHost(
   run: (host: RequirementHost) => Promise<void>,
 ): Promise<void> {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-requirement-ui-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "agentlink-plugin-requirement-ui-"));
   await writeRequirements(directory, "^99.0.0");
   await writeFile(
     path.join(directory, "index.client.ts"),
@@ -89,10 +89,10 @@ export async function withRequirementHost(
   }
 }
 
-async function writeRequirements(directory: string, paseo: string) {
+async function writeRequirements(directory: string, agentlink: string) {
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
-    JSON.stringify({ id: PLUGIN_ID, requirements: { paseo } }),
+    path.join(directory, "agentlink-plugin.json"),
+    JSON.stringify({ id: PLUGIN_ID, requirements: { agentlink } }),
   );
 }
 
@@ -103,7 +103,7 @@ export async function openRequirementHost(page: Page, host: { serverId: string; 
 export async function expectAppMismatch(page: Page) {
   await expectPluginFailed(page, PLUGIN_ID);
   await expect(
-    page.getByText(/Plugin "requirements-example" requires Paseo \^99.0.0. Your app is/),
+    page.getByText(/Plugin "requirements-example" requires AgentLink \^99.0.0. Your app is/),
   ).toBeVisible();
 }
 
@@ -112,7 +112,7 @@ export async function correctRequirementAndReload(
   { directory }: RequirementHost,
   options?: { approvePrompt?: boolean },
 ) {
-  await writeRequirements(directory, pluginRequirements.paseo);
+  await writeRequirements(directory, pluginRequirements.agentlink);
   await reloadRequirementsPlugin(page);
   if (options?.approvePrompt) {
     await approveClientPluginsInUi(page, [PLUGIN_ID]);

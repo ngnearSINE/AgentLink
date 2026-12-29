@@ -35,7 +35,7 @@ function historyAgent(input: {
         currentBranch: input.branch === undefined ? "billing-cleanup" : input.branch,
         remoteUrl: null,
         worktreeRoot: cwd,
-        isPaseoOwnedWorktree: false,
+        isAgentLinkOwnedWorktree: false,
         mainRepoRoot: null,
       },
     },

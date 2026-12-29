@@ -1,0 +1,9 @@
+{
+  "platforms": ["ios", "android"],
+  "ios": {
+    "modules": ["AgentLinkHardwareKeyboardModule"]
+  },
+  "android": {
+    "modules": ["dev.ngnear.agentlink.keyboard.AgentLinkHardwareKeyboardModule"]
+  }
+}

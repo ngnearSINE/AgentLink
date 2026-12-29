@@ -15,9 +15,9 @@ import {
   type ProviderRegistration,
   type ProviderLaunch,
   type ProviderInput,
-} from "@getpaseo/plugin/server/provider";
-import type { UsageSourceRegistration } from "@getpaseo/plugin/server";
-import { execCommand } from "@getpaseo/plugin/server";
+} from "@agentlink/plugin/server/provider";
+import type { UsageSourceRegistration } from "@agentlink/plugin/server";
+import { execCommand } from "@agentlink/plugin/server";
 import contribute from "../index.server.js";
 import { createMuseProvider } from "../server/provider.js";
 
@@ -99,7 +99,7 @@ async function harness(
     await send({
       type: "session.open",
       requestId: "open",
-      sessionId: "paseo-session",
+      sessionId: "agentlink-session",
       config: {
         cwd: root,
         providerOptions,
@@ -120,7 +120,7 @@ async function harness(
   async function prompt(delivery: "auto" | "steer" = "auto", image = false) {
     return send({
       type: "session.prompt",
-      sessionId: "paseo-session",
+      sessionId: "agentlink-session",
       prompt: {
         clientMessageId: `client-${events.length}`,
         delivery,
@@ -195,7 +195,7 @@ test("a session's launch wrap starts Muse serve and the session runs through it"
   const from = await h.send({
     type: "session.open",
     requestId: "open",
-    sessionId: "paseo-session",
+    sessionId: "agentlink-session",
     config: {
       cwd: h.root,
       env: { MUSE_TEST_WRAP_MARKER: marker },
@@ -230,7 +230,7 @@ test("installation links to the Muse guide and reports the installed version", a
     env: { MUSE_TEST_VERSION: "1.7.2" },
   };
   const signal = new AbortController().signal;
-  expect(provider.installation?.installUrl).toBe("https://paseo.sh/docs/muse-code");
+  expect(provider.installation?.installUrl).toBe("https://agentlink.ngnear.dev/docs/muse-code");
   await expect(
     provider.installation?.inspect?.({ launch: { ...launch, resolved: true }, signal }),
   ).resolves.toEqual({ status: "installed", version: "1.7.2" });
@@ -401,7 +401,7 @@ test("multi-stage approvals surface Stage 2 then Stage 3 and send the current re
   if (first.type !== "session.permission") throw new Error("Expected approval");
   const from = await h.send({
     type: "session.permission",
-    sessionId: "paseo-session",
+    sessionId: "agentlink-session",
     permissionId: first.request.id,
     response: { behavior: "allow", selectedActionId: first.request.actions![0]!.id },
   });
@@ -411,7 +411,7 @@ test("multi-stage approvals surface Stage 2 then Stage 3 and send the current re
   });
   await h.send({
     type: "session.permission",
-    sessionId: "paseo-session",
+    sessionId: "agentlink-session",
     permissionId: first.request.id,
     response: { behavior: "allow", selectedActionId: first.request.actions![0]!.id },
   });
@@ -440,7 +440,11 @@ test("interrupt awaits cancelled terminal and reconciles the tool", async () => 
   await h.open();
   await h.prompt();
   await h.wait((event) => event.type === "session.prompt_result");
-  await h.send({ type: "session.interrupt", sessionId: "paseo-session", requestId: "interrupt" });
+  await h.send({
+    type: "session.interrupt",
+    sessionId: "agentlink-session",
+    requestId: "interrupt",
+  });
   await h.wait((event) => event.type === "request.completed" && event.requestId === "interrupt");
   const terminalIndex = h.events.findIndex(
     (event) => event.type === "session.turn" && event.state === "canceled",
@@ -662,7 +666,7 @@ for (const source of ["live", "history", "backfill"]) {
     ).toEqual([]);
     expect(
       h.events.filter((event) => event.type === "session.opened").map((event) => event.sessionId),
-    ).toEqual(["paseo-session"]);
+    ).toEqual(["agentlink-session"]);
     expect((await h.recorded()).filter((frame) => frame.method === "session/read")).toEqual([]);
   });
 }
@@ -781,7 +785,7 @@ test("configure reports the effective model, approval mode, and per-turn effort"
   const from = await h.send({
     type: "session.configure",
     requestId: "configure",
-    sessionId: "paseo-session",
+    sessionId: "agentlink-session",
     changes: { model: "meta/muse-spark-1.3", mode: "promptUnmatched", thinkingOption: "low" },
   });
   await h.wait((event) => event.type === "request.completed" && event.requestId === "configure");
@@ -805,7 +809,7 @@ test("CLI-style allow response selects a published allow action without a suppli
   if (permissionEvent.type !== "session.permission") throw new Error("Expected approval");
   await h.send({
     type: "session.permission",
-    sessionId: "paseo-session",
+    sessionId: "agentlink-session",
     permissionId: permissionEvent.request.id,
     response: { behavior: "allow" },
   });
@@ -983,7 +987,7 @@ for (const [configuredModel, catalogModels, expectedModel] of [
     expect(await h.open(undefined, { model: configuredModel || null })).toEqual({
       type: "session.ready",
       requestId: "open",
-      sessionId: "paseo-session",
+      sessionId: "agentlink-session",
     });
     const config = await h.wait((event) => event.type === "session.config");
     if (config.type !== "session.config") throw new Error("Expected session config");
@@ -1010,7 +1014,7 @@ test("session startup accepts described catalog efforts and publishes the comple
   expect(await h.open()).toEqual({
     type: "session.ready",
     requestId: "open",
-    sessionId: "paseo-session",
+    sessionId: "agentlink-session",
   });
   expect(await h.wait((event) => event.type === "session.config")).toMatchObject({
     config: {
@@ -1021,7 +1025,7 @@ test("session startup accepts described catalog efforts and publishes the comple
   await h.send({
     type: "session.configure",
     requestId: "choose-max",
-    sessionId: "paseo-session",
+    sessionId: "agentlink-session",
     changes: { thinkingOption: "max" },
   });
   await h.wait((event) => event.type === "request.completed" && event.requestId === "choose-max");
@@ -1115,7 +1119,7 @@ for (const restoring of [false, true]) {
     const h = await harness(restoring ? "resume-without-cursor" : "text-reasoning");
     await h.send({
       type: "session.open",
-      sessionId: "paseo-session",
+      sessionId: "agentlink-session",
       requestId: "mcp",
       persistence: restoring
         ? { version: 1, data: { sessionId: "saved-session", cursor: "v:old:7" } }
@@ -1133,7 +1137,7 @@ for (const restoring of [false, true]) {
             args: ["--serve"],
             env: { TEST_ENV: "yes" },
           },
-          paseo: {
+          agentlink: {
             type: "http",
             url: "http://localhost/mcp/agents",
             headers: { Authorization: "Bearer test-token" },
@@ -1154,7 +1158,7 @@ for (const restoring of [false, true]) {
         env: { TEST_ENV: "yes" },
         framing: "lineDelimitedJson",
       },
-      paseo: {
+      agentlink: {
         transport: "streamableHttp",
         url: "http://localhost/mcp/agents",
         headers: { Authorization: "Bearer test-token" },
@@ -1191,7 +1195,7 @@ test("interrupt targets the running turn when another prompt is queued", async (
   await h.wait((event) => event.type === "session.prompt_result", from);
   await h.send({
     type: "session.interrupt",
-    sessionId: "paseo-session",
+    sessionId: "agentlink-session",
     requestId: "interrupt-queued",
   });
   await h.wait(
@@ -1212,7 +1216,7 @@ for (const terminal of ["completed", "failed"]) {
     await h.wait((event) => event.type === "session.prompt_result");
     await h.send({
       type: "session.interrupt",
-      sessionId: "paseo-session",
+      sessionId: "agentlink-session",
       requestId: "racing-interrupt",
     });
     await h.wait((event) => event.type === "session.turn" && event.state === terminal);
@@ -1234,7 +1238,7 @@ for (const [behavior, choiceId] of [
     if (permission.type !== "session.permission") throw new Error("Expected permission");
     await h.send({
       type: "session.permission",
-      sessionId: "paseo-session",
+      sessionId: "agentlink-session",
       permissionId: permission.request.id,
       response: { behavior },
     });
@@ -1255,7 +1259,7 @@ test("CLI deny rejects a tool without aborting when denied/once is offered", asy
   if (permission.type !== "session.permission") throw new Error("Expected permission");
   await h.send({
     type: "session.permission",
-    sessionId: "paseo-session",
+    sessionId: "agentlink-session",
     permissionId: permission.request.id,
     response: { behavior: "deny" },
   });
@@ -1278,7 +1282,7 @@ test("skills publish commands and command prompts submit structured skill parts"
   });
   await h.send({
     type: "session.prompt",
-    sessionId: "paseo-session",
+    sessionId: "agentlink-session",
     prompt: {
       clientMessageId: "skill-client",
       delivery: "auto",
@@ -1330,7 +1334,7 @@ for (const mode of ["answer", "cancel"] as const) {
     });
     await h.send({
       type: "session.permission",
-      sessionId: "paseo-session",
+      sessionId: "agentlink-session",
       permissionId: permission.request.id,
       response:
         mode === "answer"
@@ -1359,7 +1363,7 @@ for (const variant of ["tool", "dedicated", "workflow"]) {
     expect(
       await h.wait((e) => e.type === "session.opened" && e.sessionId === "fixture-child"),
     ).toMatchObject({
-      parentSessionId: "paseo-session",
+      parentSessionId: "agentlink-session",
       restoration: "parent",
       toolCallId: expect.any(String),
     });
@@ -1373,7 +1377,7 @@ for (const variant of ["tool", "dedicated", "workflow"]) {
     ).toMatchObject({ item: { text: "SUBAGENT_PHASE0_OK" } });
     await h.wait(
       (e) =>
-        e.type === "session.turn" && e.sessionId === "paseo-session" && e.state === "completed",
+        e.type === "session.turn" && e.sessionId === "agentlink-session" && e.state === "completed",
     );
     expect(
       h.events.filter((e) => e.type === "session.opened" && e.sessionId === "fixture-child"),
@@ -1414,12 +1418,12 @@ for (const outcome of ["ready", "failed"] as const) {
     });
     await h.wait(
       (e) =>
-        e.type === "session.turn" && e.sessionId === "paseo-session" && e.state === "completed",
+        e.type === "session.turn" && e.sessionId === "agentlink-session" && e.state === "completed",
     );
     const cards = h.events.filter(
       (e) =>
         e.type === "timeline.item" &&
-        e.sessionId === "paseo-session" &&
+        e.sessionId === "agentlink-session" &&
         e.item.type === "tool_call" &&
         e.item.name === "subagent",
     );
@@ -1435,12 +1439,12 @@ async function childReadHarness(env: Record<string, string>) {
   await h.prompt();
   await h.wait(
     (e) =>
-      (e.type === "session.turn" && e.sessionId === "paseo-session" && e.state !== "started") ||
+      (e.type === "session.turn" && e.sessionId === "agentlink-session" && e.state !== "started") ||
       e.type === "session.runtime_failed",
   );
   expect(h.events.filter((e) => e.type === "session.runtime_failed")).toEqual([]);
   expect(
-    h.events.filter((e) => e.type === "session.turn" && e.sessionId === "paseo-session"),
+    h.events.filter((e) => e.type === "session.turn" && e.sessionId === "agentlink-session"),
   ).toContainEqual(expect.objectContaining({ state: "completed" }));
   return h;
 }
@@ -1640,7 +1644,7 @@ test("resuming a session reapplies its provider options to the new host", async 
   const saved = h.events.find((e) => e.type === "session.opened");
   if (saved?.type !== "session.opened" || !saved.persistence)
     throw new Error("Expected persistence");
-  await h.send({ type: "session.close", sessionId: "paseo-session", requestId: "close" });
+  await h.send({ type: "session.close", sessionId: "agentlink-session", requestId: "close" });
   await h.wait((e) => e.type === "session.closed");
   const from = h.events.length;
   await h.open(saved.persistence);
@@ -1702,7 +1706,7 @@ test("the final assistant frame without LF arrives exactly once at EOF", async (
     event.item.type === "assistant_message" &&
     event.item.text === text;
   await h.wait((event) => event.type === "session.turn" && event.state === "started");
-  await h.send({ type: "session.close", sessionId: "paseo-session" });
+  await h.send({ type: "session.close", sessionId: "agentlink-session" });
   await h.wait((event) => event.type === "session.closed");
   expect(h.events.filter(isFinalMessage)).toHaveLength(1);
   expect(h.events.filter((event) => event.type === "session.runtime_failed")).toEqual([]);
@@ -1761,7 +1765,7 @@ for (const fixture of ["phase3-compact", "phase3-compact-history", "phase3-compa
     await h.open({ version: 1, data: { sessionId: nativeId } });
     await h.send({
       type: "session.prompt",
-      sessionId: "paseo-session",
+      sessionId: "agentlink-session",
       prompt: {
         clientMessageId: "compact",
         delivery: "auto",
@@ -1857,7 +1861,7 @@ test("admitted compact publishes compaction progress and completes the command w
   await h.open();
   await h.send({
     type: "session.prompt",
-    sessionId: "paseo-session",
+    sessionId: "agentlink-session",
     prompt: {
       clientMessageId: "compact-admitted",
       delivery: "auto",
@@ -1915,7 +1919,7 @@ for (const source of ["user", "project"] as const) {
     });
     await h.send({
       type: "session.prompt",
-      sessionId: "paseo-session",
+      sessionId: "agentlink-session",
       prompt: {
         clientMessageId: "real-skill",
         delivery: "auto",
@@ -2016,7 +2020,7 @@ for (const extension of ["cmd", "bat"]) {
       });
       await h.open();
       expect(await h.wait((event) => event.type === "session.opened")).toMatchObject({
-        sessionId: "paseo-session",
+        sessionId: "agentlink-session",
       });
     },
     20000,
@@ -2068,7 +2072,7 @@ test.runIf(process.platform !== "win32")(
 
       const from = await h.send({
         type: "session.close",
-        sessionId: "paseo-session",
+        sessionId: "agentlink-session",
         requestId: "close-1",
       });
       const failed = await h.wait(
@@ -2083,7 +2087,7 @@ test.runIf(process.platform !== "win32")(
       process.kill(holderPid!, "SIGKILL");
       const retry = await h.send({
         type: "session.close",
-        sessionId: "paseo-session",
+        sessionId: "agentlink-session",
         requestId: "close-2",
       });
       await h.wait((e) => e.type === "request.completed" && e.requestId === "close-2", retry);
@@ -2176,7 +2180,8 @@ test("a child history read recovers after the parent finishes", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   await h.prompt();
   await h.wait(
-    (e) => e.type === "session.turn" && e.sessionId === "paseo-session" && e.state === "completed",
+    (e) =>
+      e.type === "session.turn" && e.sessionId === "agentlink-session" && e.state === "completed",
   );
   expect(h.events.filter((e) => e.type === "session.runtime_failed")).toEqual([]);
   expect(
@@ -2205,10 +2210,11 @@ test("closing a session cancels pending child history retries", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   await h.prompt();
   await h.wait(
-    (e) => e.type === "session.turn" && e.sessionId === "paseo-session" && e.state === "completed",
+    (e) =>
+      e.type === "session.turn" && e.sessionId === "agentlink-session" && e.state === "completed",
   );
-  await h.send({ type: "session.close", sessionId: "paseo-session" });
-  await h.wait((e) => e.type === "session.closed" && e.sessionId === "paseo-session");
+  await h.send({ type: "session.close", sessionId: "agentlink-session" });
+  await h.wait((e) => e.type === "session.closed" && e.sessionId === "agentlink-session");
   expect(vi.getTimerCount()).toBe(0);
 });
 
@@ -2227,11 +2233,13 @@ test.runIf(process.platform !== "win32")(
       await h.prompt();
       await h.wait(
         (e) =>
-          e.type === "session.turn" && e.sessionId === "paseo-session" && e.state === "completed",
+          e.type === "session.turn" &&
+          e.sessionId === "agentlink-session" &&
+          e.state === "completed",
       );
       const from = await h.send({
         type: "session.close",
-        sessionId: "paseo-session",
+        sessionId: "agentlink-session",
         requestId: "close-1",
       });
       await h.wait((e) => e.type === "request.failed" && e.requestId === "close-1", from, 10_000);
@@ -2254,13 +2262,14 @@ test("a final child update refreshes history after an older retry read", async (
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   await h.prompt();
   await h.wait(
-    (e) => e.type === "session.turn" && e.sessionId === "paseo-session" && e.state === "completed",
+    (e) =>
+      e.type === "session.turn" && e.sessionId === "agentlink-session" && e.state === "completed",
   );
   await vi.advanceTimersByTimeAsync(120000);
   await h.wait(
     (e) =>
       e.type === "timeline.item" &&
-      e.sessionId === "paseo-session" &&
+      e.sessionId === "agentlink-session" &&
       e.item.type === "tool_call" &&
       e.item.name === "subagent" &&
       e.item.status === "completed",
@@ -2289,7 +2298,8 @@ test("native process exit stops child history retry timers", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   await h.prompt();
   await h.wait(
-    (e) => e.type === "session.turn" && e.sessionId === "paseo-session" && e.state === "completed",
+    (e) =>
+      e.type === "session.turn" && e.sessionId === "agentlink-session" && e.state === "completed",
   );
   const host = (await h.recorded()).find((f) => f.event === "hostStarted");
   process.kill(host.pid, "SIGKILL");

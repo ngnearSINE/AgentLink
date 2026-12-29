@@ -1,13 +1,13 @@
-import { TerminalInputModeTracker } from "@getpaseo/protocol/terminal-input-mode";
-import { encodeTerminalKeyInput } from "@getpaseo/protocol/terminal-key-input";
-import type { SubscribeTerminalRequest } from "@getpaseo/protocol/messages";
+import { TerminalInputModeTracker } from "@agentlink/protocol/terminal-input-mode";
+import { encodeTerminalKeyInput } from "@agentlink/protocol/terminal-key-input";
+import type { SubscribeTerminalRequest } from "@agentlink/protocol/messages";
 import { TerminalSessionController } from "./terminal-session-controller.js";
 import { SessionDelivery } from "../server/session/owned-subscriptions/index.js";
 import {
   decodeTerminalStreamFrame,
   TerminalStreamOpcode,
   type TerminalStreamFrame,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@agentlink/protocol/binary-frames/index";
 import type { SessionOutboundMessage } from "../server/messages.js";
 import { createConnection } from "node:net";
 import { attachFramedSocket } from "./terminal-worker-frames.js";
@@ -38,12 +38,12 @@ import type {
   TerminalWorkspaceContributionChangedEvent,
 } from "./terminal-manager.js";
 import {
-  resolvePaseoCliBinDir,
-  resolvePaseoCliExecutablePath,
+  resolveAgentLinkCliBinDir,
+  resolveAgentLinkCliExecutablePath,
   type TerminalSession,
 } from "./terminal.js";
-import type { TerminalState } from "@getpaseo/protocol/messages";
-import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalState } from "@agentlink/protocol/messages";
+import type { TerminalActivity } from "@agentlink/protocol/terminal-activity";
 import type {
   TerminalWorkerRequest,
   WorkerListedTerminal,
@@ -264,13 +264,13 @@ const temporaryDirs: string[] = [];
 async function startRealWorkerManager(
   options: {
     requestTimeoutMs?: number;
-    paseoHome?: string;
+    agentLinkHome?: string;
   } = {},
 ): Promise<DaemonTerminalManager> {
-  const { paseoHome = createTemporaryHome(), ...rest } = options;
+  const { agentLinkHome = createTemporaryHome(), ...rest } = options;
   const started = await startWorkerTerminalManager({
-    paseoHome,
-    paseoVersion: "0.0.0-test",
+    agentLinkHome,
+    agentLinkVersion: "0.0.0-test",
     logger: pino({ level: "silent" }),
     ...rest,
   });
@@ -370,18 +370,18 @@ it("teardown stops a terminal fixture without a worker connection", async () => 
 });
 
 it("retires a killed worker's sessions and shares one replacement across concurrent creates", async () => {
-  const paseoHome = createTemporaryHome();
-  manager = await startRealWorkerManager({ paseoHome });
-  manager.registerCwdEnv({ cwd: paseoHome, env: { QA_RECOVERY_ENV: "retained" } });
+  const agentLinkHome = createTemporaryHome();
+  manager = await startRealWorkerManager({ agentLinkHome });
+  manager.registerCwdEnv({ cwd: agentLinkHome, env: { QA_RECOVERY_ENV: "retained" } });
   const terminal = await manager.createTerminal({
     workspaceId: "ws-recovery",
-    cwd: paseoHome,
+    cwd: agentLinkHome,
     ...terminalCommandWithStopFile(
-      paseoHome,
+      agentLinkHome,
       "process.stdin.on('data', chunk => process.stdout.write('echo:' + process.env.QA_RECOVERY_ENV + ':' + chunk));",
     ),
   });
-  const records = await listTerminalWorkerRecords(paseoHome);
+  const records = await listTerminalWorkerRecords(agentLinkHome);
   const file = records.find((entry) => !("error" in entry));
   if (!file || "error" in file) throw new Error("Missing worker record");
   const changes: string[][] = [];
@@ -399,7 +399,7 @@ it("retires a killed worker's sessions and shares one replacement across concurr
     Array.from({ length: 4 }, () =>
       manager!.createTerminal({
         workspaceId: "ws-recovery",
-        cwd: paseoHome,
+        cwd: agentLinkHome,
         ...nodeTerminalCommand(
           "process.stdin.on('data', chunk => process.stdout.write('echo:' + process.env.QA_RECOVERY_ENV + ':' + chunk)); setInterval(() => {}, 1000)",
         ),
@@ -414,8 +414,8 @@ it("retires a killed worker's sessions and shares one replacement across concurr
     session.send({ type: "input", data: "recovered\r" });
     await waitForCondition(() => output.join("").includes("echo:retained:recovered"), 10000);
   }
-  expect(await manager.getTerminals(paseoHome)).toHaveLength(4);
-  const remaining = (await listTerminalWorkerRecords(paseoHome)).filter(
+  expect(await manager.getTerminals(agentLinkHome)).toHaveLength(4);
+  const remaining = (await listTerminalWorkerRecords(agentLinkHome)).filter(
     (entry) => !("error" in entry),
   );
   expect(remaining).toHaveLength(1);
@@ -424,21 +424,21 @@ it("retires a killed worker's sessions and shares one replacement across concurr
 it.each(["detach", "closeTerminals"] as const)(
   "does not replace a failed worker during %s",
   async (operation) => {
-    const paseoHome = createTemporaryHome();
-    manager = await startRealWorkerManager({ paseoHome });
+    const agentLinkHome = createTemporaryHome();
+    manager = await startRealWorkerManager({ agentLinkHome });
     await manager.createTerminal({
       workspaceId: "ws-stop-recovery",
-      cwd: paseoHome,
-      ...terminalCommandWithStopFile(paseoHome),
+      cwd: agentLinkHome,
+      ...terminalCommandWithStopFile(agentLinkHome),
     });
-    const [record] = await workerRecords(paseoHome);
+    const [record] = await workerRecords(agentLinkHome);
     crashWorker(record!);
     await manager[operation]();
     await expect(
-      manager.createTerminal({ workspaceId: "ws-stop-recovery", cwd: paseoHome }),
+      manager.createTerminal({ workspaceId: "ws-stop-recovery", cwd: agentLinkHome }),
     ).rejects.toBeInstanceOf(NoTerminalWorkerAvailableError);
     await manager.closeTerminals();
-    expect(await workerRecords(paseoHome)).toEqual([]);
+    expect(await workerRecords(agentLinkHome)).toEqual([]);
   },
   30000,
 );
@@ -446,22 +446,22 @@ it.each(["detach", "closeTerminals"] as const)(
 it.each(["detach", "closeTerminals"] as const)(
   "does not leak a replacement stopped during launch by %s",
   async (operation) => {
-    const paseoHome = createTemporaryHome();
-    manager = await startRealWorkerManager({ paseoHome });
+    const agentLinkHome = createTemporaryHome();
+    manager = await startRealWorkerManager({ agentLinkHome });
     const terminal = await manager.createTerminal({
       workspaceId: "ws-launch-race",
-      cwd: paseoHome,
-      ...terminalCommandWithStopFile(paseoHome),
+      cwd: agentLinkHome,
+      ...terminalCommandWithStopFile(agentLinkHome),
     });
-    const [record] = await workerRecords(paseoHome);
+    const [record] = await workerRecords(agentLinkHome);
     crashWorker(record!);
     await waitForCondition(() => !manager!.getTerminal(terminal.id), 10000);
-    const creating = manager.createTerminal({ workspaceId: "ws-launch-race", cwd: paseoHome });
+    const creating = manager.createTerminal({ workspaceId: "ws-launch-race", cwd: agentLinkHome });
     const rejected = expect(creating).rejects.toBeInstanceOf(NoTerminalWorkerAvailableError);
     await manager[operation]();
     await rejected;
-    await waitForCondition(async () => (await workerRecords(paseoHome)).length === 0, 10000);
-    expect(await manager.getTerminals(paseoHome)).toEqual([]);
+    await waitForCondition(async () => (await workerRecords(agentLinkHome)).length === 0, 10000);
+    expect(await manager.getTerminals(agentLinkHome)).toEqual([]);
   },
   30000,
 );
@@ -469,21 +469,21 @@ it.each(["detach", "closeTerminals"] as const)(
 it.each(["current", "draining"] as const)(
   "keeps the peer usable when the %s worker dies",
   async (target) => {
-    const paseoHome = createTemporaryHome();
+    const agentLinkHome = createTemporaryHome();
     const seeds = [
-      await launchDetachedWorkerWithTerminal(paseoHome),
-      await launchDetachedWorkerWithTerminal(paseoHome),
+      await launchDetachedWorkerWithTerminal(agentLinkHome),
+      await launchDetachedWorkerWithTerminal(agentLinkHome),
     ];
     // Exercise an existing seed adopted as current; launch age does not imply draining ownership.
-    const [firstAdopted] = await workerRecords(paseoHome);
+    const [firstAdopted] = await workerRecords(agentLinkHome);
     const seed = seeds.find((candidate) => candidate.workerPid === firstAdopted!.pid)!;
-    manager = await startRealWorkerManager({ paseoHome });
+    manager = await startRealWorkerManager({ agentLinkHome });
     const added = await manager.createTerminal({
       workspaceId: "ws-peer",
       cwd: seed.cwd,
       ...terminalCommandWithStopFile(seed.cwd),
     });
-    const records = await workerRecords(paseoHome);
+    const records = await workerRecords(agentLinkHome);
     const current = records.find((record) =>
       record.terminals.some((terminal) => terminal.id === added.id),
     )!;
@@ -502,7 +502,7 @@ it.each(["current", "draining"] as const)(
       cwd: seed.cwd,
       ...nodeTerminalCommand("setInterval(() => {}, 1000)"),
     });
-    expect((await workerRecords(paseoHome)).length).toBeLessThanOrEqual(2);
+    expect((await workerRecords(agentLinkHome)).length).toBeLessThanOrEqual(2);
   },
   30000,
 );
@@ -517,10 +517,10 @@ it("delivers rapid small writes complete and in order through worker coalescing"
     await manager.createTerminal({
       workspaceId: "ws-test",
       cwd,
-      env: { PASEO_TERMINAL_BURST_GATE: burstGatePath },
+      env: { AGENTLINK_TERMINAL_BURST_GATE: burstGatePath },
       ...nodeTerminalCommand(`
       const fs = require("node:fs");
-      const gatePath = process.env.PASEO_TERMINAL_BURST_GATE;
+      const gatePath = process.env.AGENTLINK_TERMINAL_BURST_GATE;
       const gate = setInterval(() => {
         if (!gatePath || !fs.existsSync(gatePath)) {
           return;
@@ -628,10 +628,10 @@ it.skipIf(isPlatform("win32"))(
       await manager.createTerminal({
         workspaceId: "ws-test",
         cwd,
-        env: { PASEO_OSC7501_GATE: gatePath },
+        env: { AGENTLINK_OSC7501_GATE: gatePath },
         ...nodeTerminalCommand(`
           const fs = require("node:fs");
-          const gatePath = process.env.PASEO_OSC7501_GATE;
+          const gatePath = process.env.AGENTLINK_OSC7501_GATE;
           const gate = setInterval(() => {
             if (!gatePath || !fs.existsSync(gatePath)) return;
             clearInterval(gate);
@@ -879,7 +879,7 @@ it("does not surface fire-and-forget send timeouts as unhandled rejections", asy
   expect(rejections.reasons).toEqual([]);
 });
 
-it("injects terminal id and Paseo CLI PATH without legacy hook env vars", async () => {
+it("injects terminal id and AgentLink CLI PATH without legacy hook env vars", async () => {
   const cwd = createTrackedTempDir("worker-terminal-manager-activity-env-");
   const envPath = join(cwd, "activity-env.json");
   manager = await startRealWorkerManager();
@@ -896,10 +896,10 @@ it("injects terminal id and Paseo CLI PATH without legacy hook env vars", async 
         writeFileSync(
           pendingPath,
           JSON.stringify({
-            terminalId: process.env.PASEO_TERMINAL_ID,
-            token: process.env.PASEO_ACTIVITY_TOKEN,
-            url: process.env.PASEO_TERMINAL_ACTIVITY_URL,
-            hookCli: process.env.PASEO_HOOK_CLI,
+            terminalId: process.env.AGENTLINK_TERMINAL_ID,
+            token: process.env.AGENTLINK_ACTIVITY_TOKEN,
+            url: process.env.AGENTLINK_TERMINAL_ACTIVITY_URL,
+            hookCli: process.env.AGENTLINK_HOOK_CLI,
             path: process.env.PATH ?? process.env.Path,
           }),
         );
@@ -918,23 +918,23 @@ it("injects terminal id and Paseo CLI PATH without legacy hook env vars", async 
     hookCli?: string;
     path?: string;
   };
-  const paseoCliBinDir = resolvePaseoCliBinDir();
-  const paseoCliPath = resolvePaseoCliExecutablePath();
-  expect(paseoCliBinDir).not.toBeNull();
-  expect(paseoCliPath).not.toBeNull();
+  const agentLinkCliBinDir = resolveAgentLinkCliBinDir();
+  const agentLinkCliPath = resolveAgentLinkCliExecutablePath();
+  expect(agentLinkCliBinDir).not.toBeNull();
+  expect(agentLinkCliPath).not.toBeNull();
   expect(env.terminalId).toBe(session.id);
   expect(env.token).toBeUndefined();
   expect(env.url).toBeUndefined();
   expect(env.hookCli).toBeUndefined();
   await expect(manager.setTerminalActivity(session.id, "attention")).resolves.toBe(true);
-  expect(env.path?.split(delimiter)[0]).toBe(paseoCliBinDir);
+  expect(env.path?.split(delimiter)[0]).toBe(agentLinkCliBinDir);
 });
 
 it("adopts a detached worker's terminals and keeps them usable", async () => {
-  const paseoHome = createTemporaryHome();
+  const agentLinkHome = createTemporaryHome();
   const cwd = createTrackedTempDir("worker-terminal-manager-adopt-");
   const envPath = join(cwd, "adopt-env.json");
-  const first = await startRealWorkerManager({ paseoHome });
+  const first = await startRealWorkerManager({ agentLinkHome });
   manager = first;
   const created = await first.createTerminal({
     workspaceId: "ws-adopt",
@@ -944,7 +944,7 @@ it("adopts a detached worker's terminals and keeps them usable", async () => {
       const envPath = ${JSON.stringify(envPath)};
       const pendingPath = envPath + ".tmp";
       // Publish the file only after the parent can read complete JSON.
-      writeFileSync(pendingPath, JSON.stringify({ terminalId: process.env.PASEO_TERMINAL_ID }));
+      writeFileSync(pendingPath, JSON.stringify({ terminalId: process.env.AGENTLINK_TERMINAL_ID }));
       renameSync(pendingPath, envPath);
       process.stdin.on("data", (chunk) => {
         process.stdout.write("adopted-output:" + chunk.toString());
@@ -957,12 +957,12 @@ it("adopts a detached worker's terminals and keeps them usable", async () => {
   expect(terminalId).toBe(created.id);
 
   await first.detach();
-  manager = await startRealWorkerManager({ paseoHome });
+  manager = await startRealWorkerManager({ agentLinkHome });
 
   const adopted = manager.getTerminal(created.id);
   expect(adopted?.workspaceId).toBe("ws-adopt");
   expect(await manager.getTerminals(cwd)).toHaveLength(1);
-  const [record, ...others] = await workerRecords(paseoHome);
+  const [record, ...others] = await workerRecords(agentLinkHome);
   expect(others).toEqual([]);
   // A connection with the wrong secret is refused and leaves the terminals alone.
   await expect(
@@ -986,9 +986,9 @@ it("adopts a detached worker's terminals and keeps them usable", async () => {
 });
 
 // The terminals the worker itself recorded, read from its own record file.
-async function recordedTerminalPids(paseoHome: string): Promise<Map<string, number>> {
+async function recordedTerminalPids(agentLinkHome: string): Promise<Map<string, number>> {
   const pids = new Map<string, number>();
-  const directory = terminalWorkerDirectory(paseoHome);
+  const directory = terminalWorkerDirectory(agentLinkHome);
   for (const name of readdirSync(directory).filter((entry) => /^\d+\.json$/.test(entry))) {
     for (const entry of (await readTerminalWorkerRecord(join(directory, name))).terminals) {
       pids.set(entry.id, entry.pid);
@@ -998,9 +998,9 @@ async function recordedTerminalPids(paseoHome: string): Promise<Map<string, numb
 }
 
 it("never adopts a closing worker's terminals even once it rewrites its record", async () => {
-  const paseoHome = createTemporaryHome();
+  const agentLinkHome = createTemporaryHome();
   const cwd = createTrackedTempDir("worker-terminal-manager-unfinished-kill-");
-  const first = await startRealWorkerManager({ paseoHome });
+  const first = await startRealWorkerManager({ agentLinkHome });
   manager = first;
   const exitRequestPath = join(cwd, "exit-requested");
   const exitObservedPath = join(cwd, "exit-observed");
@@ -1029,11 +1029,11 @@ it("never adopts a closing worker's terminals even once it rewrites its record",
   });
   const endingPort = await waitForTcpPortFile(endingPortPath);
   const remainingPort = await waitForTcpPortFile(remainingPortPath);
-  const [record] = await workerRecords(paseoHome);
+  const [record] = await workerRecords(agentLinkHome);
 
   // Seed a retained cleanup through the same record interface the reaper writes. Windows
   // does not read program birth times, so a process-table failure cannot create this state.
-  await writeTerminalCleanupRecord(paseoHome, {
+  await writeTerminalCleanupRecord(agentLinkHome, {
     ...record!,
     closing: {
       unresolved: [
@@ -1046,12 +1046,12 @@ it("never adopts a closing worker's terminals even once it rewrites its record",
       ],
     },
   });
-  expect((await readUnconfirmedTerminalCleanup(paseoHome)).length).toBeGreaterThan(0);
+  expect((await readUnconfirmedTerminalCleanup(agentLinkHome)).length).toBeGreaterThan(0);
 
   // Keep an ordinary reader open until the worker delivers the terminal exit.
   // Windows cannot replace the record while this handle is open. The exit must
   // still reach the controller, and publication must recover after release.
-  const recordFd = openSync(terminalWorkerRecordPath(paseoHome, record!.pid), "r");
+  const recordFd = openSync(terminalWorkerRecordPath(agentLinkHome, record!.pid), "r");
   try {
     writeFileSync(exitRequestPath, "");
     await waitForCondition(() => first.getTerminal(ending.id) === undefined, 10000);
@@ -1063,17 +1063,17 @@ it("never adopts a closing worker's terminals even once it rewrites its record",
     closeSync(recordFd);
   }
   await waitForCondition(
-    async () => !(await recordedTerminalPids(paseoHome)).has(ending.id),
+    async () => !(await recordedTerminalPids(agentLinkHome)).has(ending.id),
     10000,
   );
-  expect((await readUnconfirmedTerminalCleanup(paseoHome)).length).toBeGreaterThan(0);
+  expect((await readUnconfirmedTerminalCleanup(agentLinkHome)).length).toBeGreaterThan(0);
 
   await first.detach();
-  manager = await startRealWorkerManager({ paseoHome });
+  manager = await startRealWorkerManager({ agentLinkHome });
 
   expect(manager.getTerminal(remaining.id)).toBeUndefined();
   expect(await manager.getTerminals(cwd)).toEqual([]);
-  expect(await readUnconfirmedTerminalCleanup(paseoHome)).toEqual([]);
+  expect(await readUnconfirmedTerminalCleanup(agentLinkHome)).toEqual([]);
   // Startup can launch a new worker after cleanup and Windows can reuse the old PID.
   // Require the original process's loopback listener to close, not the PID to remain unused.
   await waitForProcessExit({ kind: "tcp", port: remainingPort }, { timeoutMs: 10_000 });
@@ -1084,7 +1084,7 @@ it("never adopts a closing worker's terminals even once it rewrites its record",
 // the shim; the PATH is restored as soon as it is up.
 async function startWorkerWithSlowProcessTable(
   delaySeconds: number,
-  options: { paseoHome?: string; requestTimeoutMs?: number } = {},
+  options: { agentLinkHome?: string; requestTimeoutMs?: number } = {},
 ): Promise<DaemonTerminalManager> {
   const realPs = (process.env.PATH ?? "")
     .split(delimiter)
@@ -1672,7 +1672,7 @@ it("rejects createTerminal and registers nothing when the worker cannot start th
     id: "terminal-a",
     cwd: "/workspace",
     workspaceId: "ws-test",
-    command: "paseo-qa-absent-codex",
+    command: "agentlink-qa-absent-codex",
   });
   const request = worker.sentMessages.find((message) => message.type === "createTerminal");
   if (!request) {
@@ -1682,16 +1682,16 @@ it("rejects createTerminal and registers nothing when the worker cannot start th
     type: "response",
     requestId: request.requestId,
     ok: false,
-    error: "paseo-qa-absent-codex: command not found",
+    error: "agentlink-qa-absent-codex: command not found",
   });
 
-  await expect(created).rejects.toThrow("paseo-qa-absent-codex: command not found");
+  await expect(created).rejects.toThrow("agentlink-qa-absent-codex: command not found");
   expect(manager.getTerminal("terminal-a")).toBeUndefined();
   expect(await manager.getTerminals("/workspace")).toEqual([]);
   expect(snapshots).toEqual([]);
 });
 
-// The daemon refuses the id itself: a worker started by an older Paseo would overwrite it.
+// The daemon refuses the id itself: a worker started by an older AgentLink would overwrite it.
 it("refuses a create for an id in use without asking the worker", async () => {
   const worker = new FakeTerminalWorker();
   manager = createWorkerTerminalManager({ requestTimeoutMs: 50, worker });
@@ -1776,12 +1776,12 @@ it("keeps the id of an unfinished create across a reconnect to the same worker",
 });
 
 it("refuses an id that a draining worker's terminal holds", async () => {
-  const paseoHome = createTemporaryHome();
+  const agentLinkHome = createTemporaryHome();
   const draining = await launchDetachedWorkerWithTerminal(
-    paseoHome,
+    agentLinkHome,
     TERMINAL_WORKER_PROTOCOL_VERSION - 1,
   );
-  manager = await startRealWorkerManager({ paseoHome });
+  manager = await startRealWorkerManager({ agentLinkHome });
   const held = manager.getTerminal(draining.terminalId);
 
   await expect(
@@ -1797,8 +1797,8 @@ it("refuses an id that a draining worker's terminal holds", async () => {
 }, 30000);
 
 // The live worker records in a home, by worker pid.
-async function workerRecords(paseoHome: string): Promise<TerminalWorkerRecord[]> {
-  return (await listTerminalWorkerRecords(paseoHome)).flatMap((file) =>
+async function workerRecords(agentLinkHome: string): Promise<TerminalWorkerRecord[]> {
+  return (await listTerminalWorkerRecords(agentLinkHome)).flatMap((file) =>
     "record" in file && !file.record.closing ? [file.record] : [],
   );
 }
@@ -1806,13 +1806,13 @@ async function workerRecords(paseoHome: string): Promise<TerminalWorkerRecord[]>
 // A worker launched while the override is set reports that protocol version; the variable is
 // restored as soon as it is up, so later workers report the build's own.
 async function startManagerWithWorkerProtocol(
-  paseoHome: string,
+  agentLinkHome: string,
   protocolVersion: number,
 ): Promise<DaemonTerminalManager> {
   const previous = process.env[TERMINAL_WORKER_PROTOCOL_OVERRIDE_ENV];
   process.env[TERMINAL_WORKER_PROTOCOL_OVERRIDE_ENV] = String(protocolVersion);
   try {
-    return await startRealWorkerManager({ paseoHome });
+    return await startRealWorkerManager({ agentLinkHome });
   } finally {
     if (previous === undefined) delete process.env[TERMINAL_WORKER_PROTOCOL_OVERRIDE_ENV];
     else process.env[TERMINAL_WORKER_PROTOCOL_OVERRIDE_ENV] = previous;
@@ -1836,7 +1836,7 @@ async function programListens(socketPath: string): Promise<boolean> {
 // A terminal running an idle program in a worker that reports `protocolVersion`, left running
 // after its daemon lets go (stop --keep-terminals). The program listens on `programSocket`.
 async function leaveWorkerWithTerminal(
-  paseoHome: string,
+  agentLinkHome: string,
   protocolVersion: number,
 ): Promise<{
   terminalId: string;
@@ -1848,9 +1848,9 @@ async function leaveWorkerWithTerminal(
   const cwd = createTrackedTempDir("worker-terminal-manager-protocol-");
   const programSocket =
     process.platform === "win32"
-      ? `\\\\.\\pipe\\paseo-test-program-${basename(cwd)}`
+      ? `\\\\.\\pipe\\agentlink-test-program-${basename(cwd)}`
       : join(cwd, "program.sock");
-  const previous = await startManagerWithWorkerProtocol(paseoHome, protocolVersion);
+  const previous = await startManagerWithWorkerProtocol(agentLinkHome, protocolVersion);
   const session = await previous.createTerminal({
     workspaceId: "ws-protocol",
     cwd,
@@ -1859,11 +1859,11 @@ async function leaveWorkerWithTerminal(
     ),
   });
   await waitForCondition(() => programListens(programSocket), 10000);
-  const [record] = await workerRecords(paseoHome);
+  const [record] = await workerRecords(agentLinkHome);
   await previous.detach();
   return {
     terminalId: session.id,
-    programPid: (await recordedTerminalPids(paseoHome)).get(session.id)!,
+    programPid: (await recordedTerminalPids(agentLinkHome)).get(session.id)!,
     programSocket,
     workerPid: record!.pid,
     cwd,
@@ -1871,9 +1871,9 @@ async function leaveWorkerWithTerminal(
 }
 
 it("keeps protocol 8 terminals usable while draining beside a protocol 9 worker", async () => {
-  const paseoHome = createTemporaryHome();
-  const old = await leaveWorkerWithTerminal(paseoHome, 8);
-  manager = await startRealWorkerManager({ paseoHome });
+  const agentLinkHome = createTemporaryHome();
+  const old = await leaveWorkerWithTerminal(agentLinkHome, 8);
+  manager = await startRealWorkerManager({ agentLinkHome });
   const terminal = manager.getTerminal(old.terminalId);
   if (!terminal) throw new Error("Previous worker terminal was not adopted");
   terminal.send({ type: "resize", rows: 6, cols: 40 });
@@ -1890,7 +1890,7 @@ it("keeps protocol 8 terminals usable while draining beside a protocol 9 worker"
   );
   expect(await manager.setTerminalTitle(current.id, "Current renamed")).toBe(true);
   expect(current.getTitle()).toBe("Current renamed");
-  const workers = await workerRecords(paseoHome);
+  const workers = await workerRecords(agentLinkHome);
   expect(workers).toHaveLength(2);
   expect(
     workers.map((record) => ({
@@ -1905,7 +1905,8 @@ it("keeps protocol 8 terminals usable while draining beside a protocol 9 worker"
   );
   await manager.killTerminalAndWait(old.terminalId);
   await waitForCondition(
-    async () => (await workerRecords(paseoHome)).every((record) => record.pid !== old.workerPid),
+    async () =>
+      (await workerRecords(agentLinkHome)).every((record) => record.pid !== old.workerPid),
     10000,
   );
   expect(await manager.adoptTerminals()).toBe(1);
@@ -1914,13 +1915,13 @@ it("keeps protocol 8 terminals usable while draining beside a protocol 9 worker"
 });
 
 it("hard cuts obsolete worker protocol 6, closing its terminals", async () => {
-  const paseoHome = createTemporaryHome();
-  const old = await leaveWorkerWithTerminal(paseoHome, 6);
-  const [record] = await workerRecords(paseoHome);
+  const agentLinkHome = createTemporaryHome();
+  const old = await leaveWorkerWithTerminal(agentLinkHome, 6);
+  const [record] = await workerRecords(agentLinkHome);
 
-  manager = await startRealWorkerManager({ paseoHome });
+  manager = await startRealWorkerManager({ agentLinkHome });
 
-  expect(await readUnconfirmedTerminalCleanup(paseoHome)).toEqual([]);
+  expect(await readUnconfirmedTerminalCleanup(agentLinkHome)).toEqual([]);
   // Startup launches a replacement worker after cleanup. The program's PID may already
   // belong to another process, so worker identity and the program's own socket prove them gone.
   await waitForProcessExit({ kind: "terminal-worker", record: record! }, { timeoutMs: 10_000 });
@@ -1929,18 +1930,18 @@ it("hard cuts obsolete worker protocol 6, closing its terminals", async () => {
     { timeoutMs: 10_000 },
   );
   expect(manager.getTerminal(old.terminalId)).toBeUndefined();
-  const workers = await workerRecords(paseoHome);
+  const workers = await workerRecords(agentLinkHome);
   expect(workers).toHaveLength(1);
   expect(workers[0]!.protocolVersion).toBe(TERMINAL_WORKER_PROTOCOL_VERSION);
 });
 
 it("preserves palettes on draining and current terminal workers", async () => {
-  const paseoHome = createTemporaryHome();
-  const draining = await leaveWorkerWithTerminal(paseoHome, 8);
+  const agentLinkHome = createTemporaryHome();
+  const draining = await leaveWorkerWithTerminal(agentLinkHome, 8);
   const light = { foreground: "#1a1a1e", background: "#ffffff", cursor: "#1a1a1e" };
   const dark = { foreground: "#fafafa", background: "#181b1a", cursor: "#fafafa" };
 
-  manager = await startRealWorkerManager({ paseoHome });
+  manager = await startRealWorkerManager({ agentLinkHome });
 
   const drainingSession = manager.getTerminal(draining.terminalId);
   expect(drainingSession).toBeDefined();
@@ -1962,20 +1963,20 @@ it("preserves palettes on draining and current terminal workers", async () => {
 
   // Detach and re-adopt to verify both workers retain their palettes.
   await manager.detach({ afterPendingRequests: true });
-  manager = await startRealWorkerManager({ paseoHome });
+  manager = await startRealWorkerManager({ agentLinkHome });
   expect(manager.getTerminal(created.id)?.getDefaultColors?.()).toEqual(dark);
   expect(manager.getTerminal(draining.terminalId)?.getDefaultColors?.()).toEqual(light);
 
-  const workers = await workerRecords(paseoHome);
+  const workers = await workerRecords(agentLinkHome);
   expect(workers.map((record) => record.protocolVersion).sort()).toEqual([8, 9]);
 }, 30000);
 
-it("leaves a worker from a newer Paseo running, reports it incompatible, and closes it on a kill stop", async () => {
-  const paseoHome = createTemporaryHome();
+it("leaves a worker from a newer AgentLink running, reports it incompatible, and closes it on a kill stop", async () => {
+  const agentLinkHome = createTemporaryHome();
   const newerProtocol = TERMINAL_WORKER_PROTOCOL_VERSION + 1;
-  const newer = await leaveWorkerWithTerminal(paseoHome, newerProtocol);
+  const newer = await leaveWorkerWithTerminal(agentLinkHome, newerProtocol);
 
-  manager = await startRealWorkerManager({ paseoHome });
+  manager = await startRealWorkerManager({ agentLinkHome });
 
   const unavailable = manager.getUnavailableError?.();
   expect(unavailable).toBeInstanceOf(TerminalWorkerIncompatibleError);
@@ -1987,7 +1988,7 @@ it("leaves a worker from a newer Paseo running, reports it incompatible, and clo
     manager.createTerminal({ workspaceId: "ws-protocol", cwd: newer.cwd }),
   ).rejects.toBeInstanceOf(TerminalWorkerIncompatibleError);
   expect(await programListens(newer.programSocket)).toBe(true);
-  const [newerRecord] = await workerRecords(paseoHome);
+  const [newerRecord] = await workerRecords(agentLinkHome);
   expect(newerRecord?.pid).toBe(newer.workerPid);
 
   await manager.closeTerminals();
@@ -1998,13 +1999,13 @@ it("leaves a worker from a newer Paseo running, reports it incompatible, and clo
     { timeoutMs: 5_000 },
   );
   await waitForProcessExit({ kind: "terminal-worker", record: newerRecord! }, { timeoutMs: 5_000 });
-  expect(await workerRecords(paseoHome)).toEqual([]);
+  expect(await workerRecords(agentLinkHome)).toEqual([]);
 });
 
 // A worker launched on its own, as two daemons that each started one would leave it: running an
 // idle program in a terminal, with no daemon attached.
 async function launchDetachedWorkerWithTerminal(
-  paseoHome: string,
+  agentLinkHome: string,
   protocolVersion?: number,
 ): Promise<{ terminalId: string; workerPid: number; cwd: string }> {
   const cwd = createTrackedTempDir("worker-terminal-manager-detached-");
@@ -2014,7 +2015,7 @@ async function launchDetachedWorkerWithTerminal(
   }
   let launched: Awaited<ReturnType<typeof launchTerminalWorker>>;
   try {
-    launched = await launchTerminalWorker({ paseoHome, paseoVersion: "0.0.0-test" });
+    launched = await launchTerminalWorker({ agentLinkHome, agentLinkVersion: "0.0.0-test" });
   } finally {
     if (previous === undefined) delete process.env[TERMINAL_WORKER_PROTOCOL_OVERRIDE_ENV];
     else process.env[TERMINAL_WORKER_PROTOCOL_OVERRIDE_ENV] = previous;
@@ -2035,9 +2036,9 @@ async function launchDetachedWorkerWithTerminal(
 }
 
 // Worker pids alive in a home, from every record, closing ones included.
-async function liveWorkerPids(paseoHome: string): Promise<number[]> {
+async function liveWorkerPids(agentLinkHome: string): Promise<number[]> {
   const inspector = createTerminalWorkerProcessInspector();
-  const records = (await listTerminalWorkerRecords(paseoHome)).flatMap((file) =>
+  const records = (await listTerminalWorkerRecords(agentLinkHome)).flatMap((file) =>
     "record" in file ? [file.record] : [],
   );
   const ownerships = await Promise.all(
@@ -2055,22 +2056,22 @@ async function liveWorkerPids(paseoHome: string): Promise<number[]> {
 it.skipIf(isPlatform("win32"))(
   "counts live workers whose cleanup could not be confirmed and never starts a third",
   async () => {
-    const paseoHome = createTemporaryHome();
-    const first = await launchDetachedWorkerWithTerminal(paseoHome);
-    const second = await launchDetachedWorkerWithTerminal(paseoHome);
+    const agentLinkHome = createTemporaryHome();
+    const first = await launchDetachedWorkerWithTerminal(agentLinkHome);
+    const second = await launchDetachedWorkerWithTerminal(agentLinkHome);
     // A kill cleanup that cannot read the process table signals nothing: both workers keep
     // running with their records marked closing.
     const inspector = createTerminalWorkerProcessInspector();
     await expect(
       reapTerminalWorkers({
-        paseoHome,
+        agentLinkHome,
         gracefulMs: 0,
         inspector: { ...inspector, listProcesses: () => Promise.reject(new Error("ps timed out")) },
       }),
     ).rejects.toBeInstanceOf(TerminalCleanupNotConfirmedError);
-    expect((await readUnconfirmedTerminalCleanup(paseoHome)).map((entry) => entry.role)).toContain(
-      "worker",
-    );
+    expect(
+      (await readUnconfirmedTerminalCleanup(agentLinkHome)).map((entry) => entry.role),
+    ).toContain("worker");
 
     // The daemon's own retry fails the same way: only the full process table is unreadable.
     const realPs = (process.env.PATH ?? "")
@@ -2087,16 +2088,16 @@ it.skipIf(isPlatform("win32"))(
     const originalPath = process.env.PATH;
     process.env.PATH = `${shimDir}${delimiter}${originalPath ?? ""}`;
     try {
-      manager = await startRealWorkerManager({ paseoHome });
+      manager = await startRealWorkerManager({ agentLinkHome });
     } finally {
       process.env.PATH = originalPath;
     }
 
-    expect(await liveWorkerPids(paseoHome)).toEqual([first.workerPid, second.workerPid].sort());
+    expect(await liveWorkerPids(agentLinkHome)).toEqual([first.workerPid, second.workerPid].sort());
     await expect(
       manager.createTerminal({ workspaceId: "ws-detached", cwd: first.cwd }),
     ).rejects.toThrow("2 terminal workers are already running");
-    expect(await liveWorkerPids(paseoHome)).toEqual([first.workerPid, second.workerPid].sort());
+    expect(await liveWorkerPids(agentLinkHome)).toEqual([first.workerPid, second.workerPid].sort());
   },
 );
 
@@ -2201,12 +2202,12 @@ it("replays bounded ANSI chunks independently of live output and reconstructs th
 });
 
 it("completes a replay larger than the socket budget while a sibling stays usable", async () => {
-  const paseoHome = createTemporaryHome();
-  const overflowProgress = join(paseoHome, "overflow-progress");
-  manager = await startRealWorkerManager({ paseoHome });
+  const agentLinkHome = createTemporaryHome();
+  const overflowProgress = join(agentLinkHome, "overflow-progress");
+  manager = await startRealWorkerManager({ agentLinkHome });
   const terminal = trackTerminal(
     await manager.createTerminal({
-      cwd: paseoHome,
+      cwd: agentLinkHome,
       workspaceId: "ws-wide",
       rows: 4,
       cols: 1024,
@@ -2220,10 +2221,10 @@ it("completes a replay larger than the socket budget while a sibling stays usabl
     `),
     }),
   );
-  const siblingProgress = join(paseoHome, "sibling-progress");
+  const siblingProgress = join(agentLinkHome, "sibling-progress");
   const sibling = trackTerminal(
     await manager.createTerminal({
-      cwd: paseoHome,
+      cwd: agentLinkHome,
       workspaceId: "ws-wide",
       ...nodeTerminalCommand(`
         let count = 0;
@@ -2269,7 +2270,7 @@ it("completes a replay larger than the socket budget while a sibling stays usabl
     metadata!.retainedHistoryLines,
   ]);
   await manager.detach();
-  const [record] = await workerRecords(paseoHome);
+  const [record] = await workerRecords(agentLinkHome);
   const socket = createConnection(record!.socketPath);
   let began = false;
   let ended = false;
@@ -2343,7 +2344,7 @@ it("completes a replay larger than the socket budget while a sibling stays usabl
     await waitForCondition(() => cancelledReplayBegan, 10000);
     // Replace a controller while its large replay is socket-paced. The original
     // request must never leak frames or completion onto the replacement connection.
-    manager = await startRealWorkerManager({ paseoHome });
+    manager = await startRealWorkerManager({ agentLinkHome });
     socket.resume();
     await waitForCondition(() => socket.destroyed, 10000);
     expect((await readReplay(manager, terminal.id))?.state.cols).toBe(1024);
@@ -2591,14 +2592,14 @@ it("keeps concurrent viewer replays and live output ordered behind slow app deli
 it.each([true, false])(
   "queues replay independently of app delivery past the worker deadline (chunked=%s)",
   async (chunked) => {
-    const paseoHome = createTemporaryHome();
+    const agentLinkHome = createTemporaryHome();
     // Slow program identification belongs to setup, not the replay request deadline.
     // The POSIX shim deterministically exceeds 800 ms; Windows keeps its real OS path.
     manager = isPlatform("win32")
-      ? await startRealWorkerManager({ paseoHome })
-      : await startWorkerWithSlowProcessTable(1, { paseoHome });
+      ? await startRealWorkerManager({ agentLinkHome })
+      : await startWorkerWithSlowProcessTable(1, { agentLinkHome });
     const created = await manager.createTerminal({
-      cwd: paseoHome,
+      cwd: agentLinkHome,
       workspaceId: "slow-delivery",
       ...nodeTerminalCommand(
         'process.stdout.write("READY\\r\\n"); process.stdin.on("data", data => process.stdout.write("ECHO:" + data)); setInterval(() => {}, 1000);',
@@ -2609,7 +2610,7 @@ it.each([true, false])(
       10000,
     );
     await manager.detach();
-    manager = await startRealWorkerManager({ paseoHome, requestTimeoutMs: 800 });
+    manager = await startRealWorkerManager({ agentLinkHome, requestTimeoutMs: 800 });
     const session = manager.getTerminal(created.id);
     if (!session) throw new Error("Replay fixture did not adopt its prepared terminal");
     trackTerminal(session);
@@ -2635,15 +2636,15 @@ it.each([true, false])(
 it.each(["replacement", "socket-overflow"] as const)(
   "recovers an attached restore viewer after worker %s",
   async (loss) => {
-    const paseoHome = createTemporaryHome();
-    const drained = join(paseoHome, "burst-drained");
+    const agentLinkHome = createTemporaryHome();
+    const drained = join(agentLinkHome, "burst-drained");
     // The worker closes its controller socket above 4 MiB of queued writes.
     // Leave room for bytes already in the pipe.
     const burstMiB = 8;
-    manager = await startRealWorkerManager({ paseoHome });
+    manager = await startRealWorkerManager({ agentLinkHome });
     const session = trackTerminal(
       await manager.createTerminal({
-        cwd: paseoHome,
+        cwd: agentLinkHome,
         workspaceId: "attached-reconnect",
         ...nodeTerminalCommand(
           `process.stdout.write("BEFORE-LOSS\\r\\n"); process.stdin.on("data", data => {
@@ -2669,8 +2670,8 @@ it.each(["replacement", "socket-overflow"] as const)(
       await viewers.attach(desktop, "desktop");
       await waitForCondition(() => viewers.replayed(desktop), 10000);
       viewers.frames.length = 0;
-      const [record] = await workerRecords(paseoHome);
-      const programs = await recordedTerminalPids(paseoHome);
+      const [record] = await workerRecords(agentLinkHome);
+      const programs = await recordedTerminalPids(agentLinkHome);
       if (loss === "replacement") {
         const competitor = await connectTerminalWorker({
           socketPath: record!.socketPath,
@@ -2710,8 +2711,10 @@ it.each(["replacement", "socket-overflow"] as const)(
             .join("");
         await waitForCondition(() => (replay + afterReplay()).includes("AFTER-LOSS"), 10000);
       }
-      expect((await workerRecords(paseoHome)).map((worker) => worker.pid)).toEqual([record!.pid]);
-      expect(await recordedTerminalPids(paseoHome)).toEqual(programs);
+      expect((await workerRecords(agentLinkHome)).map((worker) => worker.pid)).toEqual([
+        record!.pid,
+      ]);
+      expect(await recordedTerminalPids(agentLinkHome)).toEqual(programs);
       session.send({ type: "input", data: "RECOVERED\r" });
       await waitForCondition(() => viewers.text(desktop).includes("ECHO:RECOVERED"), 3000);
       expect(viewers.ended(desktop)).toHaveLength(0);
@@ -3100,22 +3103,22 @@ it.each([false, true])(
 // #8810: a worker that cannot start must not take the daemon down. An override that is not a
 // protocol version makes the worker fail before it writes its record, on every platform.
 it("starts without a worker when the worker cannot start, and launches one once it can", async () => {
-  const paseoHome = createTemporaryHome();
+  const agentLinkHome = createTemporaryHome();
   const previous = process.env[TERMINAL_WORKER_PROTOCOL_OVERRIDE_ENV];
   process.env[TERMINAL_WORKER_PROTOCOL_OVERRIDE_ENV] = "not-a-version";
   try {
-    manager = await startRealWorkerManager({ paseoHome });
-    expect(await workerRecords(paseoHome)).toEqual([]);
+    manager = await startRealWorkerManager({ agentLinkHome });
+    expect(await workerRecords(agentLinkHome)).toEqual([]);
     await expect(
-      manager.createTerminal({ workspaceId: "ws-no-worker", cwd: paseoHome }),
+      manager.createTerminal({ workspaceId: "ws-no-worker", cwd: agentLinkHome }),
     ).rejects.toThrow(TerminalWorkerLaunchError);
   } finally {
     if (previous === undefined) delete process.env[TERMINAL_WORKER_PROTOCOL_OVERRIDE_ENV];
     else process.env[TERMINAL_WORKER_PROTOCOL_OVERRIDE_ENV] = previous;
   }
 
-  trackTerminal(await manager.createTerminal({ workspaceId: "ws-no-worker", cwd: paseoHome }));
-  expect(await workerRecords(paseoHome)).toHaveLength(1);
+  trackTerminal(await manager.createTerminal({ workspaceId: "ws-no-worker", cwd: agentLinkHome }));
+  expect(await workerRecords(agentLinkHome)).toHaveLength(1);
 }, 30000);
 
 function echoTerminalCommand(prefix: string) {
@@ -3141,26 +3144,26 @@ async function expectEcho(session: TerminalSession, prefix: string, input: strin
 }
 
 it("closes terminals and their worker through authenticated shutdown", async () => {
-  const paseoHome = createTemporaryHome();
-  const portFile = join(paseoHome, "program.port");
-  const stopping = await startRealWorkerManager({ paseoHome });
+  const agentLinkHome = createTemporaryHome();
+  const portFile = join(agentLinkHome, "program.port");
+  const stopping = await startRealWorkerManager({ agentLinkHome });
   manager = stopping;
   let programExited = false;
   try {
     await stopping.createTerminal({
       workspaceId: "ws-no-identity",
-      cwd: paseoHome,
+      cwd: agentLinkHome,
       ...nodeTerminalCommand(buildTcpTestProgramScript(portFile)),
     });
     const port = await waitForTcpPortFile(portFile);
-    const [record] = await workerRecords(paseoHome);
+    const [record] = await workerRecords(agentLinkHome);
 
     await stopping.closeTerminals();
 
     // The worker closed its terminals before it answered; it stops listening as it exits.
     expect(await probeTcpPort(port)).toBe("stopped");
     programExited = true;
-    expect(await listTerminalWorkerRecords(paseoHome)).toEqual([]);
+    expect(await listTerminalWorkerRecords(agentLinkHome)).toEqual([]);
     await waitForProcessExit({ kind: "terminal-worker", record: record! }, { timeoutMs: 5_000 });
   } finally {
     if (!programExited) {
@@ -3171,29 +3174,29 @@ it("closes terminals and their worker through authenticated shutdown", async () 
 
 // Startup cleanup and retries can request immediate forced termination.
 it("force closes a worker from cleanup without a grace period", async () => {
-  const paseoHome = createTemporaryHome();
-  const portFile = join(paseoHome, "program.port");
-  const previous = await startRealWorkerManager({ paseoHome });
+  const agentLinkHome = createTemporaryHome();
+  const portFile = join(agentLinkHome, "program.port");
+  const previous = await startRealWorkerManager({ agentLinkHome });
   manager = previous;
   let detached = false;
   let cleanedUp = false;
   try {
     await previous.createTerminal({
       workspaceId: "ws-no-identity",
-      cwd: paseoHome,
+      cwd: agentLinkHome,
       ...nodeTerminalCommand(buildTcpTestProgramScript(portFile)),
     });
     const port = await waitForTcpPortFile(portFile);
-    const [record] = await workerRecords(paseoHome);
+    const [record] = await workerRecords(agentLinkHome);
     await previous.detach();
     detached = true;
     manager = null;
 
-    const result = await reapTerminalWorkers({ paseoHome, gracefulMs: 0 });
+    const result = await reapTerminalWorkers({ agentLinkHome, gracefulMs: 0 });
 
     expect(result.signaled).toContain(record!.pid);
     expect(await probeTcpPort(port)).toBe("stopped");
-    expect(await listTerminalWorkerRecords(paseoHome)).toEqual([]);
+    expect(await listTerminalWorkerRecords(agentLinkHome)).toEqual([]);
     await waitForProcessExit({ kind: "terminal-worker", record: record! }, { timeoutMs: 5_000 });
     cleanedUp = true;
   } finally {
@@ -3202,7 +3205,7 @@ it("force closes a worker from cleanup without a grace period", async () => {
         await stopTcpTestProgramByPortFile(portFile);
       } finally {
         if (detached) {
-          await reapTerminalWorkers({ paseoHome, gracefulMs: 0 }).catch(() => {});
+          await reapTerminalWorkers({ agentLinkHome, gracefulMs: 0 }).catch(() => {});
         }
       }
     }
@@ -3212,10 +3215,10 @@ it("force closes a worker from cleanup without a grace period", async () => {
 // The tests below run real process inspections. On Windows each is a PowerShell query capped at
 // 15s, a cleanup runs two, and a worker launch allows 20s more.
 it("launches past stale records without signaling an unrelated live pid", async () => {
-  const paseoHome = createTemporaryHome();
+  const agentLinkHome = createTemporaryHome();
   // One worker died; another died and its pid now runs an unrelated process, so nothing
   // listens on its socket. Neither may count against the two-worker limit or be signaled.
-  const reusedPortFile = join(paseoHome, "reused.port");
+  const reusedPortFile = join(agentLinkHome, "reused.port");
   const reused = spawn(process.execPath, ["-e", buildTcpTestProgramScript(reusedPortFile)], {
     stdio: "ignore",
   });
@@ -3225,22 +3228,24 @@ it("launches past stale records without signaling an unrelated live pid", async 
     await waitForProcessExit({ kind: "child-process", child: exited }, { timeoutMs: 5_000 });
     const reusedPort = await waitForTcpPortFile(reusedPortFile);
     for (const pid of [exited.pid!, reused.pid!]) {
-      writeTerminalWorkerRecord(paseoHome, {
+      writeTerminalWorkerRecord(agentLinkHome, {
         recordId: `dead-worker-${pid}`,
         pid,
         bootId: currentBootId(),
         createdAt: new Date().toISOString(),
         protocolVersion: TERMINAL_WORKER_PROTOCOL_VERSION,
-        paseoVersion: "0.0.0-test",
-        socketPath: join(paseoHome, `gone-${pid}.sock`),
+        agentLinkVersion: "0.0.0-test",
+        socketPath: join(agentLinkHome, `gone-${pid}.sock`),
         secret: "secret-of-a-gone-worker",
         terminals: [],
       });
     }
-    manager = await startRealWorkerManager({ paseoHome });
-    trackTerminal(await manager.createTerminal({ workspaceId: "ws-no-identity", cwd: paseoHome }));
+    manager = await startRealWorkerManager({ agentLinkHome });
+    trackTerminal(
+      await manager.createTerminal({ workspaceId: "ws-no-identity", cwd: agentLinkHome }),
+    );
 
-    const records = await workerRecords(paseoHome);
+    const records = await workerRecords(agentLinkHome);
     // Only the new worker's record is left. Its pid can be the exited process's, so the
     // record id is what tells it apart from the stale ones.
     expect(records).toHaveLength(1);
@@ -3260,27 +3265,27 @@ it("launches past stale records without signaling an unrelated live pid", async 
 }, 90000);
 
 it("does not reach a newer worker through a stale record with its reused pid", async () => {
-  const paseoHome = createTemporaryHome();
-  manager = await startRealWorkerManager({ paseoHome });
+  const agentLinkHome = createTemporaryHome();
+  manager = await startRealWorkerManager({ agentLinkHome });
   const session = trackTerminal(
     await manager.createTerminal({
       workspaceId: "stale-worker-record",
-      cwd: paseoHome,
+      cwd: agentLinkHome,
       ...echoTerminalCommand("alive:"),
     }),
   );
-  const [record] = await workerRecords(paseoHome);
+  const [record] = await workerRecords(agentLinkHome);
   const staleHome = createTemporaryHome();
   writeTerminalWorkerRecord(staleHome, {
     ...record!,
     recordId: "stale-record",
     socketPath:
       process.platform === "win32"
-        ? `\\\\.\\pipe\\paseo-stale-${Date.now()}`
+        ? `\\\\.\\pipe\\agentlink-stale-${Date.now()}`
         : join(staleHome, "gone.sock"),
     terminals: [],
   });
-  expect(await reapTerminalWorkers({ paseoHome: staleHome, gracefulMs: 0 })).toMatchObject({
+  expect(await reapTerminalWorkers({ agentLinkHome: staleHome, gracefulMs: 0 })).toMatchObject({
     retired: 1,
     signaled: [],
   });
@@ -3288,42 +3293,42 @@ it("does not reach a newer worker through a stale record with its reused pid", a
 }, 90000);
 
 it("reaps a stranded worker on startup and launches a fresh worker without leaking a slot", async () => {
-  const paseoHome = createTemporaryHome();
+  const agentLinkHome = createTemporaryHome();
   const strandedRecordId = `stranded-startup-${Date.now()}`;
   const stranded = spawn(
     process.execPath,
-    ["-e", "setInterval(() => {}, 1e9)", "--", "--paseo-terminal-worker", strandedRecordId],
+    ["-e", "setInterval(() => {}, 1e9)", "--", "--agentlink-terminal-worker", strandedRecordId],
     { detached: true, stdio: "ignore" },
   );
   try {
-    writeTerminalWorkerRecord(paseoHome, {
+    writeTerminalWorkerRecord(agentLinkHome, {
       recordId: strandedRecordId,
       pid: stranded.pid!,
       bootId: currentBootId(),
       createdAt: new Date().toISOString(),
       protocolVersion: TERMINAL_WORKER_PROTOCOL_VERSION,
-      paseoVersion: "0.0.0-test",
+      agentLinkVersion: "0.0.0-test",
       socketPath:
         process.platform === "win32"
-          ? `\\\\.\\pipe\\paseo-stranded-${strandedRecordId}`
-          : join(paseoHome, `stranded-${strandedRecordId}.sock`),
+          ? `\\\\.\\pipe\\agentlink-stranded-${strandedRecordId}`
+          : join(agentLinkHome, `stranded-${strandedRecordId}.sock`),
       secret: "stranded-secret",
       terminals: [],
     });
 
-    manager = await startRealWorkerManager({ paseoHome });
+    manager = await startRealWorkerManager({ agentLinkHome });
     await waitForProcessExit({ kind: "child-process", child: stranded }, { timeoutMs: 5_000 });
 
     const session = trackTerminal(
       await manager.createTerminal({
         workspaceId: "ws-after-stranded-startup",
-        cwd: paseoHome,
+        cwd: agentLinkHome,
         ...echoTerminalCommand("fresh:"),
       }),
     );
     await expectEcho(session, "fresh:", "ok");
 
-    const records = await workerRecords(paseoHome);
+    const records = await workerRecords(agentLinkHome);
     // The new worker can get the stranded one's pid, so the record id tells them apart.
     expect(records).toHaveLength(1);
     expect(records[0]!.recordId).not.toBe(strandedRecordId);
@@ -3394,7 +3399,7 @@ async function spawnStrandableWorker(input: {
         setInterval(() => {}, 1e9);
       `,
       "--",
-      "--paseo-terminal-worker",
+      "--agentlink-terminal-worker",
       input.recordId,
     ],
     { detached: true, stdio: ["pipe", "pipe", "ignore"] },
@@ -3414,29 +3419,29 @@ async function spawnStrandableWorker(input: {
   };
 }
 
-// A strandable fake worker registered in `paseoHome`, killed once `run` finishes.
+// A strandable fake worker registered in `agentLinkHome`, killed once `run` finishes.
 async function withRegisteredWorker(
-  options: { paseoHome: string; protocolVersion: number },
+  options: { agentLinkHome: string; protocolVersion: number },
   run: (registered: {
     worker: Awaited<ReturnType<typeof spawnStrandableWorker>>;
     recordPath: string;
     recordId: string;
   }) => Promise<void>,
 ): Promise<void> {
-  const { paseoHome, protocolVersion } = options;
-  const recordId = `registered-${basename(paseoHome)}`;
+  const { agentLinkHome, protocolVersion } = options;
+  const recordId = `registered-${basename(agentLinkHome)}`;
   const socketPath = isPlatform("win32")
-    ? `\\\\.\\pipe\\paseo-${recordId}`
-    : join(paseoHome, "worker.sock");
+    ? `\\\\.\\pipe\\agentlink-${recordId}`
+    : join(agentLinkHome, "worker.sock");
   const worker = await spawnStrandableWorker({ socketPath, recordId, protocolVersion });
   try {
-    const recordPath = writeTerminalWorkerRecord(paseoHome, {
+    const recordPath = writeTerminalWorkerRecord(agentLinkHome, {
       recordId,
       pid: worker.pid,
       bootId: currentBootId(),
       createdAt: new Date().toISOString(),
       protocolVersion,
-      paseoVersion: "0.0.0-test",
+      agentLinkVersion: "0.0.0-test",
       socketPath,
       secret: "registered-worker-secret",
       terminals: [],
@@ -3452,23 +3457,23 @@ async function withRegisteredWorker(
 }
 
 it("reaps a worker that becomes stranded during reconnect and replaces it on the next terminal", async () => {
-  const paseoHome = createTemporaryHome();
+  const agentLinkHome = createTemporaryHome();
   const protocolVersion = TERMINAL_WORKER_PROTOCOL_VERSION;
-  await withRegisteredWorker({ paseoHome, protocolVersion }, async ({ worker, recordId }) => {
-    manager = await startRealWorkerManager({ paseoHome });
+  await withRegisteredWorker({ agentLinkHome, protocolVersion }, async ({ worker, recordId }) => {
+    manager = await startRealWorkerManager({ agentLinkHome });
     worker.strand();
     await waitForProcessExit({ kind: "child-process", child: worker.child }, { timeoutMs: 40_000 });
 
     const session = trackTerminal(
       await manager.createTerminal({
         workspaceId: "ws-after-stranded-reconnect",
-        cwd: paseoHome,
+        cwd: agentLinkHome,
         ...echoTerminalCommand("replaced:"),
       }),
     );
     await expectEcho(session, "replaced:", "ok");
 
-    const records = await workerRecords(paseoHome);
+    const records = await workerRecords(agentLinkHome);
     // The new worker can get the stranded one's pid, so the record id tells them apart.
     expect(records).toHaveLength(1);
     expect(records[0]!.recordId).not.toBe(recordId);
@@ -3478,16 +3483,16 @@ it("reaps a worker that becomes stranded during reconnect and replaces it on the
 // Starts a daemon on a home whose previous-protocol worker has no terminals: it is adopted as
 // draining and released at once, and the daemon probes `checkRecordAccess` for its record.
 async function withDrainedWorker(
-  options: { paseoHome: string; checkRecordAccess: (recordPath: string) => Promise<void> },
+  options: { agentLinkHome: string; checkRecordAccess: (recordPath: string) => Promise<void> },
   run: (drained: { recordPath: string; warnings: string[] }) => Promise<void>,
 ): Promise<void> {
-  const { paseoHome, checkRecordAccess } = options;
+  const { agentLinkHome, checkRecordAccess } = options;
   const protocolVersion = TERMINAL_WORKER_PROTOCOL_VERSION - 1;
-  await withRegisteredWorker({ paseoHome, protocolVersion }, async ({ recordPath }) => {
+  await withRegisteredWorker({ agentLinkHome, protocolVersion }, async ({ recordPath }) => {
     const warnings: string[] = [];
     manager = await startWorkerTerminalManager({
-      paseoHome,
-      paseoVersion: "0.0.0-test",
+      agentLinkHome,
+      agentLinkVersion: "0.0.0-test",
       logger: pino(
         { level: "warn" },
         { write: (line: string) => warnings.push((JSON.parse(line) as { msg: string }).msg) },
@@ -3499,7 +3504,7 @@ async function withDrainedWorker(
 }
 
 it("keeps waiting on a drained worker record it cannot access, then prunes once it is gone", async () => {
-  const paseoHome = createTemporaryHome();
+  const agentLinkHome = createTemporaryHome();
   const sources = makeTerminalWorkerSources({ makeDir: createTrackedTempDir });
   let unusedCopy = "";
   let locked = true;
@@ -3509,18 +3514,18 @@ it("keeps waiting on a drained worker record it cannot access, then prunes once 
     if (lockedProbes === 0) {
       // Prepared after the startup prune, so only the prune that follows the wait removes it.
       const { runtime } = prepareTerminalWorkerRuntime({
-        paseoHome,
-        paseoVersion: "0.0.0-test",
+        agentLinkHome,
+        agentLinkVersion: "0.0.0-test",
         ...sources,
       });
-      unusedCopy = join(terminalWorkerDirectory(paseoHome), runtime!);
+      unusedCopy = join(terminalWorkerDirectory(agentLinkHome), runtime!);
     }
     lockedProbes += 1;
     throw recordAccessError("EPERM");
   };
   const rejections = collectUnhandledRejections();
   try {
-    await withDrainedWorker({ paseoHome, checkRecordAccess }, async ({ recordPath }) => {
+    await withDrainedWorker({ agentLinkHome, checkRecordAccess }, async ({ recordPath }) => {
       await waitForCondition(() => lockedProbes >= 2, 5000);
       expect(existsSync(unusedCopy)).toBe(true);
 
@@ -3535,11 +3540,11 @@ it("keeps waiting on a drained worker record it cannot access, then prunes once 
 }, 30000);
 
 it("logs a failed cleanup after a drained worker instead of rejecting", async () => {
-  const paseoHome = createTemporaryHome();
+  const agentLinkHome = createTemporaryHome();
   const checkRecordAccess = () => Promise.reject(recordAccessError("EIO"));
   const rejections = collectUnhandledRejections();
   try {
-    await withDrainedWorker({ paseoHome, checkRecordAccess }, async ({ warnings }) => {
+    await withDrainedWorker({ agentLinkHome, checkRecordAccess }, async ({ warnings }) => {
       await waitForCondition(
         () => warnings.includes("Cannot clean up after a drained terminal worker"),
         5000,
@@ -3554,20 +3559,20 @@ it("logs a failed cleanup after a drained worker instead of rejecting", async ()
 it.skipIf(!isPlatform("win32"))(
   "observes terminal program survival after a worker hard crash",
   async () => {
-    const paseoHome = createTemporaryHome();
-    const portFile = join(paseoHome, "program.port");
-    const previous = await startRealWorkerManager({ paseoHome });
+    const agentLinkHome = createTemporaryHome();
+    const portFile = join(agentLinkHome, "program.port");
+    const previous = await startRealWorkerManager({ agentLinkHome });
     manager = previous;
     let detached = false;
     let programExited = false;
     try {
       await previous.createTerminal({
         workspaceId: "worker-crash",
-        cwd: paseoHome,
+        cwd: agentLinkHome,
         ...nodeTerminalCommand(buildTcpTestProgramScript(portFile)),
       });
       const port = await waitForTcpPortFile(portFile);
-      const [record] = await workerRecords(paseoHome);
+      const [record] = await workerRecords(agentLinkHome);
       await previous.detach();
       detached = true;
       manager = null;
@@ -3586,7 +3591,7 @@ it.skipIf(!isPlatform("win32"))(
         await stopTcpTestProgramByPortFile(portFile);
       }
       if (detached) {
-        await reapTerminalWorkers({ paseoHome, gracefulMs: 0 }).catch(() => {});
+        await reapTerminalWorkers({ agentLinkHome, gracefulMs: 0 }).catch(() => {});
       }
     }
   },

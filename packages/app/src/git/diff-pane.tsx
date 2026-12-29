@@ -40,8 +40,8 @@ import { resolveWorktreeDiffFilePaths, resolveWorktreeScope } from "@/workspace/
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import type { GitActions } from "@/git/policy";
 import { buildForgeSignInCommand, getForgePresentation, type Forge } from "@/git/forge";
-import { parseGitRemoteLocation } from "@getpaseo/protocol/git-remote";
-import type { ForgeAuthState } from "@getpaseo/protocol/messages";
+import { parseGitRemoteLocation } from "@agentlink/protocol/git-remote";
+import type { ForgeAuthState } from "@agentlink/protocol/messages";
 import { useCheckoutGitActionsStore } from "@/git/actions-store";
 import { useToast } from "@/contexts/toast-context";
 import { useGitErrorToast } from "@/git/error-log";

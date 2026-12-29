@@ -1,43 +1,43 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { initializeEnvironmentProxy } from "./network/index.js";
-import { createPaseoDaemon, formatListenTarget } from "./bootstrap.js";
+import { createAgentLinkDaemon, formatListenTarget } from "./bootstrap.js";
 import { flushCompileCacheAfterReady } from "./compile-cache.js";
 import { loadConfig } from "./config.js";
-import { resolvePaseoHome } from "./paseo-home.js";
+import { resolveAgentLinkHome } from "./agentlink-home.js";
 import { createRootLogger } from "./logger.js";
 import type { DaemonLifecycleIntent } from "./bootstrap.js";
 import { getProcessDiagnostics } from "./process-diagnostics.js";
 import { publishWorkerOwnerEndpoint } from "./worker-owner-endpoint.js";
 import { startThreadpoolAndDropDefaultSize } from "./daemon-threadpool.js";
 
-process.title = "Paseo Daemon";
+process.title = "AgentLink Daemon";
 
 type SupervisorLifecycleMessage =
   | {
-      type: "paseo:shutdown";
+      type: "agentlink:shutdown";
       reason: string;
       keepTerminals: boolean;
     }
   | {
-      type: "paseo:ready";
+      type: "agentlink:ready";
       listen: string;
       serverId: string;
       ownerEndpoint?: string;
     }
   | {
-      type: "paseo:restart";
+      type: "agentlink:restart";
       reason?: string;
       keepTerminals: boolean;
     }
   | {
-      type: "paseo:fatal";
+      type: "agentlink:fatal";
       reason: string;
       keepTerminals: false;
     };
 
 interface BootstrapResult {
-  paseoHome: string;
+  agentLinkHome: string;
   logger: ReturnType<typeof createRootLogger>;
   config: ReturnType<typeof loadConfig>;
 }
@@ -55,12 +55,12 @@ function isPidAlive(pid: number): boolean {
 }
 
 function writeWorkerLifecycleLog(
-  paseoHome: string,
+  agentLinkHome: string,
   message: string,
   fields: Record<string, unknown> = {},
 ): void {
   try {
-    const logPath = path.join(paseoHome, "daemon.log");
+    const logPath = path.join(agentLinkHome, "daemon.log");
     mkdirSync(path.dirname(logPath), { recursive: true });
     appendFileSync(
       logPath,
@@ -81,10 +81,10 @@ function writeWorkerLifecycleLog(
 
 function bootstrapFromEnvironment(): BootstrapResult {
   try {
-    const paseoHome = resolvePaseoHome();
-    const config = loadConfig(paseoHome);
-    const logger = createRootLogger({ log: config.log }, { paseoHome, file: false });
-    return { paseoHome, logger, config };
+    const agentLinkHome = resolveAgentLinkHome();
+    const config = loadConfig(agentLinkHome);
+    const logger = createRootLogger({ log: config.log }, { agentLinkHome, file: false });
+    return { agentLinkHome, logger, config };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     process.stderr.write(`${message}\n`);
@@ -141,15 +141,15 @@ function applyCliFlagOverrides(config: ReturnType<typeof loadConfig>): void {
 }
 
 async function main() {
-  // First, so nothing spawns or copies process.env while Paseo's size is still in it.
+  // First, so nothing spawns or copies process.env while AgentLink's size is still in it.
   await startThreadpoolAndDropDefaultSize();
-  const { paseoHome, logger, config } = bootstrapFromEnvironment();
+  const { agentLinkHome, logger, config } = bootstrapFromEnvironment();
   for (const variable of initializeEnvironmentProxy()) {
-    writeWorkerLifecycleLog(paseoHome, "Ignoring invalid or unsupported HTTP proxy variable", {
+    writeWorkerLifecycleLog(agentLinkHome, "Ignoring invalid or unsupported HTTP proxy variable", {
       variable,
     });
   }
-  let daemon: Awaited<ReturnType<typeof createPaseoDaemon>> | null = null;
+  let daemon: Awaited<ReturnType<typeof createAgentLinkDaemon>> | null = null;
   // COMPAT(legacySupervisorOwnerEndpoint): added in v0.22.0, remove after 2027-06-15.
   let withdrawOwnerEndpoint: (() => Promise<void>) | null = null;
   let shutdownPromise: Promise<number> | null = null;
@@ -202,7 +202,7 @@ async function main() {
           try {
             await daemon.stop({ keepTerminals });
           } finally {
-            // Withdrawn only once the owner listener is closed, as paseo.pid keeps
+            // Withdrawn only once the owner listener is closed, as agentlink.pid keeps
             // ownerEndpoint until the worker exits under a supervisor that publishes it.
             await withdrawOwnerEndpoint?.().catch((err: unknown) => {
               logger.warn({ err }, "Failed to withdraw the worker owner endpoint");
@@ -248,7 +248,7 @@ async function main() {
       };
       logger.fatal(fields, "Fatal daemon error; shutting down without restart");
       const sent = sendSupervisorLifecycleMessage({
-        type: "paseo:fatal",
+        type: "agentlink:fatal",
         reason: intent.reason,
         keepTerminals: false,
       });
@@ -272,7 +272,7 @@ async function main() {
     if (intent.type === "shutdown") {
       logger.warn(fields, "Shutdown requested via websocket");
       const sent = sendSupervisorLifecycleMessage({
-        type: "paseo:shutdown",
+        type: "agentlink:shutdown",
         reason: intent.reason,
         keepTerminals: intent.keepTerminals,
       });
@@ -289,7 +289,7 @@ async function main() {
 
     logger.warn(fields, "Restart requested via websocket");
     const sent = sendSupervisorLifecycleMessage({
-      type: "paseo:restart",
+      type: "agentlink:restart",
       ...(intent.reason ? { reason: intent.reason } : {}),
       keepTerminals: intent.keepTerminals,
     });
@@ -307,7 +307,7 @@ async function main() {
   // Written straight to daemon.log: the pino stream goes through the supervisor's pipe, which
   // a paused or busy supervisor does not drain. Tests synchronize on this line.
   const recordLifecycleIntentDispatched = (type: string, fields: Record<string, unknown>) => {
-    writeWorkerLifecycleLog(paseoHome, "Lifecycle intent dispatched", { type, ...fields });
+    writeWorkerLifecycleLog(agentLinkHome, "Lifecycle intent dispatched", { type, ...fields });
   };
 
   const installSupervisorLivenessGuard = () => {
@@ -324,7 +324,7 @@ async function main() {
       }
       supervisorExitRequested = true;
 
-      writeWorkerLifecycleLog(paseoHome, "Supervisor liveness lost; worker exiting", {
+      writeWorkerLifecycleLog(agentLinkHome, "Supervisor liveness lost; worker exiting", {
         reason,
         ...getProcessDiagnostics(),
         supervisorPid,
@@ -344,11 +344,11 @@ async function main() {
         return;
       }
       const type = (message as { type?: unknown }).type;
-      if (type === "paseo:supervisor-heartbeat") {
+      if (type === "agentlink:supervisor-heartbeat") {
         lastSupervisorHeartbeatAt = Date.now();
         return;
       }
-      if (type === "paseo:graceful-shutdown") {
+      if (type === "agentlink:graceful-shutdown") {
         const { reason, keepTerminals } = message as { reason?: unknown; keepTerminals?: unknown };
         beginShutdown("Supervisor shutdown request", {
           reason: typeof reason === "string" ? reason : "supervisor_requested_shutdown",
@@ -381,7 +381,7 @@ async function main() {
   installSupervisorLivenessGuard();
 
   try {
-    daemon = await createPaseoDaemon(
+    daemon = await createAgentLinkDaemon(
       {
         ...config,
         onLifecycleIntent: handleLifecycleIntent,
@@ -405,7 +405,7 @@ async function main() {
       // COMPAT(legacySupervisorOwnerEndpoint): added in v0.22.0, remove after 2027-06-15.
       // Published before readiness so a supervisor that drops ownerEndpoint never exposes a
       // listener that local commands cannot reach.
-      withdrawOwnerEndpoint = await publishWorkerOwnerEndpoint(paseoHome, {
+      withdrawOwnerEndpoint = await publishWorkerOwnerEndpoint(agentLinkHome, {
         ownerEndpoint,
         serverId: daemon.getServerId(),
         supervisorPid: process.ppid,
@@ -415,7 +415,7 @@ async function main() {
       });
     }
     sendSupervisorLifecycleMessage({
-      type: "paseo:ready",
+      type: "agentlink:ready",
       listen,
       serverId: daemon.getServerId(),
       ...(ownerEndpoint ? { ownerEndpoint } : {}),

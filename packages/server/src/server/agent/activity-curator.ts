@@ -1,9 +1,9 @@
 import type { AgentTimelineItem, ToolCallTimelineItem } from "./agent-sdk-types.js";
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
-import { isLikelyExternalToolName } from "@getpaseo/protocol/tool-name-normalization";
-import { legacyAgentNotificationToolCall } from "@getpaseo/protocol/paseo-tool-presentation/index";
-import { isTimelineTurnTrigger } from "@getpaseo/protocol/timeline-turn";
-import { buildToolCallDisplayModel } from "@getpaseo/protocol/tool-call-display";
+import type { AgentAttachment } from "@agentlink/protocol/messages";
+import { isLikelyExternalToolName } from "@agentlink/protocol/tool-name-normalization";
+import { legacyAgentNotificationToolCall } from "@agentlink/protocol/agentlink-tool-presentation/index";
+import { isTimelineTurnTrigger } from "@agentlink/protocol/timeline-turn";
+import { buildToolCallDisplayModel } from "@agentlink/protocol/tool-call-display";
 import {
   isAssistantStreamInterruption,
   projectTimelineRows,
@@ -400,7 +400,7 @@ function buildForkContextText(input: {
   agentTitle?: string | null;
   cwd?: string | null;
 }): string {
-  const header = ["Chat history from a previous Paseo agent."];
+  const header = ["Chat history from a previous AgentLink agent."];
   const agentTitle = trimContextMetadata(input.agentTitle);
   const cwd = trimContextMetadata(input.cwd);
   if (agentTitle) {

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import Copy from "lucide-react-native/icons/copy";
 import Trash2 from "lucide-react-native/icons/trash";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { AgentProfile } from "@getpaseo/protocol/messages";
+import type { AgentProfile } from "@agentlink/protocol/messages";
 import type { PageTitleParent } from "@/components/page-layout";
 import { SettingsDetailHeader } from "@/components/settings";
 import { SettingsRowMenu } from "@/components/settings/row-menu";

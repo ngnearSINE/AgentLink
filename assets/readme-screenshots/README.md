@@ -1,6 +1,6 @@
 # README screenshots
 
-The images in the repository README and `packages/website/public/hero-mockup.png`, the picture on the website's comparison pages, made from captures of the Mac app and the iOS app. The demo tells the story of the paseo.sh homepage: the homepage is ready to ship, and an agent starts three more agents on two machines.
+The images in the repository README and `packages/website/public/hero-mockup.png`, the picture on the website's comparison pages, made from captures of the Mac app and the iOS app. The demo tells the story of the agentlink.ngnear.dev homepage: the homepage is ready to ship, and an agent starts three more agents on two machines.
 
 | Image                  | Shows                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------- |
@@ -28,7 +28,7 @@ Use the default theme. System resolves to Pure Black on a dark device. If the Ma
 
    It starts three daemons on ports 7801 to 7803 and the website's dev server on port 3000. The projects are local clones, and pull requests and usage are sample data. The hosts and scripted agents come from [store screenshots](../store-screenshots/README.md).
 
-2. Open a packaged Mac app with its own `--user-data-dir` and a `--remote-debugging-port`. Turn off its built-in daemon and add the three hosts. Group the sidebar by status and open "Paseo homepage".
+2. Open a packaged Mac app with its own `--user-data-dir` and a `--remote-debugging-port`. Turn off its built-in daemon and add the three hosts. Group the sidebar by status and open "AgentLink homepage".
 
 3. Capture the Mac windows over the debugging port with `Emulation.setDeviceMetricsOverride` at device scale 2: 1760 × 1100 for `desktop`, 1500 × 940 for `desktop-terminal`.
    - **Terminals on a 1x display** draw at double size, because xterm reads the display's real pixel size. Before the page loads, make `ResizeObserver.observe` throw for the `device-pixel-content-box` option, and xterm falls back to the emulated scale.

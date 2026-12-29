@@ -5,11 +5,11 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 
 const REPOS = {
-  "getpaseo/paseo": [
+  "ngnearSINE/AgentLink": [
     {
       number: 3981,
       branch: "feat/homepage",
-      title: "Rebuild the homepage around live Paseo workflows",
+      title: "Rebuild the homepage around live AgentLink workflows",
     },
     {
       number: 3974,

@@ -1,11 +1,11 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import type {
   PluginListItem,
   PluginUpdatePreview,
   PluginUpdateProposal,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import { patchDaemonConfig } from "@/data/daemon-config";
 import { pluginListQueryKey, pluginUpdatesQueryKey } from "@/plugins/plugin-list";
 import { toErrorMessage } from "@/utils/error-messages";

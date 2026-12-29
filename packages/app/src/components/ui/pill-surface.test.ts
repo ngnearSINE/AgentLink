@@ -38,7 +38,7 @@ describe("resolvePillMaterial", () => {
 });
 
 describe("pillGlassThemeProps", () => {
-  it("derives explicit colorScheme from Paseo's theme and never returns auto", () => {
+  it("derives explicit colorScheme from AgentLink's theme and never returns auto", () => {
     expect(pillGlassThemeProps(lightTheme, "raised")).toEqual({
       colorScheme: "light",
       tintColor: undefined,

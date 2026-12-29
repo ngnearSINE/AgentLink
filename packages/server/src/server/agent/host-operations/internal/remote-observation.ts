@@ -2,8 +2,8 @@ import {
   type DaemonClient,
   DaemonConnectionError,
   type FetchAgentTimelinePayload,
-} from "@getpaseo/client/internal/daemon-client";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+} from "@agentlink/client/internal/daemon-client";
+import type { AgentSnapshotPayload } from "@agentlink/protocol/messages";
 import {
   getAgentStreamEventTurnId,
   isTurnTerminalEvent,
@@ -47,8 +47,8 @@ function reportsMoreThanIdle(
   return (
     previous.status === "initializing" ||
     waitsCleared ||
-    previous.labels["paseo.parent-agent-id"] !== next.labels["paseo.parent-agent-id"] ||
-    previous.labels["paseo.parent-server-id"] !== next.labels["paseo.parent-server-id"]
+    previous.labels["agentlink.parent-agent-id"] !== next.labels["agentlink.parent-agent-id"] ||
+    previous.labels["agentlink.parent-server-id"] !== next.labels["agentlink.parent-server-id"]
   );
 }
 

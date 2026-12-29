@@ -418,7 +418,7 @@ async function expectNewLauncher(page: Page): Promise<void> {
   ).toBeVisible();
   await expect(draftTabChip(page)).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: "Message agent..." })).toHaveCount(0);
-  await expect(page.getByText("Paseo crashed", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("AgentLink crashed", { exact: true })).toHaveCount(0);
 }
 
 async function openAgentDraftFromLauncher(page: Page): Promise<void> {
@@ -606,11 +606,11 @@ test.describe("Explorer sidebar", () => {
       await writeFile(`${workspace.repoPath}/appearance.ts`, source);
       await page.addInitScript(() => {
         localStorage.setItem(
-          "@paseo:app-settings",
+          "@agentlink:app-settings",
           JSON.stringify({ codeFontSize: 13, theme: "light" }),
         );
         localStorage.setItem(
-          "@paseo:changes-preferences",
+          "@agentlink:changes-preferences",
           JSON.stringify({ inlineDiff: true, layout: "unified" }),
         );
       });
@@ -906,13 +906,13 @@ test("switching workspaces changes the chat and the Explorer in the same frame",
   const secondHost = await startIsolatedHostDaemon("switch-frames-second-host");
   const seeded: SeededWorkspace[] = [];
   // A script puts its button in the header, beside the Explorer toggle.
-  const paseoConfig = { scripts: { lint: { command: "true" } } };
+  const agentLinkConfig = { scripts: { lint: { command: "true" } } };
   const seed = async (title: string, port?: number) => {
     const workspace = await seedWorkspace({
       repoPrefix: "switch-frames-",
       title,
       port,
-      repo: { paseoConfig },
+      repo: { agentLinkConfig },
     });
     seeded.push(workspace);
     return { id: workspace.workspaceId, title };

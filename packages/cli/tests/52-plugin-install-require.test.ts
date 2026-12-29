@@ -1,7 +1,7 @@
 #!/usr/bin/env npx tsx
 
 /**
- * `paseo plugin install --require`: one command installs a plugin and marks it required.
+ * `agentlink plugin install --require`: one command installs a plugin and marks it required.
  *
  * Runs the CLI against a real isolated daemon. A fresh daemon has plugins disabled, which is the
  * case where the install succeeds and the requirement cannot be recorded.
@@ -23,8 +23,8 @@ const execFileAsync = promisify(execFile);
 
 async function writePlugin(directory: string, id: string): Promise<void> {
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
-    JSON.stringify({ id, requirements: { paseo: `>=${resolveCliVersion()}` } }),
+    path.join(directory, "agentlink-plugin.json"),
+    JSON.stringify({ id, requirements: { agentlink: `>=${resolveCliVersion()}` } }),
   );
   await writeFile(
     path.join(directory, "index.server.ts"),
@@ -35,8 +35,8 @@ async function writePlugin(directory: string, id: string): Promise<void> {
 async function commitAll(directory: string): Promise<void> {
   for (const args of [
     ["init", "-b", "main"],
-    ["config", "user.name", "Paseo Tests"],
-    ["config", "user.email", "paseo@example.test"],
+    ["config", "user.name", "AgentLink Tests"],
+    ["config", "user.email", "agentlink@example.test"],
     ["add", "-A"],
     ["commit", "-m", "initial"],
   ]) {
@@ -47,13 +47,13 @@ async function commitAll(directory: string): Promise<void> {
 const context = await createE2ETestContext({ timeout: 45_000 });
 
 async function listPlugins(): Promise<Array<{ id: string; required?: boolean }>> {
-  const result = await context.paseo(["plugin", "ls", "--json"]);
+  const result = await context.agentlink(["plugin", "ls", "--json"]);
   assert.equal(result.exitCode, 0, result.stderr);
   return JSON.parse(result.stdout);
 }
 
 async function remove(id: string): Promise<void> {
-  const result = await context.paseo(["plugin", "remove", id, "--json"]);
+  const result = await context.agentlink(["plugin", "remove", id, "--json"]);
   assert.equal(result.exitCode, 0, result.stderr);
 }
 
@@ -68,7 +68,7 @@ try {
 
   console.log("Test 1: reports an installed plugin that could not be marked required");
   {
-    const result = await context.paseo(["plugin", "install", directory, "--require", "--json"]);
+    const result = await context.agentlink(["plugin", "install", directory, "--require", "--json"]);
     assert.equal(result.exitCode, 1, result.stdout);
     // The trust acknowledgement precedes the structured error on stderr.
     const errorStart = result.stderr.indexOf("{");
@@ -81,7 +81,7 @@ try {
     );
     assert.equal(
       error.details,
-      'Check REQUIRED in "paseo plugin ls" on the same host. If it is "no", fix the cause and run: paseo plugin require guard',
+      'Check REQUIRED in "agentlink plugin ls" on the same host. If it is "no", fix the cause and run: agentlink plugin require guard',
     );
     const plugins = await listPlugins();
     assert.deepEqual(
@@ -100,7 +100,7 @@ try {
 
   console.log("Test 2: install without --require leaves the plugin optional");
   {
-    const result = await context.paseo(["plugin", "install", directory, "--json"]);
+    const result = await context.agentlink(["plugin", "install", directory, "--json"]);
     assert.equal(result.exitCode, 0, result.stderr);
     assert.notEqual(JSON.parse(result.stdout).required, true);
     await remove("guard");
@@ -112,7 +112,7 @@ try {
     [directory, ["--id", "renamed-guard"], "renamed-guard"],
     [`git:${pathToFileURL(repository).href}`, [], "git-guard"],
   ] as const) {
-    const result = await context.paseo([
+    const result = await context.agentlink([
       "plugin",
       "add",
       source,

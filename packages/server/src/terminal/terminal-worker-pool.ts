@@ -1,4 +1,4 @@
-import type { TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalActivityState } from "@agentlink/protocol/terminal-activity";
 import { withTimeout } from "../utils/promise-timeout.js";
 import type { CaptureTerminalLinesResult } from "./terminal-capture.js";
 import type {
@@ -15,7 +15,7 @@ import type { DaemonTerminalManager } from "./worker-terminal-manager.js";
 // every new terminal, and one draining a previous worker protocol, which keeps serving the
 // terminals it already runs and is let go once its last one exits. With no current worker (two
 // were already running), the first terminal created after one exits starts one. A worker from a
-// newer Paseo
+// newer AgentLink
 // is not driven at all: the service then refuses terminal requests with
 // TerminalWorkerIncompatibleError instead of serving a partial view.
 
@@ -25,15 +25,15 @@ const STOP_WAITS_FOR_START_MS = 5_000;
 
 export class TerminalWorkerIncompatibleError extends Error {
   readonly code = "terminal_worker_incompatible";
-  readonly paseoVersion: string;
+  readonly agentLinkVersion: string;
   readonly protocolVersion: unknown;
 
-  constructor(input: { paseoVersion: string; protocolVersion: unknown }) {
+  constructor(input: { agentLinkVersion: string; protocolVersion: unknown }) {
     super(
-      `Terminals are held by a newer Paseo (v${input.paseoVersion}, worker protocol ${String(input.protocolVersion)}). Update Paseo to v${input.paseoVersion} or later to use them, or run \`paseo daemon stop\` to close them.`,
+      `Terminals are held by a newer AgentLink (v${input.agentLinkVersion}, worker protocol ${String(input.protocolVersion)}). Update AgentLink to v${input.agentLinkVersion} or later to use them, or run \`agentlink daemon stop\` to close them.`,
     );
     this.name = "TerminalWorkerIncompatibleError";
-    this.paseoVersion = input.paseoVersion;
+    this.agentLinkVersion = input.agentLinkVersion;
     this.protocolVersion = input.protocolVersion;
   }
 }
@@ -58,7 +58,7 @@ export interface TerminalWorkerPoolMember {
 export interface TerminalWorkerPoolOptions {
   current: TerminalWorkerPoolMember | null;
   draining: TerminalWorkerPoolMember[];
-  /** Set when a worker from a newer Paseo holds this home's terminals. */
+  /** Set when a worker from a newer AgentLink holds this home's terminals. */
   incompatible: TerminalWorkerIncompatibleError | null;
   /**
    * Starts a current worker when there is none. Throws NoTerminalWorkerAvailableError, saying
@@ -226,7 +226,7 @@ export function createTerminalWorkerPool(options: TerminalWorkerPoolOptions): Te
     },
 
     async launchWorker() {
-      // A newer Paseo's worker holds this home: none of ours may start.
+      // A newer AgentLink's worker holds this home: none of ours may start.
       if (options.incompatible) return;
       try {
         await currentManager();

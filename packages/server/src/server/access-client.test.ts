@@ -3,22 +3,25 @@ import { ed25519 } from "@noble/curves/ed25519.js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   createMemoryDeviceKeyStore,
-  createPaseoApi,
-  createPaseoClient,
+  createAgentLinkApi,
+  createAgentLinkClient,
   DaemonRpcError,
-  type PaseoClientConfig,
-} from "@getpaseo/client";
+  type AgentLinkClientConfig,
+} from "@agentlink/client";
 import {
   DaemonClient,
   DaemonConnectionError,
   DaemonHelloRejectedError,
-} from "@getpaseo/client/internal/daemon-client";
-import { createFileDeviceKeyStore } from "@getpaseo/client/node";
-import { ACCESS_PERMISSION_PRESETS } from "@getpaseo/protocol/access";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+} from "@agentlink/client/internal/daemon-client";
+import { createFileDeviceKeyStore } from "@agentlink/client/node";
+import { ACCESS_PERMISSION_PRESETS } from "@agentlink/protocol/access";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 import { hashDaemonPassword } from "./auth.js";
 import { DaemonClient as LocalSocketClient } from "./test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "./test-utils/agentlink-daemon.js";
 
 const PNG_1X1_B64 = Buffer.from([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
@@ -26,7 +29,7 @@ const PNG_1X1_B64 = Buffer.from([
 ]).toString("base64");
 
 describe("DaemonClient <-> AccessService end-to-end", () => {
-  const daemons: TestPaseoDaemon[] = [];
+  const daemons: TestAgentLinkDaemon[] = [];
   const clients: DaemonClient[] = [];
   const tempDirs: string[] = [];
 
@@ -43,7 +46,7 @@ describe("DaemonClient <-> AccessService end-to-end", () => {
   });
 
   async function bootDaemon() {
-    const handle = await createTestPaseoDaemon();
+    const handle = await createTestAgentLinkDaemon();
     daemons.push(handle);
     return handle;
   }
@@ -53,9 +56,9 @@ describe("DaemonClient <-> AccessService end-to-end", () => {
     const wsUrl = `ws://127.0.0.1:${daemon.port}/ws`;
     const serverId = daemon.daemon.getServerId();
 
-    const ownerDir = await createTempDir("paseo-owner-key-", { cleanup: "manual" });
+    const ownerDir = await createTempDir("agentlink-owner-key-", { cleanup: "manual" });
     tempDirs.push(ownerDir);
-    const ownerKeyStore = createFileDeviceKeyStore({ paseoHome: ownerDir });
+    const ownerKeyStore = createFileDeviceKeyStore({ agentLinkHome: ownerDir });
 
     const ownerClient = new DaemonClient({
       url: wsUrl,
@@ -88,7 +91,7 @@ describe("DaemonClient <-> AccessService end-to-end", () => {
     const reloadedOwnerClient = new DaemonClient({
       url: wsUrl,
       clientId: "cid_owner_reloaded",
-      deviceKeyStore: createFileDeviceKeyStore({ paseoHome: ownerDir }),
+      deviceKeyStore: createFileDeviceKeyStore({ agentLinkHome: ownerDir }),
       reconnect: { enabled: false },
     });
     clients.push(reloadedOwnerClient);
@@ -125,7 +128,7 @@ describe("DaemonClient <-> AccessService end-to-end", () => {
       targetLabel: "Alice",
       targetPermissions: [...ACCESS_PERMISSION_PRESETS.collaborator],
     });
-    expect(createdInvite.token).toMatch(/^paseo_inv_[A-Za-z0-9_-]{32}$/);
+    expect(createdInvite.token).toMatch(/^agentlink_inv_[A-Za-z0-9_-]{32}$/);
 
     const listedInvites = await ownerClient.listAccessInvitations();
     expect(listedInvites.invitations.map((inv) => inv.id)).toContain(createdInvite.invitation.id);
@@ -248,7 +251,7 @@ describe("DaemonClient <-> AccessService end-to-end", () => {
   });
 
   test("a password sign-in saves a sign-in only for an SDK client that says it does not keep the password", async () => {
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAgentLinkDaemon({
       auth: { password: hashDaemonPassword("host-password") },
     });
     daemons.push(daemon);
@@ -265,8 +268,8 @@ describe("DaemonClient <-> AccessService end-to-end", () => {
       const { accounts } = await owner.listAccessAccounts();
       return accounts.flatMap((account) => account.credentials ?? []).length;
     };
-    const connect = async (config: Omit<PaseoClientConfig, "url" | "reconnect">) => {
-      const client = createPaseoClient({ ...config, url, reconnect: { enabled: false } });
+    const connect = async (config: Omit<AgentLinkClientConfig, "url" | "reconnect">) => {
+      const client = createAgentLinkClient({ ...config, url, reconnect: { enabled: false } });
       const outcome = await client.connect().then(
         () => "connected",
         (error: { reason?: string }) => error.reason,
@@ -314,7 +317,7 @@ describe("DaemonClient <-> AccessService end-to-end", () => {
 
   /** A password-protected daemon whose owner has invited Alice, and a way to open more clients. */
   async function inviteAliceToProtectedDaemon() {
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAgentLinkDaemon({
       auth: { password: hashDaemonPassword("host-password") },
     });
     daemons.push(daemon);
@@ -430,7 +433,7 @@ describe("DaemonClient <-> AccessService end-to-end", () => {
     expect((inviteErr as DaemonHelloRejectedError).reason).toBe("invalid_invite");
   });
 
-  test("paseo.access.accounts.upsertExternal, accounts.revoke, and sessions.evict work live over WebSocket", async () => {
+  test("agentlink.access.accounts.upsertExternal, accounts.revoke, and sessions.evict work live over WebSocket", async () => {
     const daemon = await bootDaemon();
     const wsUrl = `ws://127.0.0.1:${daemon.port}/ws`;
     const serverId = daemon.daemon.getServerId();
@@ -467,14 +470,14 @@ describe("DaemonClient <-> AccessService end-to-end", () => {
 
     const ownerClient = new DaemonClient({
       url: wsUrl,
-      clientId: "cid_owner_paseo_access",
+      clientId: "cid_owner_agentlink_access",
       deviceKeyStore: createMemoryDeviceKeyStore(),
       deviceLabel: "Owner",
       reconnect: { enabled: false },
     });
     clients.push(ownerClient);
     await ownerClient.connect();
-    const ownerApi = createPaseoApi(ownerClient);
+    const ownerApi = createAgentLinkApi(ownerClient);
     await ownerApi.access.setPolicy({ mode: "protected" });
 
     // Upsert external account (create) and invite Ada onto it
@@ -500,7 +503,7 @@ describe("DaemonClient <-> AccessService end-to-end", () => {
       deviceLabel: "Ada Laptop",
       invite: adaInvite.token,
     });
-    const adaApi = createPaseoApi(adaClient);
+    const adaApi = createAgentLinkApi(adaClient);
 
     // Before upgrade, workspace.write is denied
     await expect(adaClient.createNetworkTunnelTicket()).rejects.toMatchObject({
@@ -551,7 +554,7 @@ describe("DaemonClient <-> AccessService end-to-end", () => {
       deviceLabel: "Manager Laptop",
       invite: mgrInvite.token,
     });
-    const mgrApi = createPaseoApi(mgrClient);
+    const mgrApi = createAgentLinkApi(mgrClient);
 
     const sessionsBefore = await ownerApi.access.sessions.list();
     const ownerSession = sessionsBefore.find((s) => s.accountId === "owner");

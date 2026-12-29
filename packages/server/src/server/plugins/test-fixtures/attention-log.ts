@@ -1,8 +1,8 @@
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 
-// A plugin cannot import `@getpaseo/client`, so the event type comes from its own SDK.
+// A plugin cannot import `@agentlink/client`, so the event type comes from its own SDK.
 type AttentionListener = Parameters<
-  PluginServerContext["paseo"]["agents"]["subscribeAttention"]
+  PluginServerContext["agentlink"]["agents"]["subscribeAttention"]
 >[0];
 type AttentionEvent = Parameters<AttentionListener>[0];
 

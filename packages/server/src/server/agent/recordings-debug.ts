@@ -5,8 +5,8 @@ function isTruthyEnv(value: string | undefined): boolean {
   return normalized === "1" || normalized === "true" || normalized === "yes" || normalized === "on";
 }
 
-export function isPaseoDictationDebugEnabled(): boolean {
-  return isTruthyEnv(process.env.PASEO_DICTATION_DEBUG);
+export function isAgentLinkDictationDebugEnabled(): boolean {
+  return isTruthyEnv(process.env.AGENTLINK_DICTATION_DEBUG);
 }
 
 export function resolveRecordingsDebugDir(explicitEnvVarName: string): string | null {
@@ -15,7 +15,7 @@ export function resolveRecordingsDebugDir(explicitEnvVarName: string): string | 
     return resolve(explicit.trim());
   }
 
-  if (!isPaseoDictationDebugEnabled()) {
+  if (!isAgentLinkDictationDebugEnabled()) {
     return null;
   }
 

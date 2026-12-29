@@ -239,7 +239,7 @@ test("refreshes Goose models on picker open after a backend changes", async ({ p
   const client = await connectDaemonClient<ProviderCatalogDaemonClient>({
     clientIdPrefix: "goose-picker-refresh",
   });
-  const root = await mkdtemp(join(tmpdir(), "paseo-goose-picker-"));
+  const root = await mkdtemp(join(tmpdir(), "agentlink-goose-picker-"));
   const workspace = await seedWorkspace({ repoPrefix: "goose-picker-" });
   const profiles = await seedAgentProfiles([
     { id: "goose-picker-anchor", name: "Picker anchor", provider: "mock" },

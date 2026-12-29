@@ -3,26 +3,26 @@ import { promisify } from "node:util";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import {
   AgentProviderSwitchError,
-  createPaseoApi,
-  createPaseoClient,
+  createAgentLinkApi,
+  createAgentLinkClient,
   DictationStreamError,
   HostFeatureUnsupportedError,
 } from "./index.js";
 import {
   encodeTerminalStreamFrame,
   TerminalStreamOpcode,
-} from "@getpaseo/protocol/binary-frames/terminal-wire";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+} from "@agentlink/protocol/binary-frames/terminal-wire";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 import { DaemonClient } from "./daemon-client.js";
 import type {
-  PaseoAgent,
-  PaseoAgentAttentionEvent,
-  PaseoAgentHandle,
-  PaseoClient,
-  PaseoClientConfig,
-  PaseoTerminalStreamEvent,
-  PaseoWorkspace,
-  PaseoWorkspaceLabelUpdate,
+  AgentLinkAgent,
+  AgentLinkAgentAttentionEvent,
+  AgentLinkAgentHandle,
+  AgentLinkClient,
+  AgentLinkClientConfig,
+  AgentLinkTerminalStreamEvent,
+  AgentLinkWorkspace,
+  AgentLinkWorkspaceLabelUpdate,
 } from "./index.js";
 
 type FakeWebSocketHandler = (...args: unknown[]) => void;
@@ -136,10 +136,10 @@ async function connectClient(
     providersSnapshotCwd: true,
     ownedSubscriptions: true,
   },
-  config: Partial<PaseoClientConfig> = {},
-): Promise<{ client: PaseoClient; ws: FakeWebSocket }> {
+  config: Partial<AgentLinkClientConfig> = {},
+): Promise<{ client: AgentLinkClient; ws: FakeWebSocket }> {
   const sockets: FakeWebSocket[] = [];
-  const client = createPaseoClient({
+  const client = createAgentLinkClient({
     url: "ws://daemon.test",
     webSocketFactory: (url) => {
       const socket = new FakeWebSocket(url);
@@ -159,7 +159,7 @@ async function connectClient(
     clientType: "cli",
     protocolVersion: 1,
   });
-  expect(hello.clientId).toEqual(expect.stringMatching(/^paseo-sdk-/));
+  expect(hello.clientId).toEqual(expect.stringMatching(/^agentlink-sdk-/));
   ws.message(
     sessionMessage({
       type: "status",
@@ -194,7 +194,7 @@ function acknowledgeObservation(ws: FakeWebSocket, subscriptionId: string): void
 
 /** Drops the connection and returns the next socket once the client asks for its events again. */
 async function reconnect(
-  client: PaseoClient,
+  client: AgentLinkClient,
   ws: FakeWebSocket,
   features: Record<string, boolean>,
   resubscribe = "session.events.set_subscription.request",
@@ -223,13 +223,13 @@ async function reconnect(
   return next;
 }
 
-async function observeAgents(client: PaseoClient, ws: FakeWebSocket): Promise<string> {
+async function observeAgents(client: AgentLinkClient, ws: FakeWebSocket): Promise<string> {
   const ready = client.agents.list({ subscribe: {} });
   acknowledgeObservation(ws, "agents-sdk");
   return (await ready).subscriptionId!;
 }
 
-function createWorkspace(input: Partial<PaseoWorkspace> = {}): PaseoWorkspace {
+function createWorkspace(input: Partial<AgentLinkWorkspace> = {}): AgentLinkWorkspace {
   return {
     id: "workspace_sdk",
     projectId: "project_sdk",
@@ -250,7 +250,7 @@ function createWorkspace(input: Partial<PaseoWorkspace> = {}): PaseoWorkspace {
   };
 }
 
-function createAgent(input: Partial<PaseoAgent> = {}): PaseoAgent {
+function createAgent(input: Partial<AgentLinkAgent> = {}): AgentLinkAgent {
   return {
     id: "agent_sdk",
     provider: "codex",
@@ -282,7 +282,7 @@ function createAgent(input: Partial<PaseoAgent> = {}): PaseoAgent {
   };
 }
 
-test("createPaseoClient exposes workspace list through the daemon client", async () => {
+test("createAgentLinkClient exposes workspace list through the daemon client", async () => {
   const { client, ws } = await connectClient();
 
   const listPromise = client.workspaces.list({
@@ -327,16 +327,16 @@ test("createPaseoClient exposes workspace list through the daemon client", async
   await client.close();
 });
 
-test("createPaseoApi borrows daemon capabilities without exposing connection ownership", () => {
+test("createAgentLinkApi borrows daemon capabilities without exposing connection ownership", () => {
   const daemonClient = new DaemonClient({
     url: "ws://daemon.test",
     clientId: "borrowed-api",
     reconnect: { enabled: false },
   });
 
-  const paseo = createPaseoApi(daemonClient);
+  const agentlink = createAgentLinkApi(daemonClient);
 
-  expect(Object.keys(paseo).sort()).toEqual([
+  expect(Object.keys(agentlink).sort()).toEqual([
     "access",
     "agents",
     "authentication",
@@ -351,9 +351,9 @@ test("createPaseoApi borrows daemon capabilities without exposing connection own
     "usage",
     "workspaces",
   ]);
-  expect("connect" in paseo).toBe(false);
-  expect("close" in paseo).toBe(false);
-  expect("skills" in paseo.agents).toBe(false);
+  expect("connect" in agentlink).toBe(false);
+  expect("close" in agentlink).toBe(false);
+  expect("skills" in agentlink.agents).toBe(false);
 });
 
 test("agent handles send permission responses for their agent", async () => {
@@ -550,7 +550,7 @@ test("agent actions list the daemon directory without exposing the low-level cli
                 isGit: false,
                 currentBranch: null,
                 remoteUrl: null,
-                isPaseoOwnedWorktree: false,
+                isAgentLinkOwnedWorktree: false,
                 mainRepoRoot: null,
               },
             },
@@ -732,14 +732,14 @@ function sentHello(ws: FakeWebSocket): { capabilities: Record<string, unknown> }
   return hello as { capabilities: Record<string, unknown> };
 }
 
-test("createPaseoClient asks for archive warnings and archived subagents unless the caller opts out", async () => {
+test("createAgentLinkClient asks for archive warnings and archived subagents unless the caller opts out", async () => {
   const capabilities = [CLIENT_CAPS.workspaceArchiveWarnings, CLIENT_CAPS.providerSubagentArchive];
   const { ws } = await connectClient();
   for (const capability of capabilities) {
     expect(sentHello(ws).capabilities[capability]).toBe(true);
   }
 
-  const optedOut = createPaseoClient({
+  const optedOut = createAgentLinkClient({
     url: "ws://daemon.test",
     webSocketFactory: (url) => new FakeWebSocket(url),
     reconnect: { enabled: false },
@@ -1978,14 +1978,14 @@ test("agent config requires provider/model syntax", async () => {
 test("canceled timeline handles and captured state are collectible while their API stays alive", async () => {
   const source = `
     import assert from "node:assert/strict";
-    import { createPaseoApi } from ${JSON.stringify(new URL("./index.ts", import.meta.url).href)};
+    import { createAgentLinkApi } from ${JSON.stringify(new URL("./index.ts", import.meta.url).href)};
     import { DaemonClient } from ${JSON.stringify(new URL("./daemon-client.ts", import.meta.url).href)};
     const drivers = [], apis = [];
     let errors = 0;
     async function batch(mode) {
       const driver = new DaemonClient({ url: "ws://127.0.0.1:1/ws", clientId: mode, reconnect: { enabled: false } });
       const scope = new AbortController();
-      const api = createPaseoApi(driver, { signal: scope.signal });
+      const api = createAgentLinkApi(driver, { signal: scope.signal });
       drivers.push(driver); apis.push(api);
       const refs = [], ready = [];
       for (let i = 0; i < 100; i++) {
@@ -2024,7 +2024,9 @@ test("canceled timeline handles and captured state are collectible while their A
     for (const result of Object.values(disposed)) assert.deepEqual(result, { handles: 0, states: 0 });
   `;
   const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !/^(PASEO_|EXPO_|E2E_|AGENT_BROWSER_)/.test(key)),
+    Object.entries(process.env).filter(
+      ([key]) => !/^(AGENTLINK_|EXPO_|E2E_|AGENT_BROWSER_)/.test(key),
+    ),
   );
   const result = await promisify(execFile)(
     process.execPath,
@@ -2049,8 +2051,8 @@ test("qualified parents preserve foreign identity without resolving an equal loc
   expect(request).toMatchObject({
     labels: {
       task: "preserved",
-      "paseo.parent-agent-id": "same-parent",
-      "paseo.parent-server-id": "srv_parent_elsewhere",
+      "agentlink.parent-agent-id": "same-parent",
+      "agentlink.parent-server-id": "srv_parent_elsewhere",
     },
   });
   ws.message(
@@ -2663,7 +2665,10 @@ function lastSent(ws: FakeWebSocket): Record<string, unknown> {
 }
 
 /** Answers the read a handle issues to adopt the result of its own change. */
-async function answerSnapshotRead(ws: FakeWebSocket, snapshot: Partial<PaseoAgent>): Promise<void> {
+async function answerSnapshotRead(
+  ws: FakeWebSocket,
+  snapshot: Partial<AgentLinkAgent>,
+): Promise<void> {
   await expect.poll(() => lastSent(ws).type).toBe("fetch_agent_request");
   answer(ws, "fetch_agent_response", {
     agent: createAgent(snapshot),
@@ -2673,8 +2678,8 @@ async function answerSnapshotRead(ws: FakeWebSocket, snapshot: Partial<PaseoAgen
 }
 
 async function connectAgent(
-  snapshot: Partial<PaseoAgent> = {},
-): Promise<{ client: PaseoClient; ws: FakeWebSocket; agent: PaseoAgentHandle }> {
+  snapshot: Partial<AgentLinkAgent> = {},
+): Promise<{ client: AgentLinkClient; ws: FakeWebSocket; agent: AgentLinkAgentHandle }> {
   const { client, ws } = await connectClient(AGENT_CONTROL_FEATURES);
   return { client, ws, agent: client.agents.ref(createAgent(snapshot)) };
 }
@@ -2682,7 +2687,7 @@ async function connectAgent(
 test("agent handles read the rest of the observed snapshot through readonly properties", async () => {
   const { client } = await connectClient(AGENT_CONTROL_FEATURES);
   const unobserved = client.agents.ref("agent_sdk");
-  const read = (agent: PaseoAgentHandle) => ({
+  const read = (agent: AgentLinkAgentHandle) => ({
     provider: agent.provider,
     title: agent.title,
     labels: agent.labels,
@@ -3391,11 +3396,11 @@ interface GatedSdkCall {
   feature?: string;
   /** What that older host still advertises. */
   olderHost?: Record<string, boolean>;
-  call: (client: PaseoClient) => unknown;
+  call: (client: AgentLinkClient) => unknown;
 }
 
 interface RequestCall extends GatedSdkCall {
-  call: (client: PaseoClient, options?: { timeoutMs: number }) => Promise<unknown>;
+  call: (client: AgentLinkClient, options?: { timeoutMs: number }) => Promise<unknown>;
 }
 
 const SCHEDULE_AGENT_ID = "00000000-0000-4000-8000-000000000001";
@@ -3571,9 +3576,9 @@ const gatedSdkCalls: Record<string, GatedSdkCall> = {
   },
 };
 
-const lostClients: Record<string, () => Promise<PaseoClient>> = {
+const lostClients: Record<string, () => Promise<AgentLinkClient>> = {
   "before connecting": async () =>
-    createPaseoClient({
+    createAgentLinkClient({
       url: "ws://daemon.test",
       webSocketFactory: (url) => new FakeWebSocket(url),
       reconnect: { enabled: false },
@@ -4127,7 +4132,7 @@ test.each(["unsubscribe", "release", "dispose"])(
   "a workspace label subscription delivers typed changes until %s",
   async (ending) => {
     const { client, ws } = await connectClient(WORKSPACE_FEATURES);
-    const updates: PaseoWorkspaceLabelUpdate[] = [];
+    const updates: AgentLinkWorkspaceLabelUpdate[] = [];
     const subscription = client.workspaces.labels.subscribe((update) => updates.push(update));
     expect(lastSent(ws)).toMatchObject({ type: "workspace.label.list.request", subscribe: {} });
     answerLabelSubscription(ws, "labels-1");
@@ -4159,7 +4164,7 @@ test.each(["unsubscribe", "release", "dispose"])(
 
 test("a workspace label subscription delivers the fresh catalog after a reconnect", async () => {
   const { client, ws } = await connectClient(WORKSPACE_FEATURES);
-  const updates: PaseoWorkspaceLabelUpdate[] = [];
+  const updates: AgentLinkWorkspaceLabelUpdate[] = [];
   const subscription = client.workspaces.labels.subscribe((update) => updates.push(update));
   answerLabelSubscription(ws, "labels-first");
   await subscription.ready;
@@ -4178,7 +4183,7 @@ test("a workspace label subscription delivers the fresh catalog after a reconnec
 
 test("a refused workspace label subscription rejects ready and delivers an error", async () => {
   const { client, ws } = await connectClient(WORKSPACE_FEATURES);
-  const updates: PaseoWorkspaceLabelUpdate[] = [];
+  const updates: AgentLinkWorkspaceLabelUpdate[] = [];
   const subscription = client.workspaces.labels.subscribe((update) => updates.push(update));
 
   answer(ws, "rpc_error", {
@@ -4195,7 +4200,7 @@ test("a refused workspace label subscription rejects ready and delivers an error
 
 const ATTENTION_FEATURES = { ownedSubscriptions: true, explicitEventSubscriptions: true };
 
-const ATTENTION_EVENT: PaseoAgentAttentionEvent = {
+const ATTENTION_EVENT: AgentLinkAgentAttentionEvent = {
   type: "attention",
   agentId: "agent_sdk",
   reason: "permission",
@@ -4219,7 +4224,7 @@ function sendAttention(ws: FakeWebSocket, subscriptionId: string): void {
 
 async function subscribeAttention() {
   const { client, ws } = await connectClient(ATTENTION_FEATURES);
-  const events: PaseoAgentAttentionEvent[] = [];
+  const events: AgentLinkAgentAttentionEvent[] = [];
   const subscription = client.agents.subscribeAttention((event) => events.push(event));
   const request = lastSent(ws);
   acknowledgeObservation(ws, "attention-1");
@@ -4275,7 +4280,7 @@ test.each(["setup", "reconnect"])(
   "an attention subscription the host refuses at %s delivers an error event",
   async (phase) => {
     const { client, ws } = await connectClient(ATTENTION_FEATURES);
-    const events: PaseoAgentAttentionEvent[] = [];
+    const events: AgentLinkAgentAttentionEvent[] = [];
     const subscription = client.agents.subscribeAttention((event) => events.push(event));
     let host = ws;
     if (phase === "reconnect") {
@@ -4458,7 +4463,7 @@ function sendTerminalExit(ws: FakeWebSocket, subscriptionId: string, error?: str
 
 async function subscribeTerminal(options?: { signal?: AbortSignal }) {
   const { client, ws } = await connectClient(WORKSPACE_FEATURES);
-  const events: PaseoTerminalStreamEvent[] = [];
+  const events: AgentLinkTerminalStreamEvent[] = [];
   const subscription = client.terminals
     .ref(TERMINAL_SNAPSHOT.id)
     .subscribe((event) => events.push(event), options);
@@ -4474,7 +4479,10 @@ function releaseRequests(ws: FakeWebSocket): unknown[] {
 }
 
 /** Waits for a release the client started on its own, whether or not the host accepts it. */
-async function released(ws: FakeWebSocket, subscription: PaseoTerminalSubscription): Promise<void> {
+async function released(
+  ws: FakeWebSocket,
+  subscription: AgentLinkTerminalSubscription,
+): Promise<void> {
   await vi.waitFor(() => expect(releaseRequests(ws)).toHaveLength(1));
   // Releasing again returns the release already under way.
   await subscription.release().catch(() => {});
@@ -4522,7 +4530,7 @@ test("a failed terminal observation ends the stream with its reason", async () =
 
 test("a refused terminal subscription rejects ready and delivers an error", async () => {
   const { client, ws } = await connectClient(WORKSPACE_FEATURES);
-  const events: PaseoTerminalStreamEvent[] = [];
+  const events: AgentLinkTerminalStreamEvent[] = [];
   const subscription = client.terminals
     .ref("terminal_gone")
     .subscribe((event) => events.push(event), {
@@ -4573,7 +4581,7 @@ test.each(["release", "abort", "dispose"])(
   async (ending) => {
     const { client, ws } = await connectClient(WORKSPACE_FEATURES);
     const controller = new AbortController();
-    const events: PaseoTerminalStreamEvent[] = [];
+    const events: AgentLinkTerminalStreamEvent[] = [];
     const subscription = client.terminals
       .ref("terminal_sdk")
       .subscribe((event) => events.push(event), { signal: controller.signal });

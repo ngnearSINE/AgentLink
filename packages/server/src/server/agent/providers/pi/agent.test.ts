@@ -26,9 +26,9 @@ import { createPiExtensionHost } from "./extensions/index.js";
 import { PiExtensionHost } from "./extensions/host.js";
 import type { PiModel, PiThinkingLevel } from "./rpc-types.js";
 import type { PiUsagePollScheduler } from "./usage-poller.js";
-import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { isolateAgentLinkHome } from "../../../../test-utils/isolated-agentlink-home.js";
 
-isolatePaseoHome();
+isolateAgentLinkHome();
 
 // A run Pi starts by itself carries the id the session assigns to it.
 const AUTONOMOUS_TURN_ID = expect.stringMatching(/^autonomous-/);
@@ -86,7 +86,7 @@ function rewindCapabilities(capabilities: PiRpcAgentSession["capabilities"]) {
 function createConfig(overrides: Partial<AgentSessionConfig> = {}): AgentSessionConfig {
   return {
     provider: "pi",
-    cwd: "/tmp/paseo-pi-rpc-test",
+    cwd: "/tmp/agentlink-pi-rpc-test",
     ...overrides,
   };
 }
@@ -124,7 +124,7 @@ function readUtf8File(pathname: string): string {
   }
 }
 
-type PaseoExtensionListener = (event: unknown, context?: unknown) => unknown;
+type AgentLinkExtensionListener = (event: unknown, context?: unknown) => unknown;
 
 interface PiSessionEntry {
   type: "message";
@@ -147,23 +147,23 @@ function piAssistantEntry(id: string, parentId: string): PiSessionEntry {
 }
 
 function parseEntryCapture(notification: string): unknown {
-  const prefix = "PASEO_ENTRY_CAPTURE ";
+  const prefix = "AGENTLINK_ENTRY_CAPTURE ";
   expect(notification.startsWith(prefix)).toBe(true);
   return JSON.parse(notification.slice(prefix.length));
 }
 
-async function loadPaseoExtensionListeners(
+async function loadAgentLinkExtensionListeners(
   extensionPath: string,
   registerMcpServer: ((name: string, config: unknown) => void) | null = () => undefined,
 ): Promise<{
-  listeners: Map<string, PaseoExtensionListener>;
+  listeners: Map<string, AgentLinkExtensionListener>;
   commands: string[];
 }> {
-  const listeners = new Map<string, PaseoExtensionListener>();
+  const listeners = new Map<string, AgentLinkExtensionListener>();
   const commands: string[] = [];
   const extension = (await import(pathToFileURL(extensionPath).href)) as {
     default: (piApi: {
-      on: (event: string, listener: PaseoExtensionListener) => void;
+      on: (event: string, listener: AgentLinkExtensionListener) => void;
       events: { on: () => void };
       registerCommand: (name: string) => void;
       registerMcpServer?: (name: string, config: unknown) => void;
@@ -180,7 +180,7 @@ async function loadPaseoExtensionListeners(
 
 async function readRegisteredMcpServers(extensionPath: string): Promise<Record<string, unknown>> {
   const servers: Record<string, unknown> = {};
-  await loadPaseoExtensionListeners(extensionPath, (name, config) => {
+  await loadAgentLinkExtensionListeners(extensionPath, (name, config) => {
     servers[name] = config;
   });
   return servers;
@@ -189,11 +189,11 @@ async function readRegisteredMcpServers(extensionPath: string): Promise<Record<s
 // Pi 1.2+ passes the structured prompt inputs and diffs `sections` after the handlers run, so an
 // extension that edits `sections` composes with the sections later extensions write. Returning
 // `systemPrompt` instead makes Pi replace the whole prompt for the run and drop those sections.
-async function runPaseoExtensionBeforeAgentStart(
+async function runAgentLinkExtensionBeforeAgentStart(
   extensionPath: string,
   systemPrompt: string,
 ): Promise<{ forcedSystemPrompt: string | undefined; sections: Record<string, string> }> {
-  const { listeners } = await loadPaseoExtensionListeners(extensionPath);
+  const { listeners } = await loadAgentLinkExtensionListeners(extensionPath);
   const sections: Record<string, string> = { cwd: "<cwd>\n/workspace\n</cwd>" };
   const result = await listeners.get("before_agent_start")?.({
     systemPrompt,
@@ -206,11 +206,11 @@ async function runPaseoExtensionBeforeAgentStart(
 }
 
 // Pi releases before `systemPromptOptions` only accept the whole prompt back.
-async function applyPaseoExtensionSystemPromptToLegacyPi(
+async function applyAgentLinkExtensionSystemPromptToLegacyPi(
   extensionPath: string,
   systemPrompt: string,
 ): Promise<string | undefined> {
-  const { listeners } = await loadPaseoExtensionListeners(extensionPath);
+  const { listeners } = await loadAgentLinkExtensionListeners(extensionPath);
   const result = await listeners.get("before_agent_start")?.({ systemPrompt });
   return (result as { systemPrompt?: string } | undefined)?.systemPrompt;
 }
@@ -2523,7 +2523,7 @@ describe("PiRpcAgentSession", () => {
     const session = await client.createSession(createConfig());
     const extensionPath = pi.recordedLaunches[0]?.extensionPaths[0];
     expect(extensionPath).toBeDefined();
-    const { listeners } = await loadPaseoExtensionListeners(extensionPath!);
+    const { listeners } = await loadAgentLinkExtensionListeners(extensionPath!);
     const submittedMessage = { role: "user", content: "new prompt" };
     const entries: Array<{
       type: string;
@@ -2557,7 +2557,7 @@ describe("PiRpcAgentSession", () => {
     );
 
     expect(notifications).toEqual([
-      'PASEO_SUBMITTED_USER_ENTRY {"entry":{"id":"entry-new","parentId":"entry-old-assistant","text":"new prompt"}}',
+      'AGENTLINK_SUBMITTED_USER_ENTRY {"entry":{"id":"entry-new","parentId":"entry-old-assistant","text":"new prompt"}}',
     ]);
 
     await session.close();
@@ -2567,7 +2567,7 @@ describe("PiRpcAgentSession", () => {
     const pi = new FakePi();
     const session = await createClient(pi).createSession(createConfig());
     onTestFinished(() => session.close());
-    const { listeners } = await loadPaseoExtensionListeners(
+    const { listeners } = await loadAgentLinkExtensionListeners(
       pi.recordedLaunches[0]!.extensionPaths[0]!,
     );
     // "abandoned" was rewound; "two" was sent from the same parent afterwards.
@@ -2616,7 +2616,7 @@ describe("PiRpcAgentSession", () => {
 
     const actualLaunch = pi.recordedLaunches[0]!;
     expect(actualLaunch).toMatchObject({
-      cwd: "/tmp/paseo-pi-rpc-test",
+      cwd: "/tmp/agentlink-pi-rpc-test",
     });
     expect(actualLaunch.extensionPaths).toHaveLength(1);
     expect(actualLaunch.argv).toEqual([
@@ -2629,16 +2629,16 @@ describe("PiRpcAgentSession", () => {
     ]);
 
     await expect(
-      runPaseoExtensionBeforeAgentStart(actualLaunch.extensionPaths[0]!, "Pi project prompt"),
+      runAgentLinkExtensionBeforeAgentStart(actualLaunch.extensionPaths[0]!, "Pi project prompt"),
     ).resolves.toEqual({
       forcedSystemPrompt: undefined,
       sections: {
         cwd: "<cwd>\n/workspace\n</cwd>",
-        paseo_system_prompt: "Agent prompt\n\nDaemon prompt\n\nPlugin one\n\nPlugin two",
+        agentlink_system_prompt: "Agent prompt\n\nDaemon prompt\n\nPlugin one\n\nPlugin two",
       },
     });
     await expect(
-      applyPaseoExtensionSystemPromptToLegacyPi(
+      applyAgentLinkExtensionSystemPromptToLegacyPi(
         actualLaunch.extensionPaths[0]!,
         "Pi project prompt",
       ),
@@ -2692,11 +2692,11 @@ describe("PiRpcAgentSession", () => {
       actualLaunch.extensionPaths[0],
     ]);
     await expect(
-      runPaseoExtensionBeforeAgentStart(actualLaunch.extensionPaths[0]!, "Pi project prompt"),
+      runAgentLinkExtensionBeforeAgentStart(actualLaunch.extensionPaths[0]!, "Pi project prompt"),
     ).resolves.toMatchObject({
       forcedSystemPrompt: undefined,
       sections: {
-        paseo_system_prompt: "Agent prompt\n\nDaemon prompt\n\nPlugin one\n\nPlugin two",
+        agentlink_system_prompt: "Agent prompt\n\nDaemon prompt\n\nPlugin one\n\nPlugin two",
       },
     });
   });
@@ -2758,7 +2758,7 @@ describe("PiRpcAgentSession", () => {
 
     expect(fakeSession.setModelRequests).toEqual([{ provider: "kimi-coding", modelId: "kimi-k3" }]);
     expect(session.describePersistence()?.metadata).toEqual({
-      cwd: "/tmp/paseo-pi-rpc-test",
+      cwd: "/tmp/agentlink-pi-rpc-test",
       model: "kimi-coding/kimi-k3",
       thinkingOptionId: "high",
     });
@@ -2866,7 +2866,7 @@ describe("PiRpcAgentSession", () => {
       imagePath = prompt.message.match(/\[Image available at: (.+)\]/)?.[1];
       expect(imagePath).toBeTypeOf("string");
       expect(imagePath).toMatch(
-        /paseo-attachments(?:-[^\\/]+)?[\\/](?:[^\\/]+[\\/])?[0-9a-f]{64}\.png$/,
+        /agentlink-attachments(?:-[^\\/]+)?[\\/](?:[^\\/]+[\\/])?[0-9a-f]{64}\.png$/,
       );
       expect(existsSync(imagePath!)).toBe(true);
     } finally {
@@ -3633,7 +3633,7 @@ describe("PiRpcAgentSession steering", () => {
 
 describe("PiRpcAgentClient", () => {
   test("lists JSONL persisted sessions from configured provider params", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-pi-sessions-"));
+    const root = mkdtempSync(path.join(tmpdir(), "agentlink-pi-sessions-"));
     const cwd = path.join(root, "workspace");
     const otherCwd = path.join(root, "other");
     const sessionsDir = path.join(root, "sessions");
@@ -3695,7 +3695,7 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("lists JSONL persisted sessions from Pi's configured agent directory", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-pi-default-sessions-"));
+    const root = mkdtempSync(path.join(tmpdir(), "agentlink-pi-default-sessions-"));
     const cwd = path.join(root, "workspace");
     const agentDir = path.join(root, ".pi", "agent");
     const sessionsDir = path.join(agentDir, "sessions");
@@ -3749,7 +3749,7 @@ describe("PiRpcAgentClient", () => {
     { name: undefined, expectedTitle: undefined },
     { name: "   ", expectedTitle: undefined },
   ])("imports the native Pi session name: $name", async ({ name, expectedTitle }) => {
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-pi-import-name-"));
+    const root = mkdtempSync(path.join(tmpdir(), "agentlink-pi-import-name-"));
     onTestFinished(() => rmSync(root, { recursive: true, force: true }));
     const cwd = path.join(root, "workspace");
     mkdirSync(cwd);
@@ -3791,7 +3791,7 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("imports JSONL sessions with the recorded model and thinking level", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-pi-import-config-"));
+    const root = mkdtempSync(path.join(tmpdir(), "agentlink-pi-import-config-"));
     const cwd = path.join(root, "workspace");
     const sessionsDir = path.join(root, "sessions");
     mkdirSync(cwd, { recursive: true });
@@ -4050,7 +4050,7 @@ describe("PiRpcAgentClient", () => {
     expect(pi.recordedLaunches).toHaveLength(0);
   });
 
-  test("maps extension, prompt, and skill commands to Paseo slash commands", async () => {
+  test("maps extension, prompt, and skill commands to AgentLink slash commands", async () => {
     const { pi, session } = await createSession();
     pi.latestSession().commands = [
       { name: "review", description: "Review changes", source: "extension" },
@@ -4404,7 +4404,7 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("injects MCP servers without replacing the Pi global MCP config", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
+    const agentDir = mkdtempSync(path.join(tmpdir(), "agentlink-pi-agent-"));
     onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
     writeFileSync(
       path.join(agentDir, "mcp.json"),
@@ -4432,9 +4432,9 @@ describe("PiRpcAgentClient", () => {
     const session = await client.createSession(
       createConfig({
         mcpServers: {
-          paseo: {
+          agentlink: {
             type: "http",
-            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
+            url: "http://127.0.0.1:6797/_internal/mcp/agents?callerAgentId=agent-1",
           },
           localSecret: {
             type: "stdio",
@@ -4449,7 +4449,7 @@ describe("PiRpcAgentClient", () => {
 
     expect(pi.recordedLaunches).toHaveLength(2);
     expect(pi.recordedLaunches[0]).toMatchObject({
-      cwd: "/tmp/paseo-pi-rpc-test",
+      cwd: "/tmp/agentlink-pi-rpc-test",
       mcpConfigPath: undefined,
     });
     expect(pi.recordedLaunches[0]!.extensionPaths).toHaveLength(1);
@@ -4478,8 +4478,8 @@ describe("PiRpcAgentClient", () => {
           url: "https://example.com/mcp/brave",
           directTools: ["brave_llm_context"],
         },
-        paseo: {
-          url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
+        agentlink: {
+          url: "http://127.0.0.1:6797/_internal/mcp/agents?callerAgentId=agent-1",
           auth: false,
           oauth: false,
         },
@@ -4496,7 +4496,7 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("reports the path of a malformed Pi global MCP config", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
+    const agentDir = mkdtempSync(path.join(tmpdir(), "agentlink-pi-agent-"));
     onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
     const configPath = path.join(agentDir, "mcp.json");
     writeFileSync(configPath, "{ invalid");
@@ -4508,7 +4508,7 @@ describe("PiRpcAgentClient", () => {
       client.createSession(
         createConfig({
           mcpServers: {
-            paseo: { type: "http", url: "http://127.0.0.1:6767/_internal/mcp/agents" },
+            agentlink: { type: "http", url: "http://127.0.0.1:6797/_internal/mcp/agents" },
           },
         }),
         { env: { PI_CODING_AGENT_DIR: agentDir } },
@@ -4528,9 +4528,9 @@ describe("PiRpcAgentClient", () => {
     const session = await createClient(pi).createSession(
       createConfig({
         mcpServers: {
-          paseo: {
+          agentlink: {
             type: "http",
-            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
+            url: "http://127.0.0.1:6797/_internal/mcp/agents?callerAgentId=agent-1",
             headers: { Authorization: "Bearer token" },
           },
           local: { type: "stdio", command: "node", args: ["server.js"], env: { KEY: "`${x}`" } },
@@ -4544,8 +4544,8 @@ describe("PiRpcAgentClient", () => {
     expect(actualLaunch.argv).not.toContain("--mcp-config");
     const extensionPath = actualLaunch.extensionPaths[0]!;
     expect(await readRegisteredMcpServers(extensionPath)).toEqual({
-      paseo: {
-        url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
+      agentlink: {
+        url: "http://127.0.0.1:6797/_internal/mcp/agents?callerAgentId=agent-1",
         headers: { Authorization: "Bearer token" },
       },
       local: { command: "node", args: ["server.js"], env: { KEY: "`${x}`" } },
@@ -4565,7 +4565,7 @@ describe("PiRpcAgentClient", () => {
     pi.queueCommands([{ name: "mcp", source: "extension", sourceInfo: { path: "builtin:mcp" } }]);
     const session = await client.resumeSession(persistence, {
       mcpServers: {
-        paseo: {
+        agentlink: {
           type: "http",
           url: "http://127.0.0.1:7777/_internal/mcp/agents?callerAgentId=agent-2",
         },
@@ -4579,14 +4579,14 @@ describe("PiRpcAgentClient", () => {
     expect(actualLaunch.session).toBe(persistence.nativeHandle);
     expect(actualLaunch.argv).not.toContain("--mcp-config");
     expect(await readRegisteredMcpServers(actualLaunch.extensionPaths[0]!)).toEqual({
-      paseo: {
+      agentlink: {
         url: "http://127.0.0.1:7777/_internal/mcp/agents?callerAgentId=agent-2",
       },
     });
   });
 
   test("uses pi-mcp-adapter when it replaces Pi's built-in MCP", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
+    const agentDir = mkdtempSync(path.join(tmpdir(), "agentlink-pi-agent-"));
     onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
     const pi = new FakePi();
     pi.queueCommands([
@@ -4595,7 +4595,9 @@ describe("PiRpcAgentClient", () => {
     ]);
     const session = await createClient(pi).createSession(
       createConfig({
-        mcpServers: { paseo: { type: "http", url: "http://127.0.0.1:6767/_internal/mcp/agents" } },
+        mcpServers: {
+          agentlink: { type: "http", url: "http://127.0.0.1:6797/_internal/mcp/agents" },
+        },
       }),
       { env: { PI_CODING_AGENT_DIR: agentDir } },
     );
@@ -4629,9 +4631,9 @@ describe("PiRpcAgentClient", () => {
     const session = await client.createSession(
       createConfig({
         mcpServers: {
-          paseo: {
+          agentlink: {
             type: "http",
-            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=agent-1",
+            url: "http://127.0.0.1:6797/_internal/mcp/agents?callerAgentId=agent-1",
           },
         },
       }),
@@ -4652,7 +4654,7 @@ describe("PiRpcAgentClient", () => {
     expect(session.capabilities.supportsMcpServers).toBe(false);
   });
 
-  test("skips registerMcpServer cleanly in paseo-integration.mjs when absent on older Pi", async () => {
+  test("skips registerMcpServer cleanly in agentlink-integration.mjs when absent on older Pi", async () => {
     const pi = new FakePi();
     pi.queueCommands([
       {
@@ -4664,16 +4666,19 @@ describe("PiRpcAgentClient", () => {
     const session = await createClient(pi).createSession(
       createConfig({
         mcpServers: {
-          paseo: { type: "http", url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1" },
+          agentlink: {
+            type: "http",
+            url: "http://127.0.0.1:6797/mcp/agents?callerAgentId=agent-1",
+          },
         },
       }),
     );
     onTestFinished(() => session.close());
 
     const extensionPath = pi.recordedLaunches[0]!.extensionPaths![0]!;
-    const loaded = await loadPaseoExtensionListeners(extensionPath, null);
+    const loaded = await loadAgentLinkExtensionListeners(extensionPath, null);
     expect(loaded.listeners.has("session_start")).toBe(true);
-    expect(loaded.commands).toEqual(["paseo_capture_entries", "paseo_tree"]);
+    expect(loaded.commands).toEqual(["agentlink_capture_entries", "agentlink_tree"]);
   });
 
   test("launches built-in MCP sessions in one process across create, resume, and distinct worktrees", async () => {
@@ -4686,23 +4691,26 @@ describe("PiRpcAgentClient", () => {
     pi.queueCommands(builtinCommands);
     const client = createClient(pi);
     const mcpServers = {
-      paseo: { type: "http" as const, url: "http://127.0.0.1:6767/mcp/agents" },
+      agentlink: { type: "http" as const, url: "http://127.0.0.1:6797/mcp/agents" },
     };
 
-    const first = await client.createSession(createConfig({ cwd: "/tmp/paseo-wt-1", mcpServers }), {
-      env: { PASEO_AGENT_ID: "agent-1", PASEO_WORKSPACE_ID: "ws-1" },
-    });
+    const first = await client.createSession(
+      createConfig({ cwd: "/tmp/agentlink-wt-1", mcpServers }),
+      {
+        env: { AGENTLINK_AGENT_ID: "agent-1", AGENTLINK_WORKSPACE_ID: "ws-1" },
+      },
+    );
     onTestFinished(() => first.close());
     const persistence = first.describePersistence()!;
     const resumed = await client.resumeSession(
       persistence,
       { mcpServers },
-      { env: { PASEO_AGENT_ID: "agent-1", PASEO_WORKSPACE_ID: "ws-1" } },
+      { env: { AGENTLINK_AGENT_ID: "agent-1", AGENTLINK_WORKSPACE_ID: "ws-1" } },
     );
     onTestFinished(() => resumed.close());
     const second = await client.createSession(
-      createConfig({ cwd: "/tmp/paseo-wt-2", mcpServers }),
-      { env: { PASEO_AGENT_ID: "agent-2", PASEO_WORKSPACE_ID: "ws-2" } },
+      createConfig({ cwd: "/tmp/agentlink-wt-2", mcpServers }),
+      { env: { AGENTLINK_AGENT_ID: "agent-2", AGENTLINK_WORKSPACE_ID: "ws-2" } },
     );
     onTestFinished(() => second.close());
 
@@ -4721,7 +4729,7 @@ describe("PiRpcAgentClient", () => {
   ])(
     "allows $name when pi-mcp-adapter is active after deferred built-in validation",
     async ({ name, config }) => {
-      const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
+      const agentDir = mkdtempSync(path.join(tmpdir(), "agentlink-pi-agent-"));
       onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
       const pi = new FakePi();
       pi.queueCommands([
@@ -4754,7 +4762,7 @@ describe("PiRpcAgentClient", () => {
   );
 
   test("reuses the pi-mcp-adapter hint across create and resume despite per-agent env changes", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
+    const agentDir = mkdtempSync(path.join(tmpdir(), "agentlink-pi-agent-"));
     onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
     const pi = new FakePi();
     pi.queueCommands([
@@ -4762,15 +4770,15 @@ describe("PiRpcAgentClient", () => {
     ]);
     const client = createClient(pi);
     const mcpServers = {
-      paseo: { type: "http" as const, url: "http://127.0.0.1:6767/mcp/agents" },
+      agentlink: { type: "http" as const, url: "http://127.0.0.1:6797/mcp/agents" },
     };
 
     const first = await client.createSession(createConfig({ mcpServers }), {
       env: {
         PI_CODING_AGENT_DIR: agentDir,
-        PASEO_AGENT_ID: "agent-1",
-        PASEO_AGENT_CWD: "/tmp/paseo-pi-rpc-test",
-        PASEO_WORKSPACE_ID: "ws-1",
+        AGENTLINK_AGENT_ID: "agent-1",
+        AGENTLINK_AGENT_CWD: "/tmp/agentlink-pi-rpc-test",
+        AGENTLINK_WORKSPACE_ID: "ws-1",
       },
     });
     onTestFinished(() => first.close());
@@ -4780,9 +4788,9 @@ describe("PiRpcAgentClient", () => {
     const second = await client.createSession(createConfig({ mcpServers }), {
       env: {
         PI_CODING_AGENT_DIR: agentDir,
-        PASEO_AGENT_ID: "agent-2",
-        PASEO_AGENT_CWD: "/tmp/other-agent-cwd-value",
-        PASEO_WORKSPACE_ID: "ws-2",
+        AGENTLINK_AGENT_ID: "agent-2",
+        AGENTLINK_AGENT_CWD: "/tmp/other-agent-cwd-value",
+        AGENTLINK_WORKSPACE_ID: "ws-2",
       },
     });
     onTestFinished(() => second.close());
@@ -4797,9 +4805,9 @@ describe("PiRpcAgentClient", () => {
       {
         env: {
           PI_CODING_AGENT_DIR: agentDir,
-          PASEO_AGENT_ID: "agent-3",
-          PASEO_AGENT_CWD: "/tmp/paseo-pi-rpc-test",
-          PASEO_WORKSPACE_ID: "ws-3",
+          AGENTLINK_AGENT_ID: "agent-3",
+          AGENTLINK_AGENT_CWD: "/tmp/agentlink-pi-rpc-test",
+          AGENTLINK_WORKSPACE_ID: "ws-3",
         },
       },
     );
@@ -4810,8 +4818,8 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("isolates adapter hints by cwd, wrap, approveProjectResources, and non-volatile env and bounds cache size", async () => {
-    const agentDirA = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-a-"));
-    const agentDirB = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-b-"));
+    const agentDirA = mkdtempSync(path.join(tmpdir(), "agentlink-pi-agent-a-"));
+    const agentDirB = mkdtempSync(path.join(tmpdir(), "agentlink-pi-agent-b-"));
     onTestFinished(() => {
       rmSync(agentDirA, { recursive: true, force: true });
       rmSync(agentDirB, { recursive: true, force: true });
@@ -4825,7 +4833,7 @@ describe("PiRpcAgentClient", () => {
     const pi = new FakePi();
     const client = createClient(pi);
     const mcpServers = {
-      paseo: { type: "http" as const, url: "http://127.0.0.1:6767/mcp/agents" },
+      agentlink: { type: "http" as const, url: "http://127.0.0.1:6797/mcp/agents" },
     };
 
     // Seed adapter hint for (cwd1, agentDirA, wrap=none, approve=false).
@@ -4903,12 +4911,12 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("self-heals when a hinted pi-mcp-adapter is removed and Pi rejects --mcp-config", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
+    const agentDir = mkdtempSync(path.join(tmpdir(), "agentlink-pi-agent-"));
     onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
     const pi = new FakePi();
     const client = createClient(pi);
     const mcpServers = {
-      paseo: { type: "http" as const, url: "http://127.0.0.1:6767/mcp/agents" },
+      agentlink: { type: "http" as const, url: "http://127.0.0.1:6797/mcp/agents" },
     };
 
     // Cold launch learns adapter hint.
@@ -4943,8 +4951,8 @@ describe("PiRpcAgentClient", () => {
     expect(existsSync(failedHintedLaunch.extensionPaths![0]!)).toBe(false);
     expect(recoveredLaunch.mcpConfigPath).toBeUndefined();
     expect(await readRegisteredMcpServers(recoveredLaunch.extensionPaths![0]!)).toEqual({
-      paseo: {
-        url: "http://127.0.0.1:6767/mcp/agents",
+      agentlink: {
+        url: "http://127.0.0.1:6797/mcp/agents",
       },
     });
     expect(healed.capabilities.supportsMcpServers).toBe(true);
@@ -4960,12 +4968,12 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("self-heals hinted adapter resume on Unknown option: --mcp-config and preserves hint on unrelated errors", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "paseo-pi-agent-"));
+    const agentDir = mkdtempSync(path.join(tmpdir(), "agentlink-pi-agent-"));
     onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
     const pi = new FakePi();
     const client = createClient(pi);
     const mcpServers = {
-      paseo: { type: "http" as const, url: "http://127.0.0.1:6767/mcp/agents" },
+      agentlink: { type: "http" as const, url: "http://127.0.0.1:6797/mcp/agents" },
     };
 
     pi.queueCommands([
@@ -5017,8 +5025,8 @@ describe("PiRpcAgentClient history resume", () => {
     source: "extension",
     sourceInfo: { path: "builtin:mcp" },
   } as const;
-  const PASEO_MCP_SERVERS = {
-    paseo: { type: "http", url: "http://127.0.0.1:6767/_internal/mcp/agents" },
+  const AGENTLINK_MCP_SERVERS = {
+    agentlink: { type: "http", url: "http://127.0.0.1:6797/_internal/mcp/agents" },
   } as const;
 
   interface ArchivedPiSession {
@@ -5035,7 +5043,7 @@ describe("PiRpcAgentClient history resume", () => {
   }
 
   function createDeletedFolder(): string {
-    const folder = mkdtempSync(path.join(tmpdir(), "paseo-pi-deleted-cwd-"));
+    const folder = mkdtempSync(path.join(tmpdir(), "agentlink-pi-deleted-cwd-"));
     rmSync(folder, { recursive: true, force: true });
     return folder;
   }
@@ -5048,13 +5056,13 @@ describe("PiRpcAgentClient history resume", () => {
   }
 
   function createExistingFolder(): string {
-    const folder = mkdtempSync(path.join(tmpdir(), "paseo-pi-existing-cwd-"));
+    const folder = mkdtempSync(path.join(tmpdir(), "agentlink-pi-existing-cwd-"));
     onTestFinished(() => rmSync(folder, { recursive: true, force: true }));
     return folder;
   }
 
   function writeArchivedSession(cwd: string, metadata: { model?: string } = {}): ArchivedPiSession {
-    const dir = mkdtempSync(path.join(tmpdir(), "paseo-pi-archived-session-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "agentlink-pi-archived-session-"));
     onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
     const sessionFile = path.join(dir, "2026-01-01_pi-session-1.jsonl");
     const header = {
@@ -5117,7 +5125,7 @@ describe("PiRpcAgentClient history resume", () => {
     command: [string, ...string[]];
     readLaunches: () => Array<{ cwd: string; session: string | null }>;
   } {
-    const dir = mkdtempSync(path.join(tmpdir(), "paseo-pi-process-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "agentlink-pi-process-"));
     onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
     const scriptPath = path.join(dir, "fake-pi.cjs");
     const launchesPath = path.join(dir, "launches.jsonl");
@@ -5269,7 +5277,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
     pi.queueCommands([BUILTIN_MCP_COMMAND]);
 
     const session = await resumeArchived(createClient(pi), archived, "history", {
-      mcpServers: PASEO_MCP_SERVERS,
+      mcpServers: AGENTLINK_MCP_SERVERS,
     });
     onTestFinished(() => session.close());
 
@@ -5310,7 +5318,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
     });
 
     const session = await resumeArchived(client, archived, "history", {
-      mcpServers: PASEO_MCP_SERVERS,
+      mcpServers: AGENTLINK_MCP_SERVERS,
     });
     onTestFinished(() => session.close());
 
@@ -5617,14 +5625,14 @@ test("Pi image rendering preserves turn ownership across an interrupt and follow
   await events.nextTurnCompletion();
 });
 
-describe("Pi native Paseo tools", () => {
-  test("advertises supportsNativePaseoTools and bridges native tools across create, resume, and close", async () => {
+describe("Pi native AgentLink tools", () => {
+  test("advertises supportsNativeAgentLinkTools and bridges native tools across create, resume, and close", async () => {
     const pi = new FakePi();
     const client = createClient(pi);
-    expect(client.capabilities.supportsNativePaseoTools).toBe(true);
+    expect(client.capabilities.supportsNativeAgentLinkTools).toBe(true);
 
     const executed: Array<{ name: string; input: unknown }> = [];
-    const paseoTools = {
+    const agentLinkTools = {
       tools: new Map([
         [
           "list_agents",
@@ -5662,12 +5670,12 @@ describe("Pi native Paseo tools", () => {
       },
     };
 
-    const session = await client.createSession(createConfig(), { paseoTools });
-    expect(session.capabilities.supportsNativePaseoTools).toBe(true);
+    const session = await client.createSession(createConfig(), { agentLinkTools });
+    expect(session.capabilities.supportsNativeAgentLinkTools).toBe(true);
     const launch = pi.recordedLaunches[0]!;
     const extensionPath = launch.extensionPaths[0]!;
 
-    // Load the generated paseo-integration.mjs and invoke registered native tools against the live bridge.
+    // Load the generated agentlink-integration.mjs and invoke registered native tools against the live bridge.
     const registered: Array<{
       name: string;
       exposure?: string;
@@ -5694,24 +5702,24 @@ describe("Pi native Paseo tools", () => {
     const result = await registered[0]!.execute("call-1", { includeArchived: true });
     expect(result).toEqual({
       content: [{ type: "text", text: "ran:list_agents" }],
-      details: { server: "paseo", tool: "list_agents" },
+      details: { server: "agentlink", tool: "list_agents" },
       structuredContent: { ok: true, name: "list_agents" },
     });
     expect(executed).toEqual([{ name: "list_agents", input: { includeArchived: true } }]);
 
-    // Live tool_execution events attach Paseo MCP identity while keeping bare native tool names.
+    // Live tool_execution events attach AgentLink MCP identity while keeping bare native tool names.
     const events: AgentStreamEvent[] = [];
     session.subscribe((event) => events.push(event));
     const native = pi.latestSession();
     native.emit({
       type: "tool_execution_start",
-      toolCallId: "tc-paseo-1",
+      toolCallId: "tc-agentlink-1",
       toolName: "list_agents",
       args: {},
     });
     native.emit({
       type: "tool_execution_end",
-      toolCallId: "tc-paseo-1",
+      toolCallId: "tc-agentlink-1",
       toolName: "list_agents",
       result,
       isError: false,
@@ -5723,16 +5731,16 @@ describe("Pi native Paseo tools", () => {
     expect(toolEvents).toHaveLength(2);
     expect(toolEvents[0]!.item).toMatchObject({
       type: "tool_call",
-      callId: "tc-paseo-1",
+      callId: "tc-agentlink-1",
       name: "list_agents",
-      mcp: { server: "paseo", tool: "list_agents" },
+      mcp: { server: "agentlink", tool: "list_agents" },
       status: "running",
     });
     expect(toolEvents[1]!.item).toMatchObject({
       type: "tool_call",
-      callId: "tc-paseo-1",
+      callId: "tc-agentlink-1",
       name: "list_agents",
-      mcp: { server: "paseo", tool: "list_agents" },
+      mcp: { server: "agentlink", tool: "list_agents" },
       status: "completed",
     });
 
@@ -5743,7 +5751,7 @@ describe("Pi native Paseo tools", () => {
     await expect(registered[0]!.execute("call-2", {})).rejects.toThrow();
 
     // Resuming the session spins up a fresh bridge and extension with the resumed catalog.
-    const resumed = await client.resumeSession(persistence, undefined, { paseoTools });
+    const resumed = await client.resumeSession(persistence, undefined, { agentLinkTools });
     const resumedExtensionPath = pi.recordedLaunches[1]!.extensionPaths[0]!;
     const resumedRegistered: typeof registered = [];
     const resumedMod = (await import(
@@ -5761,7 +5769,7 @@ describe("Pi native Paseo tools", () => {
     const resumedResult = await resumedRegistered[0]!.execute("call-3", {});
     expect(resumedResult).toEqual({
       content: [{ type: "text", text: "ran:list_agents" }],
-      details: { server: "paseo", tool: "list_agents" },
+      details: { server: "agentlink", tool: "list_agents" },
       structuredContent: { ok: true, name: "list_agents" },
     });
     await resumed.close();

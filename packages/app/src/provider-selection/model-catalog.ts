@@ -1,4 +1,4 @@
-import type { AgentModelDefinition, ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { AgentModelDefinition, ProviderSnapshotEntry } from "@agentlink/protocol/agent-types";
 
 export function resolveProviderSnapshotEntry(
   entries: readonly ProviderSnapshotEntry[] | null | undefined,

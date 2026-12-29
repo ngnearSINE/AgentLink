@@ -17,8 +17,8 @@ import {
   type SessionInboundMessage,
   type SessionOutboundMessage,
   type ServerInfoStatusPayload,
-} from "@getpaseo/protocol/messages";
-import { CLIENT_CAPS, type ClientCapability } from "@getpaseo/protocol/client-capabilities";
+} from "@agentlink/protocol/messages";
+import { CLIENT_CAPS, type ClientCapability } from "@agentlink/protocol/client-capabilities";
 import type { DaemonProtocolCodec } from "../daemon-protocol-codec.js";
 
 export class ConnectionSubscriptions extends OwnedSubscriptions {
@@ -190,7 +190,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   true
 >;
 
-/** What `createPaseoClient`, routed hosts and server plugins opt into. */
+/** What `createAgentLinkClient`, routed hosts and server plugins opt into. */
 export const SDK_CLIENT_CAPABILITIES = {
   // COMPAT(workspaceArchiveWarnings): added in v0.22.0, remove after 2027-06-15.
   // The SDK's archive returns warnings and takes `force`, so it asks the daemon to check.

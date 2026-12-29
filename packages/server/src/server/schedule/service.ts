@@ -16,7 +16,7 @@ import {
 import { resolveCreateAgentTitles } from "../agent/create-agent-title.js";
 import { type BoundCreateAgentCommand, formatProviderModel } from "../agent/create-agent/create.js";
 import type { PersistedWorkspaceRecord } from "../workspace-registry.js";
-import type { CreatePaseoWorktreeWorkflowResult } from "../worktree-session.js";
+import type { CreateAgentLinkWorktreeWorkflowResult } from "../worktree-session.js";
 import { InvalidScheduleIdError, ScheduleStore } from "./store.js";
 
 export { InvalidScheduleIdError };
@@ -31,8 +31,8 @@ import type {
   StoredSchedule,
   UpdateScheduleInput,
   UpdateScheduleNewAgentConfig,
-} from "@getpaseo/protocol/schedule/types";
-import type { FirstAgentContext } from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/schedule/types";
+import type { FirstAgentContext } from "@agentlink/protocol/messages";
 
 const SCHEDULE_TICK_INTERVAL_MS = 1000;
 
@@ -297,7 +297,7 @@ function defaultScheduleCaller(scheduleId: string): DaemonCaller {
   return { account: SCHEDULE_PLUGIN_ACCOUNT, origin: { scheduleId } };
 }
 export interface ScheduleServiceOptions {
-  paseoHome: string;
+  agentLinkHome: string;
   logger: Logger;
   agentManager: ScheduleAgentManager;
   agentStorage: AgentStorage;
@@ -305,9 +305,9 @@ export interface ScheduleServiceOptions {
   createDirectoryWorkspace: (
     input: ScheduleWorkspaceCreateInput,
   ) => Promise<PersistedWorkspaceRecord>;
-  createPaseoWorktreeWorkspace: (
+  createAgentLinkWorktreeWorkspace: (
     input: ScheduleWorkspaceCreateInput,
-  ) => Promise<CreatePaseoWorktreeWorkflowResult>;
+  ) => Promise<CreateAgentLinkWorktreeWorkflowResult>;
   archiveWorkspace: (workspaceId: string) => Promise<void>;
   now?: () => Date;
   runner?: (schedule: StoredSchedule, runId: string) => Promise<ScheduleExecutionResult>;
@@ -330,9 +330,9 @@ export class ScheduleService {
   private readonly createDirectoryWorkspace: (
     input: ScheduleWorkspaceCreateInput,
   ) => Promise<PersistedWorkspaceRecord>;
-  private readonly createPaseoWorktreeWorkspace: (
+  private readonly createAgentLinkWorktreeWorkspace: (
     input: ScheduleWorkspaceCreateInput,
-  ) => Promise<CreatePaseoWorktreeWorkflowResult>;
+  ) => Promise<CreateAgentLinkWorktreeWorkflowResult>;
   private readonly archiveWorkspace: (workspaceId: string) => Promise<void>;
   private readonly now: () => Date;
   private readonly runner: (
@@ -352,14 +352,14 @@ export class ScheduleService {
     this.logger = options.logger.child({ module: "schedule-service" });
     this.agentManager = options.agentManager;
     this.store = new ScheduleStore(
-      join(options.paseoHome, "schedules"),
+      join(options.agentLinkHome, "schedules"),
       this.logger,
       (schedule, change) => this.handleStoreChange(schedule, change),
     );
     this.agentStorage = options.agentStorage;
     this.createAgent = options.createAgent;
     this.createDirectoryWorkspace = options.createDirectoryWorkspace;
-    this.createPaseoWorktreeWorkspace = options.createPaseoWorktreeWorkspace;
+    this.createAgentLinkWorktreeWorkspace = options.createAgentLinkWorktreeWorkspace;
     this.archiveWorkspace = options.archiveWorkspace;
     this.now = options.now ?? (() => new Date());
     this.runner = options.runner ?? ((schedule, runId) => this.executeSchedule(schedule, runId));
@@ -1156,8 +1156,8 @@ export class ScheduleService {
         workspaceId: workspace.workspaceId,
         title: resolveScheduleAgentTitle(config, schedule.prompt),
         labels: {
-          "paseo.schedule-id": schedule.id,
-          "paseo.schedule-run": runId,
+          "agentlink.schedule-id": schedule.id,
+          "agentlink.schedule-run": runId,
         },
         mode: config.modeId,
         thinking: config.thinkingOptionId,
@@ -1233,7 +1233,11 @@ export class ScheduleService {
         return this.createDirectoryWorkspace({ cwd: config.cwd, firstAgentContext, caller });
       case "worktree":
         return (
-          await this.createPaseoWorktreeWorkspace({ cwd: config.cwd, firstAgentContext, caller })
+          await this.createAgentLinkWorktreeWorkspace({
+            cwd: config.cwd,
+            firstAgentContext,
+            caller,
+          })
         ).workspace;
     }
   }

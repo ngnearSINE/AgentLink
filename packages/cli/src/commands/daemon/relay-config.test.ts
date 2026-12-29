@@ -1,14 +1,14 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { editPersistedConfig, readPersistedConfig } from "@getpaseo/server/configuration";
+import { editPersistedConfig, readPersistedConfig } from "@agentlink/server/configuration";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { editRelayConfig } from "./relay-config.js";
 
 let home: string;
 
 beforeEach(async () => {
-  home = await mkdtemp(join(tmpdir(), "paseo-relay-config-"));
+  home = await mkdtemp(join(tmpdir(), "agentlink-relay-config-"));
 });
 
 afterEach(async () => {

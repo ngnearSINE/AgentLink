@@ -164,7 +164,7 @@ export class V2Timeline {
       const prior = messages[i];
       if (prior.type === "user") {
         state.userId = prior.id;
-        state.structured = prior.metadata?.paseoOutputSchema !== undefined;
+        state.structured = prior.metadata?.agentLinkOutputSchema !== undefined;
         state.accepted = this.acceptedStructuredTurns.has(prior.id);
         foundPriorUser = true;
         break;
@@ -192,14 +192,14 @@ export class V2Timeline {
     state: TimelineState,
     push: (item: AgentTimelineItem) => void,
   ) {
-    const structured = message.metadata?.paseoOutputSchema !== undefined;
+    const structured = message.metadata?.agentLinkOutputSchema !== undefined;
     state.userId = message.id;
     state.structured = structured;
     state.accepted = this.acceptedStructuredTurns.has(message.id);
     this.lastUserTurn = { userId: message.id, structured };
     if (this.emittedUsers.has(message.id)) return;
     this.emittedUsers.add(message.id);
-    const clientMessageId = message.metadata?.paseoClientMessageId;
+    const clientMessageId = message.metadata?.agentLinkClientMessageId;
     push({
       type: "user_message",
       text: message.text,
@@ -291,7 +291,7 @@ export class V2Timeline {
     push: (item: AgentTimelineItem) => void,
   ) {
     if (!state.structured || state.accepted || part.state.status !== "completed") return;
-    const value = part.state.metadata?.paseoStructuredOutput;
+    const value = part.state.metadata?.agentLinkStructuredOutput;
     if (value === undefined) return;
     state.accepted = true;
     if (state.userId) this.acceptedStructuredTurns.add(state.userId);

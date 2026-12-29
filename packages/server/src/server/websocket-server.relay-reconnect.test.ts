@@ -22,8 +22,8 @@ import {
   decodeTerminalStreamFrame,
   encodeTerminalStreamFrame,
   TerminalStreamOpcode,
-} from "@getpaseo/protocol/terminal-stream-protocol";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+} from "@agentlink/protocol/terminal-stream-protocol";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 import { APPLICATION_SOCKET_LEASE_MS } from "./websocket/physical-socket.js";
 
 type SocketListener = (...args: unknown[]) => void;
@@ -290,7 +290,7 @@ function createServer(options?: {
     }),
     createStub<AgentStorage>({ onRecordChange: () => () => {} }),
     createStub<DownloadTokenStore>({}),
-    "/tmp/paseo-test",
+    "/tmp/agentlink-test",
     createStub<DaemonConfigStore>(daemonConfigStore),
     null,
     {
@@ -447,8 +447,8 @@ function createHelloMessage(
 function createDirectRequest() {
   return {
     headers: {
-      host: "localhost:6767",
-      origin: "http://localhost:6767",
+      host: "localhost:6797",
+      origin: "http://localhost:6797",
       "user-agent": "vitest",
     },
     socket: {
@@ -625,8 +625,8 @@ describe("relay external socket reconnect behavior", () => {
     try {
       const nonLoopbackRequest = {
         headers: {
-          host: "192.168.1.50:6767",
-          origin: "http://192.168.1.50:6767",
+          host: "192.168.1.50:6797",
+          origin: "http://192.168.1.50:6797",
           "user-agent": "vitest",
         },
         socket: { remoteAddress: "192.168.1.50" },
@@ -1514,7 +1514,7 @@ describe("relay external socket reconnect behavior", () => {
     await asInternals<WebSocketServerInternals>(server).attachSocket(remoteHostSocket, {
       headers: {
         ...createDirectRequest().headers,
-        host: "devbox.example.com:6767",
+        host: "devbox.example.com:6797",
       },
       socket: { remoteAddress: "127.0.0.1" },
       url: "/ws",

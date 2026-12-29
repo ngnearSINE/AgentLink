@@ -1,6 +1,6 @@
 import { access } from "node:fs/promises";
 import { join } from "node:path";
-import type { ProcessEnvRecord } from "./paseo-env.js";
+import type { ProcessEnvRecord } from "./agentlink-env.js";
 import { runQuarantinedGitFetch } from "../utils/git-quarantined-fetch.js";
 import { runBackgroundGitRepositoryOperation } from "../utils/git-repository-queue.js";
 import type { RunGitCommand } from "../utils/run-git-command.js";
@@ -274,7 +274,7 @@ export async function fetchWorkspaceGitRemotes(
         // Keep cached credentials available, but never start a login or D-Bus autolaunch from a passive fetch.
         envOverlay,
         timeout: 120_000,
-        reflogMessage: `fetch ${remote} --prune (paseo background fetch)`,
+        reflogMessage: `fetch ${remote} --prune (agentlink background fetch)`,
         run,
         objectsDir: resolvedObjectsDir ?? options.objectsDir,
         beforePublishRefs: skipRefSnapshotsWhenNoOp ? captureBeforeSnapshot : undefined,

@@ -8,37 +8,37 @@ describe("starter trigger connections", () => {
         {
           github: [
             {
-              slug: "github-getpaseo",
-              accountLogin: "getpaseo",
+              slug: "github-agentlink",
+              accountLogin: "ngnearSINE",
               accountType: "Organization",
-              repositories: ["getpaseo/paseo"],
+              repositories: ["ngnearSINE/AgentLink"],
             },
           ],
-          slack: [{ slug: "paseo", teamName: "Paseo" }],
-          discord: [{ slug: "paseo-discord", guildName: "Paseo Discord" }],
+          slack: [{ slug: "agentlink", teamName: "AgentLink" }],
+          discord: [{ slug: "agentlink-discord", guildName: "AgentLink Discord" }],
           daemons: [],
           linear: [],
         },
-        "getpaseo/paseo",
+        "ngnearSINE/AgentLink",
       ),
     ).toEqual([
       {
-        id: "github:getpaseo/paseo",
-        label: "GitHub — getpaseo/paseo",
+        id: "github:ngnearSINE/AgentLink",
+        label: "GitHub — ngnearSINE/AgentLink",
         provider: "github",
-        filters: { connection: "github-getpaseo", repo: "getpaseo/paseo" },
+        filters: { connection: "github-agentlink", repo: "ngnearSINE/AgentLink" },
       },
       {
-        id: "slack:paseo",
-        label: "Slack — Paseo",
+        id: "slack:agentlink",
+        label: "Slack — AgentLink",
         provider: "slack",
-        filters: { connection: "paseo" },
+        filters: { connection: "agentlink" },
       },
       {
-        id: "discord:paseo-discord",
-        label: "Discord — Paseo Discord",
+        id: "discord:agentlink-discord",
+        label: "Discord — AgentLink Discord",
         provider: "discord",
-        filters: { connection: "paseo-discord" },
+        filters: { connection: "agentlink-discord" },
       },
     ]);
   });
@@ -49,8 +49,8 @@ describe("starter trigger connections", () => {
         {
           github: [
             {
-              slug: "github-getpaseo",
-              accountLogin: "getpaseo",
+              slug: "github-agentlink",
+              accountLogin: "ngnearSINE",
               accountType: "Organization",
               repositories: ["getpaseo/hub"],
             },
@@ -60,7 +60,7 @@ describe("starter trigger connections", () => {
           daemons: [],
           linear: [],
         },
-        "getpaseo/paseo",
+        "ngnearSINE/AgentLink",
       ),
     ).toEqual([]);
   });

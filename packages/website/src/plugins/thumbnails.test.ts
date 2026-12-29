@@ -13,8 +13,8 @@ import { handlePluginThumbnailRequest, pluginCardScreenshot } from "./thumbnails
 import { PluginCard } from "./plugin-card";
 import type { Plugin } from "./registry";
 
-const source = "https://cdn.jsdelivr.net/npm/paseo-example@1.2.3/preview.png";
-const video = "https://cdn.jsdelivr.net/npm/paseo-example@1.2.3/demo.mp4";
+const source = "https://cdn.jsdelivr.net/npm/agentlink-example@1.2.3/preview.png";
+const video = "https://cdn.jsdelivr.net/npm/agentlink-example@1.2.3/demo.mp4";
 const plugin: Plugin = {
   id: "acme/example",
   name: "Example",
@@ -24,7 +24,7 @@ const plugin: Plugin = {
   repository: { url: "https://github.com/acme/example" },
   artifact: {
     kind: "npm",
-    package: "paseo-example",
+    package: "agentlink-example",
     version: "1.2.3",
     resolved: "https://registry.npmjs.org/example.tgz",
     integrity: "sha512-YWJj",
@@ -101,7 +101,7 @@ describe("plugin card thumbnails", () => {
   });
 
   it("renders localized card thumbnails on non-English pages while keeping English default on /", async () => {
-    const zhSource = "https://cdn.jsdelivr.net/npm/paseo-example@1.2.3/preview-zh-CN.png";
+    const zhSource = "https://cdn.jsdelivr.net/npm/agentlink-example@1.2.3/preview-zh-CN.png";
     const localized: Plugin = {
       ...plugin,
       translations: { "zh-CN": { media: [zhSource] } },
@@ -316,7 +316,7 @@ describe("thumbnail route", () => {
     const screenshot = source + "?name=a&other=b#preview";
     const upstream = imageFetch(imageResponse("thumbnail"));
     const request = new Request(
-      "https://paseo.sh" + pluginCardScreenshot(plugin.id, screenshot).src,
+      "https://agentlink.ngnear.dev" + pluginCardScreenshot(plugin.id, screenshot).src,
     );
     const response = await handlePluginThumbnailRequest(
       request,
@@ -328,8 +328,8 @@ describe("thumbnail route", () => {
   });
 
   it("allows localized screenshot URLs while still rejecting unlisted URLs and disallowed hosts", async () => {
-    const zhSource = "https://cdn.jsdelivr.net/npm/paseo-example@1.2.3/preview-zh-CN.png";
-    const zhVideo = "https://cdn.jsdelivr.net/npm/paseo-example@1.2.3/demo-zh-CN.mp4";
+    const zhSource = "https://cdn.jsdelivr.net/npm/agentlink-example@1.2.3/preview-zh-CN.png";
+    const zhVideo = "https://cdn.jsdelivr.net/npm/agentlink-example@1.2.3/demo-zh-CN.mp4";
     const localized: Plugin = {
       ...plugin,
       translations: { "zh-CN": { media: [zhSource, zhVideo] } },

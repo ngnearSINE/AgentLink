@@ -1,5 +1,0 @@
-{
-  "platforms": ["android", "ios"],
-  "android": { "modules": ["sh.paseo.switchcover.PaseoSwitchCoverModule"] },
-  "ios": { "modules": ["PaseoSwitchCoverModule"] }
-}

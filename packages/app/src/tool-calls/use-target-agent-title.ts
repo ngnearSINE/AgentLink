@@ -1,15 +1,15 @@
-import type { ToolCallDetail, McpToolIdentity } from "@getpaseo/protocol/agent-types";
-import { getPaseoToolTargetAgentId } from "@getpaseo/protocol/paseo-tool-presentation/index";
+import type { ToolCallDetail, McpToolIdentity } from "@agentlink/protocol/agent-types";
+import { getAgentLinkToolTargetAgentId } from "@agentlink/protocol/agentlink-tool-presentation/index";
 import { useSessionStore } from "@/stores/session-store";
 
-/** Title of the agent a Paseo tool call acts on, when this host knows it. */
+/** Title of the agent an AgentLink tool call acts on, when this host knows it. */
 export function useTargetAgentTitle(input: {
   serverId: string | undefined;
   toolName: string;
   mcp?: McpToolIdentity;
   detail: ToolCallDetail | undefined;
 }): string | undefined {
-  const agentId = getPaseoToolTargetAgentId(input.toolName, input.detail, input.mcp);
+  const agentId = getAgentLinkToolTargetAgentId(input.toolName, input.detail, input.mcp);
   const { serverId } = input;
   return useSessionStore((state) => {
     if (!serverId || !agentId) return undefined;

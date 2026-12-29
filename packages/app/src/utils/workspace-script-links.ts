@@ -1,5 +1,5 @@
-import { parseHostPort } from "@getpaseo/protocol/daemon-endpoints";
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import { parseHostPort } from "@agentlink/protocol/daemon-endpoints";
+import type { WorkspaceScriptPayload } from "@agentlink/protocol/messages";
 import type { ActiveConnection } from "@/runtime/host-runtime";
 
 export interface WorkspaceScriptLinkTarget {

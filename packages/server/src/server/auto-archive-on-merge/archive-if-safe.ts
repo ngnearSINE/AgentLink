@@ -17,13 +17,13 @@ import type {
 } from "../workspace-git-service.js";
 import type { ForgeService } from "../../services/forge-service.js";
 import type { TerminalManager } from "../../terminal/terminal-manager.js";
-import { isPaseoOwnedWorktreeCwd } from "../../utils/worktree.js";
+import { isAgentLinkOwnedWorktreeCwd } from "../../utils/worktree.js";
 import type { WorkspaceArchiveContext } from "../workspace-registry.js";
 import type { PluginWorktreeManagerRuntime } from "../plugins/runtime.js";
 
 export interface AutoArchiveArchiveOptions {
-  paseoHome: string;
-  paseoWorktreesBaseRoot?: string;
+  agentLinkHome: string;
+  agentLinkWorktreesBaseRoot?: string;
   worktreeManagers?: Pick<PluginWorktreeManagerRuntime, "removeWorktree">;
   workspaceArchiveOperations?: ArchiveDependencies["workspaceArchiveOperations"];
   getWorkspace?: ArchiveDependencies["getWorkspace"];
@@ -54,13 +54,13 @@ export interface AutoArchiveArchiveOptions {
 
 export interface ArchiveIfSafeDependencies {
   archiveByScope: typeof archiveByScope;
-  isPaseoOwnedWorktreeCwd: typeof isPaseoOwnedWorktreeCwd;
+  isAgentLinkOwnedWorktreeCwd: typeof isAgentLinkOwnedWorktreeCwd;
   killTerminalsForWorkspace: typeof killTerminalsForWorkspace;
 }
 
 const defaultDependencies: ArchiveIfSafeDependencies = {
   archiveByScope,
-  isPaseoOwnedWorktreeCwd,
+  isAgentLinkOwnedWorktreeCwd,
   killTerminalsForWorkspace,
 };
 
@@ -94,9 +94,9 @@ export async function archiveIfSafe(input: {
     return;
   }
 
-  const ownership = await deps.isPaseoOwnedWorktreeCwd(cwd, {
-    paseoHome: options.paseoHome,
-    worktreesRoot: options.paseoWorktreesBaseRoot,
+  const ownership = await deps.isAgentLinkOwnedWorktreeCwd(cwd, {
+    agentLinkHome: options.agentLinkHome,
+    worktreesRoot: options.agentLinkWorktreesBaseRoot,
   });
   if (!ownership.allowed) {
     return;
@@ -129,8 +129,8 @@ export async function archiveIfSafe(input: {
       : await deps.archiveByScope(
           {
             lifecycle: options.lifecycle,
-            paseoHome: options.paseoHome,
-            paseoWorktreesBaseRoot: options.paseoWorktreesBaseRoot,
+            agentLinkHome: options.agentLinkHome,
+            agentLinkWorktreesBaseRoot: options.agentLinkWorktreesBaseRoot,
             worktreeManagers: options.worktreeManagers,
             workspaceArchiveOperations: options.workspaceArchiveOperations,
             github: options.github,

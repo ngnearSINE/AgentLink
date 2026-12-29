@@ -1,4 +1,4 @@
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@agentlink/plugin/client";
 import { parseTable, SortableTable } from "./client/table";
 
 export default function contribute(client: PluginClientContext) {

@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import type { PluginMarkdownMatcherPressContext } from "@getpaseo/plugin/client";
+import type { PluginMarkdownMatcherPressContext } from "@agentlink/plugin/client";
 import {
   HostMarkdownMatchersContext,
   type HostMarkdownMatcherSet,

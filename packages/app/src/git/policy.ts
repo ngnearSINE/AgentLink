@@ -6,7 +6,7 @@ import type {
   CheckoutPrMergeMethod,
   CheckoutStatusResponse,
   PullRequestMergeable,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 
 import type { GitCommandId } from "./commands";
 import type { MergeCapability } from "./merge-capability";
@@ -134,18 +134,21 @@ function canMergeIntoLegacyLocalBase(currentBranch: string, baseRef: string): bo
 export type GitUpstreamState = NonNullable<CheckoutStatusPayload["upstreamState"]>;
 
 export function readUpstreamState(
-  status: Pick<CheckoutStatusPayload, "upstreamState" | "aheadOfOrigin" | "isPaseoOwnedWorktree">,
+  status: Pick<
+    CheckoutStatusPayload,
+    "upstreamState" | "aheadOfOrigin" | "isAgentLinkOwnedWorktree"
+  >,
 ): GitUpstreamState {
   if (status.upstreamState !== undefined) {
     return status.upstreamState;
   }
   // COMPAT(checkoutUpstreamState): added in v0.17.4, remove after 2027-05-23 once the daemon
   // floor reports upstreamState. Older daemons send a null upstream for both a never-pushed and
-  // a deleted remote branch. Only a Paseo worktree's null was trusted as never pushed.
+  // a deleted remote branch. Only an AgentLink worktree's null was trusted as never pushed.
   if (status.aheadOfOrigin !== null) {
     return "tracked";
   }
-  return status.isPaseoOwnedWorktree ? "none" : "unknown";
+  return status.isAgentLinkOwnedWorktree ? "none" : "unknown";
 }
 
 export interface SyncRemotes {
@@ -164,7 +167,7 @@ export function readSyncRemotes(
     | "firstPushRemote"
     | "upstreamState"
     | "aheadOfOrigin"
-    | "isPaseoOwnedWorktree"
+    | "isAgentLinkOwnedWorktree"
   >,
 ): SyncRemotes {
   if (status.pullRemote !== undefined && status.pushRemote !== undefined) {
@@ -172,10 +175,10 @@ export function readSyncRemotes(
   }
   // COMPAT(checkoutSyncRemotes): added in v0.17.5, remove after 2027-05-24 once the daemon floor
   // reports pullRemote and pushRemote. Older daemons pull and push only in checkouts that have
-  // origin. They make a first push from a Paseo worktree, and from a regular checkout only where
+  // origin. They make a first push from an AgentLink worktree, and from a regular checkout only where
   // they report firstPushRemote.
   const isFirstPush = readUpstreamState(status) === "none";
-  const canFirstPush = status.isPaseoOwnedWorktree || (status.firstPushRemote ?? null) !== null;
+  const canFirstPush = status.isAgentLinkOwnedWorktree || (status.firstPushRemote ?? null) !== null;
   return {
     hasPullRemote: status.hasRemote,
     hasPushRemote: status.hasRemote && (!isFirstPush || canFirstPush),
@@ -200,7 +203,7 @@ export interface BuildGitActionsInput extends SyncRemotes {
   pullRequestMergeable: PullRequestMergeable;
   mergeCapability: MergeCapability | null;
   upstream: GitUpstreamState;
-  isPaseoOwnedWorktree: boolean;
+  isAgentLinkOwnedWorktree: boolean;
   isOnBaseBranch: boolean;
   canMergeLocally: boolean;
   hasUncommittedChanges: boolean;
@@ -397,63 +400,63 @@ function presentAction(input: BuildGitActionsInput, id: GitActionId): ActionPres
   switch (id) {
     case "fetch":
       return {
-        commandId: "paseo.git.fetch",
+        commandId: "agentlink.git.fetch",
         ...labelsFor(input, "fetch"),
         detail: getFetchDetail(input.fetchState),
       };
     case "pull":
       return {
-        commandId: "paseo.git.pull",
+        commandId: "agentlink.git.pull",
         ...labelsFor(input, "pull"),
         unavailableMessage: getPullUnavailableMessage(input),
       };
     case "pull-rebase":
       return {
-        commandId: "paseo.git.pull.rebase",
+        commandId: "agentlink.git.pull.rebase",
         ...labelsFor(input, "pullRebase"),
         unavailableMessage: getPullUnavailableMessage(input),
       };
     case "push":
       return {
-        commandId: "paseo.git.push",
+        commandId: "agentlink.git.push",
         ...labelsFor(input, getPushLabelKey(input)),
         unavailableMessage: getPushUnavailableMessage(input),
       };
     case "force-push":
       return {
-        commandId: "paseo.git.push.force",
+        commandId: "agentlink.git.push.force",
         ...labelsFor(input, "forcePush"),
         unavailableMessage: getForcePushUnavailableMessage(input),
       };
     case "sync":
       return {
-        commandId: "paseo.git.sync",
+        commandId: "agentlink.git.sync",
         ...labelsFor(input, "sync"),
         unavailableMessage: getSyncUnavailableMessage(input),
       };
     case "commit":
       return {
-        commandId: "paseo.git.commit",
+        commandId: "agentlink.git.commit",
         ...labelsFor(input, "commit"),
         unavailableMessage: getCommitUnavailableMessage(input),
         detail: getCommitDetail(input),
       };
     case "commit-and-push":
       return {
-        commandId: "paseo.git.commit.push",
+        commandId: "agentlink.git.commit.push",
         ...labelsFor(input, "commitAndPush"),
         unavailableMessage:
           getCommitUnavailableMessage(input) ?? getPushAfterCommitUnavailableMessage(input),
       };
     case "commit-push-and-create-pr":
       return {
-        commandId: "paseo.git.commit.pr",
+        commandId: "agentlink.git.commit.pr",
         ...labelsFor(input, "commitPushAndCreatePr"),
         unavailableMessage: getCommitPushAndCreatePrUnavailableMessage(input),
       };
     case "create-pr":
       return {
-        commandId: "paseo.git.pr.create",
+        commandId: "agentlink.git.pr.create",
         ...labelsFor(input, "createPr"),
         unavailableMessage: getCreatePrUnavailableMessage(input),
       };
@@ -463,13 +466,13 @@ function presentAction(input: BuildGitActionsInput, id: GitActionId): ActionPres
       return presentDisableAutoMerge(input);
     case "merge-branch":
       return {
-        commandId: "paseo.git.branch.merge",
+        commandId: "agentlink.git.branch.merge",
         ...labelsFor(input, "mergeBranch"),
         unavailableMessage: getMergeBranchUnavailableMessage(input),
       };
     case "merge-from-base":
       return {
-        commandId: "paseo.git.branch.update",
+        commandId: "agentlink.git.branch.update",
         ...labelsFor(input, "mergeFromBase"),
         label: i18n.t("workspace.git.actions.mergeFromBase.label", { baseRef: input.baseRefLabel }),
         unavailableMessage: getMergeFromBaseUnavailableMessage(input),
@@ -503,7 +506,7 @@ function presentMergeMethodAction(
 function presentViewPr(input: BuildGitActionsInput): ActionPresentation {
   const label = i18n.t("workspace.git.actions.viewPr", { context: input.changeRequestContext });
   return {
-    commandId: "paseo.git.pr.view",
+    commandId: "agentlink.git.pr.view",
     label,
     pendingLabel: label,
     successLabel: label,
@@ -523,7 +526,7 @@ function presentDirectMerge(
 ): ActionPresentation {
   const options = { context: input.changeRequestContext };
   return {
-    commandId: id === getPreferredDirectMergeActionId(input) ? "paseo.git.pr.merge" : undefined,
+    commandId: id === getPreferredDirectMergeActionId(input) ? "agentlink.git.pr.merge" : undefined,
     label: i18n.t(`workspace.git.actions.mergePr.${method}`, options),
     buttonLabel: i18n.t("workspace.git.actions.mergePr.label", options),
     pendingLabel: i18n.t("workspace.git.actions.mergePr.pending", options),
@@ -597,9 +600,9 @@ function hasPushableCommits(input: BuildGitActionsInput): boolean {
       // Publishing creates the remote branch, so it has something to do without new commits.
       return true;
     case "unknown":
-      // The upstream is unreadable, so nothing counts the commits left to send. Paseo worktrees
+      // The upstream is unreadable, so nothing counts the commits left to send. AgentLink worktrees
       // push whenever the branch is ahead of its base.
-      return input.isPaseoOwnedWorktree && input.aheadCount > 0;
+      return input.isAgentLinkOwnedWorktree && input.aheadCount > 0;
   }
 }
 

@@ -4,7 +4,7 @@
 
 > **Try the native desktop app (GPUI)**
 >
-> An experimental native Paseo desktop app running on GPUI instead of Electron is now available for macOS (Apple Silicon) and Linux. [Download the latest Nightly](https://paseo.sh/download#native) and send feedback on [Discord](https://discord.gg/jz8T2uahpH) or [GitHub](https://github.com/getpaseo/paseo/issues).
+> An experimental native AgentLink desktop app running on GPUI instead of Electron is now available for macOS (Apple Silicon) and Linux. [Download the latest Nightly](https://agentlink.ngnear.dev/download#native) and send feedback on [Discord](https://discord.gg/jz8T2uahpH) or [GitHub](https://github.com/getpaseo/paseo/issues).
 >
 > The standard Electron desktop app continues to work as normal.
 
@@ -12,7 +12,7 @@
 - **Multiple accounts per provider:** Run work and personal Claude or Codex accounts side by side on one host with separate usage cards, custom environments, and drag-to-reorder priority. ([#13418](https://github.com/getpaseo/paseo/pull/13418), [#14017](https://github.com/getpaseo/paseo/pull/14017), [#14033](https://github.com/getpaseo/paseo/pull/14033), [#14474](https://github.com/getpaseo/paseo/pull/14474), [#14496](https://github.com/getpaseo/paseo/pull/14496), [#14531](https://github.com/getpaseo/paseo/pull/14531), [#14592](https://github.com/getpaseo/paseo/pull/14592), [#14621](https://github.com/getpaseo/paseo/pull/14621), [#14625](https://github.com/getpaseo/paseo/pull/14625), [#14768](https://github.com/getpaseo/paseo/pull/14768), [#14898](https://github.com/getpaseo/paseo/pull/14898), [#14914](https://github.com/getpaseo/paseo/pull/14914), [#14924](https://github.com/getpaseo/paseo/pull/14924), [#14943](https://github.com/getpaseo/paseo/pull/14943), [#15093](https://github.com/getpaseo/paseo/pull/15093))
 - **SQLite daemon and instant large chats:** Daemon state now lives in SQLite for faster startup and search, and paged timelines open massive chats in milliseconds without stalling mobile or daemon memory. ([#14442](https://github.com/getpaseo/paseo/pull/14442), [#14467](https://github.com/getpaseo/paseo/pull/14467), [#14477](https://github.com/getpaseo/paseo/pull/14477), [#14486](https://github.com/getpaseo/paseo/pull/14486), [#14520](https://github.com/getpaseo/paseo/pull/14520), [#14707](https://github.com/getpaseo/paseo/pull/14707), [#14970](https://github.com/getpaseo/paseo/pull/14970), [#15066](https://github.com/getpaseo/paseo/pull/15066), [#15081](https://github.com/getpaseo/paseo/pull/15081) by [@terayang](https://github.com/terayang), [@Kh05ifr4nD](https://github.com/Kh05ifr4nD))
 - **Instant terminals on `libghostty-vt`:** Terminals now run on `libghostty-vt`, open immediately while buffering early keystrokes during shell boot, and stay mounted across brief disconnects. ([#14052](https://github.com/getpaseo/paseo/pull/14052), [#14078](https://github.com/getpaseo/paseo/pull/14078), [#14981](https://github.com/getpaseo/paseo/pull/14981), [#14997](https://github.com/getpaseo/paseo/pull/14997), [#15044](https://github.com/getpaseo/paseo/pull/15044))
-- **Expanded Git actions and logs:** Run Fetch, Sync, Pull (Rebase), Force Push, and Commit & Push directly from Paseo, with multi-remote background fetch and full Git logs on errors. ([#15299](https://github.com/getpaseo/paseo/pull/15299), [#15309](https://github.com/getpaseo/paseo/pull/15309), [#15317](https://github.com/getpaseo/paseo/pull/15317) by [@KiritoXDone](https://github.com/KiritoXDone))
+- **Expanded Git actions and logs:** Run Fetch, Sync, Pull (Rebase), Force Push, and Commit & Push directly from AgentLink, with multi-remote background fetch and full Git logs on errors. ([#15299](https://github.com/getpaseo/paseo/pull/15299), [#15309](https://github.com/getpaseo/paseo/pull/15309), [#15317](https://github.com/getpaseo/paseo/pull/15317) by [@KiritoXDone](https://github.com/KiritoXDone))
 - **Live Relay controls and custom relays:** Toggle Relay on or off with live connection status, and point any host at a self-hosted relay from the app or CLI. ([#15199](https://github.com/getpaseo/paseo/pull/15199), [#15210](https://github.com/getpaseo/paseo/pull/15210), [#15226](https://github.com/getpaseo/paseo/pull/15226), [#15256](https://github.com/getpaseo/paseo/pull/15256))
 - **Reliable offline-first dictation:** Dictation records locally so you can start offline, switch chats while it transcribes, auto-mute desktop audio while speaking, and save failed recordings as `.wav`. ([#13376](https://github.com/getpaseo/paseo/pull/13376), [#14989](https://github.com/getpaseo/paseo/pull/14989), [#14999](https://github.com/getpaseo/paseo/pull/14999), [#15035](https://github.com/getpaseo/paseo/pull/15035), [#15092](https://github.com/getpaseo/paseo/pull/15092), [#15106](https://github.com/getpaseo/paseo/pull/15106), [#15171](https://github.com/getpaseo/paseo/pull/15171) by [@tomgrin10](https://github.com/tomgrin10))
 - **Rich-text composer pills:** Insert `@` files, skills, and commands as tinted inline pills in the web and desktop composer and sent prompts. ([#13971](https://github.com/getpaseo/paseo/pull/13971), [#13976](https://github.com/getpaseo/paseo/pull/13976), [#14716](https://github.com/getpaseo/paseo/pull/14716), [#14809](https://github.com/getpaseo/paseo/pull/14809))
@@ -24,11 +24,11 @@
 
 - Retired official `api.openai.com` text-to-speech (`tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`) and moved official OpenAI speech-to-text to `gpt-transcribe`; Voice mode **Speaking** now requires an **OpenAI-compatible** Base URL ([#15037](https://github.com/getpaseo/paseo/pull/15037), [#15050](https://github.com/getpaseo/paseo/pull/15050), [#15074](https://github.com/getpaseo/paseo/pull/15074))
 - Stopped custom speech endpoints from inheriting host `OPENAI_*` environment variables ([#15037](https://github.com/getpaseo/paseo/pull/15037))
-- Removed the `@xterm/headless` terminal fallback and `PASEO_TERMINAL_VT_ENGINE=xterm` override now that `libghostty-vt` is the sole engine ([#15098](https://github.com/getpaseo/paseo/pull/15098))
+- Removed the `@xterm/headless` terminal fallback and `AGENTLINK_TERMINAL_VT_ENGINE=xterm` override now that `libghostty-vt` is the sole engine ([#15098](https://github.com/getpaseo/paseo/pull/15098))
 
 ### Security
 
-- Scoped mobile push notifications per account so shared hosts only notify people with access to that agent (open Paseo once after upgrading a shared or protected host to resume push) ([#15298](https://github.com/getpaseo/paseo/pull/15298))
+- Scoped mobile push notifications per account so shared hosts only notify people with access to that agent (open AgentLink once after upgrading a shared or protected host to resume push) ([#15298](https://github.com/getpaseo/paseo/pull/15298))
 - Required fresh device approval whenever a host serves modified plugin app code ([#14819](https://github.com/getpaseo/paseo/pull/14819), [#14822](https://github.com/getpaseo/paseo/pull/14822), [#14833](https://github.com/getpaseo/paseo/pull/14833))
 - Required `daemon.manage` by default for plugin RPCs and subscriptions on protected hosts, with caller-scoped access and audit hooks ([#14203](https://github.com/getpaseo/paseo/pull/14203), [#15241](https://github.com/getpaseo/paseo/pull/15241))
 - Added pluggable access authenticators, admission hooks, and daemon-enforced per-session workspace scoping ([#14224](https://github.com/getpaseo/paseo/pull/14224), [#14231](https://github.com/getpaseo/paseo/pull/14231))
@@ -47,8 +47,8 @@
 - Added live Claude Code model and effort-level discovery that updates when the CLI or settings change ([#14430](https://github.com/getpaseo/paseo/pull/14430), [#14456](https://github.com/getpaseo/paseo/pull/14456), [#14488](https://github.com/getpaseo/paseo/pull/14488))
 - Added Antigravity CLI update checks and in-app `agy update`, and switched usage tracking to `agy usage` ([#15213](https://github.com/getpaseo/paseo/pull/15213), [#15225](https://github.com/getpaseo/paseo/pull/15225))
 - Added switching a chat's provider without sending a prompt via the SDK and daemon API ([#15200](https://github.com/getpaseo/paseo/pull/15200))
-- Added an opt-in `daemon.defaultSystemPrompt` setting so agents know they are running in Paseo ([#15320](https://github.com/getpaseo/paseo/pull/15320))
-- Added a Paseo install guide on the welcome screen ([#14622](https://github.com/getpaseo/paseo/pull/14622))
+- Added an opt-in `daemon.defaultSystemPrompt` setting so agents know they are running in AgentLink ([#15320](https://github.com/getpaseo/paseo/pull/15320))
+- Added an AgentLink install guide on the welcome screen ([#14622](https://github.com/getpaseo/paseo/pull/14622))
 - Added dismissible composer error banners ([#14608](https://github.com/getpaseo/paseo/pull/14608))
 - Added provider icons and model names to `Create agent` rows ([#14694](https://github.com/getpaseo/paseo/pull/14694), [#14772](https://github.com/getpaseo/paseo/pull/14772))
 - Added typed outputs for all 23 browser tools and inline `browser_screenshot` images in Pi codemode ([#14163](https://github.com/getpaseo/paseo/pull/14163), [#14180](https://github.com/getpaseo/paseo/pull/14180), [#14192](https://github.com/getpaseo/paseo/pull/14192))
@@ -65,7 +65,7 @@
 - Sped up diff scrolling, sidebar drags, split workspace restore, directory search, relay encryption, and Claude, OpenCode, ACP, and Pi transcript parsing ([#10493](https://github.com/getpaseo/paseo/pull/10493), [#10495](https://github.com/getpaseo/paseo/pull/10495), [#10664](https://github.com/getpaseo/paseo/pull/10664), [#10668](https://github.com/getpaseo/paseo/pull/10668), [#12496](https://github.com/getpaseo/paseo/pull/12496), [#12498](https://github.com/getpaseo/paseo/pull/12498), [#12501](https://github.com/getpaseo/paseo/pull/12501), [#12516](https://github.com/getpaseo/paseo/pull/12516), [#12519](https://github.com/getpaseo/paseo/pull/12519), [#12528](https://github.com/getpaseo/paseo/pull/12528), [#12530](https://github.com/getpaseo/paseo/pull/12530), [#12535](https://github.com/getpaseo/paseo/pull/12535), [#12537](https://github.com/getpaseo/paseo/pull/12537), [#12538](https://github.com/getpaseo/paseo/pull/12538), [#12541](https://github.com/getpaseo/paseo/pull/12541), [#12545](https://github.com/getpaseo/paseo/pull/12545), [#12547](https://github.com/getpaseo/paseo/pull/12547), [#12548](https://github.com/getpaseo/paseo/pull/12548), [#12554](https://github.com/getpaseo/paseo/pull/12554), [#12557](https://github.com/getpaseo/paseo/pull/12557), [#12559](https://github.com/getpaseo/paseo/pull/12559), [#12589](https://github.com/getpaseo/paseo/pull/12589), [#12596](https://github.com/getpaseo/paseo/pull/12596), [#13823](https://github.com/getpaseo/paseo/pull/13823), [#14024](https://github.com/getpaseo/paseo/pull/14024), [#14676](https://github.com/getpaseo/paseo/pull/14676), [#14677](https://github.com/getpaseo/paseo/pull/14677), [#14796](https://github.com/getpaseo/paseo/pull/14796), [#14797](https://github.com/getpaseo/paseo/pull/14797), [#14799](https://github.com/getpaseo/paseo/pull/14799), [#14956](https://github.com/getpaseo/paseo/pull/14956), [#14961](https://github.com/getpaseo/paseo/pull/14961), [#15141](https://github.com/getpaseo/paseo/pull/15141), [#15148](https://github.com/getpaseo/paseo/pull/15148) by [@maci0](https://github.com/maci0), [@KiritoXDone](https://github.com/KiritoXDone))
 - Evicted old hidden chat transcripts to keep long-session memory bounded ([#14441](https://github.com/getpaseo/paseo/pull/14441))
 - Connected the desktop app to its built-in daemon immediately on startup instead of waiting for a 2-second retry ([#15324](https://github.com/getpaseo/paseo/pull/15324))
-- Paged `paseo logs --tail`, `--since`, and `--follow` instead of downloading full chat histories ([#15198](https://github.com/getpaseo/paseo/pull/15198), [#15250](https://github.com/getpaseo/paseo/pull/15250))
+- Paged `agentlink logs --tail`, `--since`, and `--follow` instead of downloading full chat histories ([#15198](https://github.com/getpaseo/paseo/pull/15198), [#15250](https://github.com/getpaseo/paseo/pull/15250))
 - Kept `0.23.0` clients forward-compatible with newer host sign-in flows ([#15307](https://github.com/getpaseo/paseo/pull/15307))
 
 ### Changed
@@ -74,7 +74,7 @@
 - Replaced **Pull and push** with **Sync** in the Git menu and removed **Archive** from it ([#15317](https://github.com/getpaseo/paseo/pull/15317))
 - Defaulted the **System** theme on dark OSes to Pure Black for new installs ([#14852](https://github.com/getpaseo/paseo/pull/14852))
 - Unified access wording around **Accounts** and **Sign-in** across the app, CLI, and server ([#15136](https://github.com/getpaseo/paseo/pull/15136), [#15201](https://github.com/getpaseo/paseo/pull/15201))
-- Treated blank `PASEO_HOME` values as unset (`~/.paseo`) ([#14490](https://github.com/getpaseo/paseo/pull/14490))
+- Treated blank `AGENTLINK_HOME` values as unset (`~/.agentlink`) ([#14490](https://github.com/getpaseo/paseo/pull/14490))
 
 ### Plugins
 
@@ -82,7 +82,7 @@
 - Added `addMarkdownMatcher` for custom inline links and patterns in chat Markdown ([#14853](https://github.com/getpaseo/paseo/pull/14853), [#14886](https://github.com/getpaseo/paseo/pull/14886), [#14891](https://github.com/getpaseo/paseo/pull/14891))
 - Added a plugin data directory, host identity, async startup lifecycle, and shared authentication sources for server plugins and plugin providers ([#13418](https://github.com/getpaseo/paseo/pull/13418), [#14455](https://github.com/getpaseo/paseo/pull/14455))
 - Added `navigation` (`openAgent`, `openWorkspace`, `openBrowser`) across plugin UI surfaces ([#11787](https://github.com/getpaseo/paseo/pull/11787) by [@tomgrin10](https://github.com/tomgrin10))
-- Expanded `@getpaseo/client` and plugin SDK coverage across agents, subagents, terminals, workspaces, schedules, projects, session import, `usage.list()`, `paseo.access`, and `PluginTheme.appearance` ([#14175](https://github.com/getpaseo/paseo/pull/14175), [#14896](https://github.com/getpaseo/paseo/pull/14896), [#14899](https://github.com/getpaseo/paseo/pull/14899), [#14900](https://github.com/getpaseo/paseo/pull/14900), [#14906](https://github.com/getpaseo/paseo/pull/14906), [#14908](https://github.com/getpaseo/paseo/pull/14908), [#14918](https://github.com/getpaseo/paseo/pull/14918), [#14925](https://github.com/getpaseo/paseo/pull/14925), [#14931](https://github.com/getpaseo/paseo/pull/14931), [#14954](https://github.com/getpaseo/paseo/pull/14954), [#14963](https://github.com/getpaseo/paseo/pull/14963), [#14967](https://github.com/getpaseo/paseo/pull/14967), [#14978](https://github.com/getpaseo/paseo/pull/14978))
+- Expanded `@agentlink/client` and plugin SDK coverage across agents, subagents, terminals, workspaces, schedules, projects, session import, `usage.list()`, `agentlink.access`, and `PluginTheme.appearance` ([#14175](https://github.com/getpaseo/paseo/pull/14175), [#14896](https://github.com/getpaseo/paseo/pull/14896), [#14899](https://github.com/getpaseo/paseo/pull/14899), [#14900](https://github.com/getpaseo/paseo/pull/14900), [#14906](https://github.com/getpaseo/paseo/pull/14906), [#14908](https://github.com/getpaseo/paseo/pull/14908), [#14918](https://github.com/getpaseo/paseo/pull/14918), [#14925](https://github.com/getpaseo/paseo/pull/14925), [#14931](https://github.com/getpaseo/paseo/pull/14931), [#14954](https://github.com/getpaseo/paseo/pull/14954), [#14963](https://github.com/getpaseo/paseo/pull/14963), [#14967](https://github.com/getpaseo/paseo/pull/14967), [#14978](https://github.com/getpaseo/paseo/pull/14978))
 - Made custom providers extending built-in or plugin providers inherit their icons and host capabilities ([#13153](https://github.com/getpaseo/paseo/pull/13153) by [@chanhopk](https://github.com/chanhopk))
 - Fixed plugin screens losing their model list after reconnecting to a host ([#14589](https://github.com/getpaseo/paseo/pull/14589) by [@is-pan](https://github.com/is-pan))
 - Fixed pressing a plugin button opening menus on every mounted copy of that button ([#10131](https://github.com/getpaseo/paseo/pull/10131) by [@ttquoccuong](https://github.com/ttquoccuong), [@JasprW](https://github.com/JasprW))
@@ -128,7 +128,7 @@
 - Fixed clicking **Display** in the compact workspace drawer dragging the Windows Electron window ([#14335](https://github.com/getpaseo/paseo/pull/14335) by [@GeorgeR](https://github.com/GeorgeR))
 - Fixed the Windows taskbar icon appearing undersized inside its slot ([#14418](https://github.com/getpaseo/paseo/pull/14418) by [@yayugu](https://github.com/yayugu))
 - Fixed Electron printing timestamped startup logs to `stdout` during CLI passthrough ([#15242](https://github.com/getpaseo/paseo/pull/15242) by [@vicpon](https://github.com/vicpon))
-- Fixed `paseo .` and `paseo agent open` missing the Windows desktop app installed in `Program Files` ([#15247](https://github.com/getpaseo/paseo/pull/15247) by [@may1102-1909](https://github.com/may1102-1909))
+- Fixed `agentlink .` and `agentlink agent open` missing the Windows desktop app installed in `Program Files` ([#15247](https://github.com/getpaseo/paseo/pull/15247) by [@may1102-1909](https://github.com/may1102-1909))
 - Fixed Parakeet v2 and v3 local dictation downloads failing with size mismatches after upstream archive updates ([#14511](https://github.com/getpaseo/paseo/pull/14511), [#15059](https://github.com/getpaseo/paseo/pull/15059) by [@BajajGirik](https://github.com/BajajGirik))
 - Fixed buffered local dictation replays timing out and switching chats mid-transcription dropping the transcript ([#15036](https://github.com/getpaseo/paseo/pull/15036), [#15171](https://github.com/getpaseo/paseo/pull/15171))
 - Fixed Claude Code messages sent while a session loads getting dropped or answered in the wrong turn ([#14686](https://github.com/getpaseo/paseo/pull/14686))
@@ -160,7 +160,7 @@
 - Fixed `create_agent` dropping `settings.systemPrompt` on connected hosts ([#14706](https://github.com/getpaseo/paseo/pull/14706) by [@feiiiiii5](https://github.com/feiiiiii5))
 - Fixed `create_agent` MCP descriptions suggesting hardcoded models or local workspace creation to agent-scoped callers ([#12379](https://github.com/getpaseo/paseo/pull/12379) by [@igayowai](https://github.com/igayowai), [#14643](https://github.com/getpaseo/paseo/pull/14643) by [@Ben-Daming](https://github.com/Ben-Daming))
 - Fixed agent tools rejecting day durations like `5d` and misreading `1d12h` as `12h` ([#15182](https://github.com/getpaseo/paseo/pull/15182) by [@DANamic](https://github.com/DANamic))
-- Fixed `paseo stop --all`, `paseo stop --cwd`, and `paseo worktree ls` missing agents past the first 200 ([#14120](https://github.com/getpaseo/paseo/pull/14120) by [@KiritoXDone](https://github.com/KiritoXDone))
+- Fixed `agentlink stop --all`, `agentlink stop --cwd`, and `agentlink worktree ls` missing agents past the first 200 ([#14120](https://github.com/getpaseo/paseo/pull/14120) by [@KiritoXDone](https://github.com/KiritoXDone))
 - Fixed the experimental GPUI desktop client skipping client plugins, closing the window on `Cmd+W` / `Ctrl+W`, failing to render Markdown images, and not focusing the composer on workspace switch ([#13994](https://github.com/getpaseo/paseo/pull/13994), [#14345](https://github.com/getpaseo/paseo/pull/14345), [#14401](https://github.com/getpaseo/paseo/pull/14401), [#14424](https://github.com/getpaseo/paseo/pull/14424), [#14556](https://github.com/getpaseo/paseo/pull/14556), [#15237](https://github.com/getpaseo/paseo/pull/15237), [#15292](https://github.com/getpaseo/paseo/pull/15292) by [@matchy233](https://github.com/matchy233))
 
 ## 0.22.4 - 2026-12-22
@@ -200,8 +200,8 @@
 - Fixed branch updates and commit history resolving short branch names to same-named tags ([#14098](https://github.com/getpaseo/paseo/pull/14098) by [@KiritoXDone](https://github.com/KiritoXDone))
 - Fixed Commit History returning truncated or mismatched file paths when `diff.relative=true` is configured in a nested workspace ([#13981](https://github.com/getpaseo/paseo/pull/13981) by [@KiritoXDone](https://github.com/KiritoXDone))
 - Fixed the branch switcher rejecting valid Git branch names such as `fix/#123-login` or non-ASCII names ([#14413](https://github.com/getpaseo/paseo/pull/14413) by [@puchkoff](https://github.com/puchkoff))
-- Fixed `paseo.json` saved with a UTF-8 byte order mark being rejected as invalid JSON ([#14412](https://github.com/getpaseo/paseo/pull/14412) by [@puchkoff](https://github.com/puchkoff))
-- Fixed `paseo.json` live updates staying disabled permanently when observation started before the workspace directory existed ([#14047](https://github.com/getpaseo/paseo/pull/14047))
+- Fixed `agentlink.json` saved with a UTF-8 byte order mark being rejected as invalid JSON ([#14412](https://github.com/getpaseo/paseo/pull/14412) by [@puchkoff](https://github.com/puchkoff))
+- Fixed `agentlink.json` live updates staying disabled permanently when observation started before the workspace directory existed ([#14047](https://github.com/getpaseo/paseo/pull/14047))
 - Fixed spurious Git metadata cache invalidations and redundant Git subprocess spawns across the 2-second racy write boundary ([#14440](https://github.com/getpaseo/paseo/pull/14440))
 - Fixed background provider refresh logging a warning every 30 minutes for uninstalled providers without a cached ready catalog ([#14059](https://github.com/getpaseo/paseo/pull/14059))
 - Fixed native Windows hosts always reporting the Server icon under Auto instead of detecting Laptop, Desktop, or Mini from SMBIOS chassis type ([#14305](https://github.com/getpaseo/paseo/pull/14305) by [@matchy233](https://github.com/matchy233))
@@ -210,9 +210,9 @@
 - Fixed client catch-up replay dropping epoch-mismatched held frames or running overlapping catch-ups, and fixed relay flush failures losing or reordering buffered frames ([#13895](https://github.com/getpaseo/paseo/pull/13895) by [@feltrindavide](https://github.com/feltrindavide))
 - Fixed relay secure channels silently evicting the oldest queued pre-open frame past 200 sends instead of rejecting the excess send ([#14065](https://github.com/getpaseo/paseo/pull/14065) by [@feltrindavide](https://github.com/feltrindavide))
 - Fixed POSIX agent `--cwd` filters treating backslashes as path separators and matching sibling directories such as `team\archive` ([#13985](https://github.com/getpaseo/paseo/pull/13985) by [@KiritoXDone](https://github.com/KiritoXDone))
-- Fixed `paseo stop` and `paseo delete` accepting conflicting combinations of ID, `--cwd`, and `--all` instead of failing with `INVALID_OPTIONS` ([#14102](https://github.com/getpaseo/paseo/pull/14102) by [@KiritoXDone](https://github.com/KiritoXDone))
-- Fixed local `paseo schedule create` and `update` storing relative `--cwd` paths without resolving them from the caller's working directory ([#13987](https://github.com/getpaseo/paseo/pull/13987) by [@KiritoXDone](https://github.com/KiritoXDone))
-- Fixed local `paseo terminal create` and `ls` rejecting relative `--cwd` paths instead of resolving them from the caller's working directory ([#14096](https://github.com/getpaseo/paseo/pull/14096) by [@KiritoXDone](https://github.com/KiritoXDone))
+- Fixed `agentlink stop` and `agentlink delete` accepting conflicting combinations of ID, `--cwd`, and `--all` instead of failing with `INVALID_OPTIONS` ([#14102](https://github.com/getpaseo/paseo/pull/14102) by [@KiritoXDone](https://github.com/KiritoXDone))
+- Fixed local `agentlink schedule create` and `update` storing relative `--cwd` paths without resolving them from the caller's working directory ([#13987](https://github.com/getpaseo/paseo/pull/13987) by [@KiritoXDone](https://github.com/KiritoXDone))
+- Fixed local `agentlink terminal create` and `ls` rejecting relative `--cwd` paths instead of resolving them from the caller's working directory ([#14096](https://github.com/getpaseo/paseo/pull/14096) by [@KiritoXDone](https://github.com/KiritoXDone))
 
 ## 0.22.3 - 2026-12-22
 
@@ -236,7 +236,7 @@
 - Added a built-in Mistral Vibe provider powered by `vibe-acp` with approval modes, per-model thinking levels, and setup and sign-in diagnostics ([#14025](https://github.com/getpaseo/paseo/pull/14025), [#14062](https://github.com/getpaseo/paseo/pull/14062), [#14083](https://github.com/getpaseo/paseo/pull/14083), [#14085](https://github.com/getpaseo/paseo/pull/14085))
 - Added Mistral Vibe plan usage and extra usage tracking to the Usage modal ([#9041](https://github.com/getpaseo/paseo/pull/9041) by [@wanno-drijfhout](https://github.com/wanno-drijfhout), [@web3isthefuture](https://github.com/web3isthefuture))
 - Added `client.addSidebarFooterIcon` and `SidebarFooterIcon` so plugins can add compact icon buttons with badges to the sidebar footer ([#13543](https://github.com/getpaseo/paseo/pull/13543) by [@michaelmwu](https://github.com/michaelmwu))
-- Added support for `workflow_v2` and future Hub trigger formats in `paseo hub export` and `paseo hub run` ([#13745](https://github.com/getpaseo/paseo/pull/13745))
+- Added support for `workflow_v2` and future Hub trigger formats in `agentlink hub export` and `agentlink hub run` ([#13745](https://github.com/getpaseo/paseo/pull/13745))
 
 ### Improved
 
@@ -272,7 +272,7 @@
 - Fixed fully rejected Codex prompt hooks reporting an empty successful turn to automation callers instead of failing with the rejection reason ([#8647](https://github.com/getpaseo/paseo/pull/8647))
 - Fixed expanded OMP and Pi search cards showing no details or raw JSON instead of the returned search matches ([#13965](https://github.com/getpaseo/paseo/pull/13965) by [@pietrobondioli](https://github.com/pietrobondioli))
 - Fixed foreground Pi scripted workflow workers missing from the **Subagents** track and transcript viewer ([#7241](https://github.com/getpaseo/paseo/pull/7241) by [@kushaldotdev](https://github.com/kushaldotdev))
-- Fixed Pi codemode receiving plain text instead of structured objects and error rejections from native Paseo tools ([#14141](https://github.com/getpaseo/paseo/pull/14141))
+- Fixed Pi codemode receiving plain text instead of structured objects and error rejections from native AgentLink tools ([#14141](https://github.com/getpaseo/paseo/pull/14141))
 - Fixed importing a named Pi session discarding its explicit `/name` in favor of the first prompt ([#13904](https://github.com/getpaseo/paseo/pull/13904) by [@x12315](https://github.com/x12315))
 - Fixed graceful daemon shutdown discarding restart recovery intent for active Pi turns ([#8703](https://github.com/getpaseo/paseo/pull/8703))
 - Fixed Oh My Pi (OMP) repeating unchanged mounted MCP tool notices in the timeline after idle runtime restarts ([#8669](https://github.com/getpaseo/paseo/pull/8669) by [@luoph](https://github.com/luoph))
@@ -280,7 +280,7 @@
 - Fixed ACP agent plan checklists showing in-progress steps as waiting instead of preserving their active status in timeline todos ([#14276](https://github.com/getpaseo/paseo/pull/14276) by [@alfred0zhu](https://github.com/alfred0zhu))
 - Fixed Antigravity usage cards listing weekly windows before `5h` windows within each model group ([#12868](https://github.com/getpaseo/paseo/pull/12868) by [@BoYanZh](https://github.com/BoYanZh))
 - Fixed Antigravity usage hiding JSON error messages behind the generic sign-in error when `agy` exits non-zero ([#13525](https://github.com/getpaseo/paseo/pull/13525) by [@linxMeng23](https://github.com/linxMeng23), [@scimaster](https://github.com/scimaster))
-- Fixed the Goose model picker continuing to show stale models after Goose backend configuration changes until Paseo restarts ([#13949](https://github.com/getpaseo/paseo/pull/13949) by [@i386](https://github.com/i386))
+- Fixed the Goose model picker continuing to show stale models after Goose backend configuration changes until AgentLink restarts ([#13949](https://github.com/getpaseo/paseo/pull/13949) by [@i386](https://github.com/i386))
 - Fixed mobile plugin views throwing `Object is not a function` when a plugin declares a variable name that collides with compiled host imports ([#14183](https://github.com/getpaseo/paseo/pull/14183) by [@GeorgeR](https://github.com/GeorgeR))
 - Fixed **Import Session** returning zero sessions for plugin providers such as Antigravity and Muse on the first request after daemon startup ([#11255](https://github.com/getpaseo/paseo/pull/11255) by [@QSothoth](https://github.com/QSothoth))
 - Fixed enabling an already-running plugin failing and rolling back required plugins to disabled in `config.json` ([#13934](https://github.com/getpaseo/paseo/pull/13934) by [@KiritoXDone](https://github.com/KiritoXDone))
@@ -298,11 +298,11 @@
 - Fixed Windows executable lookup preferring the worker's working directory over an earlier `PATH` entry ([#14138](https://github.com/getpaseo/paseo/pull/14138) by [@is-pan](https://github.com/is-pan))
 - Fixed the daemon serving Brotli or gzip web assets even when a client's `Accept-Encoding` header excludes them ([#13813](https://github.com/getpaseo/paseo/pull/13813) by [@KiritoXDone](https://github.com/KiritoXDone))
 - Fixed the `list_profiles` MCP tool description telling agents to pass `model`, `modeId`, and `thinkingOptionId` at the top level of `create_agent` instead of under `provider` and `settings` ([#14218](https://github.com/getpaseo/paseo/pull/14218) by [@puchkoff](https://github.com/puchkoff))
-- Fixed `paseo --host ssh://... daemon status` timing out during slow SSH handshakes or slow provider discovery ([#6264](https://github.com/getpaseo/paseo/pull/6264))
-- Fixed `paseo archive`, `paseo agent detach`, and `paseo agent reload` silently acting on the wrong agent when given an ambiguous ID prefix ([#13931](https://github.com/getpaseo/paseo/pull/13931) by [@KiritoXDone](https://github.com/KiritoXDone))
+- Fixed `agentlink --host ssh://... daemon status` timing out during slow SSH handshakes or slow provider discovery ([#6264](https://github.com/getpaseo/paseo/pull/6264))
+- Fixed `agentlink archive`, `agentlink agent detach`, and `agentlink agent reload` silently acting on the wrong agent when given an ambiguous ID prefix ([#13931](https://github.com/getpaseo/paseo/pull/13931) by [@KiritoXDone](https://github.com/KiritoXDone))
 - Fixed CLI integer options for schedules, heartbeats, agent logs, and terminal capture silently truncating fractional or suffixed values instead of rejecting them ([#6674](https://github.com/getpaseo/paseo/pull/6674) by [@Mar-garet](https://github.com/Mar-garet))
-- Fixed `paseo logs` plain-text output omitting timeline error notifications ([#13932](https://github.com/getpaseo/paseo/pull/13932) by [@codekongdev](https://github.com/codekongdev))
-- Fixed `paseo ls -a` showing archived agents without an `ARCHIVED` column ([#8620](https://github.com/getpaseo/paseo/pull/8620) by [@hamzabhulla](https://github.com/hamzabhulla))
+- Fixed `agentlink logs` plain-text output omitting timeline error notifications ([#13932](https://github.com/getpaseo/paseo/pull/13932) by [@codekongdev](https://github.com/codekongdev))
+- Fixed `agentlink ls -a` showing archived agents without an `ARCHIVED` column ([#8620](https://github.com/getpaseo/paseo/pull/8620) by [@hamzabhulla](https://github.com/hamzabhulla))
 
 ## 0.22.1 - 2026-12-19
 
@@ -313,20 +313,20 @@
 - Fixed Markdown text in iOS and Android chat messages briefly rendering blank when messages first appear ([#13974](https://github.com/getpaseo/paseo/pull/13974))
 - Fixed iOS and Android chats flashing a blank viewport when switching to a cached chat that is behind ([#14005](https://github.com/getpaseo/paseo/pull/14005))
 - Fixed chats jumping to an older turn before showing the latest messages when switching to a cached chat that is more than one page behind ([#14005](https://github.com/getpaseo/paseo/pull/14005))
-- Fixed `Cannot find module 'zod-aot'` type errors when type-checking plugins that use `@getpaseo/plugin` or `@getpaseo/protocol` 0.22.0 ([#14061](https://github.com/getpaseo/paseo/pull/14061))
+- Fixed `Cannot find module 'zod-aot'` type errors when type-checking plugins that use `@agentlink/plugin` or `@agentlink/protocol` 0.22.0 ([#14061](https://github.com/getpaseo/paseo/pull/14061))
 
 ## 0.22.0 - 2026-12-18
 
 - **Workspaces without a project:** Start a task without picking a repository, and find, pin, archive, or restore standalone workspaces under **No project** in the sidebar. ([#12887](https://github.com/getpaseo/paseo/pull/12887), [#13327](https://github.com/getpaseo/paseo/pull/13327), [#13340](https://github.com/getpaseo/paseo/pull/13340))
-- **External MCP server:** Connect external MCP clients and cloud apps to Paseo's tools using per-app tokens or OAuth sign-in approved from your connected devices. ([#11988](https://github.com/getpaseo/paseo/pull/11988), [#12603](https://github.com/getpaseo/paseo/pull/12603), [#13537](https://github.com/getpaseo/paseo/pull/13537))
-- **Safer archive checks:** Paseo checks for uncommitted changes, running agents, and plugin warnings before archiving a workspace or removing a project, and cleans up Paseo-managed folders cleanly. ([#13413](https://github.com/getpaseo/paseo/pull/13413) by [@joshuabke](https://github.com/joshuabke), [@plfavreau](https://github.com/plfavreau))
+- **External MCP server:** Connect external MCP clients and cloud apps to AgentLink's tools using per-app tokens or OAuth sign-in approved from your connected devices. ([#11988](https://github.com/getpaseo/paseo/pull/11988), [#12603](https://github.com/getpaseo/paseo/pull/12603), [#13537](https://github.com/getpaseo/paseo/pull/13537))
+- **Safer archive checks:** AgentLink checks for uncommitted changes, running agents, and plugin warnings before archiving a workspace or removing a project, and cleans up AgentLink-managed folders cleanly. ([#13413](https://github.com/getpaseo/paseo/pull/13413) by [@joshuabke](https://github.com/joshuabke), [@plfavreau](https://github.com/plfavreau))
 - **Faster startup and Git:** Daemon startup and workspace refreshes spawn far fewer Git subprocesses by caching metadata and limiting live watchers to active workspaces, while desktop launch is faster with V8 code caching and a smaller initial bundle. ([#10621](https://github.com/getpaseo/paseo/pull/10621), [#12533](https://github.com/getpaseo/paseo/pull/12533), [#13385](https://github.com/getpaseo/paseo/pull/13385), [#13539](https://github.com/getpaseo/paseo/pull/13539), [#13540](https://github.com/getpaseo/paseo/pull/13540), [#13544](https://github.com/getpaseo/paseo/pull/13544), [#13545](https://github.com/getpaseo/paseo/pull/13545), [#13676](https://github.com/getpaseo/paseo/pull/13676), [#13677](https://github.com/getpaseo/paseo/pull/13677), [#13678](https://github.com/getpaseo/paseo/pull/13678), [#13704](https://github.com/getpaseo/paseo/pull/13704), [#13723](https://github.com/getpaseo/paseo/pull/13723), [#13729](https://github.com/getpaseo/paseo/pull/13729), [#13746](https://github.com/getpaseo/paseo/pull/13746), [#13763](https://github.com/getpaseo/paseo/pull/13763), [#13782](https://github.com/getpaseo/paseo/pull/13782), [#13784](https://github.com/getpaseo/paseo/pull/13784), [#13786](https://github.com/getpaseo/paseo/pull/13786), [#13807](https://github.com/getpaseo/paseo/pull/13807) by [@luoph](https://github.com/luoph), [@maci0](https://github.com/maci0), [@RRD-dev](https://github.com/RRD-dev), [@viiqswim](https://github.com/viiqswim))
 - **Smoother sidebar and switching:** Sidebar grouping and mobile drawer transitions stay responsive through rapid swipes, keep the active highlight live across drawer reopens, and avoid empty-state flashes on launch. ([#13437](https://github.com/getpaseo/paseo/pull/13437), [#13456](https://github.com/getpaseo/paseo/pull/13456), [#13459](https://github.com/getpaseo/paseo/pull/13459), [#13467](https://github.com/getpaseo/paseo/pull/13467), [#13470](https://github.com/getpaseo/paseo/pull/13470), [#13542](https://github.com/getpaseo/paseo/pull/13542), [#13595](https://github.com/getpaseo/paseo/pull/13595) by [@LiebeLee](https://github.com/LiebeLee))
 - **Tab and subagent archival:** Rapid tab close and reopen toggles settle without restarting agents, cross-workspace subagent tabs stay closed after reload, and finished provider subagents archive durably across devices. ([#13535](https://github.com/getpaseo/paseo/pull/13535))
 - **Single-row attachment strip:** Composer and sent-message attachments now stay on one compact row at every width instead of stacking into tall pill lists. ([#12986](https://github.com/getpaseo/paseo/pull/12986), [#13464](https://github.com/getpaseo/paseo/pull/13464))
-- **Private local daemon IPC:** Local CLI and Desktop now connect over a private Unix socket or Windows named pipe instead of a replayable token file. Localhost TCP connections to a password-protected daemon now require the daemon password; see [password authentication](https://paseo.sh/docs/configuration#password-authentication). ([#13415](https://github.com/getpaseo/paseo/pull/13415), [#13671](https://github.com/getpaseo/paseo/pull/13671), [#13674](https://github.com/getpaseo/paseo/pull/13674), [#13862](https://github.com/getpaseo/paseo/pull/13862))
+- **Private local daemon IPC:** Local CLI and Desktop now connect over a private Unix socket or Windows named pipe instead of a replayable token file. Localhost TCP connections to a password-protected daemon now require the daemon password; see [password authentication](https://agentlink.ngnear.dev/docs/configuration#password-authentication). ([#13415](https://github.com/getpaseo/paseo/pull/13415), [#13671](https://github.com/getpaseo/paseo/pull/13671), [#13674](https://github.com/getpaseo/paseo/pull/13674), [#13862](https://github.com/getpaseo/paseo/pull/13862))
 - **Nightly release channel:** Opt into daily Nightly builds across Desktop, npm, Android APK, iOS TestFlight, and experimental native GPUI desktop builds. ([#13290](https://github.com/getpaseo/paseo/pull/13290), [#13339](https://github.com/getpaseo/paseo/pull/13339), [#13419](https://github.com/getpaseo/paseo/pull/13419), [#13792](https://github.com/getpaseo/paseo/pull/13792), [#13844](https://github.com/getpaseo/paseo/pull/13844))
-- **Antigravity subagents and todos:** Antigravity subagents now appear as navigable subsessions with live timelines, and Antigravity task updates render as Paseo todo items. ([#11981](https://github.com/getpaseo/paseo/pull/11981), [#11990](https://github.com/getpaseo/paseo/pull/11990) by [@mcowger](https://github.com/mcowger))
+- **Antigravity subagents and todos:** Antigravity subagents now appear as navigable subsessions with live timelines, and Antigravity task updates render as AgentLink todo items. ([#11981](https://github.com/getpaseo/paseo/pull/11981), [#11990](https://github.com/getpaseo/paseo/pull/11990) by [@mcowger](https://github.com/mcowger))
 
 ### Breaking
 
@@ -337,11 +337,11 @@
 - Added session and persistent approval choices to Codex Computer Use permission cards ([#11919](https://github.com/getpaseo/paseo/pull/11919) by [@kevinle128](https://github.com/kevinle128))
 - Added vertical swipe scrolling for mouse-aware fullscreen apps in the Android and iOS terminal ([#7775](https://github.com/getpaseo/paseo/pull/7775) by [@donghyeonan](https://github.com/donghyeonan))
 - Added opening folder paths from Desktop terminals in Files or the local file manager ([#11811](https://github.com/getpaseo/paseo/pull/11811))
-- Added line-delimited JSON streaming to `paseo attach --json` ([#12359](https://github.com/getpaseo/paseo/pull/12359) by [@djbclark](https://github.com/djbclark))
+- Added line-delimited JSON streaming to `agentlink attach --json` ([#12359](https://github.com/getpaseo/paseo/pull/12359) by [@djbclark](https://github.com/djbclark))
 - Added waking agents when an existing comment on a watched GitHub pull request is edited ([#11156](https://github.com/getpaseo/paseo/pull/11156) by [@easyname889](https://github.com/easyname889))
 - Added attaching workspace files to hidden file inputs through `browser_upload` ([#13652](https://github.com/getpaseo/paseo/pull/13652))
 - Added opening workspace files from Codex `sandbox:/` links in chat ([#12913](https://github.com/getpaseo/paseo/pull/12913))
-- Registered Paseo tools natively for Pi agents with deferred tool discovery ([#13296](https://github.com/getpaseo/paseo/pull/13296), [#13668](https://github.com/getpaseo/paseo/pull/13668))
+- Registered AgentLink tools natively for Pi agents with deferred tool discovery ([#13296](https://github.com/getpaseo/paseo/pull/13296), [#13668](https://github.com/getpaseo/paseo/pull/13668))
 - Added inline browser screenshot previews in OpenCode 1.x chat timelines ([#13628](https://github.com/getpaseo/paseo/pull/13628))
 
 ### Improved
@@ -410,7 +410,7 @@
 - Fixed Command Center workspace rows clipping titles and subtitles at larger interface font sizes ([#13104](https://github.com/getpaseo/paseo/pull/13104) by [@jasonhnd](https://github.com/jasonhnd))
 - Fixed interactive buttons in HTML file previews breaking when page scripts access `localStorage` or `sessionStorage` ([#12942](https://github.com/getpaseo/paseo/pull/12942) by [@puchkoff](https://github.com/puchkoff))
 - Fixed the desktop browser element picker selecting the page container instead of buttons under overlays ([#12053](https://github.com/getpaseo/paseo/pull/12053) by [@dgk-dev](https://github.com/dgk-dev))
-- Fixed desktop deep links focusing a browser popup instead of a Paseo window ([#13744](https://github.com/getpaseo/paseo/pull/13744) by [@feltrindavide](https://github.com/feltrindavide))
+- Fixed desktop deep links focusing a browser popup instead of an AgentLink window ([#13744](https://github.com/getpaseo/paseo/pull/13744) by [@feltrindavide](https://github.com/feltrindavide))
 - Fixed running `daemon start --home <directory>` with the Linux desktop executable opening a project window instead of CLI mode ([#12160](https://github.com/getpaseo/paseo/pull/12160))
 - Fixed desktop update check errors passing raw HTTP response bodies and headers to the UI ([#13218](https://github.com/getpaseo/paseo/pull/13218) by [@chanhopk](https://github.com/chanhopk))
 - Fixed Android sidebar drawer swipes accidentally selecting underlying chat text ([#13471](https://github.com/getpaseo/paseo/pull/13471))
@@ -428,7 +428,7 @@
 - Fixed failed Claude Code turns dropping structured SDK authentication and rate-limit error codes ([#13216](https://github.com/getpaseo/paseo/pull/13216) by [@chanhopk](https://github.com/chanhopk))
 - Fixed missing Claude Code session errors omitting the active Claude config directory ([#13791](https://github.com/getpaseo/paseo/pull/13791))
 - Fixed Codex replies inserting extra horizontal rules before messages that follow tool calls ([#12429](https://github.com/getpaseo/paseo/pull/12429) by [@luoph](https://github.com/luoph), [@RRD-dev](https://github.com/RRD-dev))
-- Fixed Paseo agents delegated from Codex shells appearing at the top level instead of under their parent agent ([#11516](https://github.com/getpaseo/paseo/pull/11516) by [@luoph](https://github.com/luoph))
+- Fixed AgentLink agents delegated from Codex shells appearing at the top level instead of under their parent agent ([#11516](https://github.com/getpaseo/paseo/pull/11516) by [@luoph](https://github.com/luoph))
 - Fixed temporary Codex helper sessions advertising unsupported `/goal` commands ([#12326](https://github.com/getpaseo/paseo/pull/12326) by [@kueronya](https://github.com/kueronya))
 - Fixed failed Codex turns dropping structured failure reasons ([#13214](https://github.com/getpaseo/paseo/pull/13214) by [@chanhopk](https://github.com/chanhopk))
 - Fixed standalone Codex updates failing to find the installation when a custom `CODEX_HOME` is set ([#13208](https://github.com/getpaseo/paseo/pull/13208) by [@chanhopk](https://github.com/chanhopk))
@@ -436,7 +436,7 @@
 - Fixed disabled Codex profiles or symlinked Codex homes allowing duplicate thread imports and premature archival ([#13314](https://github.com/getpaseo/paseo/pull/13314) by [@chanhopk](https://github.com/chanhopk))
 - Fixed importing a named Codex session discarding its native thread name ([#13621](https://github.com/getpaseo/paseo/pull/13621) by [@yurenpai](https://github.com/yurenpai))
 - Fixed new GitHub Copilot agents switching away from the selected model on the first turn ([#13816](https://github.com/getpaseo/paseo/pull/13816))
-- Fixed Paseo's system prompt wrapper on Pi 1.2+ dropping prompt sections from later Pi extensions ([#12892](https://github.com/getpaseo/paseo/pull/12892))
+- Fixed AgentLink's system prompt wrapper on Pi 1.2+ dropping prompt sections from later Pi extensions ([#12892](https://github.com/getpaseo/paseo/pull/12892))
 - Fixed Pi extensions asking a question during conversation rewind hanging indefinitely ([#12970](https://github.com/getpaseo/paseo/pull/12970))
 - Fixed interrupted Pi foreground tool calls replaying as permanently running after a restart or crash ([#8701](https://github.com/getpaseo/paseo/pull/8701))
 - Fixed `@gotgenes/pi-subagents` runs ending with `steered` status staying stuck as running ([#13523](https://github.com/getpaseo/paseo/pull/13523) by [@scimaster](https://github.com/scimaster))
@@ -461,14 +461,14 @@
 - Fixed Changes and commit history returning empty Git patches when the daemon inherits `GIT_LITERAL_PATHSPECS=1` ([#13821](https://github.com/getpaseo/paseo/pull/13821) by [@KiritoXDone](https://github.com/KiritoXDone))
 - Fixed discarding selected newly added files failing when Git hides untracked files via `status.showUntrackedFiles=no` ([#13811](https://github.com/getpaseo/paseo/pull/13811) by [@KiritoXDone](https://github.com/KiritoXDone))
 - Fixed checking out an upstream pull request from a fork clone tracking the fork's branch of the same name ([#12223](https://github.com/getpaseo/paseo/pull/12223) by [@suniceman](https://github.com/suniceman))
-- Fixed `paseo worktree ls` missing newly created worktrees for up to 15 seconds due to stale cache entries ([#12713](https://github.com/getpaseo/paseo/pull/12713) by [@jasonhnd](https://github.com/jasonhnd))
+- Fixed `agentlink worktree ls` missing newly created worktrees for up to 15 seconds due to stale cache entries ([#12713](https://github.com/getpaseo/paseo/pull/12713) by [@jasonhnd](https://github.com/jasonhnd))
 - Fixed cloning GitLab, Gitea, or Forgejo URLs rejecting legal repository names containing `+`, `~`, or non-ASCII characters ([#13010](https://github.com/getpaseo/paseo/pull/13010) by [@willuhmjs](https://github.com/willuhmjs))
 - Fixed cloning a repository directly into a filesystem root such as `D:/` or `/` failing ([#13725](https://github.com/getpaseo/paseo/pull/13725) by [@luckxine](https://github.com/luckxine))
 - Fixed unrecognized non-GitHub hosts being misdetected as GitHub Enterprise and showing persistent `gh` errors in Changes ([#13030](https://github.com/getpaseo/paseo/pull/13030) by [@Abulkosim](https://github.com/Abulkosim))
 - Fixed GitHub Enterprise Server pull request watches failing when API rate limiting is disabled ([#11956](https://github.com/getpaseo/paseo/pull/11956))
 - Fixed pull request watches failing to wake agents when remaining pending checks settle with failures ([#13691](https://github.com/getpaseo/paseo/pull/13691))
 - Fixed file observer subscriptions becoming orphaned during concurrent unsubscribes and never retrying native watchers from polling fallback ([#13759](https://github.com/getpaseo/paseo/pull/13759) by [@feltrindavide](https://github.com/feltrindavide))
-- Fixed background daemons inheriting a later-deleted launch directory and breaking spawned `paseo` commands with `ENOENT` ([#13154](https://github.com/getpaseo/paseo/pull/13154))
+- Fixed background daemons inheriting a later-deleted launch directory and breaking spawned `agentlink` commands with `ENOENT` ([#13154](https://github.com/getpaseo/paseo/pull/13154))
 - Fixed partially deleted terminal worker copies staying stuck on disk when a nested file is locked ([#13667](https://github.com/getpaseo/paseo/pull/13667) by [@ykakade](https://github.com/ykakade))
 - Fixed failed terminal enumeration returning an empty terminal list instead of an RPC error ([#12841](https://github.com/getpaseo/paseo/pull/12841) by [@sheng143998](https://github.com/sheng143998))
 - Fixed a single queued message with an invalid session mode blocking all subsequent deliveries to that agent ([#12797](https://github.com/getpaseo/paseo/pull/12797))
@@ -485,7 +485,7 @@
 ### Fixed
 
 - Fixed iOS app-switch swipes along the bottom home indicator or interrupted drawer drags freezing the sidebar overlay partially open until force-close ([#13626](https://github.com/getpaseo/paseo/pull/13626))
-- Fixed Paseo failing to start when a saved workspace label has an unsupported color, falling back to the default violet color while keeping its name and assignments ([#13573](https://github.com/getpaseo/paseo/pull/13573))
+- Fixed AgentLink failing to start when a saved workspace label has an unsupported color, falling back to the default violet color while keeping its name and assignments ([#13573](https://github.com/getpaseo/paseo/pull/13573))
 - Fixed display math blocks (`$$ ... $$`) rendering as blank space in Android release builds ([#13479](https://github.com/getpaseo/paseo/pull/13479))
 - Fixed text inside Markdown table cells on Android not being selectable or copyable ([#13466](https://github.com/getpaseo/paseo/pull/13466) by [@LiebeLee](https://github.com/LiebeLee))
 - Fixed the Android inline composer jumping or showing a brief blank frame while growing or shrinking lines ([#13430](https://github.com/getpaseo/paseo/pull/13430))
@@ -501,13 +501,13 @@
 - Fixed Claude Code background task notifications replacing user prompts in **Import Session** previews ([#13425](https://github.com/getpaseo/paseo/pull/13425) by [@wzh4464](https://github.com/wzh4464))
 - Fixed Pi sessions with large system prompts appearing untitled in **Import Session** ([#13577](https://github.com/getpaseo/paseo/pull/13577))
 - Fixed Zed installed as a Flatpak on Linux missing from **Open in editor** ([#5718](https://github.com/getpaseo/paseo/pull/5718))
-- Fixed leftover archived worktree folders under Paseo's worktrees root appearing as separate entries in **Projects** suggestions ([#13330](https://github.com/getpaseo/paseo/pull/13330) by [@tic-top](https://github.com/tic-top))
+- Fixed leftover archived worktree folders under AgentLink's worktrees root appearing as separate entries in **Projects** suggestions ([#13330](https://github.com/getpaseo/paseo/pull/13330) by [@tic-top](https://github.com/tic-top))
 - Fixed GitLab and Gitea merge request refresh failures reporting a generic CLI command failure instead of naming the unexpected response field ([#13593](https://github.com/getpaseo/paseo/pull/13593))
-- Fixed `paseo run --output-schema` failing on plugin providers such as Muse that do not declare native structured-output support ([#13494](https://github.com/getpaseo/paseo/pull/13494))
+- Fixed `agentlink run --output-schema` failing on plugin providers such as Muse that do not declare native structured-output support ([#13494](https://github.com/getpaseo/paseo/pull/13494))
 - Fixed long unbroken text in plugin timeline cards overflowing past the card edge on web and desktop ([#13275](https://github.com/getpaseo/paseo/pull/13275) by [@alfred0zhu](https://github.com/alfred0zhu))
 - Fixed localized plugin overviews falling back to English for regional locales when only the base language translation exists ([#13343](https://github.com/getpaseo/paseo/pull/13343) by [@sobamemil](https://github.com/sobamemil))
 - Fixed evicted desktop and web workspaces staying retained in memory after hovering sidebar rows ([#13412](https://github.com/getpaseo/paseo/pull/13412))
-- Fixed Paseo Desktop logging `MaxListenersExceededWarning` for browser new-tab requests when switching across more than ten retained workspaces ([#13499](https://github.com/getpaseo/paseo/pull/13499) by [@feltrindavide](https://github.com/feltrindavide))
+- Fixed AgentLink Desktop logging `MaxListenersExceededWarning` for browser new-tab requests when switching across more than ten retained workspaces ([#13499](https://github.com/getpaseo/paseo/pull/13499) by [@feltrindavide](https://github.com/feltrindavide))
 
 ## 0.21.5 - 2026-12-15
 
@@ -515,7 +515,7 @@
 
 - Fixed tall agent question cards scrolling the question text out of view by making the card scroll internally with **Dismiss** and **Submit** pinned ([#13461](https://github.com/getpaseo/paseo/pull/13461))
 - Fixed notices or plugin items arriving mid-stream splitting a streamed assistant reply into separate messages ([#13453](https://github.com/getpaseo/paseo/pull/13453) by [@Tong-bit-art](https://github.com/Tong-bit-art))
-- Fixed Claude Code sessions failing to start on older or org-managed Claude Code binaries (< 2.1.326) by running Paseo's built-in tools in-process and skipping configured external MCP servers with a warning ([#13361](https://github.com/getpaseo/paseo/pull/13361), [#13427](https://github.com/getpaseo/paseo/pull/13427))
+- Fixed Claude Code sessions failing to start on older or org-managed Claude Code binaries (< 2.1.326) by running AgentLink's built-in tools in-process and skipping configured external MCP servers with a warning ([#13361](https://github.com/getpaseo/paseo/pull/13361), [#13427](https://github.com/getpaseo/paseo/pull/13427))
 - Fixed OMP agents exiting mid-turn during long streamed replies by requesting delta-only message updates ([#13400](https://github.com/getpaseo/paseo/pull/13400) by [@LiebeLee](https://github.com/LiebeLee))
 - Fixed closing an idle OMP session stopping the shared OMP daemon and breaking transcript persistence for other OMP sessions ([#13404](https://github.com/getpaseo/paseo/pull/13404) by [@LiebeLee](https://github.com/LiebeLee))
 - Fixed plugin copy buttons failing on web UIs served over plain HTTP without the Clipboard API ([#13440](https://github.com/getpaseo/paseo/pull/13440) by [@superlikex](https://github.com/superlikex))
@@ -544,8 +544,8 @@
 - Fixed web and desktop chats jumping upward when returning to a hidden tab after message history updates ([#13212](https://github.com/getpaseo/paseo/pull/13212) by [@chanhopk](https://github.com/chanhopk))
 - Fixed multi-paragraph blockquotes losing their paragraph spacing while replies stream on web and desktop ([#13280](https://github.com/getpaseo/paseo/pull/13280))
 - Fixed closing a tab in a split pane moving focus to another pane when the split still has other tabs ([#13274](https://github.com/getpaseo/paseo/pull/13274))
-- Fixed a newly opened Paseo Desktop browser tab being overwritten when saved tabs finish loading ([#13192](https://github.com/getpaseo/paseo/pull/13192))
-- Fixed the Windows installer failing to detect and close a single running Paseo process during updates ([#13299](https://github.com/getpaseo/paseo/pull/13299))
+- Fixed a newly opened AgentLink Desktop browser tab being overwritten when saved tabs finish loading ([#13192](https://github.com/getpaseo/paseo/pull/13192))
+- Fixed the Windows installer failing to detect and close a single running AgentLink process during updates ([#13299](https://github.com/getpaseo/paseo/pull/13299))
 - Fixed daemon stops and updates leaving live terminal worker processes running when their socket refuses connections ([#13300](https://github.com/getpaseo/paseo/pull/13300))
 - Fixed multi-second stalls when sending prompts to agents with long histories ([#13341](https://github.com/getpaseo/paseo/pull/13341) by [@sobamemil](https://github.com/sobamemil))
 - Fixed resumed Claude Code sessions opting out of Claude Code's recorded system prompt when the appended prompt is unchanged ([#13170](https://github.com/getpaseo/paseo/pull/13170) by [@sj58320](https://github.com/sj58320))
@@ -592,7 +592,7 @@
 - Fixed voice mode cutting off spoken replies longer than 60 seconds on Claude Code and Pi ([#13137](https://github.com/getpaseo/paseo/pull/13137))
 - Fixed Codex turns and chat history failing with "Maximum call stack size exceeded" on large generated images ([#13136](https://github.com/getpaseo/paseo/pull/13136) by [@m8928](https://github.com/m8928))
 - Fixed Grok background task reminders and other hidden ACP prompts showing as user messages ([#9456](https://github.com/getpaseo/paseo/pull/9456) by [@luoph](https://github.com/luoph), [@RRD-dev](https://github.com/RRD-dev))
-- Fixed `paseo terminal send-keys` over an `ssh://` host reporting keys as sent when the terminal never received them ([#13148](https://github.com/getpaseo/paseo/pull/13148))
+- Fixed `agentlink terminal send-keys` over an `ssh://` host reporting keys as sent when the terminal never received them ([#13148](https://github.com/getpaseo/paseo/pull/13148))
 
 ## 0.21.2 - 2026-12-13
 
@@ -602,14 +602,14 @@
 
 ### Security
 
-- Updated Paseo Desktop to Electron 44.12.2 for upstream security fixes and current timezone data, which also corrects times shown one hour early in America/Vancouver ([#12622](https://github.com/getpaseo/paseo/pull/12622))
+- Updated AgentLink Desktop to Electron 44.12.2 for upstream security fixes and current timezone data, which also corrects times shown one hour early in America/Vancouver ([#12622](https://github.com/getpaseo/paseo/pull/12622))
 - Updated `ws` to 8.23.2, `undici` to 7.30.5 and `body-parser` to 1.20.9, and moved the Docker image to Node 22.24.0 ([#12976](https://github.com/getpaseo/paseo/pull/12976))
 - Updated `@modelcontextprotocol/sdk` to 1.32.2, which follows HTTP and SSE MCP redirects only within the same origin ([#12976](https://github.com/getpaseo/paseo/pull/12976))
 - Built the Docker image's daemon dependencies from the repository lockfile instead of resolving them from the npm registry at build time ([#13084](https://github.com/getpaseo/paseo/pull/13084))
-- Pinned the dependencies of the published `@getpaseo/*` packages to exact versions ([#12967](https://github.com/getpaseo/paseo/pull/12967))
+- Pinned the dependencies of the published `@agentlink/*` packages to exact versions ([#12967](https://github.com/getpaseo/paseo/pull/12967))
 - Required fork details from GitHub, GitLab and Gitea before checking out a pull or merge request, and looked up Gitea pull requests correctly on instances served under a sub-path ([#13068](https://github.com/getpaseo/paseo/pull/13068))
 - Stopped writing OpenCode runtime setting values, including provider environment values, to the daemon log when requested settings differ from the running OpenCode server ([#13067](https://github.com/getpaseo/paseo/pull/13067))
-- Stopped the daemon from starting when `PASEO_RELAY_USE_TLS` or `PASEO_RELAY_PUBLIC_USE_TLS` has an unrecognized value or `PASEO_PASSWORD` is only whitespace ([#13069](https://github.com/getpaseo/paseo/pull/13069))
+- Stopped the daemon from starting when `AGENTLINK_RELAY_USE_TLS` or `AGENTLINK_RELAY_PUBLIC_USE_TLS` has an unrecognized value or `AGENTLINK_PASSWORD` is only whitespace ([#13069](https://github.com/getpaseo/paseo/pull/13069))
 - Removed the unused `/public` static file route from the daemon ([#13070](https://github.com/getpaseo/paseo/pull/13070))
 
 ### Added
@@ -624,9 +624,9 @@
 
 ### Plugins
 
-- Moved the exact `zod` peer dependency of `@getpaseo/plugin` from 4.4.3 to 4.6.7, the version npm installs of Paseo already run ([#9260](https://github.com/getpaseo/paseo/pull/9260) by [@Brandon168](https://github.com/Brandon168))
+- Moved the exact `zod` peer dependency of `@agentlink/plugin` from 4.4.3 to 4.6.7, the version npm installs of AgentLink already run ([#9260](https://github.com/getpaseo/paseo/pull/9260) by [@Brandon168](https://github.com/Brandon168))
 - Fixed plugin sidebar views on phones extending under the floating Search, Settings, More and `+` controls ([#13046](https://github.com/getpaseo/paseo/pull/13046))
-- Fixed the desktop and web app freezing when a plugin's modal opens while a Paseo sheet, menu or Command Center is open ([#13076](https://github.com/getpaseo/paseo/pull/13076) by [@cat0825](https://github.com/cat0825))
+- Fixed the desktop and web app freezing when a plugin's modal opens while an AgentLink sheet, menu or Command Center is open ([#13076](https://github.com/getpaseo/paseo/pull/13076) by [@cat0825](https://github.com/cat0825))
 
 ### Fixed
 
@@ -649,7 +649,7 @@
 - Fixed the Android app closing when a project, site or provider icon contains an invalid SVG length or path ([#12644](https://github.com/getpaseo/paseo/pull/12644))
 - Fixed iOS and iPadOS direct connections to a bracketed IPv6 daemon address failing with HTTP 403 ([#12995](https://github.com/getpaseo/paseo/pull/12995) by [@Kh05ifr4nD](https://github.com/Kh05ifr4nD))
 - Fixed every remote workspace browser tab failing on macOS when another `lsof` comes before `/usr/sbin/lsof` on `PATH` ([#12993](https://github.com/getpaseo/paseo/pull/12993) by [@Abulkosim](https://github.com/Abulkosim))
-- Fixed some sites blocking the Desktop browser tab because its user agent named Paseo and Electron ([#12914](https://github.com/getpaseo/paseo/pull/12914) by [@drzfan](https://github.com/drzfan))
+- Fixed some sites blocking the Desktop browser tab because its user agent named AgentLink and Electron ([#12914](https://github.com/getpaseo/paseo/pull/12914) by [@drzfan](https://github.com/drzfan))
 
 ## 0.21.1 - 2026-12-11
 
@@ -659,13 +659,13 @@
 
 ## 0.21.0 - 2026-12-11
 
-- **Redesigned mobile sidebar:** The mobile sidebar scrolls as one list with bigger floating capsule controls at the bottom for Search, Settings, More, and long-press `+` recent projects. A calmer top header puts the Paseo lockup alongside one-tap Display and Hosts controls, and native phones get a full-screen Command Center and snappier Settings transitions. ([#12668](https://github.com/getpaseo/paseo/pull/12668), [#12855](https://github.com/getpaseo/paseo/pull/12855), [#12870](https://github.com/getpaseo/paseo/pull/12870), [#12872](https://github.com/getpaseo/paseo/pull/12872), [#12897](https://github.com/getpaseo/paseo/pull/12897), [#12959](https://github.com/getpaseo/paseo/pull/12959), [#12772](https://github.com/getpaseo/paseo/pull/12772))
-- **Calmer desktop sidebar and layout:** Core Paseo actions step into a quiet top bar for Search and New workspace with Schedules in the footer, freeing vertical space for your workspaces and plugins. Every built-in theme uses softer three-step borders, and resizes, folds, and Explorer toggles settle in a single frame. ([#12832](https://github.com/getpaseo/paseo/pull/12832), [#12852](https://github.com/getpaseo/paseo/pull/12852), [#12885](https://github.com/getpaseo/paseo/pull/12885), [#12670](https://github.com/getpaseo/paseo/pull/12670))
+- **Redesigned mobile sidebar:** The mobile sidebar scrolls as one list with bigger floating capsule controls at the bottom for Search, Settings, More, and long-press `+` recent projects. A calmer top header puts the AgentLink lockup alongside one-tap Display and Hosts controls, and native phones get a full-screen Command Center and snappier Settings transitions. ([#12668](https://github.com/getpaseo/paseo/pull/12668), [#12855](https://github.com/getpaseo/paseo/pull/12855), [#12870](https://github.com/getpaseo/paseo/pull/12870), [#12872](https://github.com/getpaseo/paseo/pull/12872), [#12897](https://github.com/getpaseo/paseo/pull/12897), [#12959](https://github.com/getpaseo/paseo/pull/12959), [#12772](https://github.com/getpaseo/paseo/pull/12772))
+- **Calmer desktop sidebar and layout:** Core AgentLink actions step into a quiet top bar for Search and New workspace with Schedules in the footer, freeing vertical space for your workspaces and plugins. Every built-in theme uses softer three-step borders, and resizes, folds, and Explorer toggles settle in a single frame. ([#12832](https://github.com/getpaseo/paseo/pull/12832), [#12852](https://github.com/getpaseo/paseo/pull/12852), [#12885](https://github.com/getpaseo/paseo/pull/12885), [#12670](https://github.com/getpaseo/paseo/pull/12670))
 - **Waiting status and heartbeats:** Agents waiting on background tasks, subagents, or pull request watches now show a Waiting state and count across the sidebar, tabs, and subagent pills. Workspace rows show quiet heartbeat counts, and an in-chat Heartbeats pill shows when the next check will run. ([#12252](https://github.com/getpaseo/paseo/pull/12252), [#12654](https://github.com/getpaseo/paseo/pull/12654), [#12611](https://github.com/getpaseo/paseo/pull/12611) by [@mb-dev](https://github.com/mb-dev))
 - **Cross-workspace subagent status:** Subagent rows for agents running in another workspace or host now show their workspace, host, pull request, CI checks, and diff stats in place so you can track multi-worktree work without jumping around. ([#12705](https://github.com/getpaseo/paseo/pull/12705))
 - **Archived workspaces and agents:** Recover archived workspaces straight from the docked Archived bar at the bottom of the sidebar, and reopen archived agents from each workspace menu or Command Center instead of the retired History page. ([#12569](https://github.com/getpaseo/paseo/pull/12569), [#12572](https://github.com/getpaseo/paseo/pull/12572), [#12583](https://github.com/getpaseo/paseo/pull/12583))
 - **Collapsible and flat sidebar views:** Fold Pinned, Workspaces, and Archived sections, or set grouping to None for a flat workspace list sorted by Status or Status change. ([#12255](https://github.com/getpaseo/paseo/pull/12255), [#12560](https://github.com/getpaseo/paseo/pull/12560))
-- **Direct New workspace launch:** Opening Paseo or a host with no active workspace now lands directly on New workspace instead of the retired four-card home screen. ([#12873](https://github.com/getpaseo/paseo/pull/12873))
+- **Direct New workspace launch:** Opening AgentLink or a host with no active workspace now lands directly on New workspace instead of the retired four-card home screen. ([#12873](https://github.com/getpaseo/paseo/pull/12873))
 - **Tool policies on every provider:** Preapprove MCP or provider tools and optionally reject unmatched prompts on every agent provider, including Pi, Antigravity, and plugin providers. ([#12531](https://github.com/getpaseo/paseo/pull/12531))
 - **Required daemon plugins:** Mark critical plugins as required so the daemon refuses to start or stops cleanly if one fails to load or exits. ([#12701](https://github.com/getpaseo/paseo/pull/12701) by [@clkao](https://github.com/clkao))
 - **Plugin SDK additions:** Plugins can now switch their own sidebar views, read host font scales, render project icons, send notifications from agent tools, and return cleanup functions from subscriptions. ([#12882](https://github.com/getpaseo/paseo/pull/12882), [#12883](https://github.com/getpaseo/paseo/pull/12883), [#12587](https://github.com/getpaseo/paseo/pull/12587), [#12585](https://github.com/getpaseo/paseo/pull/12585))
@@ -703,7 +703,7 @@
 ### Plugins
 
 - Returned `{ status: "suppressed", reason: "focused" }` from `server.notifications.send` without consuming the deduplication key when the user is already viewing that agent ([#12586](https://github.com/getpaseo/paseo/pull/12586))
-- Added `@types/node` to `paseo plugin init` scaffolds and a `--server-only` flag for daemon-only plugins ([#12566](https://github.com/getpaseo/paseo/pull/12566))
+- Added `@types/node` to `agentlink plugin init` scaffolds and a `--server-only` flag for daemon-only plugins ([#12566](https://github.com/getpaseo/paseo/pull/12566))
 - Made plugin schemas and client contribution validation forward-compatible so unrecognized future fields or contributions warn and skip only the affected item ([#12874](https://github.com/getpaseo/paseo/pull/12874))
 - Preserved `requirements.app` and Git `artifact.tag` in plugin registry listings, displayed `requirements.app` in the app gallery and resolved registry categories dynamically ([#12881](https://github.com/getpaseo/paseo/pull/12881))
 - Anchored client plugin lifetimes, queries and active subscriptions to the host ID so plugins stay mounted across connection failovers and swaps ([#12827](https://github.com/getpaseo/paseo/pull/12827))
@@ -713,7 +713,7 @@
 
 ### Fixed
 
-- Fixed **Reload agent** reporting history divergence and skipping external turns on Claude Code sessions after switching models through Paseo ([#12896](https://github.com/getpaseo/paseo/pull/12896))
+- Fixed **Reload agent** reporting history divergence and skipping external turns on Claude Code sessions after switching models through AgentLink ([#12896](https://github.com/getpaseo/paseo/pull/12896))
 - Fixed finished Claude Code background subagents ending on `SubagentHandback` staying marked as **Running** after session replay when the parent transcript has no completion notice ([#12802](https://github.com/getpaseo/paseo/pull/12802))
 - Fixed Claude Code sessions forked in Claude Desktop being hidden from **Import session** or opening the parent transcript instead of their own turns ([#12773](https://github.com/getpaseo/paseo/pull/12773))
 - Fixed re-importing an archived foreground session skipping newer turns added externally on disk ([#12774](https://github.com/getpaseo/paseo/pull/12774))
@@ -721,13 +721,13 @@
 - Fixed idle runtime cleanup failing to collect settled `error`-state agents and blocking cleanup of their idle parent sessions ([#12842](https://github.com/getpaseo/paseo/pull/12842) by [@sheng143998](https://github.com/sheng143998))
 - Fixed idle agents with active pull request or merge request watches appearing finished instead of showing **Waiting** status ([#12652](https://github.com/getpaseo/paseo/pull/12652))
 - Fixed queued message promotions causing chat layout jumps, idle flashes and attaching the first queued message's images to later text-only messages in the same batch ([#12571](https://github.com/getpaseo/paseo/pull/12571))
-- Fixed clicking a `paseo://` link to an archived agent failing to keep its tab open ([#12661](https://github.com/getpaseo/paseo/pull/12661))
+- Fixed clicking an `agentlink://` link to an archived agent failing to keep its tab open ([#12661](https://github.com/getpaseo/paseo/pull/12661))
 - Fixed `daemon-worker` spinning at ~100% of one CPU core on Windows after a watched workspace or project directory is deleted ([#12786](https://github.com/getpaseo/paseo/pull/12786) by [@matchy233](https://github.com/matchy233))
 - Fixed large working trees exceeding 250,000 entries on Windows and macOS permanently falling back to Git polling and rescanning repeatedly ([#11399](https://github.com/getpaseo/paseo/pull/11399) by [@alchemyyy](https://github.com/alchemyyy), [@jamescordrey-ops](https://github.com/jamescordrey-ops))
 - Fixed Windows repositories getting duplicate `.git` metadata watchers when workspace paths differ only in letter case ([#12286](https://github.com/getpaseo/paseo/pull/12286) by [@stv1024](https://github.com/stv1024))
-- Fixed `paseo daemon start` and worker restarts opening a visible console window on Windows ([#12418](https://github.com/getpaseo/paseo/pull/12418) by [@ArcticLampyrid](https://github.com/ArcticLampyrid), [@vrckstr](https://github.com/vrckstr))
+- Fixed `agentlink daemon start` and worker restarts opening a visible console window on Windows ([#12418](https://github.com/getpaseo/paseo/pull/12418) by [@ArcticLampyrid](https://github.com/ArcticLampyrid), [@vrckstr](https://github.com/vrckstr))
 - Fixed the **Files** panel hiding readable sibling entries when one item in a directory returns `EACCES` or `EPERM` ([#12388](https://github.com/getpaseo/paseo/pull/12388))
-- Fixed launching Paseo Desktop with a folder path dropping or misrouting the folder before host startup and connection completed ([#12663](https://github.com/getpaseo/paseo/pull/12663) by [@matchy233](https://github.com/matchy233))
+- Fixed launching AgentLink Desktop with a folder path dropping or misrouting the folder before host startup and connection completed ([#12663](https://github.com/getpaseo/paseo/pull/12663) by [@matchy233](https://github.com/matchy233))
 - Fixed clicking an agent's Markdown link to a file or folder path containing spaces doing nothing ([#12784](https://github.com/getpaseo/paseo/pull/12784) by [@sj58320](https://github.com/sj58320))
 - Fixed clicking an image inside a Markdown table header or cell failing to open the image viewer on web and desktop ([#12808](https://github.com/getpaseo/paseo/pull/12808))
 - Fixed tapping a diff line on touch web immediately dismissing the newly opened review comment sheet ([#12910](https://github.com/getpaseo/paseo/pull/12910))
@@ -737,7 +737,7 @@
 - Fixed settings rows crushing labels or wrapping controls prematurely on narrow mobile and desktop split-pane widths ([#12830](https://github.com/getpaseo/paseo/pull/12830))
 - Fixed opening the sidebar drawer over **Settings** on compact layouts navigating back to the underlying workspace ([#12858](https://github.com/getpaseo/paseo/pull/12858))
 - Fixed sidebar archive Undo toasts and selection bars jumping downward on the first frame of fade-out on Android ([#12812](https://github.com/getpaseo/paseo/pull/12812))
-- Fixed the bundled `paseo` skill naming `featureValues` instead of `options` and omitting `systemPrompt` for `list_profiles` profile fields ([#12076](https://github.com/getpaseo/paseo/pull/12076) by [@puchkoff](https://github.com/puchkoff))
+- Fixed the bundled `agentlink` skill naming `featureValues` instead of `options` and omitting `systemPrompt` for `list_profiles` profile fields ([#12076](https://github.com/getpaseo/paseo/pull/12076) by [@puchkoff](https://github.com/puchkoff))
 
 ## 0.20.3 - 2026-12-09
 
@@ -777,7 +777,7 @@
 - Fixed dragging a tab over a browser page in Desktop losing the drag, so dropping it there now splits the pane ([#12378](https://github.com/getpaseo/paseo/pull/12378))
 - Fixed the file explorer listing symlinked folders, such as `/tmp` on macOS, as files ([#12503](https://github.com/getpaseo/paseo/pull/12503) by [@2214962083](https://github.com/2214962083))
 - Fixed Add project search returning nothing until timeout when it reaches a folder whose read never returns, such as a dead network mount ([#11690](https://github.com/getpaseo/paseo/pull/11690))
-- Fixed OpenCode v2 agents running Paseo tools without asking when an `ask` permission rule applies ([#12447](https://github.com/getpaseo/paseo/pull/12447))
+- Fixed OpenCode v2 agents running AgentLink tools without asking when an `ask` permission rule applies ([#12447](https://github.com/getpaseo/paseo/pull/12447))
 - Fixed Codex commands that exit with a nonzero code showing `Tool call failed` instead of the exit code ([#8537](https://github.com/getpaseo/paseo/pull/8537) by [@3ae3ae](https://github.com/3ae3ae))
 - Fixed a denied Codex command or patch showing two failed rows in the chat ([#12374](https://github.com/getpaseo/paseo/pull/12374) by [@ragokan](https://github.com/ragokan))
 - Fixed Codex offering a reasoning effort that the selected model does not support ([#12406](https://github.com/getpaseo/paseo/pull/12406) by [@pumpkinzomb](https://github.com/pumpkinzomb))
@@ -791,7 +791,7 @@
 - Fixed February 29 schedules failing to save when the next leap day is more than a year away ([#12420](https://github.com/getpaseo/paseo/pull/12420) by [@Mar-garet](https://github.com/Mar-garet))
 - Fixed archived background and internal agents appearing in Import session ([#12352](https://github.com/getpaseo/paseo/pull/12352) by [@xluos](https://github.com/xluos))
 - Fixed Import session requesting the previous page size after the search or folder changes ([#12416](https://github.com/getpaseo/paseo/pull/12416) by [@royenheart](https://github.com/royenheart))
-- Fixed retired `paseo-loop` skill copies staying installed by offering to remove them when you save Choose skills ([#12475](https://github.com/getpaseo/paseo/pull/12475) by [@ragokan](https://github.com/ragokan))
+- Fixed retired `agentlink-loop` skill copies staying installed by offering to remove them when you save Choose skills ([#12475](https://github.com/getpaseo/paseo/pull/12475) by [@ragokan](https://github.com/ragokan))
 - Fixed untranslated launch options, daemon stop warning and settings strings in Korean ([#12371](https://github.com/getpaseo/paseo/pull/12371) by [@abruption](https://github.com/abruption))
 - Fixed failed agent creation reporting error code `unknown` instead of the specific error code ([#12485](https://github.com/getpaseo/paseo/pull/12485))
 
@@ -805,7 +805,7 @@
 
 ### Fixed
 
-- Fixed Docker installs failing to list Paseo MCP tools due to mismatched `zod` versions across published packages ([#12399](https://github.com/getpaseo/paseo/pull/12399))
+- Fixed Docker installs failing to list AgentLink MCP tools due to mismatched `zod` versions across published packages ([#12399](https://github.com/getpaseo/paseo/pull/12399))
 
 ## 0.20.0 - 2026-12-07
 
@@ -821,15 +821,15 @@
 
 ### Breaking
 
-- Claude Code sessions with MCP servers now require [Claude Code 2.1.326 or later](https://paseo.sh/docs/supported-providers/claude-code) so MCP credentials are sent over stdin instead of launch arguments, and older versions are rejected until updated ([#11911](https://github.com/getpaseo/paseo/pull/11911))
+- Claude Code sessions with MCP servers now require [Claude Code 2.1.326 or later](https://agentlink.ngnear.dev/docs/supported-providers/claude-code) so MCP credentials are sent over stdin instead of launch arguments, and older versions are rejected until updated ([#11911](https://github.com/getpaseo/paseo/pull/11911))
 
 ### Security
 
-- Enforced caller lineage, cross-provider mode ceilings and reserved `paseo.*` label rules on agent MCP tools so agents cannot approve their own permissions or escalate privilege ([#11862](https://github.com/getpaseo/paseo/pull/11862))
+- Enforced caller lineage, cross-provider mode ceilings and reserved `agentlink.*` label rules on agent MCP tools so agents cannot approve their own permissions or escalate privilege ([#11862](https://github.com/getpaseo/paseo/pull/11862))
 - Scoped desktop browser automation tabs, file uploads, host routing and browser profile partitions strictly to the active host and workspace ([#11893](https://github.com/getpaseo/paseo/pull/11893))
-- Unified link opening with in-app `paseo://` routing, per-scheme confirmation for custom app protocols and hard blocks on `javascript:`, `data:` and `file:` schemes ([#12083](https://github.com/getpaseo/paseo/pull/12083))
+- Unified link opening with in-app `agentlink://` routing, per-scheme confirmation for custom app protocols and hard blocks on `javascript:`, `data:` and `file:` schemes ([#12083](https://github.com/getpaseo/paseo/pull/12083))
 - Verified downloaded local speech model archives against pinned SHA-256 digests and exact file sizes before extraction ([#12091](https://github.com/getpaseo/paseo/pull/12091))
-- Pinned direct runtime dependencies in published `@getpaseo/cli` and `@getpaseo/server` packages to exact lockfile versions ([#12113](https://github.com/getpaseo/paseo/pull/12113))
+- Pinned direct runtime dependencies in published `@agentlink/cli` and `@agentlink/server` packages to exact lockfile versions ([#12113](https://github.com/getpaseo/paseo/pull/12113))
 
 ### Added
 
@@ -853,7 +853,7 @@
 ### Plugins
 
 - Enabled plugins on packaged macOS Desktop builds to load native `.node` addons via a dedicated Plugin Helper ([#11958](https://github.com/getpaseo/paseo/pull/11958))
-- Added localized plugin store screenshots via `translations.<locale>.media` in the app gallery and on paseo.sh ([#12210](https://github.com/getpaseo/paseo/pull/12210))
+- Added localized plugin store screenshots via `translations.<locale>.media` in the app gallery and on agentlink.ngnear.dev ([#12210](https://github.com/getpaseo/paseo/pull/12210))
 - Added author-defined Zod `params` schemas and `identity` keys to workspace and agent panels so plugins can open keyed tabs or retarget them in place ([#12026](https://github.com/getpaseo/paseo/pull/12026))
 - Added `tab.setTitle` so mounted workspace, agent and file panels can update their tab title at runtime ([#12020](https://github.com/getpaseo/paseo/pull/12020))
 - Added `openScreen` to plugin panel and screen props for navigating to another screen in the same plugin ([#12021](https://github.com/getpaseo/paseo/pull/12021))
@@ -878,7 +878,7 @@
 - Fixed Electron windows becoming undraggable from the title bar when content scrolls, browser tabs are parked or the window narrows on Windows ([#11830](https://github.com/getpaseo/paseo/pull/11830) by [@hellozhangran](https://github.com/hellozhangran))
 - Fixed pressing `Page Down` inside a desktop chat draft shifting the workspace pane 12 pixels left ([#11983](https://github.com/getpaseo/paseo/pull/11983))
 - Fixed desktop overriding `keepRunningAfterQuit` on every launch when `desktop-settings.json` lacked the migration flag ([#11984](https://github.com/getpaseo/paseo/pull/11984))
-- Fixed Chromium apps launched from Linux Desktop grouping under Paseo's window identity ([#12040](https://github.com/getpaseo/paseo/pull/12040))
+- Fixed Chromium apps launched from Linux Desktop grouping under AgentLink's window identity ([#12040](https://github.com/getpaseo/paseo/pull/12040))
 - Fixed middle-clicking inside fullscreen mouse-tracking terminal apps on Linux Desktop pasting twice ([#12025](https://github.com/getpaseo/paseo/pull/12025))
 - Fixed dragging a zoomed image preview on web and desktop starting a browser image drag instead of panning ([#12247](https://github.com/getpaseo/paseo/pull/12247))
 - Fixed zoomed image previews showing a grab cursor when the image still fits inside the viewport ([#11778](https://github.com/getpaseo/paseo/pull/11778) by [@puchkoff](https://github.com/puchkoff))
@@ -936,12 +936,12 @@
 - Fixed provider CLI versions showing raw ANSI escape codes when a CLI styles its `--version` output ([#10616](https://github.com/getpaseo/paseo/pull/10616) by [@neihyud](https://github.com/neihyud))
 - Fixed local Claude and Codex usage cards disappearing when configured with harmless extra CLI flags ([#11963](https://github.com/getpaseo/paseo/pull/11963))
 - Fixed expired Z.ai keys showing "No active coding plan" instead of a rejected login error ([#11208](https://github.com/getpaseo/paseo/pull/11208) by [@suniceman](https://github.com/suniceman))
-- Fixed local speech dictation and TTS failing on Windows when the Paseo home or models path contains non-ASCII characters ([#12241](https://github.com/getpaseo/paseo/pull/12241))
+- Fixed local speech dictation and TTS failing on Windows when the AgentLink home or models path contains non-ASCII characters ([#12241](https://github.com/getpaseo/paseo/pull/12241))
 - Fixed local speech worker crash hints pointing Linux and Windows users to macOS DiagnosticReports ([#11219](https://github.com/getpaseo/paseo/pull/11219) by [@suniceman](https://github.com/suniceman))
 - Fixed an unreachable connected host crashing the macOS daemon in a reconnect loop ([#12120](https://github.com/getpaseo/paseo/pull/12120) by [@hellozhangran](https://github.com/hellozhangran))
 - Fixed interrupted background Git fetches leaving orphaned `tmp_pack_*` files and timed-out Windows Git commands leaking child processes ([#12305](https://github.com/getpaseo/paseo/pull/12305))
 - Fixed buffered pull request and merge request watch updates being lost across daemon restarts ([#12318](https://github.com/getpaseo/paseo/pull/12318))
-- Fixed `paseo daemon stop` hanging for 10 seconds when a remote WebSocket peer stops responding ([#11880](https://github.com/getpaseo/paseo/pull/11880))
+- Fixed `agentlink daemon stop` hanging for 10 seconds when a remote WebSocket peer stops responding ([#11880](https://github.com/getpaseo/paseo/pull/11880))
 - Fixed Linux and macOS daemon startup and shutdown stalling 3 seconds per undeletable terminal worker copy ([#10104](https://github.com/getpaseo/paseo/pull/10104) by [@cxroop](https://github.com/cxroop))
 - Fixed the Linux file watcher reporting phantom child deletes when a watched directory is deleted ([#9289](https://github.com/getpaseo/paseo/pull/9289) by [@maci0](https://github.com/maci0))
 - Fixed Windows workspace headers staying stuck on **Push** after editing tracked files until manually refreshed ([#3891](https://github.com/getpaseo/paseo/pull/3891) by [@kueronya](https://github.com/kueronya))
@@ -949,15 +949,15 @@
 - Fixed checkout diff requests on non-Git directories returning `UNKNOWN` instead of `NOT_GIT_REPO` ([#11940](https://github.com/getpaseo/paseo/pull/11940))
 - Fixed an expired secondary GitHub CLI login breaking pull request features for the active GitHub Enterprise account ([#11937](https://github.com/getpaseo/paseo/pull/11937))
 - Fixed Gitea and Forgejo pull request polling triggering `429` rate limits across multiple worktrees ([#12004](https://github.com/getpaseo/paseo/pull/12004) by [@jamescordrey-ops](https://github.com/jamescordrey-ops))
-- Fixed Paseo agent MCP tools rejecting unique 7-character short agent IDs from `paseo ls` and `list_agents` ([#11920](https://github.com/getpaseo/paseo/pull/11920) by [@qwertyzhu](https://github.com/qwertyzhu))
-- Fixed `paseo logs --follow` hanging silently after the daemon disconnects instead of exiting with an error ([#11479](https://github.com/getpaseo/paseo/pull/11479) by [@suniceman](https://github.com/suniceman))
-- Fixed `paseo logs -f` printing duplicate tool-call rows when status updates render identical text ([#11443](https://github.com/getpaseo/paseo/pull/11443) by [@suniceman](https://github.com/suniceman), [@jamescordrey-ops](https://github.com/jamescordrey-ops))
-- Fixed `paseo logs` and transcript summaries printing `[Compacted]` twice for one compaction ([#12289](https://github.com/getpaseo/paseo/pull/12289) by [@Eapp1e](https://github.com/Eapp1e))
-- Fixed `paseo permit ls` showing `-` instead of the question for Pi selection prompts ([#11954](https://github.com/getpaseo/paseo/pull/11954))
-- Fixed CLI commands and `paseo daemon status` timing out on slow relay connections ([#11449](https://github.com/getpaseo/paseo/pull/11449) by [@suniceman](https://github.com/suniceman))
-- Fixed `paseo worktree create --cwd` and `paseo clone --dir` resolving relative paths from the local daemon's directory instead of the caller's ([#11870](https://github.com/getpaseo/paseo/pull/11870), [#11901](https://github.com/getpaseo/paseo/pull/11901) by [@KiritoXDone](https://github.com/KiritoXDone))
-- Fixed `paseo agent ls`, `paseo agent inspect` and `paseo worktree ls` corrupting sibling paths sharing the home directory prefix into invalid `~` paths ([#11906](https://github.com/getpaseo/paseo/pull/11906), [#11918](https://github.com/getpaseo/paseo/pull/11918) by [@KiritoXDone](https://github.com/KiritoXDone))
-- Fixed `paseo script` failing to find workspaces past the first 200 on hosts with many active workspaces ([#11873](https://github.com/getpaseo/paseo/pull/11873) by [@KiritoXDone](https://github.com/KiritoXDone))
+- Fixed AgentLink agent MCP tools rejecting unique 7-character short agent IDs from `agentlink ls` and `list_agents` ([#11920](https://github.com/getpaseo/paseo/pull/11920) by [@qwertyzhu](https://github.com/qwertyzhu))
+- Fixed `agentlink logs --follow` hanging silently after the daemon disconnects instead of exiting with an error ([#11479](https://github.com/getpaseo/paseo/pull/11479) by [@suniceman](https://github.com/suniceman))
+- Fixed `agentlink logs -f` printing duplicate tool-call rows when status updates render identical text ([#11443](https://github.com/getpaseo/paseo/pull/11443) by [@suniceman](https://github.com/suniceman), [@jamescordrey-ops](https://github.com/jamescordrey-ops))
+- Fixed `agentlink logs` and transcript summaries printing `[Compacted]` twice for one compaction ([#12289](https://github.com/getpaseo/paseo/pull/12289) by [@Eapp1e](https://github.com/Eapp1e))
+- Fixed `agentlink permit ls` showing `-` instead of the question for Pi selection prompts ([#11954](https://github.com/getpaseo/paseo/pull/11954))
+- Fixed CLI commands and `agentlink daemon status` timing out on slow relay connections ([#11449](https://github.com/getpaseo/paseo/pull/11449) by [@suniceman](https://github.com/suniceman))
+- Fixed `agentlink worktree create --cwd` and `agentlink clone --dir` resolving relative paths from the local daemon's directory instead of the caller's ([#11870](https://github.com/getpaseo/paseo/pull/11870), [#11901](https://github.com/getpaseo/paseo/pull/11901) by [@KiritoXDone](https://github.com/KiritoXDone))
+- Fixed `agentlink agent ls`, `agentlink agent inspect` and `agentlink worktree ls` corrupting sibling paths sharing the home directory prefix into invalid `~` paths ([#11906](https://github.com/getpaseo/paseo/pull/11906), [#11918](https://github.com/getpaseo/paseo/pull/11918) by [@KiritoXDone](https://github.com/KiritoXDone))
+- Fixed `agentlink script` failing to find workspaces past the first 200 on hosts with many active workspaces ([#11873](https://github.com/getpaseo/paseo/pull/11873) by [@KiritoXDone](https://github.com/KiritoXDone))
 - Fixed Nix package builds skipping `patches/` and breaking web bundling ([#12199](https://github.com/getpaseo/paseo/pull/12199))
 
 ## 0.19.3 - 2026-12-06
@@ -992,7 +992,7 @@
 - **Queue survives restarts:** Queued messages now live on the host, so they survive app reloads, device switches and daemon restarts. ([#11424](https://github.com/getpaseo/paseo/pull/11424), [#11566](https://github.com/getpaseo/paseo/pull/11566), [#11740](https://github.com/getpaseo/paseo/pull/11740))
 - **One switch for agent tools:** Agent tools now sit behind one Enable tools setting with orchestration, schedules, PR watching and browser groups, and are on by default. ([#11189](https://github.com/getpaseo/paseo/pull/11189))
 - **Connected devices list:** Settings → Devices now shows which clients and hosts are connected and what each one can access. ([#11209](https://github.com/getpaseo/paseo/pull/11209))
-- **Plugin scorecards:** Plugin pages in the app and on paseo.sh show a scorecard, update history, related plugins and sponsor links. ([#11563](https://github.com/getpaseo/paseo/pull/11563), [#11674](https://github.com/getpaseo/paseo/pull/11674), [#11691](https://github.com/getpaseo/paseo/pull/11691))
+- **Plugin scorecards:** Plugin pages in the app and on agentlink.ngnear.dev show a scorecard, update history, related plugins and sponsor links. ([#11563](https://github.com/getpaseo/paseo/pull/11563), [#11674](https://github.com/getpaseo/paseo/pull/11674), [#11691](https://github.com/getpaseo/paseo/pull/11691))
 - **Plugin approval prompt:** The app now asks once per host before it runs a plugin's code, and a General setting turns the prompt off. ([#11717](https://github.com/getpaseo/paseo/pull/11717))
 - **Share services through tunnels:** Share a running workspace service at a public URL from the Scripts menu, and dev servers keep their live-reload connections. Services now open at `localhost:<port>`, and `*.localhost` service URLs are removed. ([#11490](https://github.com/getpaseo/paseo/pull/11490))
 - **Lower CPU while agents run:** Running agents use far less CPU, GPU and battery, with lighter status rings, loaders and tool-call animations. ([#11456](https://github.com/getpaseo/paseo/pull/11456), [#11474](https://github.com/getpaseo/paseo/pull/11474), [#11564](https://github.com/getpaseo/paseo/pull/11564), [#11586](https://github.com/getpaseo/paseo/pull/11586), [#11591](https://github.com/getpaseo/paseo/pull/11591) by [@djbclark](https://github.com/djbclark), [@luoph](https://github.com/luoph), [@mariotaku](https://github.com/mariotaku))
@@ -1003,13 +1003,13 @@
 
 ### Breaking
 
-- Paseo CLI and daemon now require Node.js 22.16.0 or later ([#11410](https://github.com/getpaseo/paseo/pull/11410))
-- Relay connections now require [protected end-to-end encryption](https://paseo.sh/docs/security) by default, so apps older than 0.13.0 cannot connect through the relay ([#11864](https://github.com/getpaseo/paseo/pull/11864))
+- AgentLink CLI and daemon now require Node.js 22.16.0 or later ([#11410](https://github.com/getpaseo/paseo/pull/11410))
+- Relay connections now require [protected end-to-end encryption](https://agentlink.ngnear.dev/docs/security) by default, so apps older than 0.13.0 cannot connect through the relay ([#11864](https://github.com/getpaseo/paseo/pull/11864))
 
 ### Security
 
 - Denied camera, microphone, location, notification and device access to pages in the desktop browser by default ([#11837](https://github.com/getpaseo/paseo/pull/11837))
-- Blocked client file access to the daemon's own state in the Paseo home directory, and warned when a saved host's daemon key changes ([#11452](https://github.com/getpaseo/paseo/pull/11452))
+- Blocked client file access to the daemon's own state in the AgentLink home directory, and warned when a saved host's daemon key changes ([#11452](https://github.com/getpaseo/paseo/pull/11452))
 - Restricted loopback origin matching to `localhost`, `127.0.0.1` and `::1` for daemon WebSocket and HTTP requests ([#11686](https://github.com/getpaseo/paseo/pull/11686))
 - Stopped images in pull request comments and reviews from loading files from the host ([#11699](https://github.com/getpaseo/paseo/pull/11699))
 - Stopped `.worktreeinclude` from copying local files into worktrees from fork pull requests ([#11709](https://github.com/getpaseo/paseo/pull/11709))
@@ -1020,7 +1020,7 @@
 - Added Antigravity quota to Usage, refreshed only when you select Refresh ([#11585](https://github.com/getpaseo/paseo/pull/11585))
 - Added conversation-only rewind for OpenCode v2 agents ([#11675](https://github.com/getpaseo/paseo/pull/11675))
 - Added desktop browser tabs for workspaces on hosts connected through another host ([#11561](https://github.com/getpaseo/paseo/pull/11561))
-- Added `paseo hub run` to start Hub manual triggers from the terminal ([#11408](https://github.com/getpaseo/paseo/pull/11408))
+- Added `agentlink hub run` to start Hub manual triggers from the terminal ([#11408](https://github.com/getpaseo/paseo/pull/11408))
 - Added Claude Enterprise monthly spend to the Usage card and sidebar summary ([#11514](https://github.com/getpaseo/paseo/pull/11514) by [@vivekkalyan](https://github.com/vivekkalyan))
 - Added Spend credits amounts for Codex individual spend limits ([#11702](https://github.com/getpaseo/paseo/pull/11702) by [@vivekkalyan](https://github.com/vivekkalyan))
 
@@ -1051,7 +1051,7 @@
 ### Plugins
 
 - Added a workspace layout API so plugins can open, move and close panes and tabs ([#11328](https://github.com/getpaseo/paseo/pull/11328))
-- Added `ProviderIcon` so plugins can show Paseo's provider icons ([#4664](https://github.com/getpaseo/paseo/pull/4664) by [@omercnet](https://github.com/omercnet))
+- Added `ProviderIcon` so plugins can show AgentLink's provider icons ([#4664](https://github.com/getpaseo/paseo/pull/4664) by [@omercnet](https://github.com/omercnet))
 - Added `requirements.app` to set a separate minimum app version from the daemon's ([#11494](https://github.com/getpaseo/paseo/pull/11494) by [@mcowger](https://github.com/mcowger))
 - Fixed a plugin error in a press handler or timer closing the iOS and Android app ([#11412](https://github.com/getpaseo/paseo/pull/11412))
 - Fixed plugin popovers on web and desktop loading their content twice on each open ([#11748](https://github.com/getpaseo/paseo/pull/11748) by [@tomgrin10](https://github.com/tomgrin10))
@@ -1067,7 +1067,7 @@
 - Fixed Send now on a queued message cancelling the running turn instead of steering it ([#11827](https://github.com/getpaseo/paseo/pull/11827))
 - Fixed a failed or finished send replacing a follow-up draft typed while it was sending ([#11448](https://github.com/getpaseo/paseo/pull/11448) by [@suniceman](https://github.com/suniceman))
 - Fixed an attached image over 2000 px breaking every later turn in its chat ([#5119](https://github.com/getpaseo/paseo/pull/5119) by [@RUIIIOVO](https://github.com/RUIIIOVO))
-- Fixed voice mode agents never speaking back when Paseo tools were off ([#11161](https://github.com/getpaseo/paseo/pull/11161))
+- Fixed voice mode agents never speaking back when AgentLink tools were off ([#11161](https://github.com/getpaseo/paseo/pull/11161))
 - Fixed turning off voice mode without a daemon connection leaving the microphone on ([#11587](https://github.com/getpaseo/paseo/pull/11587) by [@luoph](https://github.com/luoph), [@RRD-dev](https://github.com/RRD-dev))
 - Fixed the app taking up to a minute to reconnect after returning from the background ([#10348](https://github.com/getpaseo/paseo/pull/10348) by [@dongsun1](https://github.com/dongsun1))
 - Fixed one failed WebSocket handshake doubling the reconnect delay ([#11428](https://github.com/getpaseo/paseo/pull/11428) by [@suniceman](https://github.com/suniceman))
@@ -1088,7 +1088,7 @@
 - Fixed `<br>` in a Markdown table cell splitting the table row ([#9587](https://github.com/getpaseo/paseo/pull/9587) by [@apple-ouyang](https://github.com/apple-ouyang))
 - Fixed hidden chat rows shifting the reading position on web ([#11538](https://github.com/getpaseo/paseo/pull/11538) by [@kogekiplay](https://github.com/kogekiplay))
 - Fixed links to outside folders without a trailing slash opening as a broken file tab ([#11786](https://github.com/getpaseo/paseo/pull/11786))
-- Fixed the Scripts menu staying stale after `paseo.json` changes ([#11768](https://github.com/getpaseo/paseo/pull/11768) by [@odoo-mvds](https://github.com/odoo-mvds))
+- Fixed the Scripts menu staying stale after `agentlink.json` changes ([#11768](https://github.com/getpaseo/paseo/pull/11768) by [@odoo-mvds](https://github.com/odoo-mvds))
 - Fixed the empty tool call details text touching the screen edge ([#9129](https://github.com/getpaseo/paseo/pull/9129) by [@ilteoood](https://github.com/ilteoood))
 - Fixed a plugin slash command with an attachment being sent to the agent as a message ([#11483](https://github.com/getpaseo/paseo/pull/11483) by [@suniceman](https://github.com/suniceman))
 - Fixed Archive finished subagents skipping closed subagents ([#10865](https://github.com/getpaseo/paseo/pull/10865) by [@sbhas2k](https://github.com/sbhas2k))
@@ -1099,15 +1099,15 @@
 - Fixed Open in file manager showing for workspaces on remote hosts ([#11463](https://github.com/getpaseo/paseo/pull/11463) by [@sleroq](https://github.com/sleroq))
 - Fixed Reveal in Finder for workspaces rooted at `/` ([#11206](https://github.com/getpaseo/paseo/pull/11206) by [@suniceman](https://github.com/suniceman))
 - Fixed large HTML files previewing as a blank pane on desktop ([#11504](https://github.com/getpaseo/paseo/pull/11504))
-- Fixed the Paseo RPM failing to install alongside other Electron RPMs ([#11354](https://github.com/getpaseo/paseo/pull/11354))
+- Fixed the AgentLink RPM failing to install alongside other Electron RPMs ([#11354](https://github.com/getpaseo/paseo/pull/11354))
 - Fixed Restart and close terminals leaving terminal programs running on Windows ([#11398](https://github.com/getpaseo/paseo/pull/11398))
 - Fixed agent creation hanging behind provider checks for deleted worktrees ([#11646](https://github.com/getpaseo/paseo/pull/11646) by [@ralston](https://github.com/ralston))
 - Fixed finished Claude subagents showing as running or canceled after reopening a chat or restarting the daemon ([#10848](https://github.com/getpaseo/paseo/pull/10848), [#11594](https://github.com/getpaseo/paseo/pull/11594), [#11602](https://github.com/getpaseo/paseo/pull/11602) by [@monarchmaisuriya](https://github.com/monarchmaisuriya), [@desmond-rai](https://github.com/desmond-rai))
-- Fixed Claude agents started by Paseo missing Claude Code's chat titles ([#11057](https://github.com/getpaseo/paseo/pull/11057) by [@Zayooo00](https://github.com/Zayooo00))
+- Fixed Claude agents started by AgentLink missing Claude Code's chat titles ([#11057](https://github.com/getpaseo/paseo/pull/11057) by [@Zayooo00](https://github.com/Zayooo00))
 - Fixed turns Claude starts on its own staying hidden in reopened chats until Reload ([#11405](https://github.com/getpaseo/paseo/pull/11405))
 - Fixed Claude Code system notices being dropped from the chat ([#11419](https://github.com/getpaseo/paseo/pull/11419) by [@minamorl](https://github.com/minamorl))
 - Fixed Claude Code's Goal set reply missing from imported chats ([#11733](https://github.com/getpaseo/paseo/pull/11733))
-- Fixed Claude Code Stop hook warnings telling you to press a shortcut that opens Add project in Paseo ([#11792](https://github.com/getpaseo/paseo/pull/11792))
+- Fixed Claude Code Stop hook warnings telling you to press a shortcut that opens Add project in AgentLink ([#11792](https://github.com/getpaseo/paseo/pull/11792))
 - Fixed listing commands in an archived Claude chat starting Claude Code ([#11521](https://github.com/getpaseo/paseo/pull/11521) by [@RawSalmon69](https://github.com/RawSalmon69))
 - Fixed Stop failing on unresponsive Pi and OMP agents ([#11618](https://github.com/getpaseo/paseo/pull/11618) by [@LouisDeconinck](https://github.com/LouisDeconinck))
 - Fixed Pi turns never finishing when an extension handles the prompt ([#10572](https://github.com/getpaseo/paseo/pull/10572) by [@jsilhan](https://github.com/jsilhan))
@@ -1144,18 +1144,18 @@
 - Fixed Gitea and Forgejo draft pull requests showing as open and conflicting ([#11545](https://github.com/getpaseo/paseo/pull/11545) by [@goodideal](https://github.com/goodideal))
 - Fixed workspaces with an IPv6 Git remote not detecting their Gitea or Forgejo forge ([#11692](https://github.com/getpaseo/paseo/pull/11692) by [@jamescordrey-ops](https://github.com/jamescordrey-ops))
 - Fixed workspace refreshes stalling when a `gh` or `glab` command ignores its timeout ([#11252](https://github.com/getpaseo/paseo/pull/11252), [#11411](https://github.com/getpaseo/paseo/pull/11411))
-- Fixed scheduled runs in a Paseo worktree creating a duplicate project ([#10378](https://github.com/getpaseo/paseo/pull/10378) by [@kotusenka](https://github.com/kotusenka))
+- Fixed scheduled runs in an AgentLink worktree creating a duplicate project ([#10378](https://github.com/getpaseo/paseo/pull/10378) by [@kotusenka](https://github.com/kotusenka))
 - Fixed archiving an agent failing with Unknown agent while another archive or close runs ([#10590](https://github.com/getpaseo/paseo/pull/10590) by [@apple-ouyang](https://github.com/apple-ouyang))
 - Fixed an agent's last reply being cut off when a notification arrived mid-reply ([#11578](https://github.com/getpaseo/paseo/pull/11578) by [@KiritoXDone](https://github.com/KiritoXDone))
 - Fixed a queued message running in the mode of a prompt sent after it ([#11722](https://github.com/getpaseo/paseo/pull/11722))
-- Fixed `paseo ls --json` dropping timestamps and background work ([#11423](https://github.com/getpaseo/paseo/pull/11423) by [@KiritoXDone](https://github.com/KiritoXDone))
-- Fixed `paseo inspect` and `paseo ls` hiding the model for Cursor Auto ([#11693](https://github.com/getpaseo/paseo/pull/11693))
-- Fixed `paseo ls --label` with a malformed label listing every agent ([#11707](https://github.com/getpaseo/paseo/pull/11707) by [@KiritoXDone](https://github.com/KiritoXDone))
-- Fixed `paseo terminal capture` and `paseo terminal send-keys` ignoring `--json` ([#11710](https://github.com/getpaseo/paseo/pull/11710) by [@KiritoXDone](https://github.com/KiritoXDone))
-- Fixed `paseo terminal create --workspace` failing for workspaces past the first ten ([#11799](https://github.com/getpaseo/paseo/pull/11799) by [@KiritoXDone](https://github.com/KiritoXDone))
-- Fixed `paseo schedule update --model` failing unless the provider was repeated ([#11796](https://github.com/getpaseo/paseo/pull/11796) by [@KiritoXDone](https://github.com/KiritoXDone))
-- Fixed `paseo workspace ls` reporting a wrong password as a stopped daemon ([#11676](https://github.com/getpaseo/paseo/pull/11676) by [@chirag127](https://github.com/chirag127))
-- Fixed `paseo daemon status` leaving out unconfirmed terminal cleanup ([#11658](https://github.com/getpaseo/paseo/pull/11658) by [@chirag127](https://github.com/chirag127))
+- Fixed `agentlink ls --json` dropping timestamps and background work ([#11423](https://github.com/getpaseo/paseo/pull/11423) by [@KiritoXDone](https://github.com/KiritoXDone))
+- Fixed `agentlink inspect` and `agentlink ls` hiding the model for Cursor Auto ([#11693](https://github.com/getpaseo/paseo/pull/11693))
+- Fixed `agentlink ls --label` with a malformed label listing every agent ([#11707](https://github.com/getpaseo/paseo/pull/11707) by [@KiritoXDone](https://github.com/KiritoXDone))
+- Fixed `agentlink terminal capture` and `agentlink terminal send-keys` ignoring `--json` ([#11710](https://github.com/getpaseo/paseo/pull/11710) by [@KiritoXDone](https://github.com/KiritoXDone))
+- Fixed `agentlink terminal create --workspace` failing for workspaces past the first ten ([#11799](https://github.com/getpaseo/paseo/pull/11799) by [@KiritoXDone](https://github.com/KiritoXDone))
+- Fixed `agentlink schedule update --model` failing unless the provider was repeated ([#11796](https://github.com/getpaseo/paseo/pull/11796) by [@KiritoXDone](https://github.com/KiritoXDone))
+- Fixed `agentlink workspace ls` reporting a wrong password as a stopped daemon ([#11676](https://github.com/getpaseo/paseo/pull/11676) by [@chirag127](https://github.com/chirag127))
+- Fixed `agentlink daemon status` leaving out unconfirmed terminal cleanup ([#11658](https://github.com/getpaseo/paseo/pull/11658) by [@chirag127](https://github.com/chirag127))
 - Fixed CLI archive, detach and reload scanning all agent history for a full agent ID ([#11617](https://github.com/getpaseo/paseo/pull/11617) by [@maci0](https://github.com/maci0))
 
 ## 0.18.2 - 2026-11-30
@@ -1164,14 +1164,14 @@
 - **File actions and filter:** Filter the Files tree by name, and reveal, open in your default app, download, or copy paths from chat file links, file tabs, and sidebar trees. ([#11073](https://github.com/getpaseo/paseo/pull/11073), [#11299](https://github.com/getpaseo/paseo/pull/11299), [#11320](https://github.com/getpaseo/paseo/pull/11320) by [@YASICJUNWOO](https://github.com/YASICJUNWOO), [@apple-ouyang](https://github.com/apple-ouyang), [@iqshen](https://github.com/iqshen), [@Ctrl-Creeper](https://github.com/Ctrl-Creeper), [@softyoda](https://github.com/softyoda))
 - **New butterfly app icons:** Desktop and mobile now share the updated butterfly icon, with proper macOS Dock sizing and system lighting. ([#11091](https://github.com/getpaseo/paseo/pull/11091))
 - **Live usage updates:** Claude and Codex usage summaries now update as turns finish instead of waiting for the five-minute poll. ([#11170](https://github.com/getpaseo/paseo/pull/11170) by [@Zayooo00](https://github.com/Zayooo00))
-- **Faster CLI startup:** Paseo CLI commands now start 7 to 22 times faster by loading only the requested command. ([#11155](https://github.com/getpaseo/paseo/pull/11155), [#11193](https://github.com/getpaseo/paseo/pull/11193), [#11363](https://github.com/getpaseo/paseo/pull/11363))
-- **Native ACP question cards:** Plugin ACP providers such as Antigravity now pause on interactive form questions with Paseo's question card instead of printing numbered lists. ([#11135](https://github.com/getpaseo/paseo/pull/11135) by [@djbclark](https://github.com/djbclark), [@krazyjakee](https://github.com/krazyjakee))
+- **Faster CLI startup:** AgentLink CLI commands now start 7 to 22 times faster by loading only the requested command. ([#11155](https://github.com/getpaseo/paseo/pull/11155), [#11193](https://github.com/getpaseo/paseo/pull/11193), [#11363](https://github.com/getpaseo/paseo/pull/11363))
+- **Native ACP question cards:** Plugin ACP providers such as Antigravity now pause on interactive form questions with AgentLink's question card instead of printing numbered lists. ([#11135](https://github.com/getpaseo/paseo/pull/11135) by [@djbclark](https://github.com/djbclark), [@krazyjakee](https://github.com/krazyjakee))
 - **OMP background jobs:** OMP agents now list running background tasks above the composer and let you stop them without interrupting the agent. ([#11270](https://github.com/getpaseo/paseo/pull/11270) by [@mcowger](https://github.com/mcowger))
 - **Plugin HTTP tunnels:** Plugins can now expose local HTTP services at public HTTPS URLs through tunnel providers, with built-in `cloudflared` and Tailscale Funnel support. ([#11036](https://github.com/getpaseo/paseo/pull/11036))
 
 ### Added
 
-- Added `--all` to `paseo schedule ls` to list schedules targeting existing agents, and noted hidden schedules in table output ([#11243](https://github.com/getpaseo/paseo/pull/11243) by [@suniceman](https://github.com/suniceman))
+- Added `--all` to `agentlink schedule ls` to list schedules targeting existing agents, and noted hidden schedules in table output ([#11243](https://github.com/getpaseo/paseo/pull/11243) by [@suniceman](https://github.com/suniceman))
 - Added `activeTurnBehavior: "queue"` support for non-agent senders so plugins and UI actions can queue prompts behind a running turn ([#11169](https://github.com/getpaseo/paseo/pull/11169))
 
 ### Improved
@@ -1226,7 +1226,7 @@
 - Fixed idle Claude agents being marked as failed when their process exits cleanly with code 0 ([#11273](https://github.com/getpaseo/paseo/pull/11273) by [@lucamzanon](https://github.com/lucamzanon))
 - Fixed Claude Advisor tool calls staying unsettled when rebuilding chat history ([#11202](https://github.com/getpaseo/paseo/pull/11202) by [@LucasValeQueiroz](https://github.com/LucasValeQueiroz), [@SirisZheng](https://github.com/SirisZheng))
 - Fixed updated plugin system prompt instructions not reaching resumed Claude sessions ([#10917](https://github.com/getpaseo/paseo/pull/10917) by [@Tomblarom](https://github.com/Tomblarom))
-- Fixed Codex alias `-c mcp_servers.*` overrides disappearing when Paseo injects MCP servers ([#11142](https://github.com/getpaseo/paseo/pull/11142))
+- Fixed Codex alias `-c mcp_servers.*` overrides disappearing when AgentLink injects MCP servers ([#11142](https://github.com/getpaseo/paseo/pull/11142))
 - Fixed OpenCode v2 models having no Default thinking option to return to base model behavior ([#11184](https://github.com/getpaseo/paseo/pull/11184) by [@3ae3ae](https://github.com/3ae3ae))
 - Fixed Pi and OMP live streaming splitting thinking and answer blocks out of order ([#11159](https://github.com/getpaseo/paseo/pull/11159))
 - Fixed Pi chat history opening empty when transcripts contain unlinked title or model-change metadata ([#11379](https://github.com/getpaseo/paseo/pull/11379))
@@ -1238,17 +1238,17 @@
 - Fixed Antigravity deferred turns ending early after an interim reply when the final background tool completes ([#10924](https://github.com/getpaseo/paseo/pull/10924) by [@Juns-g](https://github.com/Juns-g))
 - Fixed stopping an unresponsive ACP agent leaving later prompts stuck behind an active foreground turn ([#11152](https://github.com/getpaseo/paseo/pull/11152))
 - Fixed resumed Muse sessions dropping daemon and plugin system instructions ([#10915](https://github.com/getpaseo/paseo/pull/10915) by [@Tomblarom](https://github.com/Tomblarom))
-- Fixed Unix-socket, named-pipe, non-loopback, and HTTP-proxy daemons dropping injected Paseo MCP tools and terminal activity reporting ([#11144](https://github.com/getpaseo/paseo/pull/11144))
+- Fixed Unix-socket, named-pipe, non-loopback, and HTTP-proxy daemons dropping injected AgentLink MCP tools and terminal activity reporting ([#11144](https://github.com/getpaseo/paseo/pull/11144))
 - Fixed repeated daemon restarts duplicating provider image attachments in temporary directories ([#7895](https://github.com/getpaseo/paseo/pull/7895) by [@cleiter](https://github.com/cleiter))
 - Fixed concurrent reloads of the same agent failing with "Unknown agent" ([#8369](https://github.com/getpaseo/paseo/pull/8369) by [@tieo](https://github.com/tieo))
-- Fixed `paseo agent logs --tail` timing out on very large chat histories ([#10723](https://github.com/getpaseo/paseo/pull/10723) by [@minamorl](https://github.com/minamorl))
-- Fixed `paseo agent logs` hanging instead of exiting after a daemon request timeout ([#11360](https://github.com/getpaseo/paseo/pull/11360))
-- Fixed `paseo permit ls` missing pending permissions from background agents and agents past the first 200 ([#10655](https://github.com/getpaseo/paseo/pull/10655) by [@NightMachinery](https://github.com/NightMachinery))
-- Fixed `paseo --host host:port` giving generic credential advice on HTTP 400 instead of suggesting `wss://` for TLS endpoints ([#11383](https://github.com/getpaseo/paseo/pull/11383))
+- Fixed `agentlink agent logs --tail` timing out on very large chat histories ([#10723](https://github.com/getpaseo/paseo/pull/10723) by [@minamorl](https://github.com/minamorl))
+- Fixed `agentlink agent logs` hanging instead of exiting after a daemon request timeout ([#11360](https://github.com/getpaseo/paseo/pull/11360))
+- Fixed `agentlink permit ls` missing pending permissions from background agents and agents past the first 200 ([#10655](https://github.com/getpaseo/paseo/pull/10655) by [@NightMachinery](https://github.com/NightMachinery))
+- Fixed `agentlink --host host:port` giving generic credential advice on HTTP 400 instead of suggesting `wss://` for TLS endpoints ([#11383](https://github.com/getpaseo/paseo/pull/11383))
 
 ### Plugins
 
-- Added `update_workspace` and workspace `metadata` support to Paseo MCP and `PluginWorkspaceSnapshot` ([#11166](https://github.com/getpaseo/paseo/pull/11166))
+- Added `update_workspace` and workspace `metadata` support to AgentLink MCP and `PluginWorkspaceSnapshot` ([#11166](https://github.com/getpaseo/paseo/pull/11166))
 - Fixed server plugin compilation failing when a dependency's type declarations import Node ambient types ([#8618](https://github.com/getpaseo/paseo/pull/8618) by [@nkwib](https://github.com/nkwib))
 
 ## 0.18.1 - 2026-11-27
@@ -1278,18 +1278,18 @@
 
 ## 0.18.0 - 2026-11-27
 
-- **Remote workspace browser proxy:** Desktop browser tabs in remote workspaces now route through the workspace daemon, so remote `localhost` servers open directly in Paseo. ([#10944](https://github.com/getpaseo/paseo/pull/10944) by [@airon-assustadus](https://github.com/airon-assustadus))
+- **Remote workspace browser proxy:** Desktop browser tabs in remote workspaces now route through the workspace daemon, so remote `localhost` servers open directly in AgentLink. ([#10944](https://github.com/getpaseo/paseo/pull/10944) by [@airon-assustadus](https://github.com/airon-assustadus))
 - **Per-device notification preferences:** Each device can choose which agent, terminal, and plugin events send notifications, and plugins can send notifications and handle taps. ([#10888](https://github.com/getpaseo/paseo/pull/10888))
 - **Agent profile system prompts:** Save an optional system prompt on an agent profile to apply it to new agents started from that profile. ([#10996](https://github.com/getpaseo/paseo/pull/10996))
 - **More syntax highlighting:** Syntax highlighting now covers diff and patch files along with Ruby, Kotlin, TOML, SQL, Lua, Protobuf, PowerShell, Groovy, Gradle, Scala, CMake, Properties, INI, R, Perl, and LaTeX. ([#11026](https://github.com/getpaseo/paseo/pull/11026) by [@hmalaspina](https://github.com/hmalaspina), [@kukicola](https://github.com/kukicola), [@MaximeConan](https://github.com/MaximeConan), [@singleton11](https://github.com/singleton11), [@chandlerok](https://github.com/chandlerok))
 
 ### Changed
 
-- Changed ACP providers to cache model catalogs across daemon restarts instead of probing in the background, and cleaned up Antigravity ACP flags and metadata. Requires [Antigravity CLI 1.5.1 or later](https://paseo.sh/docs/supported-providers/antigravity) ([#10992](https://github.com/getpaseo/paseo/pull/10992))
+- Changed ACP providers to cache model catalogs across daemon restarts instead of probing in the background, and cleaned up Antigravity ACP flags and metadata. Requires [Antigravity CLI 1.5.1 or later](https://agentlink.ngnear.dev/docs/supported-providers/antigravity) ([#10992](https://github.com/getpaseo/paseo/pull/10992))
 
 ### Fixed
 
-- Fixed Paseo iOS crashing shortly after connecting when an enabled client plugin imports `react-native` ([#11011](https://github.com/getpaseo/paseo/pull/11011))
+- Fixed AgentLink iOS crashing shortly after connecting when an enabled client plugin imports `react-native` ([#11011](https://github.com/getpaseo/paseo/pull/11011))
 - Fixed OpenCode v2 agents staying stuck in running after Stop when stream events were missed or chat history was large ([#10955](https://github.com/getpaseo/paseo/pull/10955))
 - Fixed steering a Pi agent during a run it started on its own aborting the run instead of steering it ([#10977](https://github.com/getpaseo/paseo/pull/10977) by [@viiqswim](https://github.com/viiqswim))
 - Fixed creating a workspace from a pull request in a fork clone checking out the fork's pull request with the same number ([#10987](https://github.com/getpaseo/paseo/pull/10987))
@@ -1309,7 +1309,7 @@
 
 ### Fixed
 
-- Fixed Paseo Android crashing on Samsung devices when a chat shows a code block or quote ([#10964](https://github.com/getpaseo/paseo/pull/10964))
+- Fixed AgentLink Android crashing on Samsung devices when a chat shows a code block or quote ([#10964](https://github.com/getpaseo/paseo/pull/10964))
 - Fixed mouse clicks not selecting model picker rows on Android ([#10972](https://github.com/getpaseo/paseo/pull/10972))
 - Fixed macOS Desktop freezing during startup because of Dock progress bar updates ([#10939](https://github.com/getpaseo/paseo/pull/10939))
 - Fixed Linux AppImage leaking its runtime environment into shells and child processes ([#10920](https://github.com/getpaseo/paseo/pull/10920))
@@ -1332,7 +1332,7 @@
 
 - Added host icons, connection types, and latency to the host picker ([#10702](https://github.com/getpaseo/paseo/pull/10702) by [@artile](https://github.com/artile))
 - Added agent profiles to model picker search and the Command Center ([#10774](https://github.com/getpaseo/paseo/pull/10774))
-- Added Archive on finish to `paseo schedule create`, `paseo schedule update`, and the schedule MCP tools ([#8479](https://github.com/getpaseo/paseo/pull/8479) by [@ArnoldHueteG](https://github.com/ArnoldHueteG))
+- Added Archive on finish to `agentlink schedule create`, `agentlink schedule update`, and the schedule MCP tools ([#8479](https://github.com/getpaseo/paseo/pull/8479) by [@ArnoldHueteG](https://github.com/ArnoldHueteG))
 - Added newer Factory Droid models by updating its catalog entry to Droid 1.20.0 ([#10779](https://github.com/getpaseo/paseo/pull/10779) by [@dsingal0](https://github.com/dsingal0))
 
 ### Changed
@@ -1363,10 +1363,10 @@
 - Fixed OpenCode 2 agents with their own MCP servers failing when a shared OpenCode server is running. Requires OpenCode 2.0.29 or later ([#10752](https://github.com/getpaseo/paseo/pull/10752))
 - Fixed deleted OpenCode subagents staying in the subagent track ([#8332](https://github.com/getpaseo/paseo/pull/8332))
 - Fixed stopped Claude background subagents showing as running after you reopen the parent ([#9013](https://github.com/getpaseo/paseo/pull/9013))
-- Fixed plugin and Paseo instructions replacing a Codex agent's own `developer_instructions` ([#10792](https://github.com/getpaseo/paseo/pull/10792))
+- Fixed plugin and AgentLink instructions replacing a Codex agent's own `developer_instructions` ([#10792](https://github.com/getpaseo/paseo/pull/10792))
 - Fixed the OpenCode Go usage card missing when the Go key is in OpenCode's `auth.json` ([#10678](https://github.com/getpaseo/paseo/pull/10678))
 - Fixed GitHub, GitLab, and Gitea commands on Windows breaking multiline arguments and expanding `%VAR%` text ([#10685](https://github.com/getpaseo/paseo/pull/10685))
-- Fixed `paseo hub login` printing a link without the code ([#10751](https://github.com/getpaseo/paseo/pull/10751))
+- Fixed `agentlink hub login` printing a link without the code ([#10751](https://github.com/getpaseo/paseo/pull/10751))
 - Fixed Hub trigger runs failing on Antigravity and other plugin providers without tool policy support ([#10889](https://github.com/getpaseo/paseo/pull/10889))
 - Fixed Hub sessions being refused when they read a daemon's provider controls ([#10794](https://github.com/getpaseo/paseo/pull/10794))
 - Fixed Hermes and other plugin ACP providers leaving processes running after a model list refresh times out ([#10867](https://github.com/getpaseo/paseo/pull/10867))
@@ -1383,7 +1383,7 @@
 
 - Added launch wraps so plugins can run agents, terminals, and worktree commands inside a sandbox ([#10786](https://github.com/getpaseo/paseo/pull/10786) by [@clkao](https://github.com/clkao), [@bendavid](https://github.com/bendavid))
 - Added the parent workspace to plugin workspace snapshots ([#10781](https://github.com/getpaseo/paseo/pull/10781) by [@spatenotte](https://github.com/spatenotte))
-- Updated the bundled `paseo-plugin` skill to the current plugin API ([#10793](https://github.com/getpaseo/paseo/pull/10793))
+- Updated the bundled `agentlink-plugin` skill to the current plugin API ([#10793](https://github.com/getpaseo/paseo/pull/10793))
 
 ## 0.17.4 - 2026-11-23
 
@@ -1395,8 +1395,8 @@
 - Fixed interrupt and steer messages to archived agents being queued without starting a turn ([#10611](https://github.com/getpaseo/paseo/pull/10611) by [@thomasvan](https://github.com/thomasvan))
 - Fixed Hermes Shell rows omitting part of the command ([#10614](https://github.com/getpaseo/paseo/pull/10614))
 - Fixed OpenCode Go usage for logins stored in the OpenCode 2 database, including Console sign-ins and API keys ([#8729](https://github.com/getpaseo/paseo/pull/8729), [#10612](https://github.com/getpaseo/paseo/pull/10612))
-- Fixed existing OpenCode sessions failing to reopen after Paseo tool definitions change ([#10533](https://github.com/getpaseo/paseo/pull/10533) by [@Peanut-HZM](https://github.com/Peanut-HZM))
-- Fixed Paseo tools missing from agents that use MCP protocol version `2026-07-28` ([#10558](https://github.com/getpaseo/paseo/pull/10558) by [@apple-ouyang](https://github.com/apple-ouyang))
+- Fixed existing OpenCode sessions failing to reopen after AgentLink tool definitions change ([#10533](https://github.com/getpaseo/paseo/pull/10533) by [@Peanut-HZM](https://github.com/Peanut-HZM))
+- Fixed AgentLink tools missing from agents that use MCP protocol version `2026-07-28` ([#10558](https://github.com/getpaseo/paseo/pull/10558) by [@apple-ouyang](https://github.com/apple-ouyang))
 - Fixed Codex MCP startup failures missing from daemon warning logs ([#10566](https://github.com/getpaseo/paseo/pull/10566))
 - Fixed the daemon exiting when it closes a session after the plugin process has stopped ([#10585](https://github.com/getpaseo/paseo/pull/10585))
 - Fixed Git commands selecting the wrong repository when a directory has the layout of a bare repository ([#10587](https://github.com/getpaseo/paseo/pull/10587))
@@ -1439,9 +1439,9 @@
 
 ## 0.17.1 - 2026-11-21
 
-- **Antigravity approvals and history:** Choose a permission mode, answer tool approvals, and import or reopen sessions. Requires [Antigravity CLI 1.5.0 or later](https://paseo.sh/docs/supported-providers/antigravity). ([#10193](https://github.com/getpaseo/paseo/pull/10193))
+- **Antigravity approvals and history:** Choose a permission mode, answer tool approvals, and import or reopen sessions. Requires [Antigravity CLI 1.5.0 or later](https://agentlink.ngnear.dev/docs/supported-providers/antigravity). ([#10193](https://github.com/getpaseo/paseo/pull/10193))
 - **Use existing worktrees:** Start a workspace in a worktree you already have, or create one from a branch or pull request. ([#10190](https://github.com/getpaseo/paseo/pull/10190))
-- **Update providers in Paseo:** See each provider's status and installed version, and update supported CLIs from the app. ([#9568](https://github.com/getpaseo/paseo/pull/9568), [#9661](https://github.com/getpaseo/paseo/pull/9661))
+- **Update providers in AgentLink:** See each provider's status and installed version, and update supported CLIs from the app. ([#9568](https://github.com/getpaseo/paseo/pull/9568), [#9661](https://github.com/getpaseo/paseo/pull/9661))
 - **Provider quota forecasts:** Usage shows when your current pace will use up a quota before it resets. ([#10289](https://github.com/getpaseo/paseo/pull/10289), [#10385](https://github.com/getpaseo/paseo/pull/10385))
 - **Watch PRs and MRs:** Ask an agent to watch a pull or merge request for new checks, reviews, and comments. ([#10148](https://github.com/getpaseo/paseo/pull/10148), [#10279](https://github.com/getpaseo/paseo/pull/10279), [#10280](https://github.com/getpaseo/paseo/pull/10280))
 - **Heartbeats in Background work:** See and stop an agent's heartbeats next to its background tasks. ([#10097](https://github.com/getpaseo/paseo/pull/10097), [#10216](https://github.com/getpaseo/paseo/pull/10216))
@@ -1451,7 +1451,7 @@
 
 ### Added
 
-- Added OpenRouter credit balances and API key spending to Usage and `paseo usage` ([#10269](https://github.com/getpaseo/paseo/pull/10269))
+- Added OpenRouter credit balances and API key spending to Usage and `agentlink usage` ([#10269](https://github.com/getpaseo/paseo/pull/10269))
 - Added Antigravity account quotas to Usage ([#10232](https://github.com/getpaseo/paseo/pull/10232) by [@luoph](https://github.com/luoph), [@RRD-dev](https://github.com/RRD-dev))
 - Added Antigravity skills to `/` suggestions ([#10383](https://github.com/getpaseo/paseo/pull/10383))
 - Added bundled orchestration skills to Antigravity ([#10273](https://github.com/getpaseo/paseo/pull/10273))
@@ -1462,7 +1462,7 @@
 - Added Flex speed for Codex ([#9809](https://github.com/getpaseo/paseo/pull/9809) by [@qjqqyy](https://github.com/qjqqyy))
 - Added syntax highlighting for shell scripts and Dockerfiles ([#10178](https://github.com/getpaseo/paseo/pull/10178))
 - Added project listing on connected daemons for Hub sessions ([#10392](https://github.com/getpaseo/paseo/pull/10392))
-- Added labels and workspace IDs to `paseo ls --json` ([#10076](https://github.com/getpaseo/paseo/pull/10076))
+- Added labels and workspace IDs to `agentlink ls --json` ([#10076](https://github.com/getpaseo/paseo/pull/10076))
 
 ### Changed
 
@@ -1544,7 +1544,7 @@
 - Fixed Import Session losing its scroll position when you select Load more ([#9974](https://github.com/getpaseo/paseo/pull/9974))
 - Fixed terminals failing to open when the home filesystem refuses Unix sockets, such as on AFS ([#9214](https://github.com/getpaseo/paseo/pull/9214) by [@bendavid](https://github.com/bendavid))
 - Fixed timed-out Git watchers repeatedly rescanning large repositories ([#9828](https://github.com/getpaseo/paseo/pull/9828) by [@Spshulem](https://github.com/Spshulem))
-- Fixed `paseo workspace create --path .` using the local daemon's directory instead of the caller's ([#10010](https://github.com/getpaseo/paseo/pull/10010))
+- Fixed `agentlink workspace create --path .` using the local daemon's directory instead of the caller's ([#10010](https://github.com/getpaseo/paseo/pull/10010))
 - Fixed MCP agent status and list responses omitting background work for idle agents ([#10022](https://github.com/getpaseo/paseo/pull/10022) by [@ortschun](https://github.com/ortschun))
 - Fixed the thinking selector showing an old level after OMP changes it ([#9841](https://github.com/getpaseo/paseo/pull/9841) by [@dsingal0](https://github.com/dsingal0))
 
@@ -1554,7 +1554,7 @@
 
 - Fixed Claude Bypass approving actions without a permission card when a `permissions.ask` rule or a hook that returns `ask` required one ([#9927](https://github.com/getpaseo/paseo/pull/9927))
 - Fixed controls being touch-sized on a touch-screen laptop when a trackpad or mouse is its primary input ([#9909](https://github.com/getpaseo/paseo/pull/9909) by [@michaelhthomas](https://github.com/michaelhthomas))
-- Fixed Claude sessions failing until `/login` when Paseo refreshed the Claude model list while Claude Code was renewing an expired access token ([#9855](https://github.com/getpaseo/paseo/pull/9855) by [@daysun-k](https://github.com/daysun-k))
+- Fixed Claude sessions failing until `/login` when AgentLink refreshed the Claude model list while Claude Code was renewing an expired access token ([#9855](https://github.com/getpaseo/paseo/pull/9855) by [@daysun-k](https://github.com/daysun-k))
 - Fixed Add host text fields on web drawing without a box, which left the host password field invisible ([#9865](https://github.com/getpaseo/paseo/pull/9865) by [@angusb93](https://github.com/angusb93))
 - Fixed an OpenCode question that could not be answered or dismissed after a new message steered the turn ([#9891](https://github.com/getpaseo/paseo/pull/9891))
 - Fixed Pi and OMP model names that contain `/` being cut to the text after the last slash ([#9823](https://github.com/getpaseo/paseo/pull/9823), [#9836](https://github.com/getpaseo/paseo/pull/9836) by [@rms523](https://github.com/rms523))
@@ -1566,19 +1566,19 @@
 ## 0.16.0 - 2026-11-16
 
 - **Background tasks:** See and stop background tasks above the composer for Claude Code, Codex and OpenCode v2. ([#6220](https://github.com/getpaseo/paseo/pull/6220), [#9162](https://github.com/getpaseo/paseo/pull/9162), [#9635](https://github.com/getpaseo/paseo/pull/9635) by [@fxlelouarn](https://github.com/fxlelouarn))
-- **Built-in plugin gallery:** Browse, search and install plugins without leaving Paseo. Manage their settings and updates from the same page. ([#9752](https://github.com/getpaseo/paseo/pull/9752))
+- **Built-in plugin gallery:** Browse, search and install plugins without leaving AgentLink. Manage their settings and updates from the same page. ([#9752](https://github.com/getpaseo/paseo/pull/9752))
 - **Command center tabs:** Switch between Workspaces, Files and Actions, with recent workspaces shown first. Search now includes archived workspaces and matches agent titles within their workspace. ([#9689](https://github.com/getpaseo/paseo/pull/9689))
 - **Plugin sidebar views:** Plugins can replace the sidebar with their own workspace and agent layout across connected hosts. Choose a view per device in Settings → Sidebar. ([#8906](https://github.com/getpaseo/paseo/pull/8906))
 - **Plugin composer controls:** Plugins can add composer controls, edit drafts and attachments, and change agent settings. They can also add New workspace items and save metadata on agents and workspaces. ([#8744](https://github.com/getpaseo/paseo/pull/8744), [#9209](https://github.com/getpaseo/paseo/pull/9209), [#9207](https://github.com/getpaseo/paseo/pull/9207), [#9734](https://github.com/getpaseo/paseo/pull/9734) by [@michaelmwu](https://github.com/michaelmwu))
 - **Arrange Usage cards:** Drag provider cards into your preferred order and turn off cards you do not want in the sidebar summary. Choose the host from Usage settings. ([#9660](https://github.com/getpaseo/paseo/pull/9660), [#9740](https://github.com/getpaseo/paseo/pull/9740), [#9748](https://github.com/getpaseo/paseo/pull/9748), [#9780](https://github.com/getpaseo/paseo/pull/9780))
-- **fx provider:** Run [fx](https://paseo.sh/docs/supported-providers/fx), the coding agent from Vercel Labs, in Paseo. Add it from the provider catalog in Settings → Hosts → Providers. ([#9160](https://github.com/getpaseo/paseo/pull/9160))
-- **Quieter app reopening:** Returning to an unchanged chat no longer flashes “Updating messages.” Paseo keeps healthy connections open and recovers dropped connections when you return. After reconnecting, an up-to-date chat no longer shows an extra update toast. ([#9242](https://github.com/getpaseo/paseo/pull/9242), [#8651](https://github.com/getpaseo/paseo/pull/8651), [#9086](https://github.com/getpaseo/paseo/pull/9086), [#8855](https://github.com/getpaseo/paseo/pull/8855), [#9116](https://github.com/getpaseo/paseo/pull/9116), [#9558](https://github.com/getpaseo/paseo/pull/9558) by [@adamcstephens](https://github.com/adamcstephens))
+- **fx provider:** Run [fx](https://agentlink.ngnear.dev/docs/supported-providers/fx), the coding agent from Vercel Labs, in AgentLink. Add it from the provider catalog in Settings → Hosts → Providers. ([#9160](https://github.com/getpaseo/paseo/pull/9160))
+- **Quieter app reopening:** Returning to an unchanged chat no longer flashes “Updating messages.” AgentLink keeps healthy connections open and recovers dropped connections when you return. After reconnecting, an up-to-date chat no longer shows an extra update toast. ([#9242](https://github.com/getpaseo/paseo/pull/9242), [#8651](https://github.com/getpaseo/paseo/pull/8651), [#9086](https://github.com/getpaseo/paseo/pull/9086), [#8855](https://github.com/getpaseo/paseo/pull/8855), [#9116](https://github.com/getpaseo/paseo/pull/9116), [#9558](https://github.com/getpaseo/paseo/pull/9558) by [@adamcstephens](https://github.com/adamcstephens))
 - **Rebuilt mobile chat:** Expanding turn summaries, todo cards and tool groups keeps your reading position on iOS and Android. Sending during a scroll moves to the new prompt. ([#8717](https://github.com/getpaseo/paseo/pull/8717), [#9085](https://github.com/getpaseo/paseo/pull/9085), [#9806](https://github.com/getpaseo/paseo/pull/9806), [#9693](https://github.com/getpaseo/paseo/pull/9693))
 - **Faster diff loading:** Changes shows the file tree before file contents finish loading. Large diffs load in batches and take priority over background worktree scans. ([#8907](https://github.com/getpaseo/paseo/pull/8907), [#9241](https://github.com/getpaseo/paseo/pull/9241), [#9243](https://github.com/getpaseo/paseo/pull/9243), [#9584](https://github.com/getpaseo/paseo/pull/9584))
 - **Faster composer menus:** Command and file suggestions open sooner in large lists and stay against the composer as it changes size. ([#9657](https://github.com/getpaseo/paseo/pull/9657), [#9647](https://github.com/getpaseo/paseo/pull/9647), [#9642](https://github.com/getpaseo/paseo/pull/9642))
 - **Keyboard shortcuts on mobile:** A connected keyboard gives iPad and Android the same shortcuts as desktop, including custom bindings. Shift+Tab in the iPad composer switches mode without typing a tab. ([#8625](https://github.com/getpaseo/paseo/pull/8625), [#9561](https://github.com/getpaseo/paseo/pull/9561) by [@jeroenfrenken](https://github.com/jeroenfrenken), [@lstroud](https://github.com/lstroud))
 - **Touch-sized tablet controls:** Wide layouts on touch devices have larger buttons and rows. The composer folds controls into the model menu when space runs out. ([#8748](https://github.com/getpaseo/paseo/pull/8748), [#8885](https://github.com/getpaseo/paseo/pull/8885), [#8891](https://github.com/getpaseo/paseo/pull/8891), [#8909](https://github.com/getpaseo/paseo/pull/8909), [#9151](https://github.com/getpaseo/paseo/pull/9151), [#9238](https://github.com/getpaseo/paseo/pull/9238), [#8739](https://github.com/getpaseo/paseo/pull/8739) by [@zeyugao](https://github.com/zeyugao))
-- **Undo workspace archive:** Restore an archived workspace with Undo or Cmd/Ctrl+Z during the six-second toast. Paseo checks for unsaved files and unpushed commits before removing a worktree. ([#8904](https://github.com/getpaseo/paseo/pull/8904), [#9104](https://github.com/getpaseo/paseo/pull/9104), [#9625](https://github.com/getpaseo/paseo/pull/9625), [#9753](https://github.com/getpaseo/paseo/pull/9753) by [@ragokan](https://github.com/ragokan))
+- **Undo workspace archive:** Restore an archived workspace with Undo or Cmd/Ctrl+Z during the six-second toast. AgentLink checks for unsaved files and unpushed commits before removing a worktree. ([#8904](https://github.com/getpaseo/paseo/pull/8904), [#9104](https://github.com/getpaseo/paseo/pull/9104), [#9625](https://github.com/getpaseo/paseo/pull/9625), [#9753](https://github.com/getpaseo/paseo/pull/9753) by [@ragokan](https://github.com/ragokan))
 
 ### Added
 
@@ -1587,7 +1587,7 @@
 - Added an iPhone Duo layout with the sidebar and workspace on opposite sides of the fold ([#8741](https://github.com/getpaseo/paseo/pull/8741), [#8901](https://github.com/getpaseo/paseo/pull/8901) by [@zeyugao](https://github.com/zeyugao))
 - Added background agents that stay out of tabs, notifications and default agent lists ([#8683](https://github.com/getpaseo/paseo/pull/8683))
 - Added syntax highlighting for Terraform and HCL files (`.tf`, `.tfvars`, `.hcl`) ([#9106](https://github.com/getpaseo/paseo/pull/9106))
-- Added `PASEO_WORKSPACE_ID` to each agent's environment so an agent can identify, rename or archive its own workspace ([#8939](https://github.com/getpaseo/paseo/pull/8939) by [@DTTerastar](https://github.com/DTTerastar))
+- Added `AGENTLINK_WORKSPACE_ID` to each agent's environment so an agent can identify, rename or archive its own workspace ([#8939](https://github.com/getpaseo/paseo/pull/8939) by [@DTTerastar](https://github.com/DTTerastar))
 - Added plugin badges to sidebar workspace rows ([#7645](https://github.com/getpaseo/paseo/pull/7645) by [@jtomaszewski](https://github.com/jtomaszewski))
 - Added a Download button for files without a preview ([#9640](https://github.com/getpaseo/paseo/pull/9640))
 - Added Copilot premium-request usage and remaining quota to Usage ([#8489](https://github.com/getpaseo/paseo/pull/8489) by [@thisisryanswift](https://github.com/thisisryanswift))
@@ -1648,7 +1648,7 @@
 - Fixed plugin child agents changing from failed or canceled to completed when their session closed ([#8563](https://github.com/getpaseo/paseo/pull/8563) by [@hadan8977](https://github.com/hadan8977))
 - Fixed CLI commands acting on a different agent whose title matched a missing full agent ID ([#9680](https://github.com/getpaseo/paseo/pull/9680), [#9731](https://github.com/getpaseo/paseo/pull/9731) by [@ese111](https://github.com/ese111))
 - Fixed archive, detach and reload failing for agents omitted from the CLI listing ([#9726](https://github.com/getpaseo/paseo/pull/9726) by [@xunWhale](https://github.com/xunWhale))
-- Fixed `paseo agent wait` exiting successfully when no agent matched the ID ([#9782](https://github.com/getpaseo/paseo/pull/9782) by [@Eapp1e](https://github.com/Eapp1e))
+- Fixed `agentlink agent wait` exiting successfully when no agent matched the ID ([#9782](https://github.com/getpaseo/paseo/pull/9782) by [@Eapp1e](https://github.com/Eapp1e))
 - Fixed voice mode failing to start when speech input and output both used OpenAI ([#9779](https://github.com/getpaseo/paseo/pull/9779) by [@Huyvux12](https://github.com/Huyvux12))
 - Fixed dictation hiding a stream error behind a 30-second delivery timeout ([#9784](https://github.com/getpaseo/paseo/pull/9784) by [@tieo](https://github.com/tieo))
 - Fixed plugin providers rejecting Review attachments in All mode ([#9590](https://github.com/getpaseo/paseo/pull/9590) by [@ese111](https://github.com/ese111))
@@ -1673,7 +1673,7 @@
 - Fixed the context window popover closing by itself whenever the chat scrolled during a streaming reply ([#8742](https://github.com/getpaseo/paseo/pull/8742) by [@3ae3ae](https://github.com/3ae3ae))
 - Fixed the sidebar usage summary updating only when Usage was opened ([#7806](https://github.com/getpaseo/paseo/pull/7806) by [@ragokan](https://github.com/ragokan))
 - Fixed History showing "Could not load history" after reloading the web app on the History screen ([#9029](https://github.com/getpaseo/paseo/pull/9029))
-- Fixed section links in an HTML file preview replacing the preview with the Paseo app instead of scrolling within the file ([#8559](https://github.com/getpaseo/paseo/pull/8559) by [@3ae3ae](https://github.com/3ae3ae))
+- Fixed section links in an HTML file preview replacing the preview with the AgentLink app instead of scrolling within the file ([#8559](https://github.com/getpaseo/paseo/pull/8559) by [@3ae3ae](https://github.com/3ae3ae))
 - Fixed Files Refresh leaving a newly created file hidden when its folder was collapsed during the refresh ([#8582](https://github.com/getpaseo/paseo/pull/8582) by [@hadan8977](https://github.com/hadan8977))
 - Fixed the branch switcher showing "No branches found" while branches are still loading or after the request fails ([#8938](https://github.com/getpaseo/paseo/pull/8938))
 - Fixed commit history showing a doubled slash, no rename status and no diff for a file moved up a directory ([#8509](https://github.com/getpaseo/paseo/pull/8509) by [@hadan8977](https://github.com/hadan8977))
@@ -1702,7 +1702,7 @@
 - Fixed a prompt sent to an ACP agent whose process has exited staying in running forever instead of failing with an error ([#8406](https://github.com/getpaseo/paseo/pull/8406) by [@DAnaeto](https://github.com/DAnaeto))
 - Fixed an ACP agent staying stuck on "waiting for permission" after it abandoned an approval request and ended its turn ([#8548](https://github.com/getpaseo/paseo/pull/8548) by [@3ae3ae](https://github.com/3ae3ae))
 - Fixed changing the mode of an ACP agent failing with `invalid_params` after the agent sends a config update ([#8912](https://github.com/getpaseo/paseo/pull/8912) by [@a-sh](https://github.com/a-sh))
-- Fixed Paseo showing and saving an unavailable model after selecting it on a running ACP agent ([#8957](https://github.com/getpaseo/paseo/pull/8957))
+- Fixed AgentLink showing and saving an unavailable model after selecting it on a running ACP agent ([#8957](https://github.com/getpaseo/paseo/pull/8957))
 - Fixed importing a session switching it from its own model to the provider's default model ([#8948](https://github.com/getpaseo/paseo/pull/8948))
 - Fixed a message from another agent cancelling the recipient's pending question or approval before you could answer it ([#8453](https://github.com/getpaseo/paseo/pull/8453) by [@DAnaeto](https://github.com/DAnaeto))
 - Fixed an agent never being notified of completion after sending a prompt to a closed or archived agent on a connected host ([#8575](https://github.com/getpaseo/paseo/pull/8575))
@@ -1716,7 +1716,7 @@
 - Fixed the daemon web UI answering missing `/.well-known/*` requests with the app page instead of a 404 ([#8622](https://github.com/getpaseo/paseo/pull/8622) by [@HomicideZero](https://github.com/HomicideZero))
 - Fixed schedules accepting cron steps after a single number, such as `0/15 * * * *`, and running them hourly; they are now rejected ([#8607](https://github.com/getpaseo/paseo/pull/8607) by [@Mar-garet](https://github.com/Mar-garet))
 - Fixed cron schedules that set both day-of-month and day-of-week running only when both matched instead of when either matches ([#8611](https://github.com/getpaseo/paseo/pull/8611) by [@Mar-garet](https://github.com/Mar-garet))
-- Fixed `paseo logs --json` printing the plain-text transcript instead of JSON ([#8589](https://github.com/getpaseo/paseo/pull/8589) by [@hadan8977](https://github.com/hadan8977))
+- Fixed `agentlink logs --json` printing the plain-text transcript instead of JSON ([#8589](https://github.com/getpaseo/paseo/pull/8589) by [@hadan8977](https://github.com/hadan8977))
 - Fixed the `create_agent` tool not telling agents that creating an agent on another provider needs a mode ([#8483](https://github.com/getpaseo/paseo/pull/8483) by [@guerinnoah](https://github.com/guerinnoah))
 - Fixed terminals failing to open on Windows machines where Windows PowerShell cannot run `Get-CimInstance` ([#8818](https://github.com/getpaseo/paseo/pull/8818))
 - Fixed the terminal typing its version reply into the shell when a program queries the terminal version ([#8419](https://github.com/getpaseo/paseo/pull/8419) by [@DAnaeto](https://github.com/DAnaeto))
@@ -1737,7 +1737,7 @@
 - Fixed registry plugin installs failing with "npm artifact changed since review" when the host's npm uses a registry mirror ([#8756](https://github.com/getpaseo/paseo/pull/8756) by [@tlipoca9](https://github.com/tlipoca9))
 - Fixed a plugin the daemon terminated for an invalid message staying listed with no exit reported ([#9285](https://github.com/getpaseo/paseo/pull/9285) by [@Brandon168](https://github.com/Brandon168))
 - Fixed ACP provider plugins dropping the token usage an agent reports in its prompt response ([#9396](https://github.com/getpaseo/paseo/pull/9396) by [@Myasuka](https://github.com/Myasuka))
-- Fixed the published `@getpaseo/*` npm packages declaring no license; they now declare Apache-2.0 ([#7816](https://github.com/getpaseo/paseo/pull/7816) by [@mdlawson](https://github.com/mdlawson), [@ragokan](https://github.com/ragokan))
+- Fixed the published `@agentlink/*` npm packages declaring no license; they now declare Apache-2.0 ([#7816](https://github.com/getpaseo/paseo/pull/7816) by [@mdlawson](https://github.com/mdlawson), [@ragokan](https://github.com/ragokan))
 - Fixed Collapse turns leaving a turn open, or folding to an earlier reply, when a plugin renders the final reply ([#8811](https://github.com/getpaseo/paseo/pull/8811) by [@geoqiao](https://github.com/geoqiao))
 - Fixed plugin screens showing "This plugin surface is unavailable" while the plugin catalog is still loading after an app reload ([#8123](https://github.com/getpaseo/paseo/pull/8123) by [@vs-tahir](https://github.com/vs-tahir))
 - Fixed the Workspaces list being pushed out of the mobile sidebar on short screens when plugins add many navigation items ([#8727](https://github.com/getpaseo/paseo/pull/8727) by [@jaredwang](https://github.com/jaredwang))
@@ -1774,7 +1774,7 @@
 
 ### Added
 
-- Added a first-run setup on Paseo Desktop and web that walks new users through theme, providers, projects, agent orchestration and the mobile app, with Settings → General → Show setup again to reopen it ([#8363](https://github.com/getpaseo/paseo/pull/8363))
+- Added a first-run setup on AgentLink Desktop and web that walks new users through theme, providers, projects, agent orchestration and the mobile app, with Settings → General → Show setup again to reopen it ([#8363](https://github.com/getpaseo/paseo/pull/8363))
 - Added project suggestions from the folders where you ran Claude Code, Codex, OpenCode or Pi, shown in the setup Projects step ([#8363](https://github.com/getpaseo/paseo/pull/8363))
 
 ### Improved
@@ -1791,7 +1791,7 @@
 
 ### Fixed
 
-- Fixed the daemon failing to start when the terminal worker cannot read its own process identity, which left Paseo Desktop without a daemon on Windows machines where Windows PowerShell 5.1 cannot run `Get-CimInstance` ([#8810](https://github.com/getpaseo/paseo/pull/8810))
+- Fixed the daemon failing to start when the terminal worker cannot read its own process identity, which left AgentLink Desktop without a daemon on Windows machines where Windows PowerShell 5.1 cannot run `Get-CimInstance` ([#8810](https://github.com/getpaseo/paseo/pull/8810))
 
 ## 0.15.0 - 2026-11-03
 
@@ -1847,7 +1847,7 @@ Worktree setup can copy ignored files and use plugin-defined locations before ag
 - Accepted host:port and pasted URLs in the Direct connection Host field ([#8223](https://github.com/getpaseo/paseo/pull/8223) by [@DaydreamCoding](https://github.com/DaydreamCoding))
 - Fixed terminal Ctrl+V paste over plain HTTP on non-Mac keyboards ([#8230](https://github.com/getpaseo/paseo/pull/8230) by [@DaydreamCoding](https://github.com/DaydreamCoding))
 - Stopped failed history loads from repeatedly reopening the provider, with Retry available in the chat ([#8278](https://github.com/getpaseo/paseo/pull/8278))
-- Fixed Claude settings files being discarded when Paseo adds its own launch settings ([#8148](https://github.com/getpaseo/paseo/pull/8148) by [@yayugu](https://github.com/yayugu))
+- Fixed Claude settings files being discarded when AgentLink adds its own launch settings ([#8148](https://github.com/getpaseo/paseo/pull/8148) by [@yayugu](https://github.com/yayugu))
 - Fixed steering messages replacing a turn that was still starting and losing its original prompt ([#6192](https://github.com/getpaseo/paseo/pull/6192))
 - Fixed Pi tool-result images missing during streaming and after reopening the chat ([#8280](https://github.com/getpaseo/paseo/pull/8280) by [@duyiliu](https://github.com/duyiliu))
 - Fixed completed `edxeth/pi-subagents` children remaining marked as working ([#8176](https://github.com/getpaseo/paseo/pull/8176) by [@Zeno2019](https://github.com/Zeno2019))
@@ -1932,7 +1932,7 @@ Voice settings now let you configure speech providers and download local models 
 - Voice mode now defaults to off; enable it in Voice settings
 - If environment variables select OpenAI speech, move keys and endpoints stored only in legacy `providers.openai` into Voice settings
 - Before downgrading to 0.13.2, restore a backed-up `config.json` or convert speech credentials and idle-cleanup settings saved by 0.14.0
-- Install the optional [Claude Code entrypoint plugin](https://paseo.sh/plugins/getpaseo/claude-code-entrypoint-env) to launch Claude sessions with `CLAUDE_CODE_ENTRYPOINT=Paseo`, a community workaround for subscription limits draining faster ([#7976](https://github.com/getpaseo/paseo/pull/7976), [#8164](https://github.com/getpaseo/paseo/pull/8164) by [@david828019-oss](https://github.com/david828019-oss))
+- Install the optional [Claude Code entrypoint plugin](https://paseo.sh/plugins/getpaseo/claude-code-entrypoint-env) to launch Claude sessions with `CLAUDE_CODE_ENTRYPOINT=AgentLink`, a community workaround for subscription limits draining faster ([#7976](https://github.com/getpaseo/paseo/pull/7976), [#8164](https://github.com/getpaseo/paseo/pull/8164) by [@david828019-oss](https://github.com/david828019-oss))
 
 ## 0.13.2 - 2026-10-26
 
@@ -1956,16 +1956,16 @@ Foldable phone layouts, agents that delegate work to other machines, plugin file
 Connect your daemon to another machine, then ask an agent to delegate work there:
 
 ```sh
-paseo host add 192.168.1.20:6767 --label studio
-paseo host add 'ssh://me@build-box' --label build-box
-paseo host add 'relay://...' --label laptop
+agentlink host add 192.168.1.20:6767 --label studio
+agentlink host add 'ssh://me@build-box' --label build-box
+agentlink host add 'relay://...' --label laptop
 ```
 
 ### Added
 
 - Added support for foldable phones such as iPhone Duo, which switch to the wide layout when unfolded ([#7424](https://github.com/getpaseo/paseo/pull/7424), [#7705](https://github.com/getpaseo/paseo/pull/7705))
 - Added connected hosts, so agents can create, prompt and monitor agents on other machines and see them in the Subagents track ([#7370](https://github.com/getpaseo/paseo/pull/7370), [#7593](https://github.com/getpaseo/paseo/pull/7593))
-- Added paseo.sh in Simplified Chinese at [paseo.sh/zh-CN](https://paseo.sh/zh-CN) ([#7373](https://github.com/getpaseo/paseo/pull/7373))
+- Added agentlink.ngnear.dev in Simplified Chinese at [agentlink.ngnear.dev/zh-CN](https://agentlink.ngnear.dev/zh-CN) ([#7373](https://github.com/getpaseo/paseo/pull/7373))
 - Added All changes to the Changes pane as the default, showing committed and uncommitted work since the branch base in one diff ([#7576](https://github.com/getpaseo/paseo/pull/7576))
 - Added Implement with Auto mode to Claude plan approvals when Auto was on before Plan ([#7453](https://github.com/getpaseo/paseo/pull/7453))
 - Added pasting images and dropping files into terminals, so agent TUIs such as Claude Code and Codex can read them, including on remote hosts ([#3795](https://github.com/getpaseo/paseo/pull/3795) by [@gerardbalaoro](https://github.com/gerardbalaoro))
@@ -1992,13 +1992,13 @@ paseo host add 'relay://...' --label laptop
 
 ### Plugins
 
-- Added [file panels](https://paseo.sh/docs/plugins/reference#file-panels), so a plugin can open matching files in the file tab, such as a PDF viewer or a rich Markdown editor ([#7411](https://github.com/getpaseo/paseo/pull/7411), [#7366](https://github.com/getpaseo/paseo/pull/7366), [#7614](https://github.com/getpaseo/paseo/pull/7614))
+- Added [file panels](https://agentlink.ngnear.dev/docs/plugins/reference#file-panels), so a plugin can open matching files in the file tab, such as a PDF viewer or a rich Markdown editor ([#7411](https://github.com/getpaseo/paseo/pull/7411), [#7366](https://github.com/getpaseo/paseo/pull/7366), [#7614](https://github.com/getpaseo/paseo/pull/7614))
 - Added `useTabState` for per-tab panel state that survives reloads, and `addAgentPanel`; workspace, agent and file panels share the `workspaceId`, `params`, `revision` and `tab` props ([#7685](https://github.com/getpaseo/paseo/pull/7685))
-- Added [plugin translations](https://paseo.sh/docs/plugins/reference#runtime-translations), so plugin content and labels follow the app's language ([#7478](https://github.com/getpaseo/paseo/pull/7478))
-- Added translated plugin listings through `translations` in `paseo-plugin.json` and `OVERVIEW.zh-CN.md` ([#7373](https://github.com/getpaseo/paseo/pull/7373))
-- Added `Markdown` to `@getpaseo/plugin/client/ui` to render Markdown with Paseo's renderer ([#7579](https://github.com/getpaseo/paseo/pull/7579))
+- Added [plugin translations](https://agentlink.ngnear.dev/docs/plugins/reference#runtime-translations), so plugin content and labels follow the app's language ([#7478](https://github.com/getpaseo/paseo/pull/7478))
+- Added translated plugin listings through `translations` in `agentlink-plugin.json` and `OVERVIEW.zh-CN.md` ([#7373](https://github.com/getpaseo/paseo/pull/7373))
+- Added `Markdown` to `@agentlink/plugin/client/ui` to render Markdown with AgentLink's renderer ([#7579](https://github.com/getpaseo/paseo/pull/7579))
 - Added inline SVG and component icons to every plugin `icon` ([#7368](https://github.com/getpaseo/paseo/pull/7368))
-- Changed every plugin UI import to `@getpaseo/plugin/client/ui`; the previous entry point, including `useRevealedText`, still works and is deprecated ([#7474](https://github.com/getpaseo/paseo/pull/7474), [#7780](https://github.com/getpaseo/paseo/pull/7780) by [@luoph](https://github.com/luoph), [@RRD-dev](https://github.com/RRD-dev), [@mcowger](https://github.com/mcowger))
+- Changed every plugin UI import to `@agentlink/plugin/client/ui`; the previous entry point, including `useRevealedText`, still works and is deprecated ([#7474](https://github.com/getpaseo/paseo/pull/7474), [#7780](https://github.com/getpaseo/paseo/pull/7780) by [@luoph](https://github.com/luoph), [@RRD-dev](https://github.com/RRD-dev), [@mcowger](https://github.com/mcowger))
 - Deprecated the panel `context` and `agentId` props and `addWorkspacePanel`'s `context` field; use `params.agentId` and `addAgentPanel` ([#7685](https://github.com/getpaseo/paseo/pull/7685))
 - Changed turn-ended hooks to send an empty `timeline`; fetch recent history with `timeline.refetch` instead ([#7477](https://github.com/getpaseo/paseo/pull/7477))
 - Fixed plugin header buttons missing on phones and narrow windows; they now appear in the workspace ··· menu ([#7630](https://github.com/getpaseo/paseo/pull/7630))
@@ -2033,7 +2033,7 @@ paseo host add 'relay://...' --label laptop
 - Fixed the keyboard covering focused Settings fields on Android ([#7362](https://github.com/getpaseo/paseo/pull/7362))
 - Fixed Pull or Push appearing twice in the compact Changes menu ([#7355](https://github.com/getpaseo/paseo/pull/7355) by [@az33zy](https://github.com/az33zy))
 - Fixed Jump to tab and Jump to workspace saving shortcuts that don't end in a number ([#7365](https://github.com/getpaseo/paseo/pull/7365))
-- Fixed `paseo agent archive` reporting `AGENT_NOT_FOUND` for agents beyond the first 200 ([#7535](https://github.com/getpaseo/paseo/pull/7535) by [@L4XB](https://github.com/L4XB), [@hteo1337](https://github.com/hteo1337))
+- Fixed `agentlink agent archive` reporting `AGENT_NOT_FOUND` for agents beyond the first 200 ([#7535](https://github.com/getpaseo/paseo/pull/7535) by [@L4XB](https://github.com/L4XB), [@hteo1337](https://github.com/hteo1337))
 - Fixed archived agents reappearing in MCP `list_agents` after their history was read ([#7532](https://github.com/getpaseo/paseo/pull/7532) by [@thomasvan](https://github.com/thomasvan))
 - Fixed detached agents created with `notifyOnFinish` never notifying their creator ([#7528](https://github.com/getpaseo/paseo/pull/7528) by [@thomasvan](https://github.com/thomasvan))
 - Fixed OpenCode agents being told `notifyOnFinish` defaults to off ([#7383](https://github.com/getpaseo/paseo/pull/7383) by [@gszep](https://github.com/gszep))
@@ -2045,7 +2045,7 @@ paseo host add 'relay://...' --label laptop
 
 Background workspaces, a new Markdown renderer with selection across paragraphs on phones, a reworked phone layout, and more than 120 fixes.
 
-**Before upgrading:** `paseo run --background` is deprecated in favor of `--no-wait`, and `paseo permit allow` and `deny` now exit non-zero when the daemon doesn't confirm within 15 seconds
+**Before upgrading:** `agentlink run --background` is deprecated in favor of `--no-wait`, and `agentlink permit allow` and `deny` now exit non-zero when the daemon doesn't confirm within 15 seconds
 
 ### Added
 
@@ -2055,7 +2055,7 @@ Background workspaces, a new Markdown renderer with selection across paragraphs 
 - Added the sender's name to messages one agent sends another ([#6373](https://github.com/getpaseo/paseo/pull/6373))
 - Added Claude Mythos 5.1 when the installed Claude Code advertises it ([#6403](https://github.com/getpaseo/paseo/pull/6403))
 - Added option previews to Claude question cards ([#6171](https://github.com/getpaseo/paseo/pull/6171) by [@gabrielgiordan](https://github.com/gabrielgiordan))
-- Added `paseo usage` to show account quotas, balances, and reset times from the CLI ([#6474](https://github.com/getpaseo/paseo/pull/6474))
+- Added `agentlink usage` to show account quotas, balances, and reset times from the CLI ([#6474](https://github.com/getpaseo/paseo/pull/6474))
 
 ### Improved
 
@@ -2069,9 +2069,9 @@ Background workspaces, a new Markdown renderer with selection across paragraphs 
 - Changed diff comments on phones to open in a sheet instead of an editor inside the code ([#6455](https://github.com/getpaseo/paseo/pull/6455))
 - Changed Settings on phones to large tiles grouped into App and Host ([#7129](https://github.com/getpaseo/paseo/pull/7129))
 - Changed Command Center to rank workspaces and agents by match and then recency, and to show timestamps, project icons, and highlighted matches ([#7277](https://github.com/getpaseo/paseo/pull/7277))
-- Added each Paseo subagent's model, thinking, mode, and context under its title in the subagents list ([#7290](https://github.com/getpaseo/paseo/pull/7290))
+- Added each AgentLink subagent's model, thinking, mode, and context under its title in the subagents list ([#7290](https://github.com/getpaseo/paseo/pull/7290))
 - Made subagent rows in the Subagents panel taller on phones, and gave their archive and detach buttons the standard press highlight ([#7364](https://github.com/getpaseo/paseo/pull/7364))
-- Changed Paseo tool calls in chats to lead with the action and its context, such as Send message · the first line of the prompt ([#7283](https://github.com/getpaseo/paseo/pull/7283))
+- Changed AgentLink tool calls in chats to lead with the action and its context, such as Send message · the first line of the prompt ([#7283](https://github.com/getpaseo/paseo/pull/7283))
 - Changed the New workspace form on phones to full-width fields, with Import session in the header ([#7239](https://github.com/getpaseo/paseo/pull/7239))
 - Reduced rendering work in long chats while a reply streams ([#7052](https://github.com/getpaseo/paseo/pull/7052) by [@colonelpanic8](https://github.com/colonelpanic8), [#7342](https://github.com/getpaseo/paseo/pull/7342))
 - Made reopening the sidebar about 45% faster ([#7157](https://github.com/getpaseo/paseo/pull/7157))
@@ -2081,11 +2081,11 @@ Background workspaces, a new Markdown renderer with selection across paragraphs 
 
 ### Plugins
 
-- Fixed plugins that import Paseo protocol types failing to install with "Could not resolve type dependency" ([#7023](https://github.com/getpaseo/paseo/pull/7023))
+- Fixed plugins that import AgentLink protocol types failing to install with "Could not resolve type dependency" ([#7023](https://github.com/getpaseo/paseo/pull/7023))
 - Fixed `providers.waitForReady` throwing in plugins on the mobile app ([#6760](https://github.com/getpaseo/paseo/pull/6760) by [@GeorgeR](https://github.com/GeorgeR))
 - Fixed the chat outline not jumping to prompts rendered by a timeline plugin ([#6690](https://github.com/getpaseo/paseo/pull/6690) by [@lukeRRD](https://github.com/lukeRRD))
 - Fixed Escape stopping the running agent instead of first closing an open plugin preview ([#7110](https://github.com/getpaseo/paseo/pull/7110) by [@RRD-dev](https://github.com/RRD-dev), [@luoph](https://github.com/luoph))
-- Fixed `paseo plugin reload` failing with a 60-second timeout while the reload was still running ([#6306](https://github.com/getpaseo/paseo/pull/6306) by [@Mtuchel](https://github.com/Mtuchel))
+- Fixed `agentlink plugin reload` failing with a 60-second timeout while the reload was still running ([#6306](https://github.com/getpaseo/paseo/pull/6306) by [@Mtuchel](https://github.com/Mtuchel))
 - Fixed follow-ups sent while a plugin ACP agent runs failing with "Provider does not support prompt.steer" ([#7270](https://github.com/getpaseo/paseo/pull/7270) by [@simonepri](https://github.com/simonepri))
 - Fixed Find showing no matches for prompt text drawn by a timeline plugin ([#7253](https://github.com/getpaseo/paseo/pull/7253) by [@a-grasso](https://github.com/a-grasso))
 - Fixed late-loading composer plugin pills covering Copy and Fork after reopening a chat ([#7341](https://github.com/getpaseo/paseo/pull/7341) by [@sholiday](https://github.com/sholiday))
@@ -2118,8 +2118,8 @@ Background workspaces, a new Markdown renderer with selection across paragraphs 
 - Fixed New workspace failing with "Invalid mode" when the saved mode isn't offered by the provider ([#5847](https://github.com/getpaseo/paseo/pull/5847) by [@mcowger](https://github.com/mcowger))
 - Fixed answering multi-select OpenCode v2 questions failing with "Invalid answer" ([#6149](https://github.com/getpaseo/paseo/pull/6149) by [@gammons](https://github.com/gammons))
 - Fixed browser screenshots failing the turn on OpenCode v2 agents ([#6330](https://github.com/getpaseo/paseo/pull/6330))
-- Fixed OpenCode v2 agents receiving "HTTP 500" instead of the Paseo tool error ([#6519](https://github.com/getpaseo/paseo/pull/6519))
-- Fixed OpenCode agents receiving "HTTP 500" instead of a readable error when they call a Paseo tool with invalid arguments or an unknown name ([#7183](https://github.com/getpaseo/paseo/pull/7183))
+- Fixed OpenCode v2 agents receiving "HTTP 500" instead of the AgentLink tool error ([#6519](https://github.com/getpaseo/paseo/pull/6519))
+- Fixed OpenCode agents receiving "HTTP 500" instead of a readable error when they call an AgentLink tool with invalid arguments or an unknown name ([#7183](https://github.com/getpaseo/paseo/pull/7183))
 - Fixed rewinding a Claude conversation failing with "Session not found" when the provider sets `CLAUDE_CONFIG_DIR` ([#6325](https://github.com/getpaseo/paseo/pull/6325))
 - Fixed changing a running Claude agent's thinking level and then its mode killing its running command ([#7179](https://github.com/getpaseo/paseo/pull/7179))
 - Fixed Claude models that need a recent Claude Code being hidden when the provider command is a wrapper script ([#7209](https://github.com/getpaseo/paseo/pull/7209) by [@SulthanZahran1](https://github.com/SulthanZahran1))
@@ -2141,8 +2141,8 @@ Background workspaces, a new Markdown renderer with selection across paragraphs 
 - Fixed Changes dropping removed lines that start with `--`, such as SQL comments ([#6569](https://github.com/getpaseo/paseo/pull/6569) by [@Mar-garet](https://github.com/Mar-garet))
 - Fixed the Diff tab staying on a spinner after the first edit in a clean workspace ([#6745](https://github.com/getpaseo/paseo/pull/6745))
 - Fixed worktree creation failing after running `git init` in a project added before Git ([#6785](https://github.com/getpaseo/paseo/pull/6785))
-- Fixed new worktrees not opening the terminals configured in `paseo.json` after setup ([#6999](https://github.com/getpaseo/paseo/pull/6999) by [@davidyang](https://github.com/davidyang))
-- Fixed a service newly added to `paseo.json` failing to start until the daemon restarted ([#6542](https://github.com/getpaseo/paseo/pull/6542))
+- Fixed new worktrees not opening the terminals configured in `agentlink.json` after setup ([#6999](https://github.com/getpaseo/paseo/pull/6999) by [@davidyang](https://github.com/davidyang))
+- Fixed a service newly added to `agentlink.json` failing to start until the daemon restarted ([#6542](https://github.com/getpaseo/paseo/pull/6542))
 - Fixed workspace service URLs returning 502 when the service listens only on IPv6 localhost ([#6753](https://github.com/getpaseo/paseo/pull/6753) by [@marcelocastrobarbosa](https://github.com/marcelocastrobarbosa))
 - Fixed terminals that could not be closed when their command was missing or exited immediately ([#6792](https://github.com/getpaseo/paseo/pull/6792) by [@KiraPC](https://github.com/KiraPC))
 - Fixed MCP terminal key commands typing arrow and modifier key names instead of sending the keys ([#7343](https://github.com/getpaseo/paseo/pull/7343) by [@Aling33](https://github.com/Aling33))
@@ -2172,7 +2172,7 @@ Background workspaces, a new Markdown renderer with selection across paragraphs 
 - Fixed unreadable Android status bar icons in the Light theme and after the system theme changes ([#6707](https://github.com/getpaseo/paseo/pull/6707) by [@terayang](https://github.com/terayang))
 - Fixed the pairing QR code getting clipped on iOS and Android ([#6758](https://github.com/getpaseo/paseo/pull/6758) by [@fdkevin0](https://github.com/fdkevin0))
 - Fixed a `write EPIPE` error dialog on Linux desktop when the launcher stops reading console output ([#6639](https://github.com/getpaseo/paseo/pull/6639))
-- Fixed `paseo permit allow` and `deny` reporting success over SSH while the request stayed pending ([#6607](https://github.com/getpaseo/paseo/pull/6607) by [@budivoogt](https://github.com/budivoogt))
+- Fixed `agentlink permit allow` and `deny` reporting success over SSH while the request stayed pending ([#6607](https://github.com/getpaseo/paseo/pull/6607) by [@budivoogt](https://github.com/budivoogt))
 - Fixed files and folders whose names start with two dots, like `..notes.txt`, being hidden and rejected ([#6604](https://github.com/getpaseo/paseo/pull/6604), [#6720](https://github.com/getpaseo/paseo/pull/6720) by [@Mar-garet](https://github.com/Mar-garet))
 - Fixed Markdown previews dropping table rows after a `<` that isn't HTML, such as `List<Item>` ([#6370](https://github.com/getpaseo/paseo/pull/6370) by [@gengjiawen](https://github.com/gengjiawen))
 - Fixed a literal heading tag appearing when an HTML heading contains a linked image ([#6650](https://github.com/getpaseo/paseo/pull/6650))
@@ -2189,21 +2189,21 @@ Background workspaces, a new Markdown renderer with selection across paragraphs 
 - Fixed the starting-ref picker not finding GitLab merge requests and issues by number ([#6525](https://github.com/getpaseo/paseo/pull/6525))
 - Fixed the starting-ref picker hiding change requests that match only in their description ([#6558](https://github.com/getpaseo/paseo/pull/6558))
 - Fixed @-mentions not finding plan files under `.cursor/plans` ([#6641](https://github.com/getpaseo/paseo/pull/6641) by [@chyendongnhanh338](https://github.com/chyendongnhanh338))
-- Fixed Paseo replacing a symlinked `config.json` with a regular file when saving settings ([#6023](https://github.com/getpaseo/paseo/pull/6023))
+- Fixed AgentLink replacing a symlinked `config.json` with a regular file when saving settings ([#6023](https://github.com/getpaseo/paseo/pull/6023))
 - Fixed the published config schema rejecting valid settings such as `agentProfiles` and `plugins` ([#6621](https://github.com/getpaseo/paseo/pull/6621) by [@ragokan](https://github.com/ragokan))
 - Fixed duplicating a folder turning its relative symlinks into absolute links to the original ([#6771](https://github.com/getpaseo/paseo/pull/6771) by [@Mar-garet](https://github.com/Mar-garet))
 - Fixed renaming an untracked file like `[id].tsx` failing when a tracked file matches it as a pattern ([#6573](https://github.com/getpaseo/paseo/pull/6573) by [@Mar-garet](https://github.com/Mar-garet))
 - Fixed saving workspace files with long names failing with `ENAMETOOLONG` ([#6658](https://github.com/getpaseo/paseo/pull/6658) by [@Mar-garet](https://github.com/Mar-garet))
 - Fixed worktree creation and Changes failing for projects whose folder name ends in a space ([#6686](https://github.com/getpaseo/paseo/pull/6686))
 - Fixed merging a worktree when the base branch's worktree path contains a newline or ends in a space ([#6668](https://github.com/getpaseo/paseo/pull/6668) by [@Mar-garet](https://github.com/Mar-garet))
-- Fixed `paseo agent ls` listing only the first 200 agents ([#6033](https://github.com/getpaseo/paseo/pull/6033) by [@hteo1337](https://github.com/hteo1337))
-- Fixed `paseo worktree ls` and `paseo worktree archive` failing with "cwd or repoRoot is required" ([#6467](https://github.com/getpaseo/paseo/pull/6467) by [@jasonhnd](https://github.com/jasonhnd))
-- Fixed `paseo worktree ls` listing an archived worktree for up to 15 seconds ([#6545](https://github.com/getpaseo/paseo/pull/6545) by [@Mar-garet](https://github.com/Mar-garet))
-- Fixed `paseo logs --since` printing activity from before the requested timestamp ([#6514](https://github.com/getpaseo/paseo/pull/6514) by [@Mar-garet](https://github.com/Mar-garet))
-- Fixed `paseo logs --follow` splitting words across lines as text streams in ([#6528](https://github.com/getpaseo/paseo/pull/6528) by [@fiorelorenzo](https://github.com/fiorelorenzo))
-- Fixed `paseo logs` printing reasoning after the reply that followed it ([#6546](https://github.com/getpaseo/paseo/pull/6546))
+- Fixed `agentlink agent ls` listing only the first 200 agents ([#6033](https://github.com/getpaseo/paseo/pull/6033) by [@hteo1337](https://github.com/hteo1337))
+- Fixed `agentlink worktree ls` and `agentlink worktree archive` failing with "cwd or repoRoot is required" ([#6467](https://github.com/getpaseo/paseo/pull/6467) by [@jasonhnd](https://github.com/jasonhnd))
+- Fixed `agentlink worktree ls` listing an archived worktree for up to 15 seconds ([#6545](https://github.com/getpaseo/paseo/pull/6545) by [@Mar-garet](https://github.com/Mar-garet))
+- Fixed `agentlink logs --since` printing activity from before the requested timestamp ([#6514](https://github.com/getpaseo/paseo/pull/6514) by [@Mar-garet](https://github.com/Mar-garet))
+- Fixed `agentlink logs --follow` splitting words across lines as text streams in ([#6528](https://github.com/getpaseo/paseo/pull/6528) by [@fiorelorenzo](https://github.com/fiorelorenzo))
+- Fixed `agentlink logs` printing reasoning after the reply that followed it ([#6546](https://github.com/getpaseo/paseo/pull/6546))
 - Fixed the daemon keeping files open after a canceled HTTP download ([#6567](https://github.com/getpaseo/paseo/pull/6567) by [@Mar-garet](https://github.com/Mar-garet))
-- Fixed Linux desktop windows showing a generic icon instead of the Paseo icon ([#6645](https://github.com/getpaseo/paseo/pull/6645) by [@whme](https://github.com/whme), [@panta82](https://github.com/panta82))
+- Fixed Linux desktop windows showing a generic icon instead of the AgentLink icon ([#6645](https://github.com/getpaseo/paseo/pull/6645) by [@whme](https://github.com/whme), [@panta82](https://github.com/panta82))
 - Fixed Google Play listing Android devices without a camera as incompatible ([#6339](https://github.com/getpaseo/paseo/pull/6339))
 - Fixed `nix build .#desktop` running out of memory on Macs with less than 15 GB of RAM ([#6537](https://github.com/getpaseo/paseo/pull/6537) by [@truelecter](https://github.com/truelecter))
 - Fixed usage providers changing places after Refresh all ([#6947](https://github.com/getpaseo/paseo/pull/6947) by [@sleroq](https://github.com/sleroq))
@@ -2215,7 +2215,7 @@ Background workspaces, a new Markdown renderer with selection across paragraphs 
 
 ## 0.11.4 - 2026-10-15
 
-[Hoplite](https://hoplite.sh) joins Paseo as our first sponsor through the company sponsorship program. Hoplite builds cloud coding agents that turn tasks from GitHub, Linear, Slack and more into pull requests. Thank you to the Hoplite team for supporting Paseo.
+[Hoplite](https://hoplite.sh) joins AgentLink as our first sponsor through the company sponsorship program. Hoplite builds cloud coding agents that turn tasks from GitHub, Linear, Slack and more into pull requests. Thank you to the Hoplite team for supporting AgentLink.
 
 ### Fixed
 
@@ -2256,9 +2256,9 @@ Background workspaces, a new Markdown renderer with selection across paragraphs 
 
 ## 0.11.0 - 2026-10-07
 
-Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Browse community plugins there, install one with `paseo plugin add owner/slug`, or [submit your own](https://paseo.sh/docs/plugins/publishing#plugin-registry).
+AgentLink 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Browse community plugins there, install one with `agentlink plugin add owner/slug`, or [submit your own](https://agentlink.ngnear.dev/docs/plugins/publishing#plugin-registry).
 
-**Before upgrading:** `paseo plugin add owner/repo` now installs from the registry, so use `github:owner/repo` to install straight from GitHub and `./path` for a local directory.
+**Before upgrading:** `agentlink plugin add owner/repo` now installs from the registry, so use `github:owner/repo` to install straight from GitHub and `./path` for a local directory.
 
 ### Added
 
@@ -2280,15 +2280,15 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 
 ### Plugins
 
-- Changed `paseo plugin add owner/slug` to install the reviewed plugin from the plugin registry, so local directories need a path such as `./slug` and direct GitHub installs need `github:owner/repo` ([#6224](https://github.com/getpaseo/paseo/pull/6224))
-- Added [screens and sidebar header and footer items](https://paseo.sh/docs/plugins/reference#screens-and-sidebar-items) to the plugin SDK ([#5685](https://github.com/getpaseo/paseo/pull/5685))
+- Changed `agentlink plugin add owner/slug` to install the reviewed plugin from the plugin registry, so local directories need a path such as `./slug` and direct GitHub installs need `github:owner/repo` ([#6224](https://github.com/getpaseo/paseo/pull/6224))
+- Added [screens and sidebar header and footer items](https://agentlink.ngnear.dev/docs/plugins/reference#screens-and-sidebar-items) to the plugin SDK ([#5685](https://github.com/getpaseo/paseo/pull/5685))
 - Added usage sources to the plugin SDK ([#5465](https://github.com/getpaseo/paseo/pull/5465), [#5876](https://github.com/getpaseo/paseo/pull/5876))
 - Added `spawnProcess()`, `execCommand()`, and `terminateProcess()` to the plugin SDK for launching CLIs, including Windows `.cmd` and `.bat` scripts ([#6151](https://github.com/getpaseo/paseo/pull/6151))
 - Added `client.playAudio()` to the plugin SDK for playing audio on every client ([#5976](https://github.com/getpaseo/paseo/pull/5976))
 - Added an `agent.closed` plugin lifecycle event ([#5971](https://github.com/getpaseo/paseo/pull/5971) by [@ilteoood](https://github.com/ilteoood))
 - Added command and environment overrides and availability diagnostics for plugin providers ([#5707](https://github.com/getpaseo/paseo/pull/5707))
 - Added a display name, icon, screenshots, and videos to the plugin manifest ([#6263](https://github.com/getpaseo/paseo/pull/6263))
-- Added an `OVERVIEW.md` template to `paseo plugin init` for plugin registry listings ([#6226](https://github.com/getpaseo/paseo/pull/6226))
+- Added an `OVERVIEW.md` template to `agentlink plugin init` for plugin registry listings ([#6226](https://github.com/getpaseo/paseo/pull/6226))
 
 ### Changed
 
@@ -2302,7 +2302,7 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 - Changed the sidebar workspace row to show last activity by default on new installs ([#6087](https://github.com/getpaseo/paseo/pull/6087))
 - Changed compact sidebar footer buttons to 44×44 tap targets ([#6044](https://github.com/getpaseo/paseo/pull/6044))
 - Changed new workspaces branched from `origin/main` or another remote branch to fetch that branch first ([#5788](https://github.com/getpaseo/paseo/pull/5788) by [@odoo-mvds](https://github.com/odoo-mvds))
-- Changed Paseo's internal Claude agents for branch names, commit messages, and PR text to run with Claude hooks disabled ([#5750](https://github.com/getpaseo/paseo/pull/5750))
+- Changed AgentLink's internal Claude agents for branch names, commit messages, and PR text to run with Claude hooks disabled ([#5750](https://github.com/getpaseo/paseo/pull/5750))
 - Changed OMP approval mode changes to apply on the next idle relaunch, and to be refused during a turn ([#5550](https://github.com/getpaseo/paseo/pull/5550))
 - Changed relative timestamps in agent, schedule, and Import session rows to keep advancing while on screen ([#5340](https://github.com/getpaseo/paseo/pull/5340))
 
@@ -2327,25 +2327,25 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 - Fixed OMP agents staying bound to a dead `omp` process after it crashed ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@viet-initx](https://github.com/viet-initx))
 - Fixed OMP multi-select questions showing radio buttons and asking once per choice ([#5550](https://github.com/getpaseo/paseo/pull/5550))
 - Fixed `/compact` on OMP reporting a failure after 60s while OMP kept compacting ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@Kh05ifr4nD](https://github.com/Kh05ifr4nD))
-- Fixed `paseo import --provider omp` starting the agent on the default model instead of the session's ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@alloevil](https://github.com/alloevil))
+- Fixed `agentlink import --provider omp` starting the agent on the default model instead of the session's ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@alloevil](https://github.com/alloevil))
 - Fixed OMP-injected rows showing a `[custom_message]` prefix after a reload ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@jegork](https://github.com/jegork))
 - Fixed OMP tool rows showing raw objects or generic labels for failed tools, Task, Wait, web search, and fetch ([#5550](https://github.com/getpaseo/paseo/pull/5550))
 - Fixed results of OMP `xd://` writes disappearing from the timeline ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@kasrakhosravi](https://github.com/kasrakhosravi))
 - Fixed the composer showing the stale model after an OMP model fallback ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@gray-graff](https://github.com/gray-graff))
 - Fixed opening an archived OMP agent starting an `omp` process that stayed running ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@thomasvan](https://github.com/thomasvan))
-- Fixed an OMP turn staying running forever when the run contains a message Paseo does not show, such as an OMP rule reminder ([#6112](https://github.com/getpaseo/paseo/pull/6112))
+- Fixed an OMP turn staying running forever when the run contains a message AgentLink does not show, such as an OMP rule reminder ([#6112](https://github.com/getpaseo/paseo/pull/6112))
 - Fixed a prompt OMP rejects, such as for a missing API key, ending as a completed turn with no error ([#6110](https://github.com/getpaseo/paseo/pull/6110), [#6115](https://github.com/getpaseo/paseo/pull/6115))
 - Fixed reopened OMP chats showing "Custom message" rows for compactions and other entries OMP writes on its own ([#6198](https://github.com/getpaseo/paseo/pull/6198), [#6215](https://github.com/getpaseo/paseo/pull/6215))
 - Fixed Pi and OMP sessions whose model was removed failing to import or reopen ([#6061](https://github.com/getpaseo/paseo/pull/6061))
-- Fixed Pi agents on Pi 0.99 starting without Paseo's MCP servers when `pi-mcp-adapter` is not installed ([#5762](https://github.com/getpaseo/paseo/pull/5762) by [@ArietidsZ](https://github.com/ArietidsZ))
+- Fixed Pi agents on Pi 0.99 starting without AgentLink's MCP servers when `pi-mcp-adapter` is not installed ([#5762](https://github.com/getpaseo/paseo/pull/5762) by [@ArietidsZ](https://github.com/ArietidsZ))
 - Fixed a running Pi subagent showing an empty transcript until it finished ([#5755](https://github.com/getpaseo/paseo/pull/5755))
 - Fixed a grouped Tintinweb pi-subagents completion marking only its first agent completed and leaving the rest on working ([#5826](https://github.com/getpaseo/paseo/pull/5826))
-- Fixed OpenCode `ask` rules for `paseo_*` tools running the tool without a prompt ([#5801](https://github.com/getpaseo/paseo/pull/5801) by [@ymarcus93](https://github.com/ymarcus93))
+- Fixed OpenCode `ask` rules for `agentlink_*` tools running the tool without a prompt ([#5801](https://github.com/getpaseo/paseo/pull/5801) by [@ymarcus93](https://github.com/ymarcus93))
 - Fixed the first OpenCode prompt waiting for the event stream timeout when the OpenCode server was slow to become ready ([#5873](https://github.com/getpaseo/paseo/pull/5873) by [@axsuul](https://github.com/axsuul))
 - Fixed OpenCode v2 agents staying running after a question is dismissed or a tool permission is denied ([#6177](https://github.com/getpaseo/paseo/pull/6177), [#6188](https://github.com/getpaseo/paseo/pull/6188))
 - Fixed the Nix packages failing to start the daemon and to open terminals ([#5523](https://github.com/getpaseo/paseo/pull/5523) by [@wongcallum](https://github.com/wongcallum))
 - Fixed OpenCode v2 agents failing to start on the Nix packages ([#5988](https://github.com/getpaseo/paseo/pull/5988))
-- Fixed each Paseo skill appearing twice in Codex's skill list ([#5827](https://github.com/getpaseo/paseo/pull/5827) by [@3ae3ae](https://github.com/3ae3ae))
+- Fixed each AgentLink skill appearing twice in Codex's skill list ([#5827](https://github.com/getpaseo/paseo/pull/5827) by [@3ae3ae](https://github.com/3ae3ae))
 - Fixed a failed Codex image generation leaving no row in the chat ([#5810](https://github.com/getpaseo/paseo/pull/5810) by [@3ae3ae](https://github.com/3ae3ae))
 - Fixed a denied Codex command or file edit keeping a running spinner after the turn ended ([#5717](https://github.com/getpaseo/paseo/pull/5717) by [@3ae3ae](https://github.com/3ae3ae))
 - Fixed rewinding a legacy Codex chat failing with `unknown variant thread/rollback` on Codex 0.156 and newer ([#5711](https://github.com/getpaseo/paseo/pull/5711) by [@3ae3ae](https://github.com/3ae3ae))
@@ -2372,14 +2372,14 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 - Fixed opening an agent on a touch screen in the desktop layout raising the on-screen keyboard ([#5477](https://github.com/getpaseo/paseo/pull/5477) by [@dinhphieu](https://github.com/dinhphieu))
 - Fixed Option+arrow, Cmd+arrow, and Cmd+Backspace line editing in the macOS terminal ([#3339](https://github.com/getpaseo/paseo/pull/3339) by [@gpambrozio](https://github.com/gpambrozio))
 - Fixed the daemon freezing when an Add Project directory search reached a folder whose read never returns ([#6029](https://github.com/getpaseo/paseo/pull/6029), [#6041](https://github.com/getpaseo/paseo/pull/6041) by [@lardissone](https://github.com/lardissone))
-- Fixed a new worktree workspace being archived when its `paseo.json` cannot be parsed ([#6036](https://github.com/getpaseo/paseo/pull/6036) by [@3ae3ae](https://github.com/3ae3ae))
+- Fixed a new worktree workspace being archived when its `agentlink.json` cannot be parsed ([#6036](https://github.com/getpaseo/paseo/pull/6036) by [@3ae3ae](https://github.com/3ae3ae))
 - Fixed workspace script status not updating in other connected clients ([#6007](https://github.com/getpaseo/paseo/pull/6007) by [@swbiggart](https://github.com/swbiggart))
 - Fixed agents and terminals inheriting the voice library path, which truncated Git Bash's PATH on Windows ([#5987](https://github.com/getpaseo/paseo/pull/5987) by [@hanh9898](https://github.com/hanh9898))
 - Fixed dictation failing until the model was deleted by hand when the daemon stopped while extracting a local speech model ([#6210](https://github.com/getpaseo/paseo/pull/6210) by [@3ae3ae](https://github.com/3ae3ae))
 - Fixed macOS hosts showing as `UNKNOWN` when the network supplies no hostname ([#5922](https://github.com/getpaseo/paseo/pull/5922))
-- Fixed `paseo daemon status` reporting a daemon in a Linux VM as stopped after the host wakes from sleep ([#6279](https://github.com/getpaseo/paseo/pull/6279))
+- Fixed `agentlink daemon status` reporting a daemon in a Linux VM as stopped after the host wakes from sleep ([#6279](https://github.com/getpaseo/paseo/pull/6279))
 - Fixed relay reconnects being ignored after a relay connection stalled before its handshake ([#5648](https://github.com/getpaseo/paseo/pull/5648) by [@3ae3ae](https://github.com/3ae3ae))
-- Fixed `paseo daemon run` exiting with "Daemon failed to start" when the program that launched it stops reading its output ([#6117](https://github.com/getpaseo/paseo/pull/6117))
+- Fixed `agentlink daemon run` exiting with "Daemon failed to start" when the program that launched it stops reading its output ([#6117](https://github.com/getpaseo/paseo/pull/6117))
 - Fixed CLI commands crashing with `EPIPE`, and the Windows desktop app showing an error dialog, when their output stops being read ([#6097](https://github.com/getpaseo/paseo/pull/6097))
 - Fixed daemon self-update on a linked global install giving the wrong reason for refusing ([#6095](https://github.com/getpaseo/paseo/pull/6095))
 - Fixed daemon self-update failing for an npm install under a prefix other than npm's global prefix ([#5649](https://github.com/getpaseo/paseo/pull/5649) by [@3ae3ae](https://github.com/3ae3ae))
@@ -2397,18 +2397,18 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 - Fixed browser annotation screenshots capturing the wrong region when the app is zoomed ([#5703](https://github.com/getpaseo/paseo/pull/5703))
 - Fixed the desktop app launching a `daemon status` process every second when no local daemon runs ([#5636](https://github.com/getpaseo/paseo/pull/5636))
 - Fixed the `/` menu listing `/clear` and `/exit` in a draft before a project or model is chosen ([#5594](https://github.com/getpaseo/paseo/pull/5594) by [@colonelpanic8](https://github.com/colonelpanic8))
-- Fixed `paseo agent delete --all` and `--cwd` leaving archived agents behind ([#6027](https://github.com/getpaseo/paseo/pull/6027) by [@3ae3ae](https://github.com/3ae3ae))
-- Fixed `paseo agent` commands reporting a generic failure instead of `AGENT_NOT_FOUND` for an unknown agent ID ([#6053](https://github.com/getpaseo/paseo/pull/6053))
-- Fixed `paseo agent open` opening Desktop and exiting 0 for an agent that does not exist ([#5727](https://github.com/getpaseo/paseo/pull/5727))
-- Fixed `paseo restart` exiting with `RESTART_NOT_CONFIRMED` when provider checks take more than a second ([#6009](https://github.com/getpaseo/paseo/pull/6009))
-- Fixed `paseo schedule update --no-max-runs` and `--no-expires-in` failing before reaching the daemon ([#5973](https://github.com/getpaseo/paseo/pull/5973) by [@Mar-garet](https://github.com/Mar-garet))
+- Fixed `agentlink agent delete --all` and `--cwd` leaving archived agents behind ([#6027](https://github.com/getpaseo/paseo/pull/6027) by [@3ae3ae](https://github.com/3ae3ae))
+- Fixed `agentlink agent` commands reporting a generic failure instead of `AGENT_NOT_FOUND` for an unknown agent ID ([#6053](https://github.com/getpaseo/paseo/pull/6053))
+- Fixed `agentlink agent open` opening Desktop and exiting 0 for an agent that does not exist ([#5727](https://github.com/getpaseo/paseo/pull/5727))
+- Fixed `agentlink restart` exiting with `RESTART_NOT_CONFIRMED` when provider checks take more than a second ([#6009](https://github.com/getpaseo/paseo/pull/6009))
+- Fixed `agentlink schedule update --no-max-runs` and `--no-expires-in` failing before reaching the daemon ([#5973](https://github.com/getpaseo/paseo/pull/5973) by [@Mar-garet](https://github.com/Mar-garet))
 - Fixed `daemon.log` saying nothing when a resumed Claude agent's transcript is missing or cannot be read ([#5818](https://github.com/getpaseo/paseo/pull/5818) by [@gabrielgiordan](https://github.com/gabrielgiordan))
 - Fixed reloading a plugin adding `[System Error] Provider connection closed` to finished chats on its provider ([#5579](https://github.com/getpaseo/paseo/pull/5579))
-- Fixed `paseo plugin add .` looking for the plugin in the daemon's directory instead of the CLI's ([#6239](https://github.com/getpaseo/paseo/pull/6239))
+- Fixed `agentlink plugin add .` looking for the plugin in the daemon's directory instead of the CLI's ([#6239](https://github.com/getpaseo/paseo/pull/6239))
 - Fixed plugin settings screens on desktop having no way back to the Plugins page ([#5620](https://github.com/getpaseo/paseo/pull/5620))
 - Fixed plugin client code failing to import npm packages that declare only `main` or `module` ([#5838](https://github.com/getpaseo/paseo/pull/5838))
 - Fixed the SDK's `send()` and `run()` rejecting `activeTurnBehavior` in TypeScript ([#5605](https://github.com/getpaseo/paseo/pull/5605) by [@wjxdy](https://github.com/wjxdy))
-- Fixed bundling `@getpaseo/client` from npm failing with `Could not resolve "@getpaseo/relay/e2ee"` ([#5815](https://github.com/getpaseo/paseo/pull/5815))
+- Fixed bundling `@agentlink/client` from npm failing with `Could not resolve "@agentlink/relay/e2ee"` ([#5815](https://github.com/getpaseo/paseo/pull/5815))
 
 ## 0.10.3 - 2026-10-02
 
@@ -2435,7 +2435,7 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 ### Fixed
 
 - Fixed OpenCode chats failing with "Variant unavailable" after switching to a model without the selected thinking level ([#5587](https://github.com/getpaseo/paseo/pull/5587))
-- Fixed rewinding a Codex chat dropping its custom provider and Paseo tools ([#5345](https://github.com/getpaseo/paseo/pull/5345) by [@zbaibg](https://github.com/zbaibg))
+- Fixed rewinding a Codex chat dropping its custom provider and AgentLink tools ([#5345](https://github.com/getpaseo/paseo/pull/5345) by [@zbaibg](https://github.com/zbaibg))
 - Fixed streamed replies joining lines of code blocks and Mermaid diagrams until the chat reloads ([#5577](https://github.com/getpaseo/paseo/pull/5577))
 - Fixed a subagent opened from a split pane opening in a different pane ([#5451](https://github.com/getpaseo/paseo/pull/5451))
 - Fixed archiving a custom Codex provider's agent leaving its session in Import session ([#5572](https://github.com/getpaseo/paseo/pull/5572))
@@ -2454,7 +2454,7 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 - Added rpiv-ask-user-question dialogs to Pi chats as one question form ([#5309](https://github.com/getpaseo/paseo/pull/5309))
 - Added password checks to relay connections, rejecting an incorrect daemon password; a follow-up release will require the password ([#5393](https://github.com/getpaseo/paseo/pull/5393))
 - Added a password field to Add host, pairing links, and QR pairing for password-protected daemons ([#5393](https://github.com/getpaseo/paseo/pull/5393))
-- Added `relay://` connection strings to `paseo daemon pair` ([#5393](https://github.com/getpaseo/paseo/pull/5393))
+- Added `relay://` connection strings to `agentlink daemon pair` ([#5393](https://github.com/getpaseo/paseo/pull/5393))
 - Added OMP Ask option descriptions to question cards on OMP 17.4.2 and newer ([#3628](https://github.com/getpaseo/paseo/pull/3628) by [@joeshull](https://github.com/joeshull))
 
 ### Changed
@@ -2474,7 +2474,7 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 - Fixed agents on a custom Claude provider with its own `CLAUDE_CONFIG_DIR` opening with an empty chat after a daemon restart ([#5437](https://github.com/getpaseo/paseo/pull/5437))
 - Fixed a custom Codex provider's sessions missing from Import session ([#5446](https://github.com/getpaseo/paseo/pull/5446))
 - Fixed Update daemon and Restart in host settings failing when a provider's version check takes over 1.5s ([#5372](https://github.com/getpaseo/paseo/pull/5372))
-- Fixed `paseo --host <other daemon> run` failing with "Caller agent not found" from inside an agent session ([#5392](https://github.com/getpaseo/paseo/pull/5392))
+- Fixed `agentlink --host <other daemon> run` failing with "Caller agent not found" from inside an agent session ([#5392](https://github.com/getpaseo/paseo/pull/5392))
 - Fixed a Pi chat rewind going back further than the picked message after an earlier rewind ([#5383](https://github.com/getpaseo/paseo/pull/5383))
 - Fixed a Pi chat rewind being undone when the daemon restarts ([#5432](https://github.com/getpaseo/paseo/pull/5432))
 - Fixed Pi agents started without a model ignoring Pi's configured default model ([#5343](https://github.com/getpaseo/paseo/pull/5343))
@@ -2482,10 +2482,10 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 - Fixed slash commands missing from a new agent's `/` menu on custom ACP providers ([#5411](https://github.com/getpaseo/paseo/pull/5411))
 - Fixed a parent agent receiving a child's finish notification twice after prompting the running child ([#5407](https://github.com/getpaseo/paseo/pull/5407))
 - Fixed a blocking `send_agent_prompt` that outlasts its 30s wait never notifying the caller when the child finishes ([#5347](https://github.com/getpaseo/paseo/pull/5347))
-- Fixed OSC 8 terminal links showing a navigation prompt and opening a blank Paseo window ([#5388](https://github.com/getpaseo/paseo/pull/5388) by [@liujin0506](https://github.com/liujin0506))
+- Fixed OSC 8 terminal links showing a navigation prompt and opening a blank AgentLink window ([#5388](https://github.com/getpaseo/paseo/pull/5388) by [@liujin0506](https://github.com/liujin0506))
 - Fixed the Theme menu not scrolling when plugin themes overflow the window ([#5374](https://github.com/getpaseo/paseo/pull/5374))
 - Fixed a message from today's weekday last week showing only the weekday instead of its date ([#5341](https://github.com/getpaseo/paseo/pull/5341))
-- Fixed `paseo daemon set-password` exiting silently when stdin is not a terminal ([#5358](https://github.com/getpaseo/paseo/pull/5358))
+- Fixed `agentlink daemon set-password` exiting silently when stdin is not a terminal ([#5358](https://github.com/getpaseo/paseo/pull/5358))
 
 ## 0.9.2 - 2026-09-24
 
@@ -2506,7 +2506,7 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 - Fixed workspace labels missing when an agent screen opens before the sidebar ([#5079](https://github.com/getpaseo/paseo/pull/5079) by [@morven-ai](https://github.com/morven-ai))
 - Fixed workspaces disappearing when their disk or network share is unavailable ([#5227](https://github.com/getpaseo/paseo/pull/5227))
 - Fixed a failed session import making an archived worktree impossible to restore ([#5238](https://github.com/getpaseo/paseo/pull/5238))
-- Fixed archived agent logs failing after Paseo removes their worktree ([#5229](https://github.com/getpaseo/paseo/pull/5229))
+- Fixed archived agent logs failing after AgentLink removes their worktree ([#5229](https://github.com/getpaseo/paseo/pull/5229))
 - Fixed a newly created branch pushing to the default branch through an inherited upstream ([#5249](https://github.com/getpaseo/paseo/pull/5249))
 - Fixed fork checkout pull requests disappearing from the workspace after refresh ([#5221](https://github.com/getpaseo/paseo/pull/5221))
 - Fixed agent-created local workspaces accepting a missing path or file ([#5322](https://github.com/getpaseo/paseo/pull/5322))
@@ -2532,14 +2532,14 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 - Fixed a failed plugin provider request crashing the daemon ([#5298](https://github.com/getpaseo/paseo/pull/5298))
 - Fixed Hub executions being unable to title workspaces they create ([#5302](https://github.com/getpaseo/paseo/pull/5302))
 - Fixed an invalid schedule file preventing the daemon from starting ([#5301](https://github.com/getpaseo/paseo/pull/5301))
-- Fixed an empty `paseo.pid` preventing the daemon from starting ([#5306](https://github.com/getpaseo/paseo/pull/5306))
+- Fixed an empty `agentlink.pid` preventing the daemon from starting ([#5306](https://github.com/getpaseo/paseo/pull/5306))
 - Fixed a recycled daemon PID preventing startup after a reboot ([#5277](https://github.com/getpaseo/paseo/pull/5277))
 - Fixed daemon startup failing on `config.json` saved with a UTF-8 byte order mark ([#5315](https://github.com/getpaseo/paseo/pull/5315))
 - Fixed background daemon startup errors missing from the reported log file ([#5332](https://github.com/getpaseo/paseo/pull/5332))
 - Fixed CLI errors for invalid `config.json` omitting the file and failing field ([#5337](https://github.com/getpaseo/paseo/pull/5337))
 - Fixed the CLI suggesting daemon startup after a password rejection ([#5310](https://github.com/getpaseo/paseo/pull/5310))
 - Fixed Open in editor missing for a password-protected desktop daemon ([#5335](https://github.com/getpaseo/paseo/pull/5335))
-- Fixed `paseo permit ls --json` shortening request IDs needed by `permit allow` and `permit deny` ([#5305](https://github.com/getpaseo/paseo/pull/5305))
+- Fixed `agentlink permit ls --json` shortening request IDs needed by `permit allow` and `permit deny` ([#5305](https://github.com/getpaseo/paseo/pull/5305))
 - Fixed a replica cache read spinning when its store keeps rejecting writes ([#5290](https://github.com/getpaseo/paseo/pull/5290))
 - Fixed the MiniMax card showing a raw error for an inactive token subscription ([#5258](https://github.com/getpaseo/paseo/pull/5258))
 - Fixed modified Backspace being rejected as a custom shortcut ([#5224](https://github.com/getpaseo/paseo/pull/5224))
@@ -2575,11 +2575,11 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 ### Plugins
 
 - Added plugin installation from npm, including scoped packages, versions, tags, and ranges ([#4975](https://github.com/getpaseo/paseo/pull/4975))
-- Added `paseo plugin update` with `--all`, `--check`, and `--yes`, showing the current and proposed revision before approval ([#4975](https://github.com/getpaseo/paseo/pull/4975))
+- Added `agentlink plugin update` with `--all`, `--check`, and `--yes`, showing the current and proposed revision before approval ([#4975](https://github.com/getpaseo/paseo/pull/4975))
 - Added each plugin's description, source, and installed revision to Settings → Plugins ([#4975](https://github.com/getpaseo/paseo/pull/4975))
 - Added an optional `serverId` to `navigation.openAgent()` and `navigation.openWorkspace()` ([#4942](https://github.com/getpaseo/paseo/pull/4942))
-- Added host discovery through `useHosts()` and host-targeted SDK clients through `getPaseoClient(serverId)` ([#4971](https://github.com/getpaseo/paseo/pull/4971))
-- Added `openExternalUrl()` and `<ExternalLink>` for opening a URL outside Paseo ([#4972](https://github.com/getpaseo/paseo/pull/4972))
+- Added host discovery through `useHosts()` and host-targeted SDK clients through `getAgentLinkClient(serverId)` ([#4971](https://github.com/getpaseo/paseo/pull/4971))
+- Added `openExternalUrl()` and `<ExternalLink>` for opening a URL outside AgentLink ([#4972](https://github.com/getpaseo/paseo/pull/4972))
 - Added `navigation.openBrowser()` for opening a URL in a workspace browser on desktop ([#4972](https://github.com/getpaseo/paseo/pull/4972))
 - Added a server settings handle returned by `registerSettings()` with `read()` and `subscribe()` ([#4674](https://github.com/getpaseo/paseo/pull/4674) by [@mcowger](https://github.com/mcowger))
 - Changed `assistant_message` transformers to receive the whole accumulated message on each update ([#4675](https://github.com/getpaseo/paseo/pull/4675) by [@mcowger](https://github.com/mcowger), [@jegork](https://github.com/jegork))
@@ -2595,7 +2595,7 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 - Changed workspace Restore to keep the archived agent selected, with its own Unarchive action ([#4736](https://github.com/getpaseo/paseo/pull/4736))
 - Changed the workspace error screen's Retry to Reload, which reopens at the project picker ([#4598](https://github.com/getpaseo/paseo/pull/4598))
 - Changed closing the last content tab to leave the New launcher instead of an unusable pane ([#4844](https://github.com/getpaseo/paseo/pull/4844))
-- Changed `paseo daemon start` to read persistent configuration; removed configuration flags fail with migration instructions ([#4575](https://github.com/getpaseo/paseo/pull/4575))
+- Changed `agentlink daemon start` to read persistent configuration; removed configuration flags fail with migration instructions ([#4575](https://github.com/getpaseo/paseo/pull/4575))
 
 ### Improved
 
@@ -2622,7 +2622,7 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 - Fixed Paste image failing before an attachment reached the composer on Android ([#4758](https://github.com/getpaseo/paseo/pull/4758))
 - Fixed provider and model pickers not responding on Android tablets ([#4845](https://github.com/getpaseo/paseo/pull/4845) by [@cjcrjc](https://github.com/cjcrjc), [@mkuhl](https://github.com/mkuhl))
 - Fixed Linux desktop packages launching without the Chromium sandbox ([#4447](https://github.com/getpaseo/paseo/pull/4447))
-- Fixed `paseo daemon stop` shutting down a daemon other than the selected one ([#4575](https://github.com/getpaseo/paseo/pull/4575))
+- Fixed `agentlink daemon stop` shutting down a daemon other than the selected one ([#4575](https://github.com/getpaseo/paseo/pull/4575))
 - Fixed restored archived workspaces showing empty Changes and Commits ([#4926](https://github.com/getpaseo/paseo/pull/4926))
 - Fixed a rejected plan appearing below the follow-up message that rejected it ([#4756](https://github.com/getpaseo/paseo/pull/4756))
 - Fixed Cmd/Ctrl+F not opening chat Find while the composer had focus ([#4991](https://github.com/getpaseo/paseo/pull/4991))
@@ -2642,9 +2642,9 @@ Paseo 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Bro
 
 ## 0.8.0 - 2026-09-10
 
-Paseo 0.8 adds plugin header buttons, custom providers, and richer chat components, alongside fixes for desktop updates and mobile keyboards.
+AgentLink 0.8 adds plugin header buttons, custom providers, and richer chat components, alongside fixes for desktop updates and mobile keyboards.
 
-**Before upgrading:** the macOS desktop app now requires macOS 13 or newer; Linux and Windows support is unchanged. Plugins written for 0.7 need the [0.8 migration guide](https://paseo.sh/docs/plugins/v0.8/migration), including separate client/server entries and the revised composer pill API.
+**Before upgrading:** the macOS desktop app now requires macOS 13 or newer; Linux and Windows support is unchanged. Plugins written for 0.7 need the [0.8 migration guide](https://agentlink.ngnear.dev/docs/plugins/v0.8/migration), including separate client/server entries and the revised composer pill API.
 
 ### Added
 
@@ -2658,7 +2658,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Added a fullscreen Mermaid viewer on web and desktop ([#4107](https://github.com/getpaseo/paseo/pull/4107) by [@gengjiawen](https://github.com/gengjiawen))
 - Added Copy, Copy line, and Select all to the web diff context menu ([#4229](https://github.com/getpaseo/paseo/pull/4229))
 - Added Gajae Code to the ACP provider catalog ([#3471](https://github.com/getpaseo/paseo/pull/3471) by [@Yeachan-Heo](https://github.com/Yeachan-Heo))
-- Added per-provider controls for disabling all or selected Paseo tools ([#4277](https://github.com/getpaseo/paseo/pull/4277) by [@mcowger](https://github.com/mcowger))
+- Added per-provider controls for disabling all or selected AgentLink tools ([#4277](https://github.com/getpaseo/paseo/pull/4277) by [@mcowger](https://github.com/mcowger))
 - Added explicit approval before running setup, automatic terminals, or scripts in fork pull request workspaces ([#4215](https://github.com/getpaseo/paseo/pull/4215))
 - Added Hub follow-ups to existing agents, including archived workspace recovery ([#4354](https://github.com/getpaseo/paseo/pull/4354))
 - Added provider catalog discovery to Hub executions ([#4242](https://github.com/getpaseo/paseo/pull/4242))
@@ -2675,21 +2675,21 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Added header buttons and composer pills with actions, menus, custom popovers, and live updates ([#4577](https://github.com/getpaseo/paseo/pull/4577))
 - Added custom modal bodies with scrolling, keyboard-aware inputs, and clipboard actions ([#4392](https://github.com/getpaseo/paseo/pull/4392))
 - Added terminal creation, input, capture, and management to the SDK ([#4358](https://github.com/getpaseo/paseo/pull/4358))
-- Added live project subscriptions through `paseo.projects.subscribe()` ([#3983](https://github.com/getpaseo/paseo/pull/3983) by [@omercnet](https://github.com/omercnet))
+- Added live project subscriptions through `agentlink.projects.subscribe()` ([#3983](https://github.com/getpaseo/paseo/pull/3983) by [@omercnet](https://github.com/omercnet))
 - Added permission responses through `agent.respondToPermission()` ([#3985](https://github.com/getpaseo/paseo/pull/3985) by [@omercnet](https://github.com/omercnet))
 - Added provider usage queries through `providers.listUsage()` ([#4062](https://github.com/getpaseo/paseo/pull/4062) by [@ivanbrykov](https://github.com/ivanbrykov))
-- Added supported Paseo version requirements to plugin manifests ([#4430](https://github.com/getpaseo/paseo/pull/4430))
+- Added supported AgentLink version requirements to plugin manifests ([#4430](https://github.com/getpaseo/paseo/pull/4430))
 - Changed plugins to separate client and server entries with runtime-specific SDK imports ([#4347](https://github.com/getpaseo/paseo/pull/4347) by [@liujin0506](https://github.com/liujin0506), [@panrafal](https://github.com/panrafal))
 - Changed composer pill registration to use `button`, `registration.update()`, and `registration.remove()` ([#4577](https://github.com/getpaseo/paseo/pull/4577))
-- Changed `paseo plugin ls` to show runtime state, installed commit, and load errors without contacting a remote ([#4265](https://github.com/getpaseo/paseo/pull/4265))
+- Changed `agentlink plugin ls` to show runtime state, installed commit, and load errors without contacting a remote ([#4265](https://github.com/getpaseo/paseo/pull/4265))
 - Fixed workspace plugin panels missing from the Explorer menu ([#4446](https://github.com/getpaseo/paseo/pull/4446))
 
 ### Changed
 
 - Changed the desktop app to require macOS 13 or newer; macOS 12 stops receiving desktop updates ([#4322](https://github.com/getpaseo/paseo/pull/4322))
-- Changed `--host` to a global CLI option: `paseo --host <target> <command>` ([#4238](https://github.com/getpaseo/paseo/pull/4238))
+- Changed `--host` to a global CLI option: `agentlink --host <target> <command>` ([#4238](https://github.com/getpaseo/paseo/pull/4238))
 - Changed the sidebar footer Home button to Import session ([#4216](https://github.com/getpaseo/paseo/pull/4216))
-- Changed `paseo hub init` and default `paseo hub deploy` to use organization triggers in `.paseo/triggers/` ([#4517](https://github.com/getpaseo/paseo/pull/4517))
+- Changed `agentlink hub init` and default `agentlink hub deploy` to use organization triggers in `.agentlink/triggers/` ([#4517](https://github.com/getpaseo/paseo/pull/4517))
 - Changed Codex Fast availability to the supported model list, including GPT-6 Astra ([#4640](https://github.com/getpaseo/paseo/pull/4640))
 - Changed CLI installs to resolve patched React 19.1.x releases ([#4100](https://github.com/getpaseo/paseo/pull/4100) by [@liujin0506](https://github.com/liujin0506))
 
@@ -2706,7 +2706,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 
 - Fixed macOS desktop updates closing the app without installing the new version ([#4322](https://github.com/getpaseo/paseo/pull/4322))
 - Fixed the desktop updater reporting up to date before release manifests were available ([#4201](https://github.com/getpaseo/paseo/pull/4201))
-- Fixed `paseo restart` failing from the desktop-installed CLI on Linux `.deb`, RPM, and tarball installs ([#4207](https://github.com/getpaseo/paseo/pull/4207))
+- Fixed `agentlink restart` failing from the desktop-installed CLI on Linux `.deb`, RPM, and tarball installs ([#4207](https://github.com/getpaseo/paseo/pull/4207))
 - Fixed the packaged macOS Dock icon rendering oversized ([#4389](https://github.com/getpaseo/paseo/pull/4389))
 - Fixed the mobile terminal keyboard closing and reopening when using toolbar keys or Enter ([#4469](https://github.com/getpaseo/paseo/pull/4469))
 - Fixed cached conversations and workspace lists failing to appear when live updates arrived during loading ([#4436](https://github.com/getpaseo/paseo/pull/4436))
@@ -2779,7 +2779,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Added workspace management and layout actions to the Command Center ([#3013](https://github.com/getpaseo/paseo/pull/3013) by [@cleiter](https://github.com/cleiter))
 - Added contextual composer-pill contributions for plugins ([#3956](https://github.com/getpaseo/paseo/pull/3956))
 - Added host UI primitives for client plugins ([#3967](https://github.com/getpaseo/paseo/pull/3967))
-- Added readable prompts, details, and results for Paseo tool calls ([#4066](https://github.com/getpaseo/paseo/pull/4066))
+- Added readable prompts, details, and results for AgentLink tool calls ([#4066](https://github.com/getpaseo/paseo/pull/4066))
 - Added zoom and pan to workspace images and assistant timeline previews ([#4032](https://github.com/getpaseo/paseo/pull/4032), [#4049](https://github.com/getpaseo/paseo/pull/4049), [#4064](https://github.com/getpaseo/paseo/pull/4064))
 - Added opening child folders directly in the preferred desktop editor ([#3615](https://github.com/getpaseo/paseo/pull/3615) by [@caikovsky](https://github.com/caikovsky))
 - Added host navigation from plugin surfaces to agents and workspaces ([#3901](https://github.com/getpaseo/paseo/pull/3901) by [@omercnet](https://github.com/omercnet))
@@ -2893,9 +2893,9 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Added workspace labels for sidebar organization and filtering ([#3510](https://github.com/getpaseo/paseo/pull/3510) by [@cleiter](https://github.com/cleiter))
 - Added live workspace change counts above active agent composers ([#3682](https://github.com/getpaseo/paseo/pull/3682))
 - Added workspace panel, tab, and pane actions to the Command Center ([#3685](https://github.com/getpaseo/paseo/pull/3685))
-- Added `paseo project` to create, list, rename, and delete projects from the terminal ([#3460](https://github.com/getpaseo/paseo/pull/3460))
-- Added `paseo reload` to apply runtime-safe `config.json` changes without restarting the daemon ([#3365](https://github.com/getpaseo/paseo/pull/3365))
-- Added Paseo skill management to Host → Agents, including remote hosts ([#3451](https://github.com/getpaseo/paseo/pull/3451))
+- Added `agentlink project` to create, list, rename, and delete projects from the terminal ([#3460](https://github.com/getpaseo/paseo/pull/3460))
+- Added `agentlink reload` to apply runtime-safe `config.json` changes without restarting the daemon ([#3365](https://github.com/getpaseo/paseo/pull/3365))
+- Added AgentLink skill management to Host → Agents, including remote hosts ([#3451](https://github.com/getpaseo/paseo/pull/3451))
 - Added project filtering to the sidebar display menu ([#3563](https://github.com/getpaseo/paseo/pull/3563) by [@cleiter](https://github.com/cleiter))
 - Added optional branch and project names on workspace rows ([#3445](https://github.com/getpaseo/paseo/pull/3445))
 - Added drag-and-drop reordering for pinned workspaces ([#3341](https://github.com/getpaseo/paseo/pull/3341))
@@ -2943,7 +2943,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Fixed Pi chats ending in an error state during a successful automatic retry ([#3639](https://github.com/getpaseo/paseo/pull/3639))
 - Fixed Claude usage appearing unavailable when macOS Keychain contains multiple credential items ([#3597](https://github.com/getpaseo/paseo/pull/3597) by [@t-benoit](https://github.com/t-benoit))
 - Fixed provider usage checks overwriting Claude or Codex credential files ([#3442](https://github.com/getpaseo/paseo/pull/3442) by [@danberindei](https://github.com/danberindei))
-- Fixed active Codex agents failing to open when their native thread was archived outside Paseo ([#3334](https://github.com/getpaseo/paseo/pull/3334))
+- Fixed active Codex agents failing to open when their native thread was archived outside AgentLink ([#3334](https://github.com/getpaseo/paseo/pull/3334))
 - Fixed agents remaining impossible to stop after the provider had already settled their turn ([#3742](https://github.com/getpaseo/paseo/pull/3742))
 - Fixed worktree creation rejecting Git-valid branch names containing uppercase letters, underscores, or dots ([#3591](https://github.com/getpaseo/paseo/pull/3591))
 - Fixed project icons showing stale images in New Workspace ([#3600](https://github.com/getpaseo/paseo/pull/3600))
@@ -2956,7 +2956,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 
 ### Breaking
 
-- Removed `paseo chat` and `paseo loop` ([#3053](https://github.com/getpaseo/paseo/pull/3053))
+- Removed `agentlink chat` and `agentlink loop` ([#3053](https://github.com/getpaseo/paseo/pull/3053))
 
 ### Added
 
@@ -2966,7 +2966,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Added interactive Mermaid diagrams to chats and Markdown previews ([#2306](https://github.com/getpaseo/paseo/pull/2306) by [@dmeledon](https://github.com/dmeledon))
 - Added live task progress above the composer and in the timeline ([#3227](https://github.com/getpaseo/paseo/pull/3227))
 - Added a model setting for generated workspace titles, branch names, commits, and pull request drafts ([#3215](https://github.com/getpaseo/paseo/pull/3215))
-- Added the supported `@getpaseo/client` TypeScript SDK ([#3141](https://github.com/getpaseo/paseo/pull/3141))
+- Added the supported `@agentlink/client` TypeScript SDK ([#3141](https://github.com/getpaseo/paseo/pull/3141))
 - Added provider installation diagnostics to the CLI ([#3243](https://github.com/getpaseo/paseo/pull/3243))
 - Added workspace rename to the CLI ([#3209](https://github.com/getpaseo/paseo/pull/3209) by [@martinhanzik](https://github.com/martinhanzik))
 
@@ -2987,7 +2987,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Fixed dictation recordings being lost during connection interruptions ([#3159](https://github.com/getpaseo/paseo/pull/3159))
 - Fixed new workspaces reusing an existing worktree ([#3224](https://github.com/getpaseo/paseo/pull/3224))
 - Fixed new worktrees ignoring the setup command saved in Project Settings ([#3233](https://github.com/getpaseo/paseo/pull/3233))
-- Fixed new worktrees becoming dirty when the selected base contained a different `paseo.json` ([#3311](https://github.com/getpaseo/paseo/pull/3311))
+- Fixed new worktrees becoming dirty when the selected base contained a different `agentlink.json` ([#3311](https://github.com/getpaseo/paseo/pull/3311))
 - Fixed removed hosts continuing to receive push notifications ([#3176](https://github.com/getpaseo/paseo/pull/3176))
 - Fixed delegated-agent notifications stopping after permission prompts or workspace closure ([#3177](https://github.com/getpaseo/paseo/pull/3177), [#3192](https://github.com/getpaseo/paseo/pull/3192) by [@thomasvan](https://github.com/thomasvan), [@wilgon456](https://github.com/wilgon456))
 - Fixed OMP agent startup when model catalogs exceed the protocol-v1 frame limit ([#3184](https://github.com/getpaseo/paseo/pull/3184) by [@pi3123](https://github.com/pi3123))
@@ -2999,7 +2999,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Fixed crash when persisted cache was incompatible ([#3289](https://github.com/getpaseo/paseo/pull/3289))
 - Fixed open delegated agents being archived with their parent ([#3279](https://github.com/getpaseo/paseo/pull/3279))
 - Fixed agent creation when profiles carried modes unsupported by the selected provider ([#3331](https://github.com/getpaseo/paseo/pull/3331))
-- Fixed Claude agents waiting on Paseo's ten-minute MCP timeout ([#3315](https://github.com/getpaseo/paseo/pull/3315))
+- Fixed Claude agents waiting on AgentLink's ten-minute MCP timeout ([#3315](https://github.com/getpaseo/paseo/pull/3315))
 - Fixed Copy resume command for Hermes agents ([#3300](https://github.com/getpaseo/paseo/pull/3300) by [@desmond-rai](https://github.com/desmond-rai))
 
 ## 0.3.1 - 2026-08-09
@@ -3039,7 +3039,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
   - Choose what a sidebar workspace row shows: host, pull request, checks, and scripts
   - Name each host and give it a colour ([#2790](https://github.com/getpaseo/paseo/pull/2790))
 - Search your history by workspace, agent, and branch ([#2995](https://github.com/getpaseo/paseo/pull/2995))
-- Use Paseo in Korean ([#2895](https://github.com/getpaseo/paseo/pull/2895) by [@himomohi](https://github.com/himomohi), [@Kesta-bos](https://github.com/Kesta-bos))
+- Use AgentLink in Korean ([#2895](https://github.com/getpaseo/paseo/pull/2895) by [@himomohi](https://github.com/himomohi), [@Kesta-bos](https://github.com/Kesta-bos))
 - Run git and workspace actions from the Command Center ([#2749](https://github.com/getpaseo/paseo/pull/2749))
 - Change model, reasoning, mode, plan, and fast from the Command Center ([#2274](https://github.com/getpaseo/paseo/pull/2274) by [@kedrzu](https://github.com/kedrzu))
 - Fork an agent while it's running ([#2638](https://github.com/getpaseo/paseo/pull/2638) by [@kaspesi](https://github.com/kaspesi))
@@ -3047,7 +3047,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Jump between prompts in a chat ([#2792](https://github.com/getpaseo/paseo/pull/2792))
 - Preview HTML files ([#2712](https://github.com/getpaseo/paseo/pull/2712) by [@nicholas-salgueiro-britecore](https://github.com/nicholas-salgueiro-britecore), [@nickmaglowsch](https://github.com/nickmaglowsch))
 - See Claude workflows in the subagent track ([#2933](https://github.com/getpaseo/paseo/pull/2933))
-- Choose which orchestration skills Paseo installs ([#2680](https://github.com/getpaseo/paseo/pull/2680))
+- Choose which orchestration skills AgentLink installs ([#2680](https://github.com/getpaseo/paseo/pull/2680))
 - Approve all ACP tool calls with one setting ([#2752](https://github.com/getpaseo/paseo/pull/2752))
 - Add custom HTTP headers to direct host connections ([#2922](https://github.com/getpaseo/paseo/pull/2922))
 - Pick a local branch or its origin counterpart as the base for a new worktree ([#2328](https://github.com/getpaseo/paseo/pull/2328) by [@mcowger](https://github.com/mcowger))
@@ -3059,7 +3059,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Recent chats stay live in the background, so switching back shows current messages right away ([#2842](https://github.com/getpaseo/paseo/pull/2842))
 - Coming back to a workspace from Settings is faster ([#2791](https://github.com/getpaseo/paseo/pull/2791))
 - Workspace Git status stays responsive in large repositories ([#2979](https://github.com/getpaseo/paseo/pull/2979))
-- Paseo runs fewer git processes on busy machines ([#2797](https://github.com/getpaseo/paseo/pull/2797))
+- AgentLink runs fewer git processes on busy machines ([#2797](https://github.com/getpaseo/paseo/pull/2797))
 - Copying part of an assistant response keeps its lists, links, and formatting ([#2808](https://github.com/getpaseo/paseo/pull/2808), [#2930](https://github.com/getpaseo/paseo/pull/2930), [#2935](https://github.com/getpaseo/paseo/pull/2935) by [@cleiter](https://github.com/cleiter))
 - See the full conversation from a native Claude subagent ([#2498](https://github.com/getpaseo/paseo/pull/2498) by [@ebg1223](https://github.com/ebg1223), [#2760](https://github.com/getpaseo/paseo/pull/2760))
 - OpenCode subagents show their task, type, model, and token usage ([#2909](https://github.com/getpaseo/paseo/pull/2909) by [@BrianAguilarWasco](https://github.com/BrianAguilarWasco))
@@ -3077,7 +3077,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - The file viewer shows one accurate status when a file changes or is deleted ([#2670](https://github.com/getpaseo/paseo/pull/2670), [#2694](https://github.com/getpaseo/paseo/pull/2694))
 - The Nix desktop package is smaller ([#2550](https://github.com/getpaseo/paseo/pull/2550) by [@colonelpanic8](https://github.com/colonelpanic8))
 - The Nix desktop app uses the right icon on Linux and macOS ([#2506](https://github.com/getpaseo/paseo/pull/2506), [#2783](https://github.com/getpaseo/paseo/pull/2783) by [@colonelpanic8](https://github.com/colonelpanic8))
-- Paseo Desktop builds from the Nix flake on macOS ([#2556](https://github.com/getpaseo/paseo/pull/2556) by [@colonelpanic8](https://github.com/colonelpanic8))
+- AgentLink Desktop builds from the Nix flake on macOS ([#2556](https://github.com/getpaseo/paseo/pull/2556) by [@colonelpanic8](https://github.com/colonelpanic8))
 
 ### Fixed
 
@@ -3138,7 +3138,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Interrupting Pi no longer surfaces a stream error ([#2311](https://github.com/getpaseo/paseo/pull/2311) by [@mcowger](https://github.com/mcowger))
 - Grok usage shows again in Settings ([#2353](https://github.com/getpaseo/paseo/pull/2353) by [@jasonhnd](https://github.com/jasonhnd))
 - OMP models that report no context window now load ([#2406](https://github.com/getpaseo/paseo/pull/2406) by [@astartsky](https://github.com/astartsky))
-- Paseo's own tools are available directly in OMP ([#2418](https://github.com/getpaseo/paseo/pull/2418) by [@perezd](https://github.com/perezd))
+- AgentLink's own tools are available directly in OMP ([#2418](https://github.com/getpaseo/paseo/pull/2418) by [@perezd](https://github.com/perezd))
 - Codex finds the skills defined in your project ([#2423](https://github.com/getpaseo/paseo/pull/2423) by [@dwyanewang](https://github.com/dwyanewang))
 - Pull request comments containing HTML render correctly ([#2432](https://github.com/getpaseo/paseo/pull/2432) by [@mcowger](https://github.com/mcowger))
 - Self-hosted forge links keep their port ([#2478](https://github.com/getpaseo/paseo/pull/2478) by [@muzhi1991](https://github.com/muzhi1991))
@@ -3197,7 +3197,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Add files to chat directly from Files and Changes ([#2275](https://github.com/getpaseo/paseo/pull/2275) by [@nikuscs](https://github.com/nikuscs))
 - Browse workspace commit history and open individual commit diffs from Changes ([#1534](https://github.com/getpaseo/paseo/pull/1534), [#2146](https://github.com/getpaseo/paseo/pull/2146), [#2312](https://github.com/getpaseo/paseo/pull/2312) by [@adradr](https://github.com/adradr))
 - Switch models from the Command Center for active agents and new drafts ([#2147](https://github.com/getpaseo/paseo/pull/2147) by [@kedrzu](https://github.com/kedrzu))
-- Open existing agents from Paseo links or the CLI ([#2324](https://github.com/getpaseo/paseo/pull/2324))
+- Open existing agents from AgentLink links or the CLI ([#2324](https://github.com/getpaseo/paseo/pull/2324))
 - Configure workspace service ports with a fixed range or external allocator ([#2165](https://github.com/getpaseo/paseo/pull/2165) by [@mcowger](https://github.com/mcowger))
 - Search keyboard shortcuts by action, note, or key combination ([#2160](https://github.com/getpaseo/paseo/pull/2160))
 - Turn thinking off for supported Claude models ([#2257](https://github.com/getpaseo/paseo/pull/2257))
@@ -3248,7 +3248,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Pinned workspaces no longer disappear briefly when reopening the compact sidebar ([#2210](https://github.com/getpaseo/paseo/pull/2210))
 - Terminal panes no longer remain at 80x24 after focus or visibility changes ([#2059](https://github.com/getpaseo/paseo/pull/2059), [#2154](https://github.com/getpaseo/paseo/pull/2154) by [@cleiter](https://github.com/cleiter))
 - Sign-in popups in the desktop browser now complete successfully ([#2137](https://github.com/getpaseo/paseo/pull/2137))
-- Browser typing and shortcuts no longer submit the active Paseo prompt ([#1982](https://github.com/getpaseo/paseo/pull/1982))
+- Browser typing and shortcuts no longer submit the active AgentLink prompt ([#1982](https://github.com/getpaseo/paseo/pull/1982))
 - Agent browser tabs remain controllable after switching workspaces ([#2156](https://github.com/getpaseo/paseo/pull/2156))
 - Archived workspaces now show the correct Unarchive or Restore action ([#2002](https://github.com/getpaseo/paseo/pull/2002))
 - Archived sessions can be reimported into the current workspace ([#2123](https://github.com/getpaseo/paseo/pull/2123), [#2265](https://github.com/getpaseo/paseo/pull/2265) by [@nikuscs](https://github.com/nikuscs))
@@ -3264,11 +3264,11 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 
 > **Important update notice**
 >
-> If you installed Paseo Desktop 0.1.108, you need to [download and reinstall Paseo manually](https://paseo.sh/download) to get this fix. The bug in 0.1.108 prevents its automatic updater from installing 0.1.109. Users on 0.1.107 or earlier can update normally.
+> If you installed AgentLink Desktop 0.1.108, you need to [download and reinstall AgentLink manually](https://agentlink.ngnear.dev/download) to get this fix. The bug in 0.1.108 prevents its automatic updater from installing 0.1.109. Users on 0.1.107 or earlier can update normally.
 
 ### Fixed
 
-- Paseo Desktop no longer gets stuck connecting or loses native window controls after updating ([#2111](https://github.com/getpaseo/paseo/pull/2111) by [@cleiter](https://github.com/cleiter))
+- AgentLink Desktop no longer gets stuck connecting or loses native window controls after updating ([#2111](https://github.com/getpaseo/paseo/pull/2111) by [@cleiter](https://github.com/cleiter))
 
 ## 0.1.108 - 2026-07-16
 
@@ -3293,16 +3293,16 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 ### Fixed
 
 - New Workspace keeps your prompt and attachments when you switch projects or hosts ([#2030](https://github.com/getpaseo/paseo/pull/2030), [#2036](https://github.com/getpaseo/paseo/pull/2036))
-- OpenCode sessions close without crashing Paseo ([#2027](https://github.com/getpaseo/paseo/pull/2027) by [@mcowger](https://github.com/mcowger))
+- OpenCode sessions close without crashing AgentLink ([#2027](https://github.com/getpaseo/paseo/pull/2027) by [@mcowger](https://github.com/mcowger))
 - Pi slash commands no longer leave chats stuck as running ([#2066](https://github.com/getpaseo/paseo/pull/2066) by [@ebg1223](https://github.com/ebg1223))
 - Background-agent updates now appear after the main reply ([#2058](https://github.com/getpaseo/paseo/pull/2058) by [@1254087415](https://github.com/1254087415))
 - Codex subagents no longer disappear from the Subagents track ([#2068](https://github.com/getpaseo/paseo/pull/2068))
 - Forked chats open ready to edit in their new tab ([#2038](https://github.com/getpaseo/paseo/pull/2038))
-- Paseo Desktop opens normally after an interrupted shutdown ([#1962](https://github.com/getpaseo/paseo/pull/1962))
+- AgentLink Desktop opens normally after an interrupted shutdown ([#1962](https://github.com/getpaseo/paseo/pull/1962))
 - Keyboard shortcuts now work with `-`, `=`, `;`, and `'` ([#2047](https://github.com/getpaseo/paseo/pull/2047) by [@OnCloud125252](https://github.com/OnCloud125252))
 - Codebuddy Code models now appear in the model picker ([#1979](https://github.com/getpaseo/paseo/pull/1979) by [@park0er](https://github.com/park0er))
 - Workspace search now includes OpenCode commands and workflows ([#2049](https://github.com/getpaseo/paseo/pull/2049))
-- Nix installations now include the Paseo web app ([#1978](https://github.com/getpaseo/paseo/pull/1978) by [@liamdiprose](https://github.com/liamdiprose))
+- Nix installations now include the AgentLink web app ([#1978](https://github.com/getpaseo/paseo/pull/1978) by [@liamdiprose](https://github.com/liamdiprose))
 
 ## 0.1.107 - 2026-07-13
 
@@ -3333,7 +3333,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 
 ### Added
 
-- Approve Codex MCP permission requests in Paseo ([#2001](https://github.com/getpaseo/paseo/pull/2001))
+- Approve Codex MCP permission requests in AgentLink ([#2001](https://github.com/getpaseo/paseo/pull/2001))
 
 ### Improved
 
@@ -3344,7 +3344,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Reduced mobile chat freezes and blank screens when switching workspaces while agents are streaming ([#1989](https://github.com/getpaseo/paseo/pull/1989))
 - OpenCode sessions start reliably instead of occasionally losing the first turn ([#2015](https://github.com/getpaseo/paseo/pull/2015) by [@mcowger](https://github.com/mcowger))
 - Switching between workspaces no longer flashes a white screen
-- Pi keeps your existing MCP tools and settings when Paseo adds its own ([#1990](https://github.com/getpaseo/paseo/pull/1990) by [@mcowger](https://github.com/mcowger))
+- Pi keeps your existing MCP tools and settings when AgentLink adds its own ([#1990](https://github.com/getpaseo/paseo/pull/1990) by [@mcowger](https://github.com/mcowger))
 
 ## 0.1.105 - 2026-07-10
 
@@ -3392,7 +3392,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Browser tabs opened by agents stay in the background until you switch to them ([#1875](https://github.com/getpaseo/paseo/pull/1875))
 - Clearer cards when an agent asks a question ([#1643](https://github.com/getpaseo/paseo/pull/1643) by [@cleiter](https://github.com/cleiter))
 - Diagnostic reports include desktop app logs ([#1914](https://github.com/getpaseo/paseo/pull/1914))
-- Paseo's built-in tools take less context ([#1939](https://github.com/getpaseo/paseo/pull/1939))
+- AgentLink's built-in tools take less context ([#1939](https://github.com/getpaseo/paseo/pull/1939))
 
 ### Fixed
 
@@ -3421,7 +3421,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Fork chats into a new tab or new worktree ([#1788](https://github.com/getpaseo/paseo/pull/1788))
 - See workspaces from all connected hosts ([#1538](https://github.com/getpaseo/paseo/pull/1538), [#1775](https://github.com/getpaseo/paseo/pull/1775), [#1825](https://github.com/getpaseo/paseo/pull/1825))
 - Daemon can now serve the web UI ([#1635](https://github.com/getpaseo/paseo/pull/1635), [#1739](https://github.com/getpaseo/paseo/pull/1739))
-- Run Paseo from an official Docker image ([#1740](https://github.com/getpaseo/paseo/pull/1740) by [@Herbrant](https://github.com/Herbrant))
+- Run AgentLink from an official Docker image ([#1740](https://github.com/getpaseo/paseo/pull/1740) by [@Herbrant](https://github.com/Herbrant))
 - Update a daemon remotely from the app ([#1513](https://github.com/getpaseo/paseo/pull/1513) by [@thedavidweng](https://github.com/thedavidweng))
 - Configure separate OpenAI endpoints for speech-to-text and text-to-speech ([#1823](https://github.com/getpaseo/paseo/pull/1823))
 - Drop files into any composer ([#1750](https://github.com/getpaseo/paseo/pull/1750), [#1801](https://github.com/getpaseo/paseo/pull/1801))
@@ -3448,7 +3448,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Streamed chat images stay in order ([#1805](https://github.com/getpaseo/paseo/pull/1805))
 - Chat actions stay below tool output ([#1827](https://github.com/getpaseo/paseo/pull/1827))
 - Claude subagent narration stays out of chat ([#1807](https://github.com/getpaseo/paseo/pull/1807))
-- Kiro slash commands and skills appear in Paseo ([#1792](https://github.com/getpaseo/paseo/pull/1792) by [@park0er](https://github.com/park0er))
+- Kiro slash commands and skills appear in AgentLink ([#1792](https://github.com/getpaseo/paseo/pull/1792) by [@park0er](https://github.com/park0er))
 - Agent lists survive stale project records ([#1812](https://github.com/getpaseo/paseo/pull/1812))
 - Windows image previews handle drive-letter paths ([#1811](https://github.com/getpaseo/paseo/pull/1811))
 - OpenCode closes cleanly on Windows ([#1771](https://github.com/getpaseo/paseo/pull/1771) by [@agamotto](https://github.com/agamotto))
@@ -3456,7 +3456,7 @@ Paseo 0.8 adds plugin header buttons, custom providers, and richer chat componen
 - Claude Code cleanup kills child processes ([#1540](https://github.com/getpaseo/paseo/pull/1540) by [@TommyLike](https://github.com/TommyLike))
 - OpenCode no longer indexes your home directory ([#1704](https://github.com/getpaseo/paseo/pull/1704) by [@rex-chang](https://github.com/rex-chang))
 - Packaged macOS CLI daemon no longer shows extra Dock icons ([#1759](https://github.com/getpaseo/paseo/pull/1759) by [@yzim](https://github.com/yzim))
-- `paseo daemon status` works without loading agents ([#1810](https://github.com/getpaseo/paseo/pull/1810))
+- `agentlink daemon status` works without loading agents ([#1810](https://github.com/getpaseo/paseo/pull/1810))
 - PR worktrees show pushed state correctly ([#1804](https://github.com/getpaseo/paseo/pull/1804))
 
 ## 0.1.101 - 2026-06-26
@@ -3612,7 +3612,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 ### Added
 
 - **Attach pull request comments, reviews, threads, and failed check logs to chat from the PR panel** ([#1400](https://github.com/getpaseo/paseo/pull/1400))
-- **Use Paseo in Arabic, Chinese, English, French, Russian, and Spanish** ([#1282](https://github.com/getpaseo/paseo/pull/1282), [#1478](https://github.com/getpaseo/paseo/pull/1478) by [@chyendongnhanh338](https://github.com/chyendongnhanh338), [@dwyanewang](https://github.com/dwyanewang))
+- **Use AgentLink in Arabic, Chinese, English, French, Russian, and Spanish** ([#1282](https://github.com/getpaseo/paseo/pull/1282), [#1478](https://github.com/getpaseo/paseo/pull/1478) by [@chyendongnhanh338](https://github.com/chyendongnhanh338), [@dwyanewang](https://github.com/dwyanewang))
 - **Create reusable terminal profiles from Host settings**
 - **Open workspaces in Antigravity** ([#1424](https://github.com/getpaseo/paseo/pull/1424) by [@krumpyzoid](https://github.com/krumpyzoid))
 
@@ -3656,7 +3656,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Fixed
 
-- New Paseo worktree branches can push their first commits
+- New AgentLink worktree branches can push their first commits
 - Imported sessions no longer open blank or in the wrong workspace
 - Windows Explorer opens the selected workspace instead of Documents ([#1412](https://github.com/getpaseo/paseo/pull/1412) by [@bjspi](https://github.com/bjspi))
 - Windows editor shortcuts installed as command shims launch correctly ([#1387](https://github.com/getpaseo/paseo/pull/1387) by [@Peter7896](https://github.com/Peter7896))
@@ -3705,7 +3705,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 - The new workspace screen no longer opens behind the mobile sidebar
 - Global agent listing works again ([#1420](https://github.com/getpaseo/paseo/pull/1420))
 - OpenCode compaction summaries stay out of chat
-- OpenCode agents sharing a workspace keep their own Paseo tools
+- OpenCode agents sharing a workspace keep their own AgentLink tools
 
 ## 0.1.90 - 2026-06-04
 
@@ -3715,7 +3715,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 - **Start a new workspace from the global sidebar button without choosing a project first** ([#1324](https://github.com/getpaseo/paseo/pull/1324))
 - **Open the active file directly in your editor, file manager, or GitHub instead of only opening the workspace root** ([#1285](https://github.com/getpaseo/paseo/pull/1285) by [@aaronzhongg](https://github.com/aaronzhongg))
 - **Automatically archive clean PR workspaces after the PR is merged from host settings** ([#1313](https://github.com/getpaseo/paseo/pull/1313))
-- **Desktop-managed Paseo skills stay current after installing a newer desktop build** ([#1309](https://github.com/getpaseo/paseo/pull/1309))
+- **Desktop-managed AgentLink skills stay current after installing a newer desktop build** ([#1309](https://github.com/getpaseo/paseo/pull/1309))
 - **Dart files and Dart code blocks are now syntax-highlighted** ([#1326](https://github.com/getpaseo/paseo/pull/1326))
 
 ### Improved
@@ -3725,7 +3725,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 - Scheduled agents open with the real prompt and title instead of looking empty ([#1316](https://github.com/getpaseo/paseo/pull/1316))
 - Git controls prioritize the action that gets a ready branch shipped ([#1316](https://github.com/getpaseo/paseo/pull/1316))
 - Multiple agent questions are shown one at a time
-- OpenCode questions with free-write answers show the typed response in Paseo
+- OpenCode questions with free-write answers show the typed response in AgentLink
 - Delegated agent activity is visible on the parent workspace
 - Sessions are ordered by latest activity
 - ACP provider catalog entries are updated for Claude Agent, Cline, Codebuddy Code, Factory Droid, and Qoder
@@ -3796,7 +3796,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Added
 
-- Permission prompts from OpenCode subagents now surface in Paseo so you can approve or deny them
+- Permission prompts from OpenCode subagents now surface in AgentLink so you can approve or deny them
 
 ### Fixed
 
@@ -3847,10 +3847,10 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Improved
 
-- Copy an OpenCode resume command to continue the session outside Paseo
+- Copy an OpenCode resume command to continue the session outside AgentLink
 - Model selector lists every enabled provider, with a Retry button when one fails to load
 - Provider settings are easier to search and manage
-- Other agents connecting to Paseo via MCP see the same providers, models, and modes as the app ([#1198](https://github.com/getpaseo/paseo/pull/1198))
+- Other agents connecting to AgentLink via MCP see the same providers, models, and modes as the app ([#1198](https://github.com/getpaseo/paseo/pull/1198))
 - OpenCode Edit tool calls render as inline diffs
 - Typing a slash command shows the best match first
 - Daemon starts faster on workspaces with many git folders
@@ -3911,8 +3911,8 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Added
 
-- **Paseo can now be installed as a web app from supported browsers** ([#1144](https://github.com/getpaseo/paseo/pull/1144))
-- **Pi extension dialogs now appear as Paseo permission prompts** ([#1134](https://github.com/getpaseo/paseo/pull/1134) by [@yuruiz](https://github.com/yuruiz))
+- **AgentLink can now be installed as a web app from supported browsers** ([#1144](https://github.com/getpaseo/paseo/pull/1144))
+- **Pi extension dialogs now appear as AgentLink permission prompts** ([#1134](https://github.com/getpaseo/paseo/pull/1134) by [@yuruiz](https://github.com/yuruiz))
 - Added community links and a home button to the sidebar
 
 ### Improved
@@ -3946,7 +3946,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 - **Pi has been revamped with first-class support**
   - Runs through your installed Pi CLI, so your Pi extensions and configuration carry over
-  - Pi agents can call Paseo tools when you have the Pi MCP extension installed
+  - Pi agents can call AgentLink tools when you have the Pi MCP extension installed
   - Import a Pi session you started in the terminal
   - Copy Pi's resume command from any agent to continue the session in your terminal
   - Windows: Pi sessions match correctly across symlinked and junctioned workspace paths
@@ -3963,7 +3963,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 ### Improved
 
 - **Stale host connections recover automatically without a manual refresh**
-- Paseo opens to the workspace you were on last time you used it ([#1101](https://github.com/getpaseo/paseo/pull/1101))
+- AgentLink opens to the workspace you were on last time you used it ([#1101](https://github.com/getpaseo/paseo/pull/1101))
 - Workspaces remember which editor you opened them in
 - Outdated daemons now suggest an upgrade when they receive a command they don't understand
 - Voice mode is hidden while an agent is running
@@ -4051,7 +4051,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 - Claude Code now picks up models from `~/.claude/settings.json` so custom model lists show up in the model picker
 - Local Claude Code settings (`.claude/settings.local.json`) apply per workspace
 - Diagnostics for generic ACP providers surface in the model picker
-- Allow setting fast mode for Paseo subagents ([#909](https://github.com/getpaseo/paseo/pull/909), [#910](https://github.com/getpaseo/paseo/pull/910) by [@kongjiadongyuan](https://github.com/kongjiadongyuan))
+- Allow setting fast mode for AgentLink subagents ([#909](https://github.com/getpaseo/paseo/pull/909), [#910](https://github.com/getpaseo/paseo/pull/910) by [@kongjiadongyuan](https://github.com/kongjiadongyuan))
 
 ### Improved
 
@@ -4102,7 +4102,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Fixed
 
-- **OpenCode agent turns no longer stall** Paseo now follows OpenCode's global event stream, so turns stream reliably without falling back to fragile recovery paths ([#916](https://github.com/getpaseo/paseo/pull/916))
+- **OpenCode agent turns no longer stall** AgentLink now follows OpenCode's global event stream, so turns stream reliably without falling back to fragile recovery paths ([#916](https://github.com/getpaseo/paseo/pull/916))
 
 ## 0.1.73 - 2026-05-10
 
@@ -4133,10 +4133,10 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Added
 
-- **Import existing Claude, Codex, and OpenCode sessions** into Paseo — pick up a conversation you started in the terminal and keep going from the app, with the full timeline ([#766](https://github.com/getpaseo/paseo/pull/766), [#833](https://github.com/getpaseo/paseo/pull/833))
+- **Import existing Claude, Codex, and OpenCode sessions** into AgentLink — pick up a conversation you started in the terminal and keep going from the app, with the full timeline ([#766](https://github.com/getpaseo/paseo/pull/766), [#833](https://github.com/getpaseo/paseo/pull/833))
 - **Subagents now appear in a collapsible section above the composer** so you can jump into agents your main agent spawned ([#532](https://github.com/getpaseo/paseo/pull/532))
 - Merge a pull request directly from the checkout pane ([#814](https://github.com/getpaseo/paseo/pull/814))
-- Customize the per-project prompts Paseo uses to auto-generate agent titles, branch names, commit messages, and pull request descriptions ([#836](https://github.com/getpaseo/paseo/pull/836))
+- Customize the per-project prompts AgentLink uses to auto-generate agent titles, branch names, commit messages, and pull request descriptions ([#836](https://github.com/getpaseo/paseo/pull/836))
 - Open an empty workspace without typing a prompt first ([#834](https://github.com/getpaseo/paseo/pull/834))
 - Project settings are now grouped with inline links to the relevant docs ([#837](https://github.com/getpaseo/paseo/pull/837))
 - Rich context menu on desktop — copy link, copy image, and spellcheck suggestions
@@ -4162,7 +4162,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Breaking
 
-- **Claude agents now require `claude` on your PATH** Install Claude Code globally (`npm install -g @anthropic-ai/claude-code`) before running a Claude agent — Paseo no longer ships a bundled fallback binary. Same posture as Codex and OpenCode, and shrinks the desktop install by ~210 MB per platform
+- **Claude agents now require `claude` on your PATH** Install Claude Code globally (`npm install -g @anthropic-ai/claude-code`) before running a Claude agent — AgentLink no longer ships a bundled fallback binary. Same posture as Codex and OpenCode, and shrinks the desktop install by ~210 MB per platform
 
 ### Added
 
@@ -4170,9 +4170,9 @@ _This release only fixes an Android issue — desktop users don't need to update
 - Codex `/goal` slash command — set or update the goal mid-turn while a Codex agent is running
 - Claude's Sonnet 4.6 1M context model is now selectable in the model picker
 - Detect GitHub issue and PR URLs pasted into the composer search
-- `paseo worktree create` CLI command, with parity to the MCP `create_worktree` tool
-- `paseo schedule update` to edit a schedule in place without recreating it
-- `paseo schedule run-once` for cron-style triggers, plus `--mode` on `schedule` and `loop`. Background runs now default to unattended mode
+- `agentlink worktree create` CLI command, with parity to the MCP `create_worktree` tool
+- `agentlink schedule update` to edit a schedule in place without recreating it
+- `agentlink schedule run-once` for cron-style triggers, plus `--mode` on `schedule` and `loop`. Background runs now default to unattended mode
 - Projects settings now lists workspaces from any remote — GitLab, Gitea, Bitbucket, self-hosted, and SSH-style URLs, not just GitHub ([#681](https://github.com/getpaseo/paseo/pull/681) by [@krumpyzoid](https://github.com/krumpyzoid))
 
 ### Improved
@@ -4196,7 +4196,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 - Checkout shortstat now counts untracked files ([#608](https://github.com/getpaseo/paseo/issues/608), [#762](https://github.com/getpaseo/paseo/pull/762) by [@somus](https://github.com/somus))
 - Relay endpoints on port 443 use TLS automatically ([#774](https://github.com/getpaseo/paseo/pull/774) by [@caoer](https://github.com/caoer))
 - Desktop CLI passthrough TTY handling — interactive commands now behave correctly when launched from the desktop app
-- The CLI honors the `PASEO_PASSWORD` environment variable for password-protected daemons
+- The CLI honors the `AGENTLINK_PASSWORD` environment variable for password-protected daemons
 - Daemon shutdown terminates all child processes cleanly using tree-kill
 - Agent spawn paths handle missing executables and unusual install layouts more reliably
 - OpenCode now forwards provider retry errors instead of silently swallowing them
@@ -4212,15 +4212,15 @@ _This release only fixes an Android issue — desktop users don't need to update
 - Creating an agent in a subdirectory of a registered workspace now runs in that subdirectory instead of jumping up to the parent ([#551](https://github.com/getpaseo/paseo/issues/551))
 - Non-GitHub project display names are derived from the remote owner/repo instead of the local path
 - Desktop IPC wrapped in shared mutation/query hooks, fixing stale state and intermittent failures ([#761](https://github.com/getpaseo/paseo/issues/761))
-- `paseo schedule create --host` now requires `--cwd` to avoid running schedules in the wrong directory
-- `paseo schedule create --every` runs once immediately by default, then on the configured interval
+- `agentlink schedule create --host` now requires `--cwd` to avoid running schedules in the wrong directory
+- `agentlink schedule create --every` runs once immediately by default, then on the configured interval
 - MCP `create_agent` validates the requested mode and refuses silent cross-provider inheritance
 
 ## 0.1.69 - 2026-05-05
 
 ### Fixed
 
-- Paseo now recovers automatically when an internal daemon process crashes — your agents stay connected instead of getting stuck and you don't have to restart anything
+- AgentLink now recovers automatically when an internal daemon process crashes — your agents stay connected instead of getting stuck and you don't have to restart anything
 - Answering an interactive question from a Claude agent now reaches Claude correctly instead of being dropped ([#760](https://github.com/getpaseo/paseo/pull/760) by [@somus](https://github.com/somus))
 
 ## 0.1.68 - 2026-05-05
@@ -4255,11 +4255,11 @@ _This release only fixes an Android issue — desktop users don't need to update
 - Inline review comments in the git diff pane. Tap a line number to start a comment ([#530](https://github.com/getpaseo/paseo/pull/530))
 - Sub-agent activity is now shown for Codex, OpenCode, and Claude ([#672](https://github.com/getpaseo/paseo/pull/672), [#658](https://github.com/getpaseo/paseo/pull/658) by [@thisisryanswift](https://github.com/thisisryanswift))
 - Pull and push your branch in one step from the git actions menu in the changes pane
-- Resume existing agent sessions with `paseo import --provider <name> <id>` ([#632](https://github.com/getpaseo/paseo/pull/632))
+- Resume existing agent sessions with `agentlink import --provider <name> <id>` ([#632](https://github.com/getpaseo/paseo/pull/632))
 - Password authentication and SSL support for daemon connections ([#635](https://github.com/getpaseo/paseo/pull/635))
 - Connect to a daemon via relay using a pairing offer URL from the CLI ([#639](https://github.com/getpaseo/paseo/pull/639))
 - **Windows:** Native ARM64 builds are now available
-- Bundled Paseo skills now refresh automatically on desktop app launch
+- Bundled AgentLink skills now refresh automatically on desktop app launch
 
 ### Improved
 
@@ -4272,7 +4272,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 ### Fixed
 
 - **Apple Silicon Mac:** The desktop update pipeline now publishes manifests atomically, closing a race that could install the Intel build on Apple Silicon Macs and cause 100%+ renderer CPU usage. Affected users will self-heal — electron-updater's Rosetta detection migrates back to arm64 on the next update poll ([#555](https://github.com/getpaseo/paseo/issues/555))
-- **Linux:** `.deb` and `.rpm` packages now show as `Paseo` in the dock and process list instead of `Paseo.bin`. `--no-sandbox` is now scoped to AppImage only, matching VS Code's sandbox handling ([#602](https://github.com/getpaseo/paseo/issues/602))
+- **Linux:** `.deb` and `.rpm` packages now show as `AgentLink` in the dock and process list instead of `AgentLink.bin`. `--no-sandbox` is now scoped to AppImage only, matching VS Code's sandbox handling ([#602](https://github.com/getpaseo/paseo/issues/602))
 - **Windows:** Git diff commands no longer break on paths with special characters ([#629](https://github.com/getpaseo/paseo/pull/629))
 - Cursor CLI and other ACP custom providers launch reliably ([#628](https://github.com/getpaseo/paseo/pull/628))
 - Daemon stays up when WebSocket clients disconnect mid-stream, and crashes now write a fatal log entry instead of disappearing silently ([#613](https://github.com/getpaseo/paseo/pull/613) by [@yuruiz](https://github.com/yuruiz))
@@ -4289,7 +4289,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 - Web dropdown menus no longer resize unexpectedly
 - The visible changes pane keeps in sync with the working tree diff
 - Tool detail rows on the timeline are selectable again
-- `paseo.json` parse errors in setup, teardown, and terminal actions now surface a clear error instead of failing silently
+- `agentlink.json` parse errors in setup, teardown, and terminal actions now surface a clear error instead of failing silently
 - Diff gutter line numbers were shifted one row out of alignment in some cases on web
 - Streamed agent output reconciles cleanly when the timeline hydrates mid-turn ([#663](https://github.com/getpaseo/paseo/pull/663))
 - Images in assistant messages show a loading spinner while they load and an "Image unavailable" fallback if they fail, instead of a blank space
@@ -4308,18 +4308,18 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Fixed
 
-- Workspaces still load when `paseo.json` has a parse error
+- Workspaces still load when `agentlink.json` has a parse error
 
 ## 0.1.63 - 2026-04-28
 
 ### Added
 
-- Project settings page with a built-in `paseo.json` editor
+- Project settings page with a built-in `agentlink.json` editor
 - Cold start restores your last open workspace
 - Tool call badges have a button to open the referenced file directly
 - Open the current branch on GitHub from a workspace's open menu ([#583](https://github.com/getpaseo/paseo/pull/583) by [@Myriad-Dreamin](https://github.com/Myriad-Dreamin))
 - Enable or disable providers from Settings without editing config files
-- Paseo prompts you to configure a worktree setup script when one is missing
+- AgentLink prompts you to configure a worktree setup script when one is missing
 - Choose whether the daemon shuts down when you close the desktop app
 
 ### Improved
@@ -4328,13 +4328,13 @@ _This release only fixes an Android issue — desktop users don't need to update
 - Voice mode transcription endpoint is configurable for OpenAI-compatible providers ([#570](https://github.com/getpaseo/paseo/pull/570) by [@yuruiz](https://github.com/yuruiz))
 - Adding a project no longer waits for GitHub PR status to load
 - Startup splash screen is cleaner — just the logo with a subtle shimmer
-- `paseo.json` setup and teardown accept a single command string, not just an array
+- `agentlink.json` setup and teardown accept a single command string, not just an array
 - Archiving a worktree is instant instead of waiting for the backend to confirm
 - Agent timelines and git diff lists no longer jump around while loading or streaming
 
 ### Fixed
 
-- `paseo loop run` and `paseo run` now respect the `--provider` and `--model` flags ([#594](https://github.com/getpaseo/paseo/pull/594) by [@VincenzoRocchi](https://github.com/VincenzoRocchi))
+- `agentlink loop run` and `agentlink run` now respect the `--provider` and `--model` flags ([#594](https://github.com/getpaseo/paseo/pull/594) by [@VincenzoRocchi](https://github.com/VincenzoRocchi))
 - Pi provider shows up when only DeepSeek or other non-OpenAI/Anthropic/OpenRouter API keys are set
 - Custom models from `additionalModels` and `profileModels` are honored when picking a default for new agents
 - File preview line numbers stay on one line past line 99
@@ -4367,15 +4367,15 @@ _This release only fixes an Android issue — desktop users don't need to update
 ### Fixed
 
 - Pull request status resolves correctly for PRs opened from forks
-- Installing the paseo CLI from the macOS desktop app now works in packaged builds
+- Installing the agentlink CLI from the macOS desktop app now works in packaged builds
 - Agents launched from the desktop app no longer inherit Electron-only environment variables
 
 ## 0.1.61 - 2026-04-23
 
 ### Added
 
-- `additionalModels` option in provider config lets you add or relabel models without replacing the full list — entries merge with runtime-discovered models (ACP) or your static `models` list. See the [Providers docs](https://paseo.sh/docs/providers)
-- New [Providers docs page](https://paseo.sh/docs/providers) covering first-class providers and every custom provider config pattern in one place
+- `additionalModels` option in provider config lets you add or relabel models without replacing the full list — entries merge with runtime-discovered models (ACP) or your static `models` list. See the [Providers docs](https://agentlink.ngnear.dev/docs/providers)
+- New [Providers docs page](https://agentlink.ngnear.dev/docs/providers) covering first-class providers and every custom provider config pattern in one place
 
 ### Improved
 
@@ -4387,7 +4387,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Added
 
-- Scripts and services per worktree — define named commands in `paseo.json`, and long-running services get supervised with their own ports and nice proxy URLs like `http://web.my-app.localhost:6767`. See the [worktrees guide](https://paseo.sh/docs/worktrees)
+- Scripts and services per worktree — define named commands in `agentlink.json`, and long-running services get supervised with their own ports and nice proxy URLs like `http://web.my-app.localhost:6767`. See the [worktrees guide](https://agentlink.ngnear.dev/docs/worktrees)
 - Launch scripts and services for a worktree directly from the workspace header
 - New Setup tab in every workspace showing setup, teardown, and script progress live
 - GitHub checks and PR reviews in the explorer sidebar, with a hover card for the full breakdown
@@ -4412,7 +4412,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 - Keyboard shortcuts keep working while Settings is open
 - Escape reliably interrupts the active agent
 - Checking out a pull request from a fork lands on an owner-prefixed branch so multiple forks don't collide
-- `paseo ls` defaults to active agents; pass `-a` to include archived
+- `agentlink ls` defaults to active agents; pass `-a` to include archived
 - GitHub branch and PR picker loads faster — queries are deferred until the picker opens
 
 ### Fixed
@@ -4458,7 +4458,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 - OpenCode todo and compaction events render in the timeline ([#429](https://github.com/getpaseo/paseo/pull/429) by [@aaronflorey](https://github.com/aaronflorey))
 - OpenCode sessions archive cleanly when closed ([#408](https://github.com/getpaseo/paseo/pull/408) by [@aaronflorey](https://github.com/aaronflorey))
 - OpenCode slash commands recover from SSE timeouts ([#407](https://github.com/getpaseo/paseo/pull/407) by [@aaronflorey](https://github.com/aaronflorey))
-- Paseo MCP tools work against archived agents, matching the CLI ([#423](https://github.com/getpaseo/paseo/pull/423))
+- AgentLink MCP tools work against archived agents, matching the CLI ([#423](https://github.com/getpaseo/paseo/pull/423))
 - Native scrollbars match the active theme across all web views ([#399](https://github.com/getpaseo/paseo/pull/399) by [@ethersh](https://github.com/ethersh))
 
 ### Fixed
@@ -4484,8 +4484,8 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Added
 
-- Provider profiles — define custom providers in your Paseo config that appear alongside built-ins. Override a built-in's binary, env, or models, or create entirely new providers. See the [configuration guide](https://github.com/getpaseo/paseo/blob/main/docs/custom-providers.md)
-- ACP agent support — add any ACP-compatible agent to Paseo with `extends: "acp"` in your provider config. No code changes needed
+- Provider profiles — define custom providers in your AgentLink config that appear alongside built-ins. Override a built-in's binary, env, or models, or create entirely new providers. See the [configuration guide](https://github.com/getpaseo/paseo/blob/main/docs/custom-providers.md)
+- ACP agent support — add any ACP-compatible agent to AgentLink with `extends: "acp"` in your provider config. No code changes needed
 - Choose provider and model when creating scheduled agents
 - Max reasoning effort option for Opus 4.6 models
 - Cmd+, (Ctrl+, on Windows/Linux) opens settings
@@ -4513,8 +4513,8 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Improved
 
-- Paseo tools are no longer injected into agents by default — opt in from Settings when you need agent-to-agent orchestration
-- Agent provider and mode are now resolved server-side, so CLI commands like `paseo run` use consistent defaults without client-side lookups
+- AgentLink tools are no longer injected into agents by default — opt in from Settings when you need agent-to-agent orchestration
+- Agent provider and mode are now resolved server-side, so CLI commands like `agentlink run` use consistent defaults without client-side lookups
 
 ### Fixed
 
@@ -4526,10 +4526,10 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Added
 
-- Agents get Paseo tools automatically — every new agent gets access to terminals, schedules, worktrees, and other agents through MCP. Toggle it off in Settings under "Inject Paseo tools"
+- Agents get AgentLink tools automatically — every new agent gets access to terminals, schedules, worktrees, and other agents through MCP. Toggle it off in Settings under "Inject AgentLink tools"
 - Git pull — pull remote changes directly from the workspace header. Promoted to the primary action when your branch is behind origin
 - Child agent notifications — parent agents are automatically notified when a child agent finishes, errors, or needs permission approval
-- Agent reload — `paseo agent reload` restarts an agent's underlying process from the CLI
+- Agent reload — `agentlink agent reload` restarts an agent's underlying process from the CLI
 - Middle-click to close tabs on desktop
 - Keyboard shortcut to cycle themes
 
@@ -4538,7 +4538,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 - Unavailable git actions now explain why in a toast instead of being silently greyed out
 - Streaming markdown on mobile renders significantly faster
 - Sidebar, branch switcher, and agent panel no longer re-render unnecessarily — noticeable on large workspaces
-- Paseo tool calls in agent timelines show the Paseo logo and human-readable names
+- AgentLink tool calls in agent timelines show the AgentLink logo and human-readable names
 - Relay and pairing URLs are stripped from daemon logs
 
 ### Fixed
@@ -4589,7 +4589,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 ### Added
 
 - Context window meter — see how much of the context window your agent has used, with color thresholds at 70% and 90%. Works with Claude Code, Codex, and OpenCode
-- Open in editor — jump from any workspace straight into Cursor, VS Code, Zed, or your file manager. Paseo remembers your choice
+- Open in editor — jump from any workspace straight into Cursor, VS Code, Zed, or your file manager. AgentLink remembers your choice
 - Side-by-side diffs — toggle between unified and split-column diff views, with a whitespace visibility option
 - Spoken messages — when using voice mode, agent speech now appears as regular messages in the conversation instead of raw tool output
 - Plan actions — plan cards now show the actions your agent supports (e.g. "Implement", "Deny") instead of generic accept/reject buttons
@@ -4639,7 +4639,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Fixed
 
-- Desktop app now resolves the user's full login shell environment at startup, fixing tools like `codex`, `node`, `bun`, and `direnv` not being found when Paseo is launched from Finder or Dock. Terminals spawned by Paseo now inherit the same PATH and environment variables as a normal terminal session. Approach adapted from VS Code's battle-tested shell environment resolution
+- Desktop app now resolves the user's full login shell environment at startup, fixing tools like `codex`, `node`, `bun`, and `direnv` not being found when AgentLink is launched from Finder or Dock. Terminals spawned by AgentLink now inherit the same PATH and environment variables as a normal terminal session. Approach adapted from VS Code's battle-tested shell environment resolution
 - Input field on running agent screens now correctly receives keyboard focus
 - Mobile model selector alignment and sizing
 
@@ -4667,14 +4667,14 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 - Pi (pi.dev) agent provider — connect Pi as a new agent type with thinking levels and tool call support
 - Copilot agent provider re-enabled after ACP compatibility fixes
-- `paseo .` and `paseo <path>` open the desktop app with the given project, similar to `code .`
+- `agentlink .` and `agentlink <path>` open the desktop app with the given project, similar to `code .`
 - Provider-declared features system — providers can expose dynamic toggles and selects that the app renders automatically. First consumer: Codex fast mode
 - Codex plan mode — start agents in plan-only mode with a dedicated plan card UI for reviewing proposed changes before execution
 - OpenCode custom agents and slash commands — user-defined agents from opencode.json now appear in the mode picker, and slash commands accept optional arguments
-- Desktop Integrations settings — install the Paseo CLI and orchestration skills directly from the app without touching the terminal
+- Desktop Integrations settings — install the AgentLink CLI and orchestration skills directly from the app without touching the terminal
 - Daemon status dialog in desktop settings for quick health checks
 - Auto-restart daemon on version mismatch — the desktop app detects when the running daemon is outdated and restarts it automatically
-- Setup hint and paseo.sh link on the mobile welcome screen so new App Store users know what to do next
+- Setup hint and agentlink.ngnear.dev link on the mobile welcome screen so new App Store users know what to do next
 
 ### Improved
 
@@ -4775,7 +4775,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Added
 
-- **Terminal management from the CLI** — new `paseo terminal` command group lets you list, create, and interact with workspace terminals without leaving your terminal
+- **Terminal management from the CLI** — new `agentlink terminal` command group lets you list, create, and interact with workspace terminals without leaving your terminal
 - **Material file icons in the explorer** — the file explorer tree now shows language-specific icons (TypeScript, JSON, Markdown, etc.) so you can spot files at a glance
 
 ### Fixed
@@ -4834,8 +4834,8 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Added
 
-- Added `paseo archive` as a top-level alias for `paseo agent archive`
-- Added the `PASEO_AGENT_ID` environment variable for Claude and Codex agents
+- Added `agentlink archive` as a top-level alias for `agentlink agent archive`
+- Added the `AGENTLINK_AGENT_ID` environment variable for Claude and Codex agents
 - Added a redesigned command autocomplete with a detail card and dropdown styling
 - Linked Android download surfaces to the Google Play Store
 
@@ -4850,7 +4850,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Fixed
 
-- Fixed `paseo send --no-wait` not taking effect
+- Fixed `agentlink send --no-wait` not taking effect
 - Fixed stale abort results contaminating replacement turns after an interrupt
 - Fixed Claude interrupt handling and autonomous wake reliability
 - Fixed nested Claude Code session detection and provider availability checks
@@ -4973,7 +4973,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Improved
 
-- Improved desktop runtime behavior on Windows by suppressing console windows and defaulting app data to `~/.paseo`
+- Improved desktop runtime behavior on Windows by suppressing console windows and defaulting app data to `~/.agentlink`
 - Added a Discord link to the website navigation
 
 ### Fixed
@@ -5078,11 +5078,11 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Added
 
-- Update the Paseo desktop app and local daemon directly from Settings
+- Update the AgentLink desktop app and local daemon directly from Settings
 - Microphone and notification permission controls in Settings
 - Thinking/reasoning mode — agents can use extended thinking when the provider supports it
 - Autonomous run mode — let agents keep working without manual approval at each step
-- `paseo wait` now shows a snapshot of recent agent activity while you wait
+- `agentlink wait` now shows a snapshot of recent agent activity while you wait
 
 ### Improved
 

@@ -1,6 +1,6 @@
 import { readLines } from "./read-lines.js";
-import type { ProviderLaunch } from "@getpaseo/plugin/server/provider";
-import { spawnProcess, terminateProcess } from "@getpaseo/plugin/server";
+import type { ProviderLaunch } from "@agentlink/plugin/server/provider";
+import { spawnProcess, terminateProcess } from "@agentlink/plugin/server";
 import { randomBytes } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
@@ -90,7 +90,7 @@ export class MspConnection {
     const response = await this.request(
       "initialize",
       {
-        clientInfo: { name: "paseo", version: "1" },
+        clientInfo: { name: "agentlink", version: "1" },
         capabilities: {
           experimentalApi: true,
           requestedCapabilities: ["sessionMcp", "sessionListStream"],

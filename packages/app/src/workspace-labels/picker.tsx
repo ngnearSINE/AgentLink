@@ -16,7 +16,7 @@ import {
   WORKSPACE_LABEL_COLORS,
   type WorkspaceLabelColor,
   type WorkspaceLabelDefinition,
-} from "@getpaseo/protocol/workspace-labels";
+} from "@agentlink/protocol/workspace-labels";
 import {
   MenuHint,
   MenuItem,

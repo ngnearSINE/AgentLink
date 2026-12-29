@@ -1,5 +1,5 @@
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
-import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { AgentTimelineItem } from "@agentlink/protocol/agent-types";
+import type { AgentSnapshotPayload, SessionOutboundMessage } from "@agentlink/protocol/messages";
 import type { TestTimelineProjection } from "../../../../server/src/server/test-utils/timeline-projection-contract";
 import { answerTimelineRead, createTestTimelineProjection } from "@/test/timeline-page";
 import {

@@ -1,12 +1,12 @@
-import type { SubscribeTerminalRequest } from "@getpaseo/protocol/messages";
+import type { SubscribeTerminalRequest } from "@agentlink/protocol/messages";
 import type { Own } from "../connection/index.js";
 import type { DaemonClientCore } from "../daemon-client-core.js";
 import { followSubscription, type FollowedSubscription } from "../followed-subscription/index.js";
 import { requireHostFeature } from "../host-features/index.js";
-import { toRequestOptions, type PaseoRequestOptions } from "../request-options/index.js";
+import { toRequestOptions, type AgentLinkRequestOptions } from "../request-options/index.js";
 import type { TerminalReplayEvent } from "../terminal-stream-router.js";
 
-export interface PaseoTerminal {
+export interface AgentLinkTerminal {
   id: string;
   workspaceId: string;
   cwd: string;
@@ -15,7 +15,7 @@ export interface PaseoTerminal {
   title?: string;
 }
 
-export type PaseoTerminalStreamEvent =
+export type AgentLinkTerminalStreamEvent =
   | { readonly type: "output"; readonly data: Uint8Array }
   | { readonly type: "replay"; readonly replay: TerminalReplayEvent }
   | {
@@ -25,16 +25,16 @@ export type PaseoTerminalStreamEvent =
     }
   | { readonly type: "error"; readonly error: string };
 
-export interface PaseoTerminalSubscribeOptions {
+export interface AgentLinkTerminalSubscribeOptions {
   /** Defaults to `{ mode: "full-snapshot" }`. */
   restore?: SubscribeTerminalRequest["restore"];
   signal?: AbortSignal;
   requestId?: string;
 }
 
-export type PaseoTerminalSubscription = FollowedSubscription;
+export type AgentLinkTerminalSubscription = FollowedSubscription;
 
-function parseTerminal(value: unknown): PaseoTerminal {
+function parseTerminal(value: unknown): AgentLinkTerminal {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("Invalid terminal payload");
   }
@@ -56,7 +56,7 @@ function parseTerminal(value: unknown): PaseoTerminal {
   };
 }
 
-export interface PaseoTerminalCreateOptions {
+export interface AgentLinkTerminalCreateOptions {
   workspaceId: string;
   /** Process working directory; defaults to the workspace directory. */
   cwd?: string;
@@ -67,7 +67,7 @@ export interface PaseoTerminalCreateOptions {
   requestId?: string;
 }
 
-export interface PaseoTerminalListOptions {
+export interface AgentLinkTerminalListOptions {
   /** Ownership filter. When supplied, cwd does not restrict the results. */
   workspaceId?: string;
   /** Workspace root directory filter for unscoped listings. */
@@ -75,51 +75,55 @@ export interface PaseoTerminalListOptions {
   requestId?: string;
 }
 
-export interface PaseoTerminalListResult {
-  entries: PaseoTerminal[];
+export interface AgentLinkTerminalListResult {
+  entries: AgentLinkTerminal[];
   requestId: string;
 }
 
-export interface PaseoTerminalCaptureOptions {
+export interface AgentLinkTerminalCaptureOptions {
   start?: number;
   end?: number;
   stripAnsi?: boolean;
   requestId?: string;
 }
 
-export type PaseoTerminalCaptureResult = Awaited<ReturnType<DaemonClientCore["captureTerminal"]>>;
+export type AgentLinkTerminalCaptureResult = Awaited<
+  ReturnType<DaemonClientCore["captureTerminal"]>
+>;
 
-export interface PaseoTerminalHandle {
+export interface AgentLinkTerminalHandle {
   readonly id: string;
-  current(): PaseoTerminal | null;
-  refresh(options?: { requestId?: string }): Promise<PaseoTerminal | null>;
+  current(): AgentLinkTerminal | null;
+  refresh(options?: { requestId?: string }): Promise<AgentLinkTerminal | null>;
   /** Sends literal input and returns its UTF-16 length. Does not await command execution. */
   write(data: string): number;
   /** Expands CLI key tokens; other strings are literal. Returns the input's UTF-16 length. */
   sendKeys(keys: readonly string[]): number;
-  capture(options?: PaseoTerminalCaptureOptions): Promise<PaseoTerminalCaptureResult>;
+  capture(options?: AgentLinkTerminalCaptureOptions): Promise<AgentLinkTerminalCaptureResult>;
   kill(requestId?: string): Promise<void>;
-  rename(title: string, options?: PaseoRequestOptions): Promise<void>;
+  rename(title: string, options?: AgentLinkRequestOptions): Promise<void>;
   /**
    * Streams the replay and then live PTY bytes until released, aborted, exited, or the owning API
    * is disposed. Await `ready` before writing input whose output must be observed. After a
    * reconnect a new replay starts.
    */
   subscribe(
-    listener: (event: PaseoTerminalStreamEvent) => void,
-    options?: PaseoTerminalSubscribeOptions,
-  ): PaseoTerminalSubscription;
+    listener: (event: AgentLinkTerminalStreamEvent) => void,
+    options?: AgentLinkTerminalSubscribeOptions,
+  ): AgentLinkTerminalSubscription;
 }
 
-export interface PaseoTerminalActions {
-  create(options: PaseoTerminalCreateOptions): Promise<PaseoTerminalHandle>;
-  list(options?: PaseoTerminalListOptions): Promise<PaseoTerminalListResult>;
-  ref(terminal: string | PaseoTerminal): PaseoTerminalHandle;
+export interface AgentLinkTerminalActions {
+  create(options: AgentLinkTerminalCreateOptions): Promise<AgentLinkTerminalHandle>;
+  list(options?: AgentLinkTerminalListOptions): Promise<AgentLinkTerminalListResult>;
+  ref(terminal: string | AgentLinkTerminal): AgentLinkTerminalHandle;
 }
 
-export interface PaseoWorkspaceTerminalActions {
-  create(options?: Omit<PaseoTerminalCreateOptions, "workspaceId">): Promise<PaseoTerminalHandle>;
-  list(options?: { requestId?: string }): Promise<PaseoTerminalListResult>;
+export interface AgentLinkWorkspaceTerminalActions {
+  create(
+    options?: Omit<AgentLinkTerminalCreateOptions, "workspaceId">,
+  ): Promise<AgentLinkTerminalHandle>;
+  list(options?: { requestId?: string }): Promise<AgentLinkTerminalListResult>;
 }
 
 type TerminalClient = Pick<
@@ -143,7 +147,7 @@ export function createTerminalActions(
   daemonClient: TerminalClient,
   resolveWorkspaceDirectory: (workspaceId: string) => Promise<string>,
   own: Own = unowned,
-): PaseoTerminalActions {
+): AgentLinkTerminalActions {
   /** For calls that fail at once without a connection. */
   function connectedClient(): TerminalClient {
     // COMPAT(workspaceTerminals): added in v0.7.3, remove gate after 2027-09-05.
@@ -160,7 +164,9 @@ export function createTerminalActions(
     return connectedClient();
   }
 
-  const list = async (options: PaseoTerminalListOptions = {}): Promise<PaseoTerminalListResult> => {
+  const list = async (
+    options: AgentLinkTerminalListOptions = {},
+  ): Promise<AgentLinkTerminalListResult> => {
     const result = await client().listTerminals(options.cwd, options.requestId, {
       workspaceId: options.workspaceId,
     });
@@ -170,7 +176,7 @@ export function createTerminalActions(
     };
   };
 
-  const ref = (terminal: string | PaseoTerminal): PaseoTerminalHandle => {
+  const ref = (terminal: string | AgentLinkTerminal): AgentLinkTerminalHandle => {
     const id = typeof terminal === "string" ? terminal : terminal.id;
     let current = typeof terminal === "string" ? null : terminal;
     const write = (data: string): number => {
@@ -234,8 +240,8 @@ export function createTerminalActions(
 function followTerminal(
   client: TerminalClient,
   terminalId: string,
-  listener: (event: PaseoTerminalStreamEvent) => void,
-  { restore, signal, requestId }: PaseoTerminalSubscribeOptions,
+  listener: (event: AgentLinkTerminalStreamEvent) => void,
+  { restore, signal, requestId }: AgentLinkTerminalSubscribeOptions,
 ) {
   signal?.throwIfAborted();
   const observation = client.observeTerminal(
@@ -248,7 +254,7 @@ function followTerminal(
       ),
     { restore, requestId },
   );
-  return followSubscription<unknown, PaseoTerminalStreamEvent>({
+  return followSubscription<unknown, AgentLinkTerminalStreamEvent>({
     observation,
     events: {
       // The host replays the screen again, which the replay events already announce.

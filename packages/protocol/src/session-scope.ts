@@ -4,7 +4,7 @@ import { z } from "zod";
  * Limits which projects, workspaces and paths a session sees and can name in requests. The daemon
  * enforces it in memory.
  *
- * It constrains what Paseo shows and accepts. It is not an OS sandbox: a session with
+ * It constrains what AgentLink shows and accepts. It is not an OS sandbox: a session with
  * `workspace.write` can run agents and terminals, and those run as the daemon user.
  *
  * - Omitted dimension = unrestricted on that dimension.

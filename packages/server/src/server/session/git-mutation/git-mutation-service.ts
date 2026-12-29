@@ -1,5 +1,5 @@
 import type pino from "pino";
-import { getErrorMessage } from "@getpaseo/protocol/error-utils";
+import { getErrorMessage } from "@agentlink/protocol/error-utils";
 import {
   checkoutResolvedBranch,
   assertCheckoutBranchName,
@@ -43,10 +43,10 @@ type GitMutationGitSource = Pick<
 export function createGitMutationService(deps: {
   workspaceGitService: GitMutationGitSource;
   logger: pino.Logger;
-  paseoHome?: string;
+  agentLinkHome?: string;
   onGitMutation?: (cwd: string) => void;
 }): GitMutationService {
-  const { workspaceGitService, logger, paseoHome, onGitMutation } = deps;
+  const { workspaceGitService, logger, agentLinkHome, onGitMutation } = deps;
   async function isWorkingTreeDirty(cwd: string): Promise<boolean> {
     let snapshot: Awaited<ReturnType<GitMutationGitSource["getGitSnapshot"]>>;
     try {
@@ -107,8 +107,8 @@ export function createGitMutationService(deps: {
       }
       await ensureCleanWorkingTree(cwd);
       const context =
-        paseoHome && (await resolveManagedWorkspaceScopeAsync(cwd, paseoHome))
-          ? { paseoHome }
+        agentLinkHome && (await resolveManagedWorkspaceScopeAsync(cwd, agentLinkHome))
+          ? { agentLinkHome }
           : undefined;
       const result = await checkoutResolvedBranch({
         cwd,
@@ -133,7 +133,7 @@ export function createGitMutationService(deps: {
       }
 
       await ensureCleanWorkingTree(cwd);
-      await createAndSwitchBranch(cwd, { newBranchName, baseBranch }, { paseoHome });
+      await createAndSwitchBranch(cwd, { newBranchName, baseBranch }, { agentLinkHome });
       await notifyGitMutation(cwd, "create-branch");
     },
 

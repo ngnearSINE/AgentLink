@@ -5,7 +5,7 @@ import type {
   AgentSkillSelection,
   AgentSkillsSaveResult,
   AgentSkillsStatus,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import { useToast } from "@/contexts/toast-context";
 import { useHostQuery } from "@/data/host-query";
 import { useHostFeature } from "@/runtime/host-features";

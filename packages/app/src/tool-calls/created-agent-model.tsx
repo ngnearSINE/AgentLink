@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { McpToolIdentity, ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import { getPaseoToolCreatedAgentModel } from "@getpaseo/protocol/paseo-tool-presentation/index";
-import type { ProviderModelReference } from "@getpaseo/protocol/provider-model";
+import type { McpToolIdentity, ToolCallDetail } from "@agentlink/protocol/agent-types";
+import { getAgentLinkToolCreatedAgentModel } from "@agentlink/protocol/agentlink-tool-presentation/index";
+import type { ProviderModelReference } from "@agentlink/protocol/provider-model";
 import { useProviderIcon } from "@/components/provider-icons";
 import type { QualifierPaint, RenderQualifier } from "@/components/row-qualifier";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
@@ -27,7 +27,7 @@ export function useCreatedAgentModel(input: {
   mcp?: McpToolIdentity;
   detail: ToolCallDetail | undefined;
 }): RenderQualifier | undefined {
-  const agentModel = getPaseoToolCreatedAgentModel(input.toolName, input.detail, input.mcp);
+  const agentModel = getAgentLinkToolCreatedAgentModel(input.toolName, input.detail, input.mcp);
   const provider = agentModel?.provider;
   const model = agentModel?.model ?? null;
   const serverId = agentModel?.serverId ?? input.serverId;

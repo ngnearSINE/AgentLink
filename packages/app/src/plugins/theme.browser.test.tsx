@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { PluginTheme, PluginThemeContribution } from "@getpaseo/plugin";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { PluginTheme, PluginThemeContribution } from "@agentlink/plugin";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -112,7 +112,7 @@ async function mountThemeProbe(
     [
       catalogFixture({
         id: PLUGIN_ID,
-        requirements: { paseo: ">=0.8.0" },
+        requirements: { agentlink: ">=0.8.0" },
         clientBundle: `(function() {
           return { default: function(client) {
             ${JSON.stringify(themes)}.forEach(function(theme) { client.addTheme(theme); });

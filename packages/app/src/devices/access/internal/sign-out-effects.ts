@@ -1,10 +1,10 @@
-import type { AccessPolicy } from "@getpaseo/protocol/access";
-import type { DaemonSessionTransport } from "@getpaseo/protocol/daemon-clients";
+import type { AccessPolicy } from "@agentlink/protocol/access";
+import type { DaemonSessionTransport } from "@agentlink/protocol/daemon-clients";
 import {
   describeSignIn,
   signInRulesOf,
   type SignInStatus,
-} from "@getpaseo/protocol/sign-in-status";
+} from "@agentlink/protocol/sign-in-status";
 import type { DeviceView } from "./model";
 
 type SignedOutDevice = Pick<

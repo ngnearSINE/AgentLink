@@ -1,5 +1,5 @@
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
-import type { DaemonRelayStatus } from "@getpaseo/protocol/messages";
+import type { DaemonSessionSummary } from "@agentlink/protocol/daemon-clients";
+import type { DaemonRelayStatus } from "@agentlink/protocol/messages";
 import { describe, expect, it } from "vitest";
 import {
   disconnectsAnyone,
@@ -10,8 +10,8 @@ import {
 
 const status: DaemonRelayStatus = {
   enabled: true,
-  endpoint: "relay.paseo.sh:443",
-  publicEndpoint: "relay.paseo.sh:443",
+  endpoint: "agentlink.ngnear.dev:443",
+  publicEndpoint: "agentlink.ngnear.dev:443",
   useTls: true,
   publicUseTls: true,
   state: "connected",

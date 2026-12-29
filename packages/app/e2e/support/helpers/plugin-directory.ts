@@ -49,7 +49,7 @@ async function provideRegistry(
   { commitMessage, ownListings = [] }: { commitMessage: string; ownListings?: ListingSpec[] },
   provide: (registry: Registry) => Promise<void>,
 ): Promise<void> {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-plugin-directory-"));
+  const root = await mkdtemp(path.join(tmpdir(), "agentlink-plugin-directory-"));
   const registry = await startRegistry(await createListedPlugin(root, commitMessage), ownListings);
   try {
     await provide(registry);
@@ -114,7 +114,7 @@ async function createListedPlugin(root: string, commitMessage: string) {
   const repository = path.join(root, "repository");
   execFileSync("git", ["init", "-b", "main", repository], { stdio: "ignore" });
   await writeFile(
-    path.join(repository, "paseo-plugin.json"),
+    path.join(repository, "agentlink-plugin.json"),
     JSON.stringify({
       id: "directory-example",
       name: LISTING.name,
@@ -128,7 +128,7 @@ async function createListedPlugin(root: string, commitMessage: string) {
   const git = (...args: string[]) =>
     execFileSync(
       "git",
-      ["-c", "user.name=Paseo Tests", "-c", "user.email=e2e@paseo.test", ...args],
+      ["-c", "user.name=AgentLink Tests", "-c", "user.email=e2e@agentlink.test", ...args],
       {
         cwd: repository,
         encoding: "utf8",
@@ -143,12 +143,12 @@ async function createListedPlugin(root: string, commitMessage: string) {
     name: LISTING.name,
     description: LISTING.description,
     license: "MIT",
-    requirements: { paseo: ">=0.8.0" },
+    requirements: { agentlink: ">=0.8.0" },
     categories: ["tools"],
     author: {
       github: "acme",
       name: "Acme",
-      bio: "Building developer workflow plugins for Paseo.",
+      bio: "Building developer workflow plugins for AgentLink.",
       website: "https://acme.dev",
     },
     repository: { url: "https://github.com/acme/directory-example", commit },
@@ -241,7 +241,7 @@ function createRelatedFixtures(date: string, ownListings: readonly ListingSpec[]
           ? {
               github: "acme",
               name: "Acme",
-              bio: "Building developer workflow plugins for Paseo.",
+              bio: "Building developer workflow plugins for AgentLink.",
               website: "https://acme.dev",
             }
           : { github: "acme", name: "Acme" },
@@ -284,7 +284,7 @@ async function startRegistry(
       signals: [
         {
           id: "hygiene",
-          summary: "Overview, MIT license, and Paseo version requirement present.",
+          summary: "Overview, MIT license, and AgentLink version requirement present.",
         },
         {
           id: "maintenance",
@@ -315,9 +315,9 @@ async function startRegistry(
         {
           id: "cap.workspace",
           label: "Workspace panel",
-          summary: "Renders a checklist tab inside Paseo workspaces.",
+          summary: "Renders a checklist tab inside AgentLink workspaces.",
           details:
-            "Registers a client workspace panel via @getpaseo/plugin/client in index.client.ts.",
+            "Registers a client workspace panel via @agentlink/plugin/client in index.client.ts.",
         },
         {
           id: "cap.storage",

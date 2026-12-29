@@ -1,5 +1,5 @@
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
-import type { AgentStreamEventPayload } from "@getpaseo/protocol/messages";
+import type { AgentTimelineItem } from "@agentlink/protocol/agent-types";
+import type { AgentStreamEventPayload } from "@agentlink/protocol/messages";
 import {
   type AgentTimelineState,
   selectAgentTimelineState,
@@ -1321,7 +1321,10 @@ interface StreamStatePatch {
   taskSnapshot?: TodoEntry[];
 }
 
-const DELIVERED_TOOL_CALL_PREFIXES = ["paseo-agent-message:", "paseo-change-request:"] as const;
+const DELIVERED_TOOL_CALL_PREFIXES = [
+  "agentlink-agent-message:",
+  "agentlink-change-request:",
+] as const;
 
 function extractDeliveredQueueMessageIds(events: readonly AgentStreamReducerEvent[]): string[] {
   const ids: string[] = [];

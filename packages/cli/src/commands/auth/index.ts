@@ -1,8 +1,8 @@
-import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client";
+import { DaemonConnectionError } from "@agentlink/client/internal/daemon-client";
 import { Command } from "commander";
 import { isCancel, select } from "@clack/prompts";
 import { createReadStream } from "node:fs";
-import type { AuthSource } from "@getpaseo/protocol/messages";
+import type { AuthSource } from "@agentlink/protocol/messages";
 import {
   withOutput,
   type CommandOptions,
@@ -111,7 +111,7 @@ async function begin({
     if (!source)
       throw {
         code: "AUTH_SOURCE_MISSING",
-        message: `Authentication source unavailable: ${sourceId}. Use paseo auth ls.`,
+        message: `Authentication source unavailable: ${sourceId}. Use agentlink auth ls.`,
       };
     let methodId = typeof options.method === "string" ? options.method : undefined;
     if (!methodId && source.methods.length === 1) methodId = source.methods[0]!.id;
@@ -151,7 +151,7 @@ async function begin({
     // Print the receipt before waiting so interruption/offline recovery retains its ID.
     if (wait && human(options))
       process.stderr.write(
-        `Attempt ${attempt.id}. Resume: paseo auth observe ${attempt.id} --wait (same target and CLI home).\n`,
+        `Attempt ${attempt.id}. Resume: agentlink auth observe ${attempt.id} --wait (same target and CLI home).\n`,
       );
     return result(
       await observeFlow(client, attempt.id, {

@@ -15,8 +15,8 @@ import { createTestEnsureAgentInitialized } from "./test-utils/agent-loading.js"
 import { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import { createStoredAgentTimeline } from "./timeline/index.js";
 import { openTestTimelineDatabase, readAllAgentTimelineItems } from "./timeline/testing.js";
-import type { FetchRecentProviderSessionsRequestMessage } from "@getpaseo/protocol/messages";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import type { FetchRecentProviderSessionsRequestMessage } from "@agentlink/protocol/messages";
+import { PARENT_AGENT_ID_LABEL } from "@agentlink/protocol/agent-labels";
 import type {
   AgentClient,
   AgentPersistenceHandle,
@@ -322,8 +322,8 @@ test("listImportableProviderSessions filters, sorts, limits, and projects import
 });
 
 test("listImportableProviderSessions applies allowsCwd before sorting and pagination when cwd is omitted", async () => {
-  const dirA = await createTempDir("paseo-import-scope-a-");
-  const dirB = await createTempDir("paseo-import-scope-b-");
+  const dirA = await createTempDir("agentlink-import-scope-a-");
+  const dirB = await createTempDir("agentlink-import-scope-b-");
   const agentManager: ListImportableProviderSessionsInput["agentManager"] = {
     listAgents: () => [],
     listImportableSessions: async () => ({
@@ -491,7 +491,7 @@ test("listImportableProviderSessions requests a bounded deep scan for search res
   ]);
 });
 
-test("listImportableProviderSessions includes a provider session after its Paseo agent is archived", async () => {
+test("listImportableProviderSessions includes a provider session after its AgentLink agent is archived", async () => {
   const cwd = "/tmp/project";
   const archivedSession = makeImportableSession({
     provider: "claude",
@@ -721,7 +721,7 @@ test("listImportableProviderSessions filters out metadata generation sessions", 
 });
 
 test("listImportableProviderSessions keeps realpath-equivalent cwd matches", async () => {
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-import-cwd-"));
+  const root = mkdtempSync(path.join(tmpdir(), "agentlink-import-cwd-"));
   const realCwd = path.join(root, "real-project");
   const linkedCwd = path.join(root, "linked-project");
   mkdirSync(realCwd, { recursive: true });
@@ -1404,7 +1404,7 @@ async function createRealReimportEnvironment(
     oneShotReplay?: boolean;
   } = {},
 ) {
-  const workdir = mkdtempSync(path.join(tmpdir(), "paseo-reimport-real-"));
+  const workdir = mkdtempSync(path.join(tmpdir(), "agentlink-reimport-real-"));
   onTestFinished(() => rmSync(workdir, { recursive: true, force: true }));
   const logger = createTestLogger();
   const storage = new AgentStorage(path.join(workdir, "agents"), logger);
@@ -1431,22 +1431,22 @@ async function createRealReimportEnvironment(
 test("importProviderSession reconciles newer external CLI turns when re-importing an archived agent", async () => {
   const env = await createRealReimportEnvironment({ oneShotReplay: true });
   const agent = await env.manager.createAgent(
-    { provider: "codex", cwd: env.workdir, title: "Paseo Custom Title" },
+    { provider: "codex", cwd: env.workdir, title: "AgentLink Custom Title" },
     undefined,
     {
       workspaceId: "ws-1",
       labels: { team: "core" },
-      metadata: { source: "paseo", custom: { kept: true } },
+      metadata: { source: "agentlink", custom: { kept: true } },
     },
   );
 
-  for await (const _event of env.manager.streamAgent(agent.id, "Turn 1 from Paseo", {
-    clientMessageId: "paseo-client-1",
+  for await (const _event of env.manager.streamAgent(agent.id, "Turn 1 from AgentLink", {
+    clientMessageId: "agentlink-client-1",
   })) {
   }
   expect(await readAllAgentTimelineItems(env.manager, agent.id)).toMatchObject([
-    { type: "user_message", text: "Turn 1 from Paseo" },
-    { type: "assistant_message", text: "Reply to: Turn 1 from Paseo" },
+    { type: "user_message", text: "Turn 1 from AgentLink" },
+    { type: "assistant_message", text: "Reply to: Turn 1 from AgentLink" },
   ]);
 
   await env.manager.archiveAgent(agent.id);
@@ -1489,8 +1489,8 @@ test("importProviderSession reconciles newer external CLI turns when re-importin
   expect(result.snapshot.id).toBe(agent.id);
   expect(result.timelineSize).toBe(4);
   expect(await readAllAgentTimelineItems(env.manager, agent.id)).toMatchObject([
-    { type: "user_message", text: "Turn 1 from Paseo" },
-    { type: "assistant_message", text: "Reply to: Turn 1 from Paseo" },
+    { type: "user_message", text: "Turn 1 from AgentLink" },
+    { type: "assistant_message", text: "Reply to: Turn 1 from AgentLink" },
     { type: "user_message", text: "Turn 2 from external CLI", messageId: "cli-user-2" },
     { type: "assistant_message", text: "External CLI reply 2", messageId: "cli-assistant-2" },
   ]);
@@ -1501,9 +1501,9 @@ test("importProviderSession reconciles newer external CLI turns when re-importin
   expect(stored).toMatchObject({
     id: agent.id,
     archivedAt: null,
-    title: "Paseo Custom Title",
+    title: "AgentLink Custom Title",
     labels: { team: "core", reimported: "yes" },
-    metadata: { source: "paseo", custom: { kept: true } },
+    metadata: { source: "agentlink", custom: { kept: true } },
   });
 });
 
@@ -1519,8 +1519,8 @@ test("importProviderSession keeps the archived timeline when the provider cannot
     },
   );
 
-  for await (const _event of env.manager.streamAgent(agent.id, "Turn 1 from Paseo", {
-    clientMessageId: "paseo-client-1",
+  for await (const _event of env.manager.streamAgent(agent.id, "Turn 1 from AgentLink", {
+    clientMessageId: "agentlink-client-1",
   })) {
   }
   await env.manager.archiveAgent(agent.id);
@@ -1541,8 +1541,8 @@ test("importProviderSession keeps the archived timeline when the provider cannot
   expect(result.snapshot.id).toBe(agent.id);
   expect(result.timelineSize).toBe(2);
   expect(await readAllAgentTimelineItems(env.manager, agent.id)).toMatchObject([
-    { type: "user_message", text: "Turn 1 from Paseo" },
-    { type: "assistant_message", text: "Reply to: Turn 1 from Paseo" },
+    { type: "user_message", text: "Turn 1 from AgentLink" },
+    { type: "assistant_message", text: "Reply to: Turn 1 from AgentLink" },
   ]);
   expect(await env.storage.get(agent.id)).toMatchObject({
     archivedAt: null,
@@ -1559,14 +1559,14 @@ test("importProviderSession preserves a rewound timeline when re-importing an ar
   });
 
   for await (const _event of env.manager.streamAgent(agent.id, "Turn 1", {
-    clientMessageId: "paseo-client-1",
+    clientMessageId: "agentlink-client-1",
   })) {
   }
   for await (const _event of env.manager.streamAgent(agent.id, "Turn 2", {
-    clientMessageId: "paseo-client-2",
+    clientMessageId: "agentlink-client-2",
   })) {
   }
-  await env.manager.rewind(agent.id, "paseo-client-2", "conversation");
+  await env.manager.rewind(agent.id, "agentlink-client-2", "conversation");
   expect(await readAllAgentTimelineItems(env.manager, agent.id)).toMatchObject([
     { type: "user_message", text: "Turn 1" },
     { type: "assistant_message", text: "Reply to: Turn 1" },
@@ -1660,7 +1660,7 @@ async function codexProfiles() {
     ...state,
     logger,
     registry: storage,
-    paseoToolsEnabled: false,
+    agentLinkToolsEnabled: false,
   });
   const owner = makeStoredProviderSession({
     id: "owner",
@@ -1801,13 +1801,13 @@ async function createRealWorkspaceImportEnv(
   sessions: Record<string, { title?: string; firstUserMessage?: string }>,
   getArchivingAt?: (workspaceId: string) => string | null,
 ) {
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-import-workspace-title-"));
+  const root = mkdtempSync(path.join(tmpdir(), "agentlink-import-workspace-title-"));
   onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   const cwd = path.join(root, "shared-project");
   mkdirSync(cwd, { recursive: true });
   const logger = createTestLogger();
   const storage = new AgentStorage(path.join(root, "agents"), logger);
-  const workspaceRegistry = createTestWorkspaceRegistry({ paseoHome: root, logger });
+  const workspaceRegistry = createTestWorkspaceRegistry({ agentLinkHome: root, logger });
   const projectRegistry = new FileBackedProjectRegistry(
     path.join(root, "projects", "projects.json"),
     logger,
@@ -1893,7 +1893,7 @@ async function createRealWorkspaceImportEnv(
   const timeline = createStoredAgentTimeline(openTestTimelineDatabase());
   const manager = new AgentManager({
     timeline,
-    resolvePaseoToolPolicy: () => ({ enabled: true }),
+    resolveAgentLinkToolPolicy: () => ({ enabled: true }),
     idFactory,
     clients: { codex: client },
     registry: storage,
@@ -2114,7 +2114,7 @@ test("importProviderSession seeds the new workspace title when re-importing an a
     agentStorage: env.storage,
     logger: env.logger,
   });
-  await env.manager.setTitle(initial.snapshot.id, "Paseo Renamed Title");
+  await env.manager.setTitle(initial.snapshot.id, "AgentLink Renamed Title");
   await env.manager.archiveAgent(initial.snapshot.id);
 
   const reimported = await importProviderSession({
@@ -2131,9 +2131,9 @@ test("importProviderSession seeds the new workspace title when re-importing an a
     logger: env.logger,
   });
 
-  expect(reimported.createdWorkspace?.title).toBe("Paseo Renamed Title");
+  expect(reimported.createdWorkspace?.title).toBe("AgentLink Renamed Title");
   expect((await env.workspaceRegistry.get(reimported.createdWorkspace!.workspaceId))?.title).toBe(
-    "Paseo Renamed Title",
+    "AgentLink Renamed Title",
   );
 });
 
@@ -2218,13 +2218,13 @@ test.each([false, true])(
         workspaceId: randomUUID(),
         assertWorkspaceActive: async () => {
           expect(await env.manager.hasStoredHistory(id)).toBe(true);
-          expect(env.manager.getPaseoToolPolicy(id)).toBeDefined();
+          expect(env.manager.getAgentLinkToolPolicy(id)).toBeDefined();
           env.manager.prepareForShutdown();
         },
       }),
     ).rejects.toThrow(/shutting down/i);
     expect(env.closeSession).toHaveBeenCalledTimes(1);
-    expect(env.manager.getPaseoToolPolicy(id)).toBeUndefined();
+    expect(env.manager.getAgentLinkToolPolicy(id)).toBeUndefined();
     expect(await env.manager.hasStoredHistory(id)).toBe(existing);
     if (existing)
       expect(await readAllAgentTimelineItems(env.manager, id)).toMatchObject([

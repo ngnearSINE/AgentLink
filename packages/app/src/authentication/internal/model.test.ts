@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { AuthAttempt, AuthSource } from "@getpaseo/protocol/authentication";
+import type { AuthAttempt, AuthSource } from "@agentlink/protocol/authentication";
 import { openAuthentication, type AuthenticationClient, type AuthenticationPorts } from "./model";
 import { openRecoveryStore } from "./recovery";
 import { releasable } from "@/test/releasable";

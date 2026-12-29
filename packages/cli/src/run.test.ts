@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { createCliForArgv } from "./cli";
 import { createCliParseArgv } from "./run";
-import { runPaseoCli } from "../tests/helpers/test-daemon.js";
+import { runAgentLinkCli } from "../tests/helpers/test-daemon.js";
 
 const runModuleUrl = new URL("./run.ts", import.meta.url).href;
 // Runs the CLI in a child process whose stdout pipe has no reader, as when the
@@ -67,9 +67,9 @@ describe("runCli", () => {
       createCliParseArgv({
         argv: [],
         cwd: process.cwd(),
-        nodeArgv: ["node", "paseo"],
+        nodeArgv: ["node", "agentlink"],
       }),
-    ).toEqual(["node", "paseo", "onboard"]);
+    ).toEqual(["node", "agentlink", "onboard"]);
   });
 
   it("routes explicit root relay flags to onboard", () => {
@@ -77,16 +77,16 @@ describe("runCli", () => {
       createCliParseArgv({
         argv: ["--relay"],
         cwd: process.cwd(),
-        nodeArgv: ["node", "paseo"],
+        nodeArgv: ["node", "agentlink"],
       }),
-    ).toEqual(["node", "paseo", "onboard", "--relay"]);
+    ).toEqual(["node", "agentlink", "onboard", "--relay"]);
     expect(
       createCliParseArgv({
         argv: ["--no-relay"],
         cwd: process.cwd(),
-        nodeArgv: ["node", "paseo"],
+        nodeArgv: ["node", "agentlink"],
       }),
-    ).toEqual(["node", "paseo", "onboard", "--no-relay"]);
+    ).toEqual(["node", "agentlink", "onboard", "--no-relay"]);
   });
 
   it("preserves known CLI command argv", () => {
@@ -94,9 +94,9 @@ describe("runCli", () => {
       createCliParseArgv({
         argv: ["daemon", "set-password"],
         cwd: process.cwd(),
-        nodeArgv: ["node", "paseo"],
+        nodeArgv: ["node", "agentlink"],
       }),
-    ).toEqual(["node", "paseo", "daemon", "set-password"]);
+    ).toEqual(["node", "agentlink", "daemon", "set-password"]);
   });
 
   it("preserves the hooks command argv", () => {
@@ -104,13 +104,13 @@ describe("runCli", () => {
       createCliParseArgv({
         argv: ["hooks", "claude", "UserPromptSubmit"],
         cwd: process.cwd(),
-        nodeArgv: ["node", "paseo"],
+        nodeArgv: ["node", "agentlink"],
       }),
-    ).toEqual(["node", "paseo", "hooks", "claude", "UserPromptSubmit"]);
+    ).toEqual(["node", "agentlink", "hooks", "claude", "UserPromptSubmit"]);
   });
 
   it("finishes the command quietly when stdout is closed before it writes its output", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-cli-closed-stdout-"));
+    const home = mkdtempSync(path.join(tmpdir(), "agentlink-cli-closed-stdout-"));
 
     try {
       const result = await runCliWithClosedStdout(["daemon", "status", "--json", "--home", home]);
@@ -126,9 +126,9 @@ describe("runCli", () => {
     ["empty", ""],
     ["whitespace", "   "],
   ])(
-    "leaves the working directory alone when PASEO_HOME is %s",
-    async (_label, paseoHome) => {
-      const root = mkdtempSync(path.join(tmpdir(), "paseo-cli-blank-home-"));
+    "leaves the working directory alone when AGENTLINK_HOME is %s",
+    async (_label, agentLinkHome) => {
+      const root = mkdtempSync(path.join(tmpdir(), "agentlink-cli-blank-home-"));
       const userHome = path.join(root, "user");
       const workingDirectory = path.join(root, "project");
       mkdirSync(userHome);
@@ -137,14 +137,14 @@ describe("runCli", () => {
 
       try {
         // The client ID is written before the connection attempt, so no daemon is needed.
-        // The helper also uses `paseoHome` as the child's HOME.
-        const result = await runPaseoCli(
-          { paseoHome: userHome, workDir: workingDirectory },
+        // The helper also uses `agentLinkHome` as the child's HOME.
+        const result = await runAgentLinkCli(
+          { agentLinkHome: userHome, workDir: workingDirectory },
           ["ls", "--host", "127.0.0.1:1"],
-          { env: { PASEO_HOME: paseoHome }, timeout: 25_000 },
+          { env: { AGENTLINK_HOME: agentLinkHome }, timeout: 25_000 },
         );
 
-        expect(existsSync(path.join(userHome, ".paseo", "cli-client-id")), result.stderr).toBe(
+        expect(existsSync(path.join(userHome, ".agentlink", "cli-client-id")), result.stderr).toBe(
           true,
         );
         expect(readdirSync(workingDirectory)).toEqual([]);
@@ -159,7 +159,7 @@ describe("runCli", () => {
   );
 
   it("classifies existing unknown directories as open-project invocations", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-cli-run-"));
+    const root = mkdtempSync(path.join(tmpdir(), "agentlink-cli-run-"));
     const project = path.join(root, "repository");
     mkdirSync(project);
 
@@ -168,7 +168,7 @@ describe("runCli", () => {
         createCliParseArgv({
           argv: ["repository"],
           cwd: root,
-          nodeArgv: ["node", "paseo"],
+          nodeArgv: ["node", "agentlink"],
         }),
       ).toEqual({
         kind: "open-project",

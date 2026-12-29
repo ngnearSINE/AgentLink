@@ -3,12 +3,12 @@ import { mkdir, mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { DaemonClient as InternalDaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient as InternalDaemonClient } from "@agentlink/client/internal/daemon-client";
 import type {
   MutableDaemonConfig,
   MutableDaemonToolGroups,
   MutableDaemonToolsConfigPatch,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import { addProjectFlow, addProjectFlowInput, expectAddProjectTab } from "./add-project-flow";
 import { connectDaemonClient } from "./daemon-client-loader";
 import { buildCreateAgentPreferences, buildSeededHost } from "./daemon-registry";
@@ -28,9 +28,9 @@ export async function openAppAsNewUser(
   await blockDeveloperDaemon(page);
   await page.addInitScript(
     ({ registryHost, preferences }) => {
-      localStorage.setItem("@paseo:e2e", "1");
-      localStorage.setItem("@paseo:daemon-registry", JSON.stringify([registryHost]));
-      localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(preferences));
+      localStorage.setItem("@agentlink:e2e", "1");
+      localStorage.setItem("@agentlink:daemon-registry", JSON.stringify([registryHost]));
+      localStorage.setItem("@agentlink:create-agent-preferences", JSON.stringify(preferences));
     },
     { registryHost: seededHost, preferences: buildCreateAgentPreferences() },
   );
@@ -146,7 +146,7 @@ export async function goToSetupStep(page: Page, label: string): Promise<void> {
   await setupModal(page).getByRole("tab", { name: label, exact: true }).click();
 }
 
-export function paseoToolsSwitch(scope: Page | Locator): Locator {
+export function agentLinkToolsSwitch(scope: Page | Locator): Locator {
   return scope.getByRole("switch", { name: "Enable tools", exact: true });
 }
 
@@ -185,8 +185,8 @@ async function readHostConfig(host: { port: number }): Promise<MutableDaemonConf
   }
 }
 
-/** Whether the host gives its agents Paseo tools, read from the host itself. */
-export async function hostGivesAgentsPaseoTools(host: { port: number }): Promise<boolean> {
+/** Whether the host gives its agents AgentLink tools, read from the host itself. */
+export async function hostGivesAgentsAgentLinkTools(host: { port: number }): Promise<boolean> {
   const config = await readHostConfig(host);
   return config.tools?.enabled ?? config.mcp.injectIntoAgents !== false;
 }
@@ -258,7 +258,7 @@ export async function startSetupHost(
 ): Promise<SetupHost> {
   const serverId = `srv_onboarding_${label}_${randomUUID().replaceAll("-", "").slice(0, 8)}`;
   const claudeConfigDir = await seedClaudeHistory(options.claudeSessionsIn ?? []);
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-onboarding-home-"));
+  const home = await mkdtemp(path.join(tmpdir(), "agentlink-onboarding-home-"));
   const daemon = await startIsolatedHostDaemon(serverId, {
     config: claudeOnlyConfig({ withBrokenProvider: options.withBrokenProvider ?? false }),
     environment: { HOME: home, CLAUDE_CONFIG_DIR: claudeConfigDir },
@@ -277,7 +277,7 @@ export async function startSetupHost(
 
 /** Writes one recent Claude session per folder into a fresh CLAUDE_CONFIG_DIR. */
 async function seedClaudeHistory(cwds: readonly string[]): Promise<string> {
-  const configDir = await mkdtemp(path.join(tmpdir(), "paseo-onboarding-claude-"));
+  const configDir = await mkdtemp(path.join(tmpdir(), "agentlink-onboarding-claude-"));
   const newest = Date.now() - 60_000;
   for (const [index, cwd] of cwds.entries()) {
     const sessionId = `onboarding-session-${index + 1}`;

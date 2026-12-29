@@ -6,13 +6,13 @@ import { CheckoutDiffCache } from "./checkout-diff-cache.js";
 import { readWorktreeAdminStamp, worktreeListCacheKey } from "./worktree-admin-stamp.js";
 import pLimit from "p-limit";
 import type pino from "pino";
-import { getErrorMessage } from "@getpaseo/protocol/error-utils";
+import { getErrorMessage } from "@agentlink/protocol/error-utils";
 import type {
   CheckoutFetchState,
   ForgeWeb,
   ProjectCheckoutLitePayload,
-} from "@getpaseo/protocol/messages";
-import { parseGitRemoteLocation } from "@getpaseo/protocol/git-remote";
+} from "@agentlink/protocol/messages";
+import { parseGitRemoteLocation } from "@agentlink/protocol/git-remote";
 import {
   createGitMetadataReader,
   isReftableRepository,
@@ -92,7 +92,7 @@ import {
   isConventionalDefaultBranch,
   type CheckoutBaseBranch,
 } from "../utils/worktree-base-ref.js";
-import { listPaseoWorktrees, type PaseoWorktreeInfo } from "../utils/worktree.js";
+import { listAgentLinkWorktrees, type AgentLinkWorktreeInfo } from "../utils/worktree.js";
 import { READ_ONLY_GIT_ENV } from "./checkout-git-utils.js";
 import { classifyGitMetadataPath, getPrunedGitMetadataPaths } from "./git-metadata-event-rules.js";
 import {
@@ -164,7 +164,7 @@ const DEGRADED_GIT_POLL_INTERVAL_MS = 5_000;
 // therefore burns a core forever on a workspace nobody has touched. Double the gap after every
 // tick that produced an identical snapshot, and drop back to the base interval as soon as one
 // does not. Explicit reads still force a refresh, so this only bounds background discovery of
-// changes made outside Paseo.
+// changes made outside AgentLink.
 const DEGRADED_GIT_POLL_MAX_INTERVAL_MS = 60_000;
 // A dependency install creates directories for minutes. Collapse the burst into
 // a couple of `git ls-files` runs rather than one per event.
@@ -257,7 +257,7 @@ export interface WorkspaceGitRuntimeSnapshot {
     currentBranch: string | null;
     headSha?: string;
     remoteUrl: string | null;
-    isPaseoOwnedWorktree: boolean;
+    isAgentLinkOwnedWorktree: boolean;
     isDirty: boolean | null;
     /** Files with unresolved merge conflicts. Absent until the working tree has been read. */
     conflictedCount?: number;
@@ -484,19 +484,19 @@ export interface WorkspaceGitBranchSuggestionsOptions {
 }
 
 export interface WorkspaceGitStashListOptions {
-  paseoOnly?: boolean;
+  agentLinkOnly?: boolean;
 }
 
 export interface WorkspaceGitStashEntry {
   index: number;
   message: string;
   branch: string | null;
-  isPaseo: boolean;
+  isAgentLink: boolean;
 }
 
 export type WorkspaceGitBranchValidationResult = BranchCheckoutResolution;
 export type WorkspaceGitBranchSuggestion = BranchSuggestion;
-export type WorkspaceGitWorktreeInfo = PaseoWorktreeInfo;
+export type WorkspaceGitWorktreeInfo = AgentLinkWorktreeInfo;
 
 export type WorkspaceGitLocalSnapshotOptions =
   | {
@@ -751,7 +751,7 @@ interface WorkspaceGitServiceDependencies {
   getPullRequestStatus: typeof getPullRequestStatus;
   resolveBranchCheckout: typeof resolveBranchCheckout;
   listBranchSuggestions: typeof listBranchSuggestions;
-  listPaseoWorktrees: typeof listPaseoWorktrees;
+  listAgentLinkWorktrees: typeof listAgentLinkWorktrees;
   /**
    * Adapter instances to bind by forge id instead of building from the registry
    * — the injection seam for the daemon's shared GitHub adapter and for test
@@ -787,7 +787,7 @@ interface WorkspaceGitServiceDependencies {
 
 interface WorkspaceGitServiceOptions {
   logger: pino.Logger;
-  paseoHome: string;
+  agentLinkHome: string;
   worktreesRoot?: string;
   fileObserver?: FileObserver;
   deps?: Partial<WorkspaceGitServiceDependencies>;
@@ -1061,7 +1061,7 @@ function buildDefaultWorkspaceGitServiceDeps(
     getPullRequestStatus,
     resolveBranchCheckout,
     listBranchSuggestions,
-    listPaseoWorktrees,
+    listAgentLinkWorktrees,
     resolveAbsoluteGitDir,
     hasOriginRemote,
     runGitFetch: fetchWorkspaceGitRemotes,
@@ -1092,7 +1092,7 @@ export async function workspaceFolderExists(cwd: string): Promise<boolean> {
 
 function resolveWorkspaceGitServiceDeps(input: {
   subscribe: SubscribeToFileChanges;
-  paseoHome: string;
+  agentLinkHome: string;
   deps: Partial<WorkspaceGitServiceDependencies> | undefined;
 }): WorkspaceGitServiceDependencies {
   const defaults = buildDefaultWorkspaceGitServiceDeps(input.subscribe);
@@ -1100,7 +1100,7 @@ function resolveWorkspaceGitServiceDeps(input: {
   let resolvedCreateRunGitCommand: typeof createRunGitCommand = (provenance, runnerOptions) =>
     withManagedGitDiscoveryCeiling(
       defaults.createRunGitCommand(provenance, runnerOptions),
-      input.paseoHome,
+      input.agentLinkHome,
     );
   if (input.deps?.createRunGitCommand) {
     resolvedCreateRunGitCommand = input.deps.createRunGitCommand;
@@ -1127,7 +1127,7 @@ function stopFallbackPolling(target: {
 
 export class WorkspaceGitServiceImpl implements WorkspaceGitService {
   private readonly logger: pino.Logger;
-  private readonly paseoHome: string;
+  private readonly agentLinkHome: string;
   private readonly worktreesRoot: string | undefined;
   private readonly releaseGraceMs: number;
   private readonly fileObserver: FileObserver;
@@ -1201,17 +1201,17 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
   private watcherErrorCallbackCount = 0;
   constructor(options: WorkspaceGitServiceOptions) {
     this.logger = options.logger.child({ module: "workspace-git-service" });
-    this.paseoHome = options.paseoHome;
+    this.agentLinkHome = options.agentLinkHome;
     this.worktreesRoot = options.worktreesRoot;
     this.releaseGraceMs = options.releaseGraceMs ?? WORKSPACE_GIT_RELEASE_GRACE_MS;
     this.fileObserver = options.fileObserver ?? createFileObserver();
     this.deps = resolveWorkspaceGitServiceDeps({
       subscribe: this.fileObserver.subscribe.bind(this.fileObserver),
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       deps: options.deps,
     });
     this.metadataReader = createGitMetadataReader({
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       logger: this.logger,
       now: () => this.deps.now().getTime(),
     });
@@ -1570,7 +1570,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       runCheckoutReadGit = this.checkoutReadGit;
     }
     const identity = await this.deps.getCheckoutIdentity(normalizedCwd, {
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       worktreesRoot: this.worktreesRoot,
       logger: this.logger,
       readSession: options?.readSession,
@@ -1595,7 +1595,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
         currentBranch: null,
         remoteUrl: null,
         repoRoot: null,
-        isPaseoOwnedWorktree: false,
+        isAgentLinkOwnedWorktree: false,
         mainRepoRoot: null,
       });
     }
@@ -1604,7 +1604,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       currentBranch: identity.currentBranch,
       remoteUrl: identity.remoteUrl,
       repoRoot: identity.repoRoot,
-      isPaseoOwnedWorktree: identity.isPaseoOwnedWorktree,
+      isAgentLinkOwnedWorktree: identity.isAgentLinkOwnedWorktree,
       mainRepoRoot: identity.mainRepoRoot,
     });
   }
@@ -1639,7 +1639,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
           normalizedCwd,
           normalizedOptions,
           {
-            paseoHome: this.paseoHome,
+            agentLinkHome: this.agentLinkHome,
             worktreesRoot: this.worktreesRoot,
             metadataReader: this.metadataReader,
           },
@@ -1720,14 +1720,14 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
   ): Promise<WorkspaceGitStashEntry[]> {
     this.assertNotDisposed();
     const normalizedCwd = resolve(cwd);
-    const paseoOnly = options?.paseoOnly !== false;
-    const key = JSON.stringify(["stashes", normalizedCwd, paseoOnly]);
+    const agentLinkOnly = options?.agentLinkOnly !== false;
+    const key = JSON.stringify(["stashes", normalizedCwd, agentLinkOnly]);
     return this.readAuxiliaryCache(this.stashListCache, key, readOptions, async () => {
       const { stdout } = await this.stashListGit(["stash", "list", "--format=%gd%x00%s"], {
         cwd: normalizedCwd,
         envOverlay: READ_ONLY_GIT_ENV,
       });
-      return parseWorkspaceGitStashList(stdout, { paseoOnly });
+      return parseWorkspaceGitStashList(stdout, { agentLinkOnly });
     });
   }
 
@@ -1740,9 +1740,9 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
     const stamp = gitCommonDir ? await readWorktreeAdminStamp(gitCommonDir) : null;
     const key = worktreeListCacheKey(repoRoot, stamp);
     return this.readAuxiliaryCache(this.worktreeListCache, key, options, () =>
-      this.deps.listPaseoWorktrees({
+      this.deps.listAgentLinkWorktrees({
         cwd: repoRoot,
-        paseoHome: this.paseoHome,
+        agentLinkHome: this.agentLinkHome,
         worktreesRoot: this.worktreesRoot,
       }),
     );
@@ -1770,7 +1770,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
                 mainRepoRoot: git.mainRepoRoot ?? null,
                 currentBranch: git.currentBranch,
                 remoteUrl: git.remoteUrl,
-                isPaseoOwnedWorktree: git.isPaseoOwnedWorktree,
+                isAgentLinkOwnedWorktree: git.isAgentLinkOwnedWorktree,
               }
             : { isGit: false },
         );
@@ -1778,7 +1778,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
     }
     return this.readAuxiliaryCache(this.checkoutIdentityCache, normalizedCwd, options, () =>
       this.deps.getCheckoutIdentity(normalizedCwd, {
-        paseoHome: this.paseoHome,
+        agentLinkHome: this.agentLinkHome,
         worktreesRoot: this.worktreesRoot,
         logger: this.logger,
         runGitCommand: this.checkoutIdentityGit,
@@ -1797,7 +1797,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       throw new Error("Create worktree requires a git repository");
     }
 
-    const repoRoot = identity.isPaseoOwnedWorktree
+    const repoRoot = identity.isAgentLinkOwnedWorktree
       ? (identity.mainRepoRoot ?? identity.repoRoot)
       : identity.repoRoot;
     return { repoRoot, gitCommonDir: identity.gitCommonDir };
@@ -2235,7 +2235,10 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
     provenance: string,
     options?: GitCommandRunnerOptions,
   ): RunGitCommand {
-    return withManagedGitDiscoveryCeiling(createRunGitCommand(provenance, options), this.paseoHome);
+    return withManagedGitDiscoveryCeiling(
+      createRunGitCommand(provenance, options),
+      this.agentLinkHome,
+    );
   }
 
   private buildDirectGitCommand(
@@ -2483,10 +2486,10 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       createRunGitCommand("workspace-refresh:observation-coverage-probe", {
         priority: "background",
       }),
-      this.paseoHome,
+      this.agentLinkHome,
     );
     const probe = await this.deps.readCheckoutCoverageState(target.cwd, {
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       worktreesRoot: this.worktreesRoot,
       logger: this.logger,
       runGitCommand: runProbeGitCommand,
@@ -2530,7 +2533,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       ? this.observationFactsBackgroundGit
       : this.observationFactsGit;
     return this.loadCheckoutFacts(target, {
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       worktreesRoot: this.worktreesRoot,
       logger: this.logger,
       runGitCommand: runObservationGitCommand,
@@ -4818,8 +4821,9 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
         : { ...lookupTarget, currentBranch: git.currentBranch };
     }
     if (
-      (target.latestFacts?.isGit && target.latestFacts.paseoWorktree.isPaseoOwnedWorktree) ||
-      git.isPaseoOwnedWorktree
+      (target.latestFacts?.isGit &&
+        target.latestFacts.agentLinkWorktree.isAgentLinkOwnedWorktree) ||
+      git.isAgentLinkOwnedWorktree
     ) {
       return null;
     }
@@ -5067,7 +5071,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
           createRunGitCommand(`workspace-refresh:${request.reason}`, {
             priority: request.origin === "observation" ? "background" : undefined,
           }),
-          this.paseoHome,
+          this.agentLinkHome,
         );
         const admittedSnapshot = await this.workspaceRefreshLimit.run(
           target.cwd,
@@ -5213,7 +5217,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       },
       movedRemoteRefs,
       {
-        paseoHome: this.paseoHome,
+        agentLinkHome: this.agentLinkHome,
         worktreesRoot: this.worktreesRoot,
         logger: this.logger,
         facts,
@@ -5262,7 +5266,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
     target.lastShellOutAtMs = this.deps.now().getTime();
     const mergeBaseUpdate: { value: KnownMergeBase | null } = { value: target.latestMergeBase };
     const context: CheckoutContext = {
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       worktreesRoot: this.worktreesRoot,
       logger: this.logger,
       facts,
@@ -5347,7 +5351,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
     const previousBaseRef = previousFacts?.isGit ? previousFacts.resolvedBaseRef : null;
     const refreshWorktree = request.refreshWorktree || target.latestGit === null;
     const baseContext: CheckoutContext = {
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       worktreesRoot: this.worktreesRoot,
       logger: this.logger,
       ...(!refreshWorktree && typeof target.latestGit?.isDirty === "boolean"
@@ -5393,7 +5397,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       currentBranch: checkoutStatus.currentBranch,
       headSha: resolveFactsHeadSha(facts),
       remoteUrl: checkoutStatus.remoteUrl,
-      isPaseoOwnedWorktree: checkoutStatus.isPaseoOwnedWorktree,
+      isAgentLinkOwnedWorktree: checkoutStatus.isAgentLinkOwnedWorktree,
       isDirty: refreshWorktree
         ? checkoutStatus.isDirty
         : (target.latestGit?.isDirty ?? checkoutStatus.isDirty),
@@ -5933,7 +5937,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
     this.assertNotDisposed();
     cwd = resolve(cwd);
     const context: CheckoutContext = {
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       worktreesRoot: this.worktreesRoot,
       logger: this.logger,
     };
@@ -7157,7 +7161,7 @@ function buildForgeSnapshot(
 
 function parseWorkspaceGitStashList(
   stdout: string,
-  options: { paseoOnly: boolean },
+  options: { agentLinkOnly: boolean },
 ): WorkspaceGitStashEntry[] {
   const entries: WorkspaceGitStashEntry[] = [];
   const lines = stdout.trim().split("\n").filter(Boolean);
@@ -7176,16 +7180,16 @@ function parseWorkspaceGitStashList(
     }
 
     const index = Number(indexMatch[1]);
-    const prefix = "paseo-auto-stash:";
+    const prefix = "agentlink-auto-stash:";
     const prefixIdx = subject.indexOf(prefix);
-    const isPaseo = prefixIdx >= 0;
-    const branch = isPaseo ? subject.slice(prefixIdx + prefix.length).trim() || null : null;
+    const isAgentLink = prefixIdx >= 0;
+    const branch = isAgentLink ? subject.slice(prefixIdx + prefix.length).trim() || null : null;
 
-    if (options.paseoOnly && !isPaseo) {
+    if (options.agentLinkOnly && !isAgentLink) {
       continue;
     }
 
-    entries.push({ index, message: subject, branch, isPaseo });
+    entries.push({ index, message: subject, branch, isAgentLink });
   }
 
   return entries;
@@ -7201,7 +7205,7 @@ function buildNotGitSnapshot(cwd: string): WorkspaceGitRuntimeSnapshot {
       worktreeRelativeCwd: null,
       currentBranch: null,
       remoteUrl: null,
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
       isDirty: null,
       baseRef: null,
       defaultBaseRef: null,

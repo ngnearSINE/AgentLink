@@ -4,7 +4,7 @@ import {
   shouldDeliverNotification,
   type NotificationKind,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@agentlink/protocol/notification-preferences";
 
 import { PushService, type PushPayload } from "./push-service.js";
 import { redactPushPayload } from "./redact.js";

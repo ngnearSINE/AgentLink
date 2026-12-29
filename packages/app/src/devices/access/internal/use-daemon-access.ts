@@ -5,8 +5,8 @@ import {
   type AccessAccountsSnapshot,
   type AccessPolicySetResponse,
   type AccessStatusGetResponse,
-} from "@getpaseo/client";
-import type { AccessMode } from "@getpaseo/protocol/access";
+} from "@agentlink/client";
+import type { AccessMode } from "@agentlink/protocol/access";
 import { useAccountDirectory, type Directory } from "@/accounts";
 import { updateCachedAccessPolicy, useAccessStatus } from "@/devices/access/use-access-status";
 import {

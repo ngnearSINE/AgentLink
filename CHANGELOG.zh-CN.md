@@ -4,7 +4,7 @@
 
 > **体验原生桌面端应用 (GPUI)**
 >
-> 基于 GPUI（而非 Electron）构建的实验性原生 Paseo 桌面端现已推出，支持 macOS (Apple Silicon) 与 Linux。[下载最新 Nightly](https://paseo.sh/download#native)，并在 [Discord](https://discord.gg/jz8T2uahpH) 或 [GitHub](https://github.com/getpaseo/paseo/issues) 提交反馈。
+> 基于 GPUI（而非 Electron）构建的实验性原生 AgentLink 桌面端现已推出，支持 macOS (Apple Silicon) 与 Linux。[下载最新 Nightly](https://agentlink.ngnear.dev/download#native)，并在 [Discord](https://discord.gg/jz8T2uahpH) 或 [GitHub](https://github.com/getpaseo/paseo/issues) 提交反馈。
 >
 > 标准 Electron 桌面端将继续照常运行。
 
@@ -12,7 +12,7 @@
 - **同一 Provider 多账户并行**：在同一台主机上并行使用工作与个人 Claude 或 Codex 账户，支持独立用量卡片、自定义环境变量以及拖拽调整优先级。([#13418](https://github.com/getpaseo/paseo/pull/13418), [#14017](https://github.com/getpaseo/paseo/pull/14017), [#14033](https://github.com/getpaseo/paseo/pull/14033), [#14474](https://github.com/getpaseo/paseo/pull/14474), [#14496](https://github.com/getpaseo/paseo/pull/14496), [#14531](https://github.com/getpaseo/paseo/pull/14531), [#14592](https://github.com/getpaseo/paseo/pull/14592), [#14621](https://github.com/getpaseo/paseo/pull/14621), [#14625](https://github.com/getpaseo/paseo/pull/14625), [#14768](https://github.com/getpaseo/paseo/pull/14768), [#14898](https://github.com/getpaseo/paseo/pull/14898), [#14914](https://github.com/getpaseo/paseo/pull/14914), [#14924](https://github.com/getpaseo/paseo/pull/14924), [#14943](https://github.com/getpaseo/paseo/pull/14943), [#15093](https://github.com/getpaseo/paseo/pull/15093))
 - **SQLite daemon 与超长对话秒开**：daemon 状态全面迁移至 SQLite，启动和搜索更快；分页时间线让超长对话在毫秒内打开，不再卡顿手机或撑爆 daemon 内存。([#14442](https://github.com/getpaseo/paseo/pull/14442), [#14467](https://github.com/getpaseo/paseo/pull/14467), [#14477](https://github.com/getpaseo/paseo/pull/14477), [#14486](https://github.com/getpaseo/paseo/pull/14486), [#14520](https://github.com/getpaseo/paseo/pull/14520), [#14707](https://github.com/getpaseo/paseo/pull/14707), [#14970](https://github.com/getpaseo/paseo/pull/14970), [#15066](https://github.com/getpaseo/paseo/pull/15066), [#15081](https://github.com/getpaseo/paseo/pull/15081)，贡献者：[@terayang](https://github.com/terayang), [@Kh05ifr4nD](https://github.com/Kh05ifr4nD))
 - **基于 `libghostty-vt` 的即时终端**：终端全面切换至 `libghostty-vt`，点击即开并在 shell 启动期间缓存早期按键，短暂断连时依然保持挂载。([#14052](https://github.com/getpaseo/paseo/pull/14052), [#14078](https://github.com/getpaseo/paseo/pull/14078), [#14981](https://github.com/getpaseo/paseo/pull/14981), [#14997](https://github.com/getpaseo/paseo/pull/14997), [#15044](https://github.com/getpaseo/paseo/pull/15044))
-- **更完整的 Git 操作与日志**：在 Paseo 中直接执行 Fetch、同步、Pull (Rebase)、Force Push 与 Commit & Push，支持多远程后台获取并在出错时查看完整 Git 日志。([#15299](https://github.com/getpaseo/paseo/pull/15299), [#15309](https://github.com/getpaseo/paseo/pull/15309), [#15317](https://github.com/getpaseo/paseo/pull/15317)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- **更完整的 Git 操作与日志**：在 AgentLink 中直接执行 Fetch、同步、Pull (Rebase)、Force Push 与 Commit & Push，支持多远程后台获取并在出错时查看完整 Git 日志。([#15299](https://github.com/getpaseo/paseo/pull/15299), [#15309](https://github.com/getpaseo/paseo/pull/15309), [#15317](https://github.com/getpaseo/paseo/pull/15317)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
 - **实时中继控制与自定义中继**：随时查看实时连接状态并开关中继，也可直接通过应用或 CLI 将主机指向自托管中继。([#15199](https://github.com/getpaseo/paseo/pull/15199), [#15210](https://github.com/getpaseo/paseo/pull/15210), [#15226](https://github.com/getpaseo/paseo/pull/15226), [#15256](https://github.com/getpaseo/paseo/pull/15256))
 - **可靠的离线优先听写**：听写改为本地录音，支持离线起录、转录期间自由切换对话、说话时自动静音桌面端音频，并可将失败的录音保存为 `.wav`。([#13376](https://github.com/getpaseo/paseo/pull/13376), [#14989](https://github.com/getpaseo/paseo/pull/14989), [#14999](https://github.com/getpaseo/paseo/pull/14999), [#15035](https://github.com/getpaseo/paseo/pull/15035), [#15092](https://github.com/getpaseo/paseo/pull/15092), [#15106](https://github.com/getpaseo/paseo/pull/15106), [#15171](https://github.com/getpaseo/paseo/pull/15171)，贡献者：[@tomgrin10](https://github.com/tomgrin10))
 - **富文本 Composer 胶囊**：在 Web 与桌面端的 Composer 和已发送提示词中，将 `@` 文件、技能与命令渲染为着色行内胶囊。([#13971](https://github.com/getpaseo/paseo/pull/13971), [#13976](https://github.com/getpaseo/paseo/pull/13976), [#14716](https://github.com/getpaseo/paseo/pull/14716), [#14809](https://github.com/getpaseo/paseo/pull/14809))
@@ -24,11 +24,11 @@
 
 - 下线官方 `api.openai.com` 语音合成（`tts-1`、`tts-1-hd`、`gpt-4o-mini-tts`）并将官方 OpenAI 语音转文字切换至 `gpt-transcribe`；语音模式的 **朗读** 现需填写 **OpenAI-compatible** 的 Base URL ([#15037](https://github.com/getpaseo/paseo/pull/15037), [#15050](https://github.com/getpaseo/paseo/pull/15050), [#15074](https://github.com/getpaseo/paseo/pull/15074))
 - 自定义语音端点不再继承主机的 `OPENAI_*` 环境变量 ([#15037](https://github.com/getpaseo/paseo/pull/15037))
-- 移除 `@xterm/headless` 终端回退实现与 `PASEO_TERMINAL_VT_ENGINE=xterm` 覆盖选项，全面使用 `libghostty-vt` 作为唯一引擎 ([#15098](https://github.com/getpaseo/paseo/pull/15098))
+- 移除 `@xterm/headless` 终端回退实现与 `AGENTLINK_TERMINAL_VT_ENGINE=xterm` 覆盖选项，全面使用 `libghostty-vt` 作为唯一引擎 ([#15098](https://github.com/getpaseo/paseo/pull/15098))
 
 ### 安全
 
-- 按账户隔离移动端推送通知，共享主机仅通知有权访问该 Agent 的成员（升级共享或受保护主机后打开 Paseo 一次即可恢复推送）([#15298](https://github.com/getpaseo/paseo/pull/15298))
+- 按账户隔离移动端推送通知，共享主机仅通知有权访问该 Agent 的成员（升级共享或受保护主机后打开 AgentLink 一次即可恢复推送）([#15298](https://github.com/getpaseo/paseo/pull/15298))
 - 当主机下发的插件应用代码发生变更时重新要求设备批准 ([#14819](https://github.com/getpaseo/paseo/pull/14819), [#14822](https://github.com/getpaseo/paseo/pull/14822), [#14833](https://github.com/getpaseo/paseo/pull/14833))
 - 在受保护主机上默认要求插件 RPC 与订阅具备 `daemon.manage` 权限，并支持按调用方隔离访问与审计钩子 ([#14203](https://github.com/getpaseo/paseo/pull/14203), [#15241](https://github.com/getpaseo/paseo/pull/15241))
 - 新增可插拔访问认证器、准入钩子与由 daemon 强制执行的按会话工作区作用域 ([#14224](https://github.com/getpaseo/paseo/pull/14224), [#14231](https://github.com/getpaseo/paseo/pull/14231))
@@ -47,8 +47,8 @@
 - 新增实时探测 Claude Code 模型与思考强度选项，并在 CLI 或配置变更时自动刷新 ([#14430](https://github.com/getpaseo/paseo/pull/14430), [#14456](https://github.com/getpaseo/paseo/pull/14456), [#14488](https://github.com/getpaseo/paseo/pull/14488))
 - 新增 Antigravity CLI 更新检查与应用内 `agy update`，并将用量查询切换至 `agy usage` ([#15213](https://github.com/getpaseo/paseo/pull/15213), [#15225](https://github.com/getpaseo/paseo/pull/15225))
 - 新增通过 SDK 与 daemon API 在不发送提示词的情况下切换对话 Provider ([#15200](https://github.com/getpaseo/paseo/pull/15200))
-- 新增可选的 `daemon.defaultSystemPrompt` 配置，让 Agent 知道自己运行在 Paseo 中 ([#15320](https://github.com/getpaseo/paseo/pull/15320))
-- 在欢迎页面新增 Paseo 安装指引 ([#14622](https://github.com/getpaseo/paseo/pull/14622))
+- 新增可选的 `daemon.defaultSystemPrompt` 配置，让 Agent 知道自己运行在 AgentLink 中 ([#15320](https://github.com/getpaseo/paseo/pull/15320))
+- 在欢迎页面新增 AgentLink 安装指引 ([#14622](https://github.com/getpaseo/paseo/pull/14622))
 - 新增可手动关闭的 Composer 错误横幅 ([#14608](https://github.com/getpaseo/paseo/pull/14608))
 - 为 `Create agent` 工具行新增 Provider 图标与模型名称 ([#14694](https://github.com/getpaseo/paseo/pull/14694), [#14772](https://github.com/getpaseo/paseo/pull/14772))
 - 为全部 23 个浏览器工具新增类型化输出，并在 Pi codemode 中内联显示 `browser_screenshot` 截图 ([#14163](https://github.com/getpaseo/paseo/pull/14163), [#14180](https://github.com/getpaseo/paseo/pull/14180), [#14192](https://github.com/getpaseo/paseo/pull/14192))
@@ -65,7 +65,7 @@
 - 加快 diff 滚动、侧边栏拖拽、分屏工作区恢复、目录搜索、中继加解密以及 Claude、OpenCode、ACP 与 Pi 会话记录解析 ([#10493](https://github.com/getpaseo/paseo/pull/10493), [#10495](https://github.com/getpaseo/paseo/pull/10495), [#10664](https://github.com/getpaseo/paseo/pull/10664), [#10668](https://github.com/getpaseo/paseo/pull/10668), [#12496](https://github.com/getpaseo/paseo/pull/12496), [#12498](https://github.com/getpaseo/paseo/pull/12498), [#12501](https://github.com/getpaseo/paseo/pull/12501), [#12516](https://github.com/getpaseo/paseo/pull/12516), [#12519](https://github.com/getpaseo/paseo/pull/12519), [#12528](https://github.com/getpaseo/paseo/pull/12528), [#12530](https://github.com/getpaseo/paseo/pull/12530), [#12535](https://github.com/getpaseo/paseo/pull/12535), [#12537](https://github.com/getpaseo/paseo/pull/12537), [#12538](https://github.com/getpaseo/paseo/pull/12538), [#12541](https://github.com/getpaseo/paseo/pull/12541), [#12545](https://github.com/getpaseo/paseo/pull/12545), [#12547](https://github.com/getpaseo/paseo/pull/12547), [#12548](https://github.com/getpaseo/paseo/pull/12548), [#12554](https://github.com/getpaseo/paseo/pull/12554), [#12557](https://github.com/getpaseo/paseo/pull/12557), [#12559](https://github.com/getpaseo/paseo/pull/12559), [#12589](https://github.com/getpaseo/paseo/pull/12589), [#12596](https://github.com/getpaseo/paseo/pull/12596), [#13823](https://github.com/getpaseo/paseo/pull/13823), [#14024](https://github.com/getpaseo/paseo/pull/14024), [#14676](https://github.com/getpaseo/paseo/pull/14676), [#14677](https://github.com/getpaseo/paseo/pull/14677), [#14796](https://github.com/getpaseo/paseo/pull/14796), [#14797](https://github.com/getpaseo/paseo/pull/14797), [#14799](https://github.com/getpaseo/paseo/pull/14799), [#14956](https://github.com/getpaseo/paseo/pull/14956), [#14961](https://github.com/getpaseo/paseo/pull/14961), [#15141](https://github.com/getpaseo/paseo/pull/15141), [#15148](https://github.com/getpaseo/paseo/pull/15148)，贡献者：[@maci0](https://github.com/maci0), [@KiritoXDone](https://github.com/KiritoXDone))
 - 自动回收较旧的隐藏对话记录以控制长时间运行时的内存占用 ([#14441](https://github.com/getpaseo/paseo/pull/14441))
 - 桌面端启动时在内置 daemon 就绪后立即连接，不再等待 2 秒重试 ([#15324](https://github.com/getpaseo/paseo/pull/15324))
-- 使 `paseo logs --tail`、`--since` 与 `--follow` 按分页读取，不再下载完整对话历史 ([#15198](https://github.com/getpaseo/paseo/pull/15198), [#15250](https://github.com/getpaseo/paseo/pull/15250))
+- 使 `agentlink logs --tail`、`--since` 与 `--follow` 按分页读取，不再下载完整对话历史 ([#15198](https://github.com/getpaseo/paseo/pull/15198), [#15250](https://github.com/getpaseo/paseo/pull/15250))
 - 使 `0.23.0` 客户端向前兼容新版主机的登录流程 ([#15307](https://github.com/getpaseo/paseo/pull/15307))
 
 ### 变更
@@ -74,7 +74,7 @@
 - 在 Git 菜单中用 **同步** 替换 **Pull and push** 并移除 **归档** ([#15317](https://github.com/getpaseo/paseo/pull/15317))
 - 新安装用户在深色系统下的默认 **跟随系统** 主题改为纯黑 ([#14852](https://github.com/getpaseo/paseo/pull/14852))
 - 在应用、CLI 与服务端统一使用 **账户** 与 **登录** 作为访问控制术语 ([#15136](https://github.com/getpaseo/paseo/pull/15136), [#15201](https://github.com/getpaseo/paseo/pull/15201))
-- 将空白的 `PASEO_HOME` 视为未设置（默认 `~/.paseo`）([#14490](https://github.com/getpaseo/paseo/pull/14490))
+- 将空白的 `AGENTLINK_HOME` 视为未设置（默认 `~/.agentlink`）([#14490](https://github.com/getpaseo/paseo/pull/14490))
 
 ### 插件
 
@@ -82,7 +82,7 @@
 - 新增 `addMarkdownMatcher`，支持在对话 Markdown 中匹配并渲染自定义内联链接与模式 ([#14853](https://github.com/getpaseo/paseo/pull/14853), [#14886](https://github.com/getpaseo/paseo/pull/14886), [#14891](https://github.com/getpaseo/paseo/pull/14891))
 - 为服务端插件与插件 Provider 新增数据目录、主机标识、异步启动生命周期与共享认证来源 ([#13418](https://github.com/getpaseo/paseo/pull/13418), [#14455](https://github.com/getpaseo/paseo/pull/14455))
 - 在各类插件界面入口中新增 `navigation`（`openAgent`、`openWorkspace`、`openBrowser`）([#11787](https://github.com/getpaseo/paseo/pull/11787)，贡献者：[@tomgrin10](https://github.com/tomgrin10))
-- 扩展 `@getpaseo/client` 与插件 SDK 能力，覆盖 Agent、子 Agent、终端、工作区、定时任务、项目、会话导入、`usage.list()`、`paseo.access` 与 `PluginTheme.appearance` ([#14175](https://github.com/getpaseo/paseo/pull/14175), [#14896](https://github.com/getpaseo/paseo/pull/14896), [#14899](https://github.com/getpaseo/paseo/pull/14899), [#14900](https://github.com/getpaseo/paseo/pull/14900), [#14906](https://github.com/getpaseo/paseo/pull/14906), [#14908](https://github.com/getpaseo/paseo/pull/14908), [#14918](https://github.com/getpaseo/paseo/pull/14918), [#14925](https://github.com/getpaseo/paseo/pull/14925), [#14931](https://github.com/getpaseo/paseo/pull/14931), [#14954](https://github.com/getpaseo/paseo/pull/14954), [#14963](https://github.com/getpaseo/paseo/pull/14963), [#14967](https://github.com/getpaseo/paseo/pull/14967), [#14978](https://github.com/getpaseo/paseo/pull/14978))
+- 扩展 `@agentlink/client` 与插件 SDK 能力，覆盖 Agent、子 Agent、终端、工作区、定时任务、项目、会话导入、`usage.list()`、`agentlink.access` 与 `PluginTheme.appearance` ([#14175](https://github.com/getpaseo/paseo/pull/14175), [#14896](https://github.com/getpaseo/paseo/pull/14896), [#14899](https://github.com/getpaseo/paseo/pull/14899), [#14900](https://github.com/getpaseo/paseo/pull/14900), [#14906](https://github.com/getpaseo/paseo/pull/14906), [#14908](https://github.com/getpaseo/paseo/pull/14908), [#14918](https://github.com/getpaseo/paseo/pull/14918), [#14925](https://github.com/getpaseo/paseo/pull/14925), [#14931](https://github.com/getpaseo/paseo/pull/14931), [#14954](https://github.com/getpaseo/paseo/pull/14954), [#14963](https://github.com/getpaseo/paseo/pull/14963), [#14967](https://github.com/getpaseo/paseo/pull/14967), [#14978](https://github.com/getpaseo/paseo/pull/14978))
 - 使继承自内置或插件 Provider 的自定义 Provider 自动继承其图标与主机能力 ([#13153](https://github.com/getpaseo/paseo/pull/13153)，贡献者：[@chanhopk](https://github.com/chanhopk))
 - 修复重连主机后插件页面丢失模型列表的问题 ([#14589](https://github.com/getpaseo/paseo/pull/14589)，贡献者：[@is-pan](https://github.com/is-pan))
 - 修复点击插件按钮时菜单在所有已挂载副本上同时弹出的问题 ([#10131](https://github.com/getpaseo/paseo/pull/10131)，贡献者：[@ttquoccuong](https://github.com/ttquoccuong), [@JasprW](https://github.com/JasprW))
@@ -128,7 +128,7 @@
 - 修复 Windows Electron 中点击紧凑工作区抽屉里的 **显示** 按钮拖动窗口的问题 ([#14335](https://github.com/getpaseo/paseo/pull/14335)，贡献者：[@GeorgeR](https://github.com/GeorgeR))
 - 修复 Windows 任务栏图标显示偏小的问题 ([#14418](https://github.com/getpaseo/paseo/pull/14418)，贡献者：[@yayugu](https://github.com/yayugu))
 - 修复 Electron 在 CLI 透传模式下向 `stdout` 输出带时间戳启动日志的问题 ([#15242](https://github.com/getpaseo/paseo/pull/15242)，贡献者：[@vicpon](https://github.com/vicpon))
-- 修复安装于 `Program Files` 时 `paseo .` 与 `paseo agent open` 找不到 Windows 桌面应用的问题 ([#15247](https://github.com/getpaseo/paseo/pull/15247)，贡献者：[@may1102-1909](https://github.com/may1102-1909))
+- 修复安装于 `Program Files` 时 `agentlink .` 与 `agentlink agent open` 找不到 Windows 桌面应用的问题 ([#15247](https://github.com/getpaseo/paseo/pull/15247)，贡献者：[@may1102-1909](https://github.com/may1102-1909))
 - 修复上游压缩包更新后 Parakeet v2 与 v3 本地听写下载因大小不匹配失败的问题 ([#14511](https://github.com/getpaseo/paseo/pull/14511), [#15059](https://github.com/getpaseo/paseo/pull/15059)，贡献者：[@BajajGirik](https://github.com/BajajGirik))
 - 修复缓存的本地听写回放超时以及转录中途切换对话丢失转录结果的问题 ([#15036](https://github.com/getpaseo/paseo/pull/15036), [#15171](https://github.com/getpaseo/paseo/pull/15171))
 - 修复会话加载期间发送的 Claude Code 消息被丢弃或在错误轮次收到回复的问题 ([#14686](https://github.com/getpaseo/paseo/pull/14686))
@@ -160,7 +160,7 @@
 - 修复向已连接主机调用 `create_agent` 时丢弃 `settings.systemPrompt` 的问题 ([#14706](https://github.com/getpaseo/paseo/pull/14706)，贡献者：[@feiiiiii5](https://github.com/feiiiiii5))
 - 修复 `create_agent` MCP 说明向 Agent 作用域调用方推荐硬编码模型或暗示可创建本地工作区的问题 ([#12379](https://github.com/getpaseo/paseo/pull/12379)，贡献者：[@igayowai](https://github.com/igayowai); [#14643](https://github.com/getpaseo/paseo/pull/14643)，贡献者：[@Ben-Daming](https://github.com/Ben-Daming))
 - 修复 Agent 工具拒绝 `5d` 等按天表示的时长并将 `1d12h` 误读为 `12h` 的问题 ([#15182](https://github.com/getpaseo/paseo/pull/15182)，贡献者：[@DANamic](https://github.com/DANamic))
-- 修复 `paseo stop --all`、`paseo stop --cwd` 与 `paseo worktree ls` 遗漏前 200 条之后 Agent 的问题 ([#14120](https://github.com/getpaseo/paseo/pull/14120)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- 修复 `agentlink stop --all`、`agentlink stop --cwd` 与 `agentlink worktree ls` 遗漏前 200 条之后 Agent 的问题 ([#14120](https://github.com/getpaseo/paseo/pull/14120)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
 - 修复实验性 GPUI 桌面端跳过客户端插件、按 `Cmd+W` / `Ctrl+W` 关闭窗口、无法渲染 Markdown 图片以及切换工作区时未聚焦 Composer 的问题 ([#13994](https://github.com/getpaseo/paseo/pull/13994), [#14345](https://github.com/getpaseo/paseo/pull/14345), [#14401](https://github.com/getpaseo/paseo/pull/14401), [#14424](https://github.com/getpaseo/paseo/pull/14424), [#14556](https://github.com/getpaseo/paseo/pull/14556), [#15237](https://github.com/getpaseo/paseo/pull/15237), [#15292](https://github.com/getpaseo/paseo/pull/15292)，贡献者：[@matchy233](https://github.com/matchy233))
 
 ## 0.22.4 - 2026-12-22
@@ -200,8 +200,8 @@
 - 修复分支更新与提交历史将短分支名解析为同名标签的问题 ([#14098](https://github.com/getpaseo/paseo/pull/14098)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
 - 修复启用 `diff.relative=true` 时，在嵌套工作区查看提交历史返回被截断或错位文件路径的问题 ([#13981](https://github.com/getpaseo/paseo/pull/13981)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
 - 修复分支切换器拒绝 `fix/#123-login` 或非 ASCII 名称等合法 Git 分支名的问题 ([#14413](https://github.com/getpaseo/paseo/pull/14413)，贡献者：[@puchkoff](https://github.com/puchkoff))
-- 修复带 UTF-8 BOM 的 `paseo.json` 被判定为无效 JSON 的问题 ([#14412](https://github.com/getpaseo/paseo/pull/14412)，贡献者：[@puchkoff](https://github.com/puchkoff))
-- 修复在工作区目录尚未存在前开始监听时，`paseo.json` 实时更新永久停用的问题 ([#14047](https://github.com/getpaseo/paseo/pull/14047))
+- 修复带 UTF-8 BOM 的 `agentlink.json` 被判定为无效 JSON 的问题 ([#14412](https://github.com/getpaseo/paseo/pull/14412)，贡献者：[@puchkoff](https://github.com/puchkoff))
+- 修复在工作区目录尚未存在前开始监听时，`agentlink.json` 实时更新永久停用的问题 ([#14047](https://github.com/getpaseo/paseo/pull/14047))
 - 修复跨越 2 秒 racy write 边界时错误丢弃 Git 元数据缓存并产生多余 Git 子进程的问题 ([#14440](https://github.com/getpaseo/paseo/pull/14440))
 - 修复未安装且无已缓存就绪目录的 Provider 每 30 分钟在后台刷新时记录警告日志的问题 ([#14059](https://github.com/getpaseo/paseo/pull/14059))
 - 修复原生 Windows 主机在图标设为自动时始终显示服务器图标，未能根据 SMBIOS 机箱类型识别笔记本、台式机或迷你主机的问题 ([#14305](https://github.com/getpaseo/paseo/pull/14305)，贡献者：[@matchy233](https://github.com/matchy233))
@@ -210,9 +210,9 @@
 - 修复客户端追赶重放丢弃 epoch 不匹配的挂起帧或并发执行重叠追赶，以及中继刷新失败丢失或乱序缓冲帧的问题 ([#13895](https://github.com/getpaseo/paseo/pull/13895)，贡献者：[@feltrindavide](https://github.com/feltrindavide))
 - 修复中继安全通道在建立连接前超过 200 条排队发送时静默丢弃最早帧而非拒绝超出部分的问题 ([#14065](https://github.com/getpaseo/paseo/pull/14065)，贡献者：[@feltrindavide](https://github.com/feltrindavide))
 - 修复 POSIX 上 Agent `--cwd` 过滤将反斜杠视为路径分隔符而误匹配 `team\archive` 等同级目录的问题 ([#13985](https://github.com/getpaseo/paseo/pull/13985)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
-- 修复 `paseo stop` 与 `paseo delete` 接受 ID、`--cwd` 与 `--all` 的冲突组合而非报错 `INVALID_OPTIONS` 的问题 ([#14102](https://github.com/getpaseo/paseo/pull/14102)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
-- 修复本地 `paseo schedule create` 与 `update` 直接保存相对 `--cwd` 路径而未基于调用方目录解析的问题 ([#13987](https://github.com/getpaseo/paseo/pull/13987)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
-- 修复本地 `paseo terminal create` 与 `ls` 拒绝相对 `--cwd` 路径而未基于调用方目录解析的问题 ([#14096](https://github.com/getpaseo/paseo/pull/14096)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- 修复 `agentlink stop` 与 `agentlink delete` 接受 ID、`--cwd` 与 `--all` 的冲突组合而非报错 `INVALID_OPTIONS` 的问题 ([#14102](https://github.com/getpaseo/paseo/pull/14102)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- 修复本地 `agentlink schedule create` 与 `update` 直接保存相对 `--cwd` 路径而未基于调用方目录解析的问题 ([#13987](https://github.com/getpaseo/paseo/pull/13987)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- 修复本地 `agentlink terminal create` 与 `ls` 拒绝相对 `--cwd` 路径而未基于调用方目录解析的问题 ([#14096](https://github.com/getpaseo/paseo/pull/14096)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
 
 ## 0.22.3 - 2026-12-22
 
@@ -236,7 +236,7 @@
 - 新增内置 Mistral Vibe Provider（基于 `vibe-acp`），支持审批模式、按模型区分的思考强度以及安装与登录状态诊断 ([#14025](https://github.com/getpaseo/paseo/pull/14025), [#14062](https://github.com/getpaseo/paseo/pull/14062), [#14083](https://github.com/getpaseo/paseo/pull/14083), [#14085](https://github.com/getpaseo/paseo/pull/14085))
 - 在用量弹窗中新增 Mistral Vibe 套餐用量与超额用量展示 ([#9041](https://github.com/getpaseo/paseo/pull/9041)，贡献者：[@wanno-drijfhout](https://github.com/wanno-drijfhout), [@web3isthefuture](https://github.com/web3isthefuture))
 - 新增 `client.addSidebarFooterIcon` 与 `SidebarFooterIcon`，支持插件在侧边栏底部添加带徽章的紧凑图标按钮 ([#13543](https://github.com/getpaseo/paseo/pull/13543)，贡献者：[@michaelmwu](https://github.com/michaelmwu))
-- 为 `paseo hub export` 与 `paseo hub run` 新增对 `workflow_v2` 及未来 Hub 触发器格式的支持 ([#13745](https://github.com/getpaseo/paseo/pull/13745))
+- 为 `agentlink hub export` 与 `agentlink hub run` 新增对 `workflow_v2` 及未来 Hub 触发器格式的支持 ([#13745](https://github.com/getpaseo/paseo/pull/13745))
 
 ### 改进
 
@@ -272,7 +272,7 @@
 - 修复 Codex 提示词钩子完全拒绝输入时向自动化调用方返回空成功结果，而非返回附带拒绝原因的失败结果的问题 ([#8647](https://github.com/getpaseo/paseo/pull/8647))
 - 修复展开 OMP 与 Pi 搜索卡片时显示无详情或原始 JSON，而非返回匹配结果的问题 ([#13965](https://github.com/getpaseo/paseo/pull/13965)，贡献者：[@pietrobondioli](https://github.com/pietrobondioli))
 - 修复前台 Pi 脚本工作流子任务缺失于 **子 Agent** 列表与记录查看器的问题 ([#7241](https://github.com/getpaseo/paseo/pull/7241)，贡献者：[@kushaldotdev](https://github.com/kushaldotdev))
-- 修复 Pi codemode 从原生 Paseo 工具收到纯文本而非结构化对象，以及工具报错时未触发异常拒绝的问题 ([#14141](https://github.com/getpaseo/paseo/pull/14141))
+- 修复 Pi codemode 从原生 AgentLink 工具收到纯文本而非结构化对象，以及工具报错时未触发异常拒绝的问题 ([#14141](https://github.com/getpaseo/paseo/pull/14141))
 - 修复导入已命名的 Pi 会话时丢弃其显式 `/name` 并回退为首条提示词的问题 ([#13904](https://github.com/getpaseo/paseo/pull/13904)，贡献者：[@x12315](https://github.com/x12315))
 - 修复优雅关闭 daemon 时丢弃活跃 Pi 轮次的重启恢复意图的问题 ([#8703](https://github.com/getpaseo/paseo/pull/8703))
 - 修复 Oh My Pi (OMP) 在空闲运行时重启后于时间线中重复输出未变化的已挂载 MCP 工具通知的问题 ([#8669](https://github.com/getpaseo/paseo/pull/8669)，贡献者：[@luoph](https://github.com/luoph))
@@ -280,7 +280,7 @@
 - 修复 ACP Agent 计划清单未在时间线待办中保留进行中状态，导致当前步骤仍显示为等待中的问题 ([#14276](https://github.com/getpaseo/paseo/pull/14276)，贡献者：[@alfred0zhu](https://github.com/alfred0zhu))
 - 修复 Antigravity 用量卡片在各模型分组中将每周窗口排在 `5h` 窗口之前的问题 ([#12868](https://github.com/getpaseo/paseo/pull/12868)，贡献者：[@BoYanZh](https://github.com/BoYanZh))
 - 修复 `agy` 非零退出时 Antigravity 用量隐藏标准输出中的 JSON 错误信息并显示通用登录错误的问题 ([#13525](https://github.com/getpaseo/paseo/pull/13525)，贡献者：[@linxMeng23](https://github.com/linxMeng23), [@scimaster](https://github.com/scimaster))
-- 修复修改 Goose 后端配置后，Goose 模型选择器在重启 Paseo 前仍显示旧模型列表的问题 ([#13949](https://github.com/getpaseo/paseo/pull/13949)，贡献者：[@i386](https://github.com/i386))
+- 修复修改 Goose 后端配置后，Goose 模型选择器在重启 AgentLink 前仍显示旧模型列表的问题 ([#13949](https://github.com/getpaseo/paseo/pull/13949)，贡献者：[@i386](https://github.com/i386))
 - 修复插件声明的变量名与编译后宿主导入名称冲突时，移动端插件视图抛出 `Object is not a function` 的问题 ([#14183](https://github.com/getpaseo/paseo/pull/14183)，贡献者：[@GeorgeR](https://github.com/GeorgeR))
 - 修复 daemon 启动后首次打开 **导入会话** 时，Antigravity 与 Muse 等插件 Provider 返回零条会话的问题 ([#11255](https://github.com/getpaseo/paseo/pull/11255)，贡献者：[@QSothoth](https://github.com/QSothoth))
 - 修复对已运行的插件执行启用操作时报错，并将必需插件在 `config.json` 中回滚为禁用状态的问题 ([#13934](https://github.com/getpaseo/paseo/pull/13934)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
@@ -298,11 +298,11 @@
 - 修复 Windows 可执行文件查找优先匹配工作进程目录而非更靠前的 `PATH` 条目的问题 ([#14138](https://github.com/getpaseo/paseo/pull/14138)，贡献者：[@is-pan](https://github.com/is-pan))
 - 修复即使客户端 `Accept-Encoding` 请求头排除了 Brotli 或 gzip，daemon 仍返回对应预压缩 Web 资源的问题 ([#13813](https://github.com/getpaseo/paseo/pull/13813)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
 - 修复 `list_profiles` MCP 工具说明误导 Agent 将 `model`、`modeId` 与 `thinkingOptionId` 放在 `create_agent` 顶层，而非 `provider` 与 `settings` 下的问题 ([#14218](https://github.com/getpaseo/paseo/pull/14218)，贡献者：[@puchkoff](https://github.com/puchkoff))
-- 修复 SSH 握手或 Provider 探测较慢时 `paseo --host ssh://... daemon status` 超时失败的问题 ([#6264](https://github.com/getpaseo/paseo/pull/6264))
-- 修复传入存在歧义的 ID 前缀时，`paseo archive`、`paseo agent detach` 与 `paseo agent reload` 静默操作到错误 Agent 的问题 ([#13931](https://github.com/getpaseo/paseo/pull/13931)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- 修复 SSH 握手或 Provider 探测较慢时 `agentlink --host ssh://... daemon status` 超时失败的问题 ([#6264](https://github.com/getpaseo/paseo/pull/6264))
+- 修复传入存在歧义的 ID 前缀时，`agentlink archive`、`agentlink agent detach` 与 `agentlink agent reload` 静默操作到错误 Agent 的问题 ([#13931](https://github.com/getpaseo/paseo/pull/13931)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
 - 修复定时任务、heartbeat、Agent 日志与终端捕获的 CLI 整数参数静默截断小数或带后缀的值而非报错拒绝的问题 ([#6674](https://github.com/getpaseo/paseo/pull/6674)，贡献者：[@Mar-garet](https://github.com/Mar-garet))
-- 修复 `paseo logs` 纯文本输出遗漏时间线错误通知的问题 ([#13932](https://github.com/getpaseo/paseo/pull/13932)，贡献者：[@codekongdev](https://github.com/codekongdev))
-- 修复 `paseo ls -a` 列出已归档 Agent 时缺少 `ARCHIVED` 列的问题 ([#8620](https://github.com/getpaseo/paseo/pull/8620)，贡献者：[@hamzabhulla](https://github.com/hamzabhulla))
+- 修复 `agentlink logs` 纯文本输出遗漏时间线错误通知的问题 ([#13932](https://github.com/getpaseo/paseo/pull/13932)，贡献者：[@codekongdev](https://github.com/codekongdev))
+- 修复 `agentlink ls -a` 列出已归档 Agent 时缺少 `ARCHIVED` 列的问题 ([#8620](https://github.com/getpaseo/paseo/pull/8620)，贡献者：[@hamzabhulla](https://github.com/hamzabhulla))
 
 ## 0.22.1 - 2026-12-19
 
@@ -313,20 +313,20 @@
 - 修复 iOS 和 Android 聊天消息中的 Markdown 文本在首次出现时短暂显示空白的问题 ([#13974](https://github.com/getpaseo/paseo/pull/13974))
 - 修复 iOS 和 Android 切换到落后的缓存聊天时视口闪现空白的问题 ([#14005](https://github.com/getpaseo/paseo/pull/14005))
 - 修复切换到落后超过一页的缓存聊天时，会先跳转到较早的轮次再显示最新消息的问题 ([#14005](https://github.com/getpaseo/paseo/pull/14005))
-- 修复使用 `@getpaseo/plugin` 或 `@getpaseo/protocol` 0.22.0 的插件在类型检查时出现 `Cannot find module 'zod-aot'` 错误的问题 ([#14061](https://github.com/getpaseo/paseo/pull/14061))
+- 修复使用 `@agentlink/plugin` 或 `@agentlink/protocol` 0.22.0 的插件在类型检查时出现 `Cannot find module 'zod-aot'` 错误的问题 ([#14061](https://github.com/getpaseo/paseo/pull/14061))
 
 ## 0.22.0 - 2026-12-18
 
 - **无项目工作区**：无需选择代码仓库即可启动任务，并可在侧边栏的 **无项目** 分组中查找、置顶、归档或恢复独立工作区。([#12887](https://github.com/getpaseo/paseo/pull/12887), [#13327](https://github.com/getpaseo/paseo/pull/13327), [#13340](https://github.com/getpaseo/paseo/pull/13340))
-- **外部 MCP 服务器**：通过按应用签发的令牌，或经由已连接设备上的所有者审批完成 OAuth 登录，将外部 MCP 客户端与云端应用接入 Paseo 工具。([#11988](https://github.com/getpaseo/paseo/pull/11988), [#12603](https://github.com/getpaseo/paseo/pull/12603), [#13537](https://github.com/getpaseo/paseo/pull/13537))
-- **更安全的归档检查**：Paseo 在归档工作区或移除项目前会先检查未提交变更、运行中的 Agent 以及插件警告，并妥善清理 Paseo 托管的目录。([#13413](https://github.com/getpaseo/paseo/pull/13413)，贡献者：[@joshuabke](https://github.com/joshuabke), [@plfavreau](https://github.com/plfavreau))
+- **外部 MCP 服务器**：通过按应用签发的令牌，或经由已连接设备上的所有者审批完成 OAuth 登录，将外部 MCP 客户端与云端应用接入 AgentLink 工具。([#11988](https://github.com/getpaseo/paseo/pull/11988), [#12603](https://github.com/getpaseo/paseo/pull/12603), [#13537](https://github.com/getpaseo/paseo/pull/13537))
+- **更安全的归档检查**：AgentLink 在归档工作区或移除项目前会先检查未提交变更、运行中的 Agent 以及插件警告，并妥善清理 AgentLink 托管的目录。([#13413](https://github.com/getpaseo/paseo/pull/13413)，贡献者：[@joshuabke](https://github.com/joshuabke), [@plfavreau](https://github.com/plfavreau))
 - **更快的启动与 Git 刷新**：通过缓存 Git 元数据并将实时监听限定在活跃工作区，大幅减少了 daemon 启动与工作区刷新时的 Git 子进程开销；桌面端也通过启用 V8 代码缓存并缩减初始应用包体积加快了启动速度。([#10621](https://github.com/getpaseo/paseo/pull/10621), [#12533](https://github.com/getpaseo/paseo/pull/12533), [#13385](https://github.com/getpaseo/paseo/pull/13385), [#13539](https://github.com/getpaseo/paseo/pull/13539), [#13540](https://github.com/getpaseo/paseo/pull/13540), [#13544](https://github.com/getpaseo/paseo/pull/13544), [#13545](https://github.com/getpaseo/paseo/pull/13545), [#13676](https://github.com/getpaseo/paseo/pull/13676), [#13677](https://github.com/getpaseo/paseo/pull/13677), [#13678](https://github.com/getpaseo/paseo/pull/13678), [#13704](https://github.com/getpaseo/paseo/pull/13704), [#13723](https://github.com/getpaseo/paseo/pull/13723), [#13729](https://github.com/getpaseo/paseo/pull/13729), [#13746](https://github.com/getpaseo/paseo/pull/13746), [#13763](https://github.com/getpaseo/paseo/pull/13763), [#13782](https://github.com/getpaseo/paseo/pull/13782), [#13784](https://github.com/getpaseo/paseo/pull/13784), [#13786](https://github.com/getpaseo/paseo/pull/13786), [#13807](https://github.com/getpaseo/paseo/pull/13807)，贡献者：[@luoph](https://github.com/luoph), [@maci0](https://github.com/maci0), [@RRD-dev](https://github.com/RRD-dev), [@viiqswim](https://github.com/viiqswim))
 - **更顺滑的侧边栏与切换**：侧边栏分组与移动端抽屉过渡在连续快速滑动下保持流畅，重新打开抽屉时维持当前高亮，并消除冷启动时的空状态闪烁。([#13437](https://github.com/getpaseo/paseo/pull/13437), [#13456](https://github.com/getpaseo/paseo/pull/13456), [#13459](https://github.com/getpaseo/paseo/pull/13459), [#13467](https://github.com/getpaseo/paseo/pull/13467), [#13470](https://github.com/getpaseo/paseo/pull/13470), [#13542](https://github.com/getpaseo/paseo/pull/13542), [#13595](https://github.com/getpaseo/paseo/pull/13595)，贡献者：[@LiebeLee](https://github.com/LiebeLee))
 - **标签页与子 Agent 归档**：快速关闭并重新打开标签页时不再重启 Agent，跨工作区的子 Agent 标签页在重新加载后保持关闭，已完成的 Provider 子 Agent 会在各设备间持久归档。([#13535](https://github.com/getpaseo/paseo/pull/13535))
 - **单行附件条**：Composer 与已发送消息中的附件在任意宽度下均保持紧凑单行显示，不再堆叠为多行胶囊列表。([#12986](https://github.com/getpaseo/paseo/pull/12986), [#13464](https://github.com/getpaseo/paseo/pull/13464))
-- **私有本地 daemon IPC**：本地 CLI 与桌面端现通过私有 Unix socket 或 Windows 命名管道连接 daemon，不再使用可重放的令牌文件。已设置密码的 daemon 在通过 localhost TCP 连接时现要求输入 daemon 密码，详见 [密码验证](https://paseo.sh/zh-CN/docs/configuration#password-authentication)。([#13415](https://github.com/getpaseo/paseo/pull/13415), [#13671](https://github.com/getpaseo/paseo/pull/13671), [#13674](https://github.com/getpaseo/paseo/pull/13674), [#13862](https://github.com/getpaseo/paseo/pull/13862))
+- **私有本地 daemon IPC**：本地 CLI 与桌面端现通过私有 Unix socket 或 Windows 命名管道连接 daemon，不再使用可重放的令牌文件。已设置密码的 daemon 在通过 localhost TCP 连接时现要求输入 daemon 密码，详见 [密码验证](https://agentlink.ngnear.dev/zh-CN/docs/configuration#password-authentication)。([#13415](https://github.com/getpaseo/paseo/pull/13415), [#13671](https://github.com/getpaseo/paseo/pull/13671), [#13674](https://github.com/getpaseo/paseo/pull/13674), [#13862](https://github.com/getpaseo/paseo/pull/13862))
 - **Nightly 发布通道**：可在桌面端、npm、Android APK、iOS TestFlight 以及实验性原生 GPUI 桌面构建中选择加入每日 Nightly 构建。([#13290](https://github.com/getpaseo/paseo/pull/13290), [#13339](https://github.com/getpaseo/paseo/pull/13339), [#13419](https://github.com/getpaseo/paseo/pull/13419), [#13792](https://github.com/getpaseo/paseo/pull/13792), [#13844](https://github.com/getpaseo/paseo/pull/13844))
-- **Antigravity 子 Agent 与待办**：Antigravity 子 Agent 现以可浏览的子会话呈现并带有实时时间线，Antigravity 任务更新也会渲染为 Paseo 待办项。([#11981](https://github.com/getpaseo/paseo/pull/11981), [#11990](https://github.com/getpaseo/paseo/pull/11990)，贡献者：[@mcowger](https://github.com/mcowger))
+- **Antigravity 子 Agent 与待办**：Antigravity 子 Agent 现以可浏览的子会话呈现并带有实时时间线，Antigravity 任务更新也会渲染为 AgentLink 待办项。([#11981](https://github.com/getpaseo/paseo/pull/11981), [#11990](https://github.com/getpaseo/paseo/pull/11990)，贡献者：[@mcowger](https://github.com/mcowger))
 
 ### 破坏性变更
 
@@ -337,11 +337,11 @@
 - 为 Codex Computer Use 权限卡片新增按会话与永久允许的审批选项 ([#11919](https://github.com/getpaseo/paseo/pull/11919)，贡献者：[@kevinle128](https://github.com/kevinle128))
 - 在 Android 和 iOS 终端中新增将纵向滑动转发给支持鼠标的全屏应用的功能 ([#7775](https://github.com/getpaseo/paseo/pull/7775)，贡献者：[@donghyeonan](https://github.com/donghyeonan))
 - 新增从桌面端终端点击目录路径时在文件面板或本地文件管理器中打开的功能 ([#11811](https://github.com/getpaseo/paseo/pull/11811))
-- 为 `paseo attach --json` 新增按行分隔的 JSON 流式输出 ([#12359](https://github.com/getpaseo/paseo/pull/12359)，贡献者：[@djbclark](https://github.com/djbclark))
+- 为 `agentlink attach --json` 新增按行分隔的 JSON 流式输出 ([#12359](https://github.com/getpaseo/paseo/pull/12359)，贡献者：[@djbclark](https://github.com/djbclark))
 - 新增在受监听的 GitHub PR 现有评论被编辑时唤醒 Agent 的功能 ([#11156](https://github.com/getpaseo/paseo/pull/11156)，贡献者：[@easyname889](https://github.com/easyname889))
 - 新增通过 `browser_upload` 向隐藏的文件输入框附加工作区文件的功能 ([#13652](https://github.com/getpaseo/paseo/pull/13652))
 - 新增在对话中点击 Codex 的 `sandbox:/` 链接时直接打开工作区文件的功能 ([#12913](https://github.com/getpaseo/paseo/pull/12913))
-- 为 Pi Agent 原生注册 Paseo 工具并支持按需延迟发现 ([#13296](https://github.com/getpaseo/paseo/pull/13296), [#13668](https://github.com/getpaseo/paseo/pull/13668))
+- 为 Pi Agent 原生注册 AgentLink 工具并支持按需延迟发现 ([#13296](https://github.com/getpaseo/paseo/pull/13296), [#13668](https://github.com/getpaseo/paseo/pull/13668))
 - 在 OpenCode 1.x 对话时间线中新增浏览器截图的内联预览 ([#13628](https://github.com/getpaseo/paseo/pull/13628))
 
 ### 改进
@@ -410,7 +410,7 @@
 - 修复增大界面字号后命令中心工作区行裁剪标题与副标题的问题 ([#13104](https://github.com/getpaseo/paseo/pull/13104)，贡献者：[@jasonhnd](https://github.com/jasonhnd))
 - 修复页面脚本访问 `localStorage` 或 `sessionStorage` 时 HTML 文件预览中的交互按钮失效的问题 ([#12942](https://github.com/getpaseo/paseo/pull/12942)，贡献者：[@puchkoff](https://github.com/puchkoff))
 - 修复桌面端浏览器元素选择器选中整页容器而非浮层下方按钮的问题 ([#12053](https://github.com/getpaseo/paseo/pull/12053)，贡献者：[@dgk-dev](https://github.com/dgk-dev))
-- 修复桌面端深链接聚焦到浏览器弹窗而非 Paseo 主窗口的问题 ([#13744](https://github.com/getpaseo/paseo/pull/13744)，贡献者：[@feltrindavide](https://github.com/feltrindavide))
+- 修复桌面端深链接聚焦到浏览器弹窗而非 AgentLink 主窗口的问题 ([#13744](https://github.com/getpaseo/paseo/pull/13744)，贡献者：[@feltrindavide](https://github.com/feltrindavide))
 - 修复通过 Linux 桌面端可执行文件运行 `daemon start --home <directory>` 时打开项目窗口而非进入 CLI 模式的问题 ([#12160](https://github.com/getpaseo/paseo/pull/12160))
 - 修复桌面端更新检查出错时向界面暴露原始 HTTP 响应体与响应头的问题 ([#13218](https://github.com/getpaseo/paseo/pull/13218)，贡献者：[@chanhopk](https://github.com/chanhopk))
 - 修复 Android 滑动打开侧边栏抽屉时误选中下方对话文本的问题 ([#13471](https://github.com/getpaseo/paseo/pull/13471))
@@ -428,7 +428,7 @@
 - 修复 Claude Code 轮次失败时丢失结构化 SDK 认证与限流错误码的问题 ([#13216](https://github.com/getpaseo/paseo/pull/13216)，贡献者：[@chanhopk](https://github.com/chanhopk))
 - 修复 Claude Code 找不到会话的报错未包含当前生效配置目录的问题 ([#13791](https://github.com/getpaseo/paseo/pull/13791))
 - 修复 Codex 回复在工具调用后的消息开头插入多余分隔线的问题 ([#12429](https://github.com/getpaseo/paseo/pull/12429)，贡献者：[@luoph](https://github.com/luoph), [@RRD-dev](https://github.com/RRD-dev))
-- 修复从 Codex shell 委派创建的 Paseo Agent 出现在顶层而非归属其父 Agent 的问题 ([#11516](https://github.com/getpaseo/paseo/pull/11516)，贡献者：[@luoph](https://github.com/luoph))
+- 修复从 Codex shell 委派创建的 AgentLink Agent 出现在顶层而非归属其父 Agent 的问题 ([#11516](https://github.com/getpaseo/paseo/pull/11516)，贡献者：[@luoph](https://github.com/luoph))
 - 修复临时 Codex 辅助会话暴露不受支持的 `/goal` 命令的问题 ([#12326](https://github.com/getpaseo/paseo/pull/12326)，贡献者：[@kueronya](https://github.com/kueronya))
 - 修复 Codex 轮次失败时丢失结构化失败原因的问题 ([#13214](https://github.com/getpaseo/paseo/pull/13214)，贡献者：[@chanhopk](https://github.com/chanhopk))
 - 修复设置自定义 `CODEX_HOME` 时独立版 Codex 更新无法定位安装目录的问题 ([#13208](https://github.com/getpaseo/paseo/pull/13208)，贡献者：[@chanhopk](https://github.com/chanhopk))
@@ -436,7 +436,7 @@
 - 修复禁用 Codex 配置或使用符号链接主目录时允许重复导入同一线程并提前归档的问题 ([#13314](https://github.com/getpaseo/paseo/pull/13314)，贡献者：[@chanhopk](https://github.com/chanhopk))
 - 修复导入已命名的 Codex 会话时丢弃其原生线程名称的问题 ([#13621](https://github.com/getpaseo/paseo/pull/13621)，贡献者：[@yurenpai](https://github.com/yurenpai))
 - 修复新建 GitHub Copilot Agent 在首轮对话时切离所选模型的问题 ([#13816](https://github.com/getpaseo/paseo/pull/13816))
-- 修复 Paseo 的系统提示词包装在 Pi 1.2+ 上丢弃后续 Pi 扩展提示词段落的问题 ([#12892](https://github.com/getpaseo/paseo/pull/12892))
+- 修复 AgentLink 的系统提示词包装在 Pi 1.2+ 上丢弃后续 Pi 扩展提示词段落的问题 ([#12892](https://github.com/getpaseo/paseo/pull/12892))
 - 修复 Pi 扩展在对话回退期间发起提问时无限挂起的问题 ([#12970](https://github.com/getpaseo/paseo/pull/12970))
 - 修复重启或崩溃后被中断的 Pi 前台工具调用在回放中一直保持运行状态的问题 ([#8701](https://github.com/getpaseo/paseo/pull/8701))
 - 修复 `@gotgenes/pi-subagents` 以 `steered` 状态结束时仍停留在运行状态的问题 ([#13523](https://github.com/getpaseo/paseo/pull/13523)，贡献者：[@scimaster](https://github.com/scimaster))
@@ -461,14 +461,14 @@
 - 修复 daemon 继承 `GIT_LITERAL_PATHSPECS=1` 时变更面板与提交历史返回空 Git 补丁的问题 ([#13821](https://github.com/getpaseo/paseo/pull/13821)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
 - 修复 Git 通过 `status.showUntrackedFiles=no` 隐藏未跟踪文件时丢弃所选新增文件失败的问题 ([#13811](https://github.com/getpaseo/paseo/pull/13811)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
 - 修复在 fork 仓库中检出上游 PR 时错误跟踪 fork 同名分支的问题 ([#12223](https://github.com/getpaseo/paseo/pull/12223)，贡献者：[@suniceman](https://github.com/suniceman))
-- 修复因缓存过期延迟导致 `paseo worktree ls` 在长达 15 秒内遗漏新建 worktree 的问题 ([#12713](https://github.com/getpaseo/paseo/pull/12713)，贡献者：[@jasonhnd](https://github.com/jasonhnd))
+- 修复因缓存过期延迟导致 `agentlink worktree ls` 在长达 15 秒内遗漏新建 worktree 的问题 ([#12713](https://github.com/getpaseo/paseo/pull/12713)，贡献者：[@jasonhnd](https://github.com/jasonhnd))
 - 修复克隆 GitLab、Gitea 或 Forgejo 仓库 URL 时拒绝包含 `+`、`~` 或非 ASCII 字符的合法仓库名的问题 ([#13010](https://github.com/getpaseo/paseo/pull/13010)，贡献者：[@willuhmjs](https://github.com/willuhmjs))
 - 修复将仓库直接克隆到 `D:/` 或 `/` 等文件系统根目录时失败的问题 ([#13725](https://github.com/getpaseo/paseo/pull/13725)，贡献者：[@luckxine](https://github.com/luckxine))
 - 修复未识别的非 GitHub 主机被误判为 GitHub Enterprise 并在变更面板持续显示 `gh` 错误的问题 ([#13030](https://github.com/getpaseo/paseo/pull/13030)，贡献者：[@Abulkosim](https://github.com/Abulkosim))
 - 修复关闭 API 限流的 GitHub Enterprise Server 上 PR 监听失败的问题 ([#11956](https://github.com/getpaseo/paseo/pull/11956))
 - 修复剩余待定检查最终失败结算时 PR 监听未唤醒 Agent 的问题 ([#13691](https://github.com/getpaseo/paseo/pull/13691))
 - 修复并发取消订阅导致文件监听订阅孤立，以及降级到轮询后不再重试原生监听的问题 ([#13759](https://github.com/getpaseo/paseo/pull/13759)，贡献者：[@feltrindavide](https://github.com/feltrindavide))
-- 修复后台 daemon 继承随后被删除的启动目录，导致其拉起的 `paseo` 命令因 `ENOENT` 失败的问题 ([#13154](https://github.com/getpaseo/paseo/pull/13154))
+- 修复后台 daemon 继承随后被删除的启动目录，导致其拉起的 `agentlink` 命令因 `ENOENT` 失败的问题 ([#13154](https://github.com/getpaseo/paseo/pull/13154))
 - 修复嵌套文件被锁定时部分删除的终端 worker 副本滞留在磁盘上的问题 ([#13667](https://github.com/getpaseo/paseo/pull/13667)，贡献者：[@ykakade](https://github.com/ykakade))
 - 修复枚举终端失败时返回空终端列表而非 RPC 错误的问题 ([#12841](https://github.com/getpaseo/paseo/pull/12841)，贡献者：[@sheng143998](https://github.com/sheng143998))
 - 修复单条包含无效会话模式的排队消息阻塞该 Agent 后续所有消息投递的问题 ([#12797](https://github.com/getpaseo/paseo/pull/12797))
@@ -485,7 +485,7 @@
 ### 修复
 
 - 修复 iOS 底部主屏幕指示条上的切换应用手势或被中断的侧边栏拖动导致侧边栏浮层冻结在半开状态、只能强制关闭应用的问题 ([#13626](https://github.com/getpaseo/paseo/pull/13626))
-- 修复已保存的工作区标签包含不受支持的颜色时 Paseo 无法启动的问题，现会回退到默认紫色并保留标签名称与分配关系 ([#13573](https://github.com/getpaseo/paseo/pull/13573))
+- 修复已保存的工作区标签包含不受支持的颜色时 AgentLink 无法启动的问题，现会回退到默认紫色并保留标签名称与分配关系 ([#13573](https://github.com/getpaseo/paseo/pull/13573))
 - 修复 Android 正式版中独立数学公式块（`$$ ... $$`）渲染为空白的问题 ([#13479](https://github.com/getpaseo/paseo/pull/13479))
 - 修复 Android 端 Markdown 表格单元格内的文本无法选中或复制的问题 ([#13466](https://github.com/getpaseo/paseo/pull/13466)，贡献者：[@LiebeLee](https://github.com/LiebeLee))
 - 修复 Android 端内联 Composer 在增减行数时短暂闪烁空白帧或跳动的问题 ([#13430](https://github.com/getpaseo/paseo/pull/13430))
@@ -501,13 +501,13 @@
 - 修复 Claude Code 后台任务通知在 **导入会话** 预览中覆盖用户提示词的问题 ([#13425](https://github.com/getpaseo/paseo/pull/13425)，贡献者：[@wzh4464](https://github.com/wzh4464))
 - 修复包含大型系统提示词的 Pi 会话在 **导入会话** 中显示为无标题的问题 ([#13577](https://github.com/getpaseo/paseo/pull/13577))
 - 修复 Linux 上通过 Flatpak 安装的 Zed 未出现在 **选择编辑器** 列表中的问题 ([#5718](https://github.com/getpaseo/paseo/pull/5718))
-- 修复归档后遗留在 Paseo worktree 根目录下的目录在 **项目** 建议中被单独列出的问题 ([#13330](https://github.com/getpaseo/paseo/pull/13330)，贡献者：[@tic-top](https://github.com/tic-top))
+- 修复归档后遗留在 AgentLink worktree 根目录下的目录在 **项目** 建议中被单独列出的问题 ([#13330](https://github.com/getpaseo/paseo/pull/13330)，贡献者：[@tic-top](https://github.com/tic-top))
 - 修复 GitLab 和 Gitea 合并请求刷新失败时仅报告通用 CLI 命令错误、未指出具体异常响应字段的问题 ([#13593](https://github.com/getpaseo/paseo/pull/13593))
-- 修复 `paseo run --output-schema` 在 Muse 等未声明原生结构化输出支持的插件 Provider 上失败的问题 ([#13494](https://github.com/getpaseo/paseo/pull/13494))
+- 修复 `agentlink run --output-schema` 在 Muse 等未声明原生结构化输出支持的插件 Provider 上失败的问题 ([#13494](https://github.com/getpaseo/paseo/pull/13494))
 - 修复 Web 端和桌面端插件时间线卡片中无换行的长文本溢出卡片边界的问题 ([#13275](https://github.com/getpaseo/paseo/pull/13275)，贡献者：[@alfred0zhu](https://github.com/alfred0zhu))
 - 修复仅提供基础语言翻译时，使用地区语言标签的插件概览回退为英文的问题 ([#13343](https://github.com/getpaseo/paseo/pull/13343)，贡献者：[@sobamemil](https://github.com/sobamemil))
 - 修复桌面端和 Web 端悬停侧边栏工作区行后，已被移出缓存的工作区仍滞留在内存中的问题 ([#13412](https://github.com/getpaseo/paseo/pull/13412))
-- 修复在超过十个缓存工作区之间切换时 Paseo 桌面端为浏览器新标签页请求输出 `MaxListenersExceededWarning` 警告的问题 ([#13499](https://github.com/getpaseo/paseo/pull/13499)，贡献者：[@feltrindavide](https://github.com/feltrindavide))
+- 修复在超过十个缓存工作区之间切换时 AgentLink 桌面端为浏览器新标签页请求输出 `MaxListenersExceededWarning` 警告的问题 ([#13499](https://github.com/getpaseo/paseo/pull/13499)，贡献者：[@feltrindavide](https://github.com/feltrindavide))
 
 ## 0.21.5 - 2026-12-15
 
@@ -515,7 +515,7 @@
 
 - 修复过高的 Agent 提问卡片将问题文本顶出可视区域的问题，现改为卡片内部滚动并将 **关闭** 与 **提交** 固定在底部 ([#13461](https://github.com/getpaseo/paseo/pull/13461))
 - 修复流式回复期间到达的通知或插件条目将单条助手回复拆分为多条消息的问题 ([#13453](https://github.com/getpaseo/paseo/pull/13453)，贡献者：[@Tong-bit-art](https://github.com/Tong-bit-art))
-- 修复旧版或由组织托管的 Claude Code（低于 2.1.326）会话无法启动的问题，现改为在进程内运行 Paseo 内置工具，并跳过已配置的外部 MCP 服务器同时显示警告 ([#13361](https://github.com/getpaseo/paseo/pull/13361), [#13427](https://github.com/getpaseo/paseo/pull/13427))
+- 修复旧版或由组织托管的 Claude Code（低于 2.1.326）会话无法启动的问题，现改为在进程内运行 AgentLink 内置工具，并跳过已配置的外部 MCP 服务器同时显示警告 ([#13361](https://github.com/getpaseo/paseo/pull/13361), [#13427](https://github.com/getpaseo/paseo/pull/13427))
 - 修复 OMP Agent 在长流式回复期间中途退出的问题，现改为仅请求增量消息更新 ([#13400](https://github.com/getpaseo/paseo/pull/13400)，贡献者：[@LiebeLee](https://github.com/LiebeLee))
 - 修复关闭空闲 OMP 会话时终止共享 OMP daemon 并导致其他 OMP 会话无法持久化对话记录的问题 ([#13404](https://github.com/getpaseo/paseo/pull/13404)，贡献者：[@LiebeLee](https://github.com/LiebeLee))
 - 修复通过明文 HTTP 提供服务的 Web 界面在缺少 Clipboard API 时插件复制按钮失败的问题 ([#13440](https://github.com/getpaseo/paseo/pull/13440)，贡献者：[@superlikex](https://github.com/superlikex))
@@ -544,8 +544,8 @@
 - 修复 Web 端和桌面端对话在隐藏标签页的消息历史更新后返回时向上跳动的问题 ([#13212](https://github.com/getpaseo/paseo/pull/13212)，贡献者：[@chanhopk](https://github.com/chanhopk))
 - 修复 Web 端和桌面端流式输出回复期间多段落引用块丢失段落间距的问题 ([#13280](https://github.com/getpaseo/paseo/pull/13280))
 - 修复分屏窗格中仍有其他标签页时关闭当前标签页会导致焦点跳到另一个窗格的问题 ([#13274](https://github.com/getpaseo/paseo/pull/13274))
-- 修复在已保存标签页加载完成前打开的 Paseo 桌面端浏览器新标签页被覆盖的问题 ([#13192](https://github.com/getpaseo/paseo/pull/13192))
-- 修复 Windows 安装程序在更新时未能检测到单个正在运行的 Paseo 进程并将其关闭的问题 ([#13299](https://github.com/getpaseo/paseo/pull/13299))
+- 修复在已保存标签页加载完成前打开的 AgentLink 桌面端浏览器新标签页被覆盖的问题 ([#13192](https://github.com/getpaseo/paseo/pull/13192))
+- 修复 Windows 安装程序在更新时未能检测到单个正在运行的 AgentLink 进程并将其关闭的问题 ([#13299](https://github.com/getpaseo/paseo/pull/13299))
 - 修复 daemon 停止或更新时遇到拒绝连接的存活终端 worker 进程未能将其终止的问题 ([#13300](https://github.com/getpaseo/paseo/pull/13300))
 - 修复向历史较长的 Agent 发送提示词时出现数秒卡顿的问题 ([#13341](https://github.com/getpaseo/paseo/pull/13341)，贡献者：[@sobamemil](https://github.com/sobamemil))
 - 修复恢复的 Claude Code 会话在附加提示词未变化时仍弃用 Claude Code 已记录系统提示词的问题 ([#13170](https://github.com/getpaseo/paseo/pull/13170)，贡献者：[@sj58320](https://github.com/sj58320))
@@ -592,7 +592,7 @@
 - 修复语音模式下 Claude Code 和 Pi 超过 60 秒的语音回复被截断的问题 ([#13137](https://github.com/getpaseo/paseo/pull/13137))
 - 修复生成大图片时 Codex 轮次和对话历史因 "Maximum call stack size exceeded" 失败的问题 ([#13136](https://github.com/getpaseo/paseo/pull/13136)，贡献者：[@m8928](https://github.com/m8928))
 - 修复 Grok 的后台任务提醒及其他隐藏的 ACP 提示词显示为用户消息的问题 ([#9456](https://github.com/getpaseo/paseo/pull/9456)，贡献者：[@luoph](https://github.com/luoph), [@RRD-dev](https://github.com/RRD-dev))
-- 修复通过 `ssh://` 主机运行 `paseo terminal send-keys` 时报告按键已发送、但终端从未收到的问题 ([#13148](https://github.com/getpaseo/paseo/pull/13148))
+- 修复通过 `ssh://` 主机运行 `agentlink terminal send-keys` 时报告按键已发送、但终端从未收到的问题 ([#13148](https://github.com/getpaseo/paseo/pull/13148))
 
 ## 0.21.2 - 2026-12-13
 
@@ -602,14 +602,14 @@
 
 ### 安全
 
-- 将 Paseo 桌面端升级到 Electron 44.12.2，带来上游安全修复和最新时区数据，同时修正 America/Vancouver 时区显示的时间早一小时的问题 ([#12622](https://github.com/getpaseo/paseo/pull/12622))
+- 将 AgentLink 桌面端升级到 Electron 44.12.2，带来上游安全修复和最新时区数据，同时修正 America/Vancouver 时区显示的时间早一小时的问题 ([#12622](https://github.com/getpaseo/paseo/pull/12622))
 - 将 `ws` 升级到 8.23.2、`undici` 升级到 7.30.5、`body-parser` 升级到 1.20.9，并将 Docker 镜像升级到 Node 22.24.0 ([#12976](https://github.com/getpaseo/paseo/pull/12976))
 - 将 `@modelcontextprotocol/sdk` 升级到 1.32.2，HTTP 和 SSE MCP 重定向现仅在同源内跟随 ([#12976](https://github.com/getpaseo/paseo/pull/12976))
 - Docker 镜像中的 daemon 依赖现从仓库 lockfile 构建，不再在构建时从 npm registry 解析 ([#13084](https://github.com/getpaseo/paseo/pull/13084))
-- 将已发布的 `@getpaseo/*` 包的依赖固定为精确版本 ([#12967](https://github.com/getpaseo/paseo/pull/12967))
+- 将已发布的 `@agentlink/*` 包的依赖固定为精确版本 ([#12967](https://github.com/getpaseo/paseo/pull/12967))
 - 检出 PR 或 MR 前要求 GitHub、GitLab 和 Gitea 返回 fork 信息，并修复部署在子路径下的 Gitea 实例中 PR 的查找 ([#13068](https://github.com/getpaseo/paseo/pull/13068))
 - 当请求的设置与正在运行的 OpenCode 服务不一致时，不再将 OpenCode 运行时设置的值（包括 Provider 环境变量值）写入 daemon 日志 ([#13067](https://github.com/getpaseo/paseo/pull/13067))
-- 当 `PASEO_RELAY_USE_TLS` 或 `PASEO_RELAY_PUBLIC_USE_TLS` 为无法识别的值，或 `PASEO_PASSWORD` 只包含空白字符时，daemon 将拒绝启动 ([#13069](https://github.com/getpaseo/paseo/pull/13069))
+- 当 `AGENTLINK_RELAY_USE_TLS` 或 `AGENTLINK_RELAY_PUBLIC_USE_TLS` 为无法识别的值，或 `AGENTLINK_PASSWORD` 只包含空白字符时，daemon 将拒绝启动 ([#13069](https://github.com/getpaseo/paseo/pull/13069))
 - 移除 daemon 中未使用的 `/public` 静态文件路由 ([#13070](https://github.com/getpaseo/paseo/pull/13070))
 
 ### 新增
@@ -624,9 +624,9 @@
 
 ### 插件
 
-- 将 `@getpaseo/plugin` 的精确 `zod` peer 依赖从 4.4.3 改为 4.6.7，即 npm 安装的 Paseo 已在使用的版本 ([#9260](https://github.com/getpaseo/paseo/pull/9260)，贡献者：[@Brandon168](https://github.com/Brandon168))
+- 将 `@agentlink/plugin` 的精确 `zod` peer 依赖从 4.4.3 改为 4.6.7，即 npm 安装的 AgentLink 已在使用的版本 ([#9260](https://github.com/getpaseo/paseo/pull/9260)，贡献者：[@Brandon168](https://github.com/Brandon168))
 - 修复手机上插件侧边栏视图延伸到底部浮动的搜索、**设置**、**更多** 和 `+` 控件下方的问题 ([#13046](https://github.com/getpaseo/paseo/pull/13046))
-- 修复在 Paseo 底部表单、菜单或命令中心打开时插件弹出模态框导致桌面端和 Web 端应用卡死的问题 ([#13076](https://github.com/getpaseo/paseo/pull/13076)，贡献者：[@cat0825](https://github.com/cat0825))
+- 修复在 AgentLink 底部表单、菜单或命令中心打开时插件弹出模态框导致桌面端和 Web 端应用卡死的问题 ([#13076](https://github.com/getpaseo/paseo/pull/13076)，贡献者：[@cat0825](https://github.com/cat0825))
 
 ### 修复
 
@@ -649,7 +649,7 @@
 - 修复项目、网站或 Provider 图标包含无效 SVG 长度或路径时 Android 应用闪退的问题 ([#12644](https://github.com/getpaseo/paseo/pull/12644))
 - 修复 iOS 和 iPadOS 直连带方括号的 IPv6 daemon 地址时返回 HTTP 403 的问题 ([#12995](https://github.com/getpaseo/paseo/pull/12995)，贡献者：[@Kh05ifr4nD](https://github.com/Kh05ifr4nD))
 - 修复 macOS 上 `PATH` 中有其他 `lsof` 排在 `/usr/sbin/lsof` 之前时所有远程工作区浏览器标签页均无法加载的问题 ([#12993](https://github.com/getpaseo/paseo/pull/12993)，贡献者：[@Abulkosim](https://github.com/Abulkosim))
-- 修复桌面端浏览器标签页因 user agent 包含 Paseo 和 Electron 而被部分网站拦截的问题 ([#12914](https://github.com/getpaseo/paseo/pull/12914)，贡献者：[@drzfan](https://github.com/drzfan))
+- 修复桌面端浏览器标签页因 user agent 包含 AgentLink 和 Electron 而被部分网站拦截的问题 ([#12914](https://github.com/getpaseo/paseo/pull/12914)，贡献者：[@drzfan](https://github.com/drzfan))
 
 ## 0.21.1 - 2026-12-11
 
@@ -659,13 +659,13 @@
 
 ## 0.21.0 - 2026-12-11
 
-- **全新移动端侧边栏**：移动端侧边栏合并为单一滚动列表，底部配备更大的浮动胶囊控件，提供搜索、**设置**、**更多** 以及长按 `+` 快速打开最近项目。更简洁的顶栏将 Paseo 标志与一键 **显示** 和 **Hosts** 控件排在一起，原生手机还新增了全屏命令中心和更顺滑的 **设置** 切换动画。([#12668](https://github.com/getpaseo/paseo/pull/12668), [#12855](https://github.com/getpaseo/paseo/pull/12855), [#12870](https://github.com/getpaseo/paseo/pull/12870), [#12872](https://github.com/getpaseo/paseo/pull/12872), [#12897](https://github.com/getpaseo/paseo/pull/12897), [#12959](https://github.com/getpaseo/paseo/pull/12959), [#12772](https://github.com/getpaseo/paseo/pull/12772))
+- **全新移动端侧边栏**：移动端侧边栏合并为单一滚动列表，底部配备更大的浮动胶囊控件，提供搜索、**设置**、**更多** 以及长按 `+` 快速打开最近项目。更简洁的顶栏将 AgentLink 标志与一键 **显示** 和 **Hosts** 控件排在一起，原生手机还新增了全屏命令中心和更顺滑的 **设置** 切换动画。([#12668](https://github.com/getpaseo/paseo/pull/12668), [#12855](https://github.com/getpaseo/paseo/pull/12855), [#12870](https://github.com/getpaseo/paseo/pull/12870), [#12872](https://github.com/getpaseo/paseo/pull/12872), [#12897](https://github.com/getpaseo/paseo/pull/12897), [#12959](https://github.com/getpaseo/paseo/pull/12959), [#12772](https://github.com/getpaseo/paseo/pull/12772))
 - **更沉稳的桌面端侧边栏与布局**：核心操作收拢到安静的顶栏中用于搜索和 **新建工作区**，**定时任务** 移至底部栏，为工作区和插件留出更多垂直空间。所有内置主题采用更柔和的三级边框阶梯，调整窗口大小、折叠或展开与切换文件浏览器均在单帧内完成。([#12832](https://github.com/getpaseo/paseo/pull/12832), [#12852](https://github.com/getpaseo/paseo/pull/12852), [#12885](https://github.com/getpaseo/paseo/pull/12885), [#12670](https://github.com/getpaseo/paseo/pull/12670))
 - **等待状态与心跳指示**：正在等待后台任务、子 Agent 或 PR 监听的 Agent 现会在侧边栏、标签页和子 Agent 胶囊中显示 **等待中** 状态及计数。工作区行展示简洁的 heartbeat 计数，对话内的 **心跳** 胶囊则会显示下次检查的运行时间。([#12252](https://github.com/getpaseo/paseo/pull/12252), [#12654](https://github.com/getpaseo/paseo/pull/12654), [#12611](https://github.com/getpaseo/paseo/pull/12611)，贡献者：[@mb-dev](https://github.com/mb-dev))
 - **跨工作区子 Agent 状态**：运行在其他工作区或主机上的子 Agent 条目现会就地显示所属工作区、主机、PR、CI 检查和 diff 统计，方便跟踪多 worktree 协作而无需来回跳转。([#12705](https://github.com/getpaseo/paseo/pull/12705))
 - **已归档工作区与 Agent**：直接从侧边栏底部的停靠 **已归档** 栏恢复已归档工作区，并从各个工作区菜单或命令中心重新打开已归档 Agent，取代已退役的历史页面。([#12569](https://github.com/getpaseo/paseo/pull/12569), [#12572](https://github.com/getpaseo/paseo/pull/12572), [#12583](https://github.com/getpaseo/paseo/pull/12583))
 - **可折叠与平铺侧边栏视图**：可折叠 **已置顶**、**工作区** 和 **已归档** 分组，或将分组设为 **无**，以按 **状态** 或 **状态变更** 排序的平铺列表展示工作区。([#12255](https://github.com/getpaseo/paseo/pull/12255), [#12560](https://github.com/getpaseo/paseo/pull/12560))
-- **直接进入新建工作区**：打开 Paseo 或连接尚无活动工作区的主机时，现直接进入 **新建工作区**，不再经过已退役的四卡片首页。([#12873](https://github.com/getpaseo/paseo/pull/12873))
+- **直接进入新建工作区**：打开 AgentLink 或连接尚无活动工作区的主机时，现直接进入 **新建工作区**，不再经过已退役的四卡片首页。([#12873](https://github.com/getpaseo/paseo/pull/12873))
 - **全 Provider 工具审批策略**：现可在包括 Pi、Antigravity 和插件 Provider 在内的所有 Agent Provider 上预先批准 MCP 或内置工具，并可选择拒绝未匹配的权限请求。([#12531](https://github.com/getpaseo/paseo/pull/12531))
 - **Daemon 级必需插件**：将关键插件设为 **必需** 后，若插件加载失败或意外退出，daemon 将拒绝启动或干净停止。([#12701](https://github.com/getpaseo/paseo/pull/12701)，贡献者：[@clkao](https://github.com/clkao))
 - **插件 SDK 能力扩展**：插件现可切换自身的侧边栏视图、读取主机字体缩放比例、渲染项目图标、在 Agent 工具中发送通知以及从订阅处理函数返回清理函数。([#12882](https://github.com/getpaseo/paseo/pull/12882), [#12883](https://github.com/getpaseo/paseo/pull/12883), [#12587](https://github.com/getpaseo/paseo/pull/12587), [#12585](https://github.com/getpaseo/paseo/pull/12585))
@@ -703,7 +703,7 @@
 ### 插件
 
 - 当用户正在查看目标 Agent 时，`server.notifications.send` 现返回 `{ status: "suppressed", reason: "focused" }` 且不消耗去重键 ([#12586](https://github.com/getpaseo/paseo/pull/12586))
-- 为 `paseo plugin init` 脚手架添加 `@types/node`，并新增用于创建纯 daemon 插件的 `--server-only` 参数 ([#12566](https://github.com/getpaseo/paseo/pull/12566))
+- 为 `agentlink plugin init` 脚手架添加 `@types/node`，并新增用于创建纯 daemon 插件的 `--server-only` 参数 ([#12566](https://github.com/getpaseo/paseo/pull/12566))
 - 使插件模式和客户端贡献校验具备向前兼容性，遇到未识别的未来字段或贡献类型时仅警告并跳过对应条目 ([#12874](https://github.com/getpaseo/paseo/pull/12874))
 - 在插件库清单中保留 `requirements.app` 和 Git `artifact.tag`，在应用插件库中展示 `requirements.app`，并动态加载插件库分类 ([#12881](https://github.com/getpaseo/paseo/pull/12881))
 - 将客户端插件生命周期、查询和活跃订阅锚定到主机 ID，使插件在连接故障切换和更换时保持挂载 ([#12827](https://github.com/getpaseo/paseo/pull/12827))
@@ -713,7 +713,7 @@
 
 ### 修复
 
-- 修复通过 Paseo 切换 Claude Code 会话的模型后，**重新加载 Agent** 误报历史分歧并跳过外部轮次的问题 ([#12896](https://github.com/getpaseo/paseo/pull/12896))
+- 修复通过 AgentLink 切换 Claude Code 会话的模型后，**重新加载 Agent** 误报历史分歧并跳过外部轮次的问题 ([#12896](https://github.com/getpaseo/paseo/pull/12896))
 - 修复以 `SubagentHandback` 结束且父记录缺少完成通知的 Claude Code 后台子 Agent 在会话重放后仍显示为 **运行中** 的问题 ([#12802](https://github.com/getpaseo/paseo/pull/12802))
 - 修复在 Claude Desktop 中分叉的 Claude Code 会话在 **导入会话** 中被隐藏或误打开父会话记录的问题 ([#12773](https://github.com/getpaseo/paseo/pull/12773))
 - 修复重新导入已归档的前台会话时跳过磁盘上外部新增轮次的问题 ([#12774](https://github.com/getpaseo/paseo/pull/12774))
@@ -721,13 +721,13 @@
 - 修复空闲运行时清理未能回收已进入 `error` 状态的 Agent 并阻塞其空闲父会话清理的问题 ([#12842](https://github.com/getpaseo/paseo/pull/12842)，贡献者：[@sheng143998](https://github.com/sheng143998))
 - 修复正在监听 PR 或 MR 的空闲 Agent 显示为已完成而不是 **等待中** 状态的问题 ([#12652](https://github.com/getpaseo/paseo/pull/12652))
 - 修复提升排队消息发送时出现对话布局跳动、短暂空闲闪烁，以及将第一条排队消息的图片附加到同批后续纯文本消息上的问题 ([#12571](https://github.com/getpaseo/paseo/pull/12571))
-- 修复点击指向已归档 Agent 的 `paseo://` 链接后标签页未能保持打开的问题 ([#12661](https://github.com/getpaseo/paseo/pull/12661))
+- 修复点击指向已归档 Agent 的 `agentlink://` 链接后标签页未能保持打开的问题 ([#12661](https://github.com/getpaseo/paseo/pull/12661))
 - 修复在 Windows 上删除受监控的工作区或项目目录后 `daemon-worker` 持续占满单个 CPU 核心的问题 ([#12786](https://github.com/getpaseo/paseo/pull/12786)，贡献者：[@matchy233](https://github.com/matchy233))
 - 修复在 Windows 和 macOS 上超过 250,000 个条目的大型工作树永久回退为 Git 轮询并反复重新扫描的问题 ([#11399](https://github.com/getpaseo/paseo/pull/11399)，贡献者：[@alchemyyy](https://github.com/alchemyyy), [@jamescordrey-ops](https://github.com/jamescordrey-ops))
 - 修复在 Windows 上工作区路径仅大小写不同时为同一仓库重复创建 `.git` 元数据监听的问题 ([#12286](https://github.com/getpaseo/paseo/pull/12286)，贡献者：[@stv1024](https://github.com/stv1024))
-- 修复在 Windows 上执行 `paseo daemon start` 及 worker 重启时弹出可见控制台窗口的问题 ([#12418](https://github.com/getpaseo/paseo/pull/12418)，贡献者：[@ArcticLampyrid](https://github.com/ArcticLampyrid), [@vrckstr](https://github.com/vrckstr))
+- 修复在 Windows 上执行 `agentlink daemon start` 及 worker 重启时弹出可见控制台窗口的问题 ([#12418](https://github.com/getpaseo/paseo/pull/12418)，贡献者：[@ArcticLampyrid](https://github.com/ArcticLampyrid), [@vrckstr](https://github.com/vrckstr))
 - 修复目录中某个条目返回 `EACCES` 或 `EPERM` 时，文件面板隐藏同级可读文件和文件夹的问题 ([#12388](https://github.com/getpaseo/paseo/pull/12388))
-- 修复携带文件夹路径启动 Paseo Desktop 时在主机启动和连接完成前丢弃或误路由该文件夹的问题 ([#12663](https://github.com/getpaseo/paseo/pull/12663)，贡献者：[@matchy233](https://github.com/matchy233))
+- 修复携带文件夹路径启动 AgentLink Desktop 时在主机启动和连接完成前丢弃或误路由该文件夹的问题 ([#12663](https://github.com/getpaseo/paseo/pull/12663)，贡献者：[@matchy233](https://github.com/matchy233))
 - 修复点击 Agent 回复中包含空格的文件或文件夹路径 Markdown 链接时无响应的问题 ([#12784](https://github.com/getpaseo/paseo/pull/12784)，贡献者：[@sj58320](https://github.com/sj58320))
 - 修复在网页端和桌面端点击 Markdown 表格表头或单元格内的图片无法打开图片查看器的问题 ([#12808](https://github.com/getpaseo/paseo/pull/12808))
 - 修复在触控网页端轻触 diff 行时刚打开的审查批注面板立即关闭的问题 ([#12910](https://github.com/getpaseo/paseo/pull/12910))
@@ -737,7 +737,7 @@
 - 修复在窄屏移动端和桌面分栏宽度下设置行挤压标签或过早换行的问题 ([#12830](https://github.com/getpaseo/paseo/pull/12830))
 - 修复紧凑手机布局下在 **设置** 上打开侧边栏抽屉时底层退回上一工作区的问题 ([#12858](https://github.com/getpaseo/paseo/pull/12858))
 - 修复在 Android 上侧边栏归档撤销提示和批量选择栏在淡出首帧向下跳动的问题 ([#12812](https://github.com/getpaseo/paseo/pull/12812))
-- 修复内置 `paseo` 技能将 `list_profiles` 返回的配置文件字段误写为 `featureValues` 而非 `options` 并遗漏 `systemPrompt` 的问题 ([#12076](https://github.com/getpaseo/paseo/pull/12076)，贡献者：[@puchkoff](https://github.com/puchkoff))
+- 修复内置 `agentlink` 技能将 `list_profiles` 返回的配置文件字段误写为 `featureValues` 而非 `options` 并遗漏 `systemPrompt` 的问题 ([#12076](https://github.com/getpaseo/paseo/pull/12076)，贡献者：[@puchkoff](https://github.com/puchkoff))
 
 ## 0.20.3 - 2026-12-09
 
@@ -777,7 +777,7 @@
 - 修复桌面端将标签页拖到浏览器页面上时拖拽中断的问题，现在可以在页面上放下以拆分窗格 ([#12378](https://github.com/getpaseo/paseo/pull/12378))
 - 修复文件浏览器将符号链接的文件夹（如 macOS 上的 `/tmp`）显示为文件的问题 ([#12503](https://github.com/getpaseo/paseo/pull/12503)，贡献者：[@2214962083](https://github.com/2214962083))
 - 修复 **添加 project** 搜索遇到读取永不返回的文件夹（如失效的网络挂载）时，直到超时都没有结果的问题 ([#11690](https://github.com/getpaseo/paseo/pull/11690))
-- 修复 OpenCode v2 Agent 在适用 `ask` 权限规则时未经询问就运行 Paseo 工具的问题 ([#12447](https://github.com/getpaseo/paseo/pull/12447))
+- 修复 OpenCode v2 Agent 在适用 `ask` 权限规则时未经询问就运行 AgentLink 工具的问题 ([#12447](https://github.com/getpaseo/paseo/pull/12447))
 - 修复 Codex 命令以非零退出码结束时显示 `Tool call failed` 而不显示退出码的问题 ([#8537](https://github.com/getpaseo/paseo/pull/8537)，贡献者：[@3ae3ae](https://github.com/3ae3ae))
 - 修复拒绝 Codex 命令或补丁后对话中出现两行失败记录的问题 ([#12374](https://github.com/getpaseo/paseo/pull/12374)，贡献者：[@ragokan](https://github.com/ragokan))
 - 修复 Codex 提供所选模型不支持的推理强度的问题 ([#12406](https://github.com/getpaseo/paseo/pull/12406)，贡献者：[@pumpkinzomb](https://github.com/pumpkinzomb))
@@ -791,7 +791,7 @@
 - 修复下一个闰日在一年以后时，2 月 29 日的定时任务无法保存的问题 ([#12420](https://github.com/getpaseo/paseo/pull/12420)，贡献者：[@Mar-garet](https://github.com/Mar-garet))
 - 修复已归档的后台和内部 Agent 出现在 **导入会话** 中的问题 ([#12352](https://github.com/getpaseo/paseo/pull/12352)，贡献者：[@xluos](https://github.com/xluos))
 - 修复更改搜索或文件夹后 **导入会话** 仍按上一次的分页大小请求的问题 ([#12416](https://github.com/getpaseo/paseo/pull/12416)，贡献者：[@royenheart](https://github.com/royenheart))
-- 修复已停用的 `paseo-loop` 技能副本一直保留的问题，保存技能选择时会提示删除 ([#12475](https://github.com/getpaseo/paseo/pull/12475)，贡献者：[@ragokan](https://github.com/ragokan))
+- 修复已停用的 `agentlink-loop` 技能副本一直保留的问题，保存技能选择时会提示删除 ([#12475](https://github.com/getpaseo/paseo/pull/12475)，贡献者：[@ragokan](https://github.com/ragokan))
 - 修复韩语界面中启动选项、daemon 停止警告和设置项未翻译的问题 ([#12371](https://github.com/getpaseo/paseo/pull/12371)，贡献者：[@abruption](https://github.com/abruption))
 - 修复 Agent 创建失败时报告错误码 `unknown` 而非具体错误码的问题 ([#12485](https://github.com/getpaseo/paseo/pull/12485))
 
@@ -805,7 +805,7 @@
 
 ### 修复
 
-- 修复 Docker 安装因已发布包之间的 `zod` 版本不一致而无法列出 Paseo MCP 工具的问题 ([#12399](https://github.com/getpaseo/paseo/pull/12399))
+- 修复 Docker 安装因已发布包之间的 `zod` 版本不一致而无法列出 AgentLink MCP 工具的问题 ([#12399](https://github.com/getpaseo/paseo/pull/12399))
 
 ## 0.20.0 - 2026-12-07
 
@@ -821,15 +821,15 @@
 
 ### 破坏性变更
 
-- 使用 MCP 服务器的 Claude Code 会话现在需要 [Claude Code 2.1.326 或更高版本](https://paseo.sh/zh-CN/docs/supported-providers/claude-code)，以便通过 stdin 而不是启动参数传递 MCP 凭据，低于该版本的会话会被拒绝直至更新 ([#11911](https://github.com/getpaseo/paseo/pull/11911))
+- 使用 MCP 服务器的 Claude Code 会话现在需要 [Claude Code 2.1.326 或更高版本](https://agentlink.ngnear.dev/zh-CN/docs/supported-providers/claude-code)，以便通过 stdin 而不是启动参数传递 MCP 凭据，低于该版本的会话会被拒绝直至更新 ([#11911](https://github.com/getpaseo/paseo/pull/11911))
 
 ### 安全
 
-- 在 Agent MCP 工具上强制执行调用方谱系、跨 Provider 模式上限和保留的 `paseo.*` 标签规则，防止 Agent 自行批准权限或越权提升 ([#11862](https://github.com/getpaseo/paseo/pull/11862))
+- 在 Agent MCP 工具上强制执行调用方谱系、跨 Provider 模式上限和保留的 `agentlink.*` 标签规则，防止 Agent 自行批准权限或越权提升 ([#11862](https://github.com/getpaseo/paseo/pull/11862))
 - 将桌面端浏览器自动化标签页、文件上传、主机路由和浏览器配置文件分区严格限定在当前活动主机和工作区内 ([#11893](https://github.com/getpaseo/paseo/pull/11893))
-- 统一链接打开行为，支持应用内 `paseo://` 路由、自定义应用协议的按协议确认提示，并彻底拦截 `javascript:`、`data:` 和 `file:` 协议 ([#12083](https://github.com/getpaseo/paseo/pull/12083))
+- 统一链接打开行为，支持应用内 `agentlink://` 路由、自定义应用协议的按协议确认提示，并彻底拦截 `javascript:`、`data:` 和 `file:` 协议 ([#12083](https://github.com/getpaseo/paseo/pull/12083))
 - 在解压下载的本地语音模型归档前，校验固定的 SHA-256 摘要和精确文件大小 ([#12091](https://github.com/getpaseo/paseo/pull/12091))
-- 将发布的 `@getpaseo/cli` 和 `@getpaseo/server` 包的直接运行时依赖固定为锁文件中的精确版本 ([#12113](https://github.com/getpaseo/paseo/pull/12113))
+- 将发布的 `@agentlink/cli` 和 `@agentlink/server` 包的直接运行时依赖固定为锁文件中的精确版本 ([#12113](https://github.com/getpaseo/paseo/pull/12113))
 
 ### 新增
 
@@ -853,7 +853,7 @@
 ### 插件
 
 - 通过独立的 Plugin Helper，使打包版 macOS 桌面应用中的插件可以加载原生 `.node` 扩展 ([#11958](https://github.com/getpaseo/paseo/pull/11958))
-- 通过 `translations.<locale>.media` 在应用插件库和 paseo.sh 上支持多语言插件商店截图 ([#12210](https://github.com/getpaseo/paseo/pull/12210))
+- 通过 `translations.<locale>.media` 在应用插件库和 agentlink.ngnear.dev 上支持多语言插件商店截图 ([#12210](https://github.com/getpaseo/paseo/pull/12210))
 - 为工作区面板和 Agent 面板新增作者定义的 Zod `params` 模式与 `identity` 键，支持打开带键标签页或就地更新参数 ([#12026](https://github.com/getpaseo/paseo/pull/12026))
 - 新增 `tab.setTitle`，使已挂载的工作区、Agent 和文件面板可在运行时动态更新标签页标题 ([#12020](https://github.com/getpaseo/paseo/pull/12020))
 - 在插件面板和页面属性中新增 `openScreen`，用于跳转至同一插件的其他页面 ([#12021](https://github.com/getpaseo/paseo/pull/12021))
@@ -878,7 +878,7 @@
 - 修复内容滚动、驻留浏览器标签页或在 Windows 上收窄窗口后，Electron 窗口无法通过标题栏拖动的问题 ([#11830](https://github.com/getpaseo/paseo/pull/11830)，贡献者：[@hellozhangran](https://github.com/hellozhangran))
 - 修复在桌面端对话草稿中按 `Page Down` 导致整个工作区面板向左偏移 12 像素的问题 ([#11983](https://github.com/getpaseo/paseo/pull/11983))
 - 修复 `desktop-settings.json` 缺少迁移标记时，桌面应用每次启动都覆盖 `keepRunningAfterQuit` 设置的问题 ([#11984](https://github.com/getpaseo/paseo/pull/11984))
-- 修复从 Linux 桌面端启动的 Chromium 应用被归入 Paseo 窗口标识分组的问题 ([#12040](https://github.com/getpaseo/paseo/pull/12040))
+- 修复从 Linux 桌面端启动的 Chromium 应用被归入 AgentLink 窗口标识分组的问题 ([#12040](https://github.com/getpaseo/paseo/pull/12040))
 - 修复在 Linux 桌面端的全屏鼠标追踪终端应用中点击鼠标中键粘贴两次的问题 ([#12025](https://github.com/getpaseo/paseo/pull/12025))
 - 修复在网页端和桌面端拖动已放大的图片预览时触发浏览器图片拖拽而不是平移画面的问题 ([#12247](https://github.com/getpaseo/paseo/pull/12247))
 - 修复图片放大后仍完全位于视口内时预览仍显示抓手光标的问题 ([#11778](https://github.com/getpaseo/paseo/pull/11778)，贡献者：[@puchkoff](https://github.com/puchkoff))
@@ -936,12 +936,12 @@
 - 修复 Provider CLI 的 `--version` 输出带样式时版本显示原始 ANSI 转义码的问题 ([#10616](https://github.com/getpaseo/paseo/pull/10616)，贡献者：[@neihyud](https://github.com/neihyud))
 - 修复为本地 Claude 或 Codex 配置无害额外 CLI 参数后用量卡片消失的问题 ([#11963](https://github.com/getpaseo/paseo/pull/11963))
 - 修复过期的 Z.ai 密钥显示「No active coding plan」而非登录被拒绝错误的问题 ([#11208](https://github.com/getpaseo/paseo/pull/11208)，贡献者：[@suniceman](https://github.com/suniceman))
-- 修复 Windows 上 Paseo 主目录或模型路径包含非 ASCII 字符时本地语音听写和朗读失败的问题 ([#12241](https://github.com/getpaseo/paseo/pull/12241))
+- 修复 Windows 上 AgentLink 主目录或模型路径包含非 ASCII 字符时本地语音听写和朗读失败的问题 ([#12241](https://github.com/getpaseo/paseo/pull/12241))
 - 修复本地语音工作进程崩溃时向 Linux 和 Windows 用户提示检查 macOS DiagnosticReports 的问题 ([#11219](https://github.com/getpaseo/paseo/pull/11219)，贡献者：[@suniceman](https://github.com/suniceman))
 - 修复已连接主机不可达时导致 macOS daemon 在重连循环中崩溃的问题 ([#12120](https://github.com/getpaseo/paseo/pull/12120)，贡献者：[@hellozhangran](https://github.com/hellozhangran))
 - 修复中断的后台 Git fetch 遗留临时 `tmp_pack_*` 文件以及 Windows 上超时 Git 命令泄漏子进程的问题 ([#12305](https://github.com/getpaseo/paseo/pull/12305))
 - 修复 daemon 重启导致缓冲中的 PR 和 MR 监控更新丢失的问题 ([#12318](https://github.com/getpaseo/paseo/pull/12318))
-- 修复远程 WebSocket 对端停止响应时 `paseo daemon stop` 挂起 10 秒的问题 ([#11880](https://github.com/getpaseo/paseo/pull/11880))
+- 修复远程 WebSocket 对端停止响应时 `agentlink daemon stop` 挂起 10 秒的问题 ([#11880](https://github.com/getpaseo/paseo/pull/11880))
 - 修复 Linux 和 macOS 上每个无法删除的终端工作进程副本导致 daemon 启动和停止卡顿 3 秒的问题 ([#10104](https://github.com/getpaseo/paseo/pull/10104)，贡献者：[@cxroop](https://github.com/cxroop))
 - 修复 Linux 文件监视器在被监视目录删除时上报幽灵子路径删除事件的问题 ([#9289](https://github.com/getpaseo/paseo/pull/9289)，贡献者：[@maci0](https://github.com/maci0))
 - 修复 Windows 上编辑已跟踪文件后工作区标题栏一直停留在 **Push** 直至手动刷新的问题 ([#3891](https://github.com/getpaseo/paseo/pull/3891)，贡献者：[@kueronya](https://github.com/kueronya))
@@ -949,15 +949,15 @@
 - 修复对非 Git 目录请求 checkout diff 时返回 `UNKNOWN` 而非 `NOT_GIT_REPO` 的问题 ([#11940](https://github.com/getpaseo/paseo/pull/11940))
 - 修复次要的过期 GitHub CLI 登录导致当前活跃 GitHub Enterprise 账号的 PR 功能失效的问题 ([#11937](https://github.com/getpaseo/paseo/pull/11937))
 - 修复多个 worktree 轮询 Gitea 和 Forgejo PR 状态时触发 `429` 速率限制的问题 ([#12004](https://github.com/getpaseo/paseo/pull/12004)，贡献者：[@jamescordrey-ops](https://github.com/jamescordrey-ops))
-- 修复 Paseo Agent MCP 工具拒绝 `paseo ls` 和 `list_agents` 输出的唯一 7 位短 Agent ID 的问题 ([#11920](https://github.com/getpaseo/paseo/pull/11920)，贡献者：[@qwertyzhu](https://github.com/qwertyzhu))
-- 修复 daemon 断开连接后 `paseo logs --follow` 静默挂起而未报错退出的问题 ([#11479](https://github.com/getpaseo/paseo/pull/11479)，贡献者：[@suniceman](https://github.com/suniceman))
-- 修复状态更新渲染相同文本时 `paseo logs -f` 重复输出工具调用行的问题 ([#11443](https://github.com/getpaseo/paseo/pull/11443)，贡献者：[@suniceman](https://github.com/suniceman), [@jamescordrey-ops](https://github.com/jamescordrey-ops))
-- 修复一次压缩在 `paseo logs` 和对话摘要中输出两次 `[Compacted]` 的问题 ([#12289](https://github.com/getpaseo/paseo/pull/12289)，贡献者：[@Eapp1e](https://github.com/Eapp1e))
-- 修复 `paseo permit ls` 对 Pi 选择提示显示 `-` 而非提问内容的问题 ([#11954](https://github.com/getpaseo/paseo/pull/11954))
-- 修复 CLI 命令和 `paseo daemon status` 在慢速中继连接上超时的问题 ([#11449](https://github.com/getpaseo/paseo/pull/11449)，贡献者：[@suniceman](https://github.com/suniceman))
-- 修复 `paseo worktree create --cwd` 和 `paseo clone --dir` 按本地 daemon 工作目录而非调用方目录解析相对路径的问题 ([#11870](https://github.com/getpaseo/paseo/pull/11870), [#11901](https://github.com/getpaseo/paseo/pull/11901)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
-- 修复 `paseo agent ls`、`paseo agent inspect` 和 `paseo worktree ls` 将与主目录共享前缀的同级路径破坏为无效 `~` 路径的问题 ([#11906](https://github.com/getpaseo/paseo/pull/11906), [#11918](https://github.com/getpaseo/paseo/pull/11918)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
-- 修复活跃工作区超过 200 个的主机上 `paseo script` 无法找到第 200 个之后工作区的问题 ([#11873](https://github.com/getpaseo/paseo/pull/11873)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- 修复 AgentLink Agent MCP 工具拒绝 `agentlink ls` 和 `list_agents` 输出的唯一 7 位短 Agent ID 的问题 ([#11920](https://github.com/getpaseo/paseo/pull/11920)，贡献者：[@qwertyzhu](https://github.com/qwertyzhu))
+- 修复 daemon 断开连接后 `agentlink logs --follow` 静默挂起而未报错退出的问题 ([#11479](https://github.com/getpaseo/paseo/pull/11479)，贡献者：[@suniceman](https://github.com/suniceman))
+- 修复状态更新渲染相同文本时 `agentlink logs -f` 重复输出工具调用行的问题 ([#11443](https://github.com/getpaseo/paseo/pull/11443)，贡献者：[@suniceman](https://github.com/suniceman), [@jamescordrey-ops](https://github.com/jamescordrey-ops))
+- 修复一次压缩在 `agentlink logs` 和对话摘要中输出两次 `[Compacted]` 的问题 ([#12289](https://github.com/getpaseo/paseo/pull/12289)，贡献者：[@Eapp1e](https://github.com/Eapp1e))
+- 修复 `agentlink permit ls` 对 Pi 选择提示显示 `-` 而非提问内容的问题 ([#11954](https://github.com/getpaseo/paseo/pull/11954))
+- 修复 CLI 命令和 `agentlink daemon status` 在慢速中继连接上超时的问题 ([#11449](https://github.com/getpaseo/paseo/pull/11449)，贡献者：[@suniceman](https://github.com/suniceman))
+- 修复 `agentlink worktree create --cwd` 和 `agentlink clone --dir` 按本地 daemon 工作目录而非调用方目录解析相对路径的问题 ([#11870](https://github.com/getpaseo/paseo/pull/11870), [#11901](https://github.com/getpaseo/paseo/pull/11901)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- 修复 `agentlink agent ls`、`agentlink agent inspect` 和 `agentlink worktree ls` 将与主目录共享前缀的同级路径破坏为无效 `~` 路径的问题 ([#11906](https://github.com/getpaseo/paseo/pull/11906), [#11918](https://github.com/getpaseo/paseo/pull/11918)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- 修复活跃工作区超过 200 个的主机上 `agentlink script` 无法找到第 200 个之后工作区的问题 ([#11873](https://github.com/getpaseo/paseo/pull/11873)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
 - 修复 Nix 包构建跳过 `patches/` 并导致网页端打包失败的问题 ([#12199](https://github.com/getpaseo/paseo/pull/12199))
 
 ## 0.19.3 - 2026-12-06
@@ -992,7 +992,7 @@
 - **排队消息重启不丢失**：排队消息现在保存在主机上，应用重新加载、切换设备或 daemon 重启后都不会丢失。([#11424](https://github.com/getpaseo/paseo/pull/11424), [#11566](https://github.com/getpaseo/paseo/pull/11566), [#11740](https://github.com/getpaseo/paseo/pull/11740))
 - **一键开关 Agent 工具**：Agent 工具现在由一个 **启用工具** 设置统一控制，包含编排、定时任务、PR 监控和浏览器分组，并默认开启。([#11189](https://github.com/getpaseo/paseo/pull/11189))
 - **已连接设备列表**：**设置 → 设备** 现在会显示哪些客户端和主机已连接，以及各自可以访问的内容。([#11209](https://github.com/getpaseo/paseo/pull/11209))
-- **插件评分卡**：应用和 paseo.sh 上的插件页面现在会显示评分卡、更新历史、相关插件和赞助链接。([#11563](https://github.com/getpaseo/paseo/pull/11563), [#11674](https://github.com/getpaseo/paseo/pull/11674), [#11691](https://github.com/getpaseo/paseo/pull/11691))
+- **插件评分卡**：应用和 agentlink.ngnear.dev 上的插件页面现在会显示评分卡、更新历史、相关插件和赞助链接。([#11563](https://github.com/getpaseo/paseo/pull/11563), [#11674](https://github.com/getpaseo/paseo/pull/11674), [#11691](https://github.com/getpaseo/paseo/pull/11691))
 - **插件运行确认**：应用现在会在首次运行某个主机上插件的代码前询问一次，也可以在 **通用** 设置中关闭此提示。([#11717](https://github.com/getpaseo/paseo/pull/11717))
 - **通过隧道共享服务**：可从 Scripts 菜单将正在运行的工作区服务共享到公网地址，开发服务器也会保留实时重载连接。服务现在通过 `localhost:<port>` 打开，`*.localhost` 服务地址已移除。([#11490](https://github.com/getpaseo/paseo/pull/11490))
 - **Agent 运行时更省资源**：运行中的 Agent 占用的 CPU、GPU 和电量大幅减少，状态环、加载指示器和工具调用动画也更轻量。([#11456](https://github.com/getpaseo/paseo/pull/11456), [#11474](https://github.com/getpaseo/paseo/pull/11474), [#11564](https://github.com/getpaseo/paseo/pull/11564), [#11586](https://github.com/getpaseo/paseo/pull/11586), [#11591](https://github.com/getpaseo/paseo/pull/11591)，贡献者：[@djbclark](https://github.com/djbclark), [@luoph](https://github.com/luoph), [@mariotaku](https://github.com/mariotaku))
@@ -1003,13 +1003,13 @@
 
 ### 破坏性变更
 
-- Paseo CLI 和 daemon 现在需要 Node.js 22.16.0 或更高版本 ([#11410](https://github.com/getpaseo/paseo/pull/11410))
-- 中继连接现在默认要求[受保护的端到端加密](https://paseo.sh/zh-CN/docs/security)，因此 0.13.0 之前的应用无法再通过中继连接 ([#11864](https://github.com/getpaseo/paseo/pull/11864))
+- AgentLink CLI 和 daemon 现在需要 Node.js 22.16.0 或更高版本 ([#11410](https://github.com/getpaseo/paseo/pull/11410))
+- 中继连接现在默认要求[受保护的端到端加密](https://agentlink.ngnear.dev/zh-CN/docs/security)，因此 0.13.0 之前的应用无法再通过中继连接 ([#11864](https://github.com/getpaseo/paseo/pull/11864))
 
 ### 安全
 
 - 桌面端浏览器中的网页默认禁止访问摄像头、麦克风、位置、通知和设备 ([#11837](https://github.com/getpaseo/paseo/pull/11837))
-- 阻止客户端访问 Paseo 主目录中 daemon 自身的状态文件，并在已保存主机的 daemon 密钥变化时发出警告 ([#11452](https://github.com/getpaseo/paseo/pull/11452))
+- 阻止客户端访问 AgentLink 主目录中 daemon 自身的状态文件，并在已保存主机的 daemon 密钥变化时发出警告 ([#11452](https://github.com/getpaseo/paseo/pull/11452))
 - 将 daemon WebSocket 和 HTTP 请求的回环来源匹配限制为 `localhost`、`127.0.0.1` 和 `::1` ([#11686](https://github.com/getpaseo/paseo/pull/11686))
 - 禁止 PR 评论和审查中的图片读取主机上的文件 ([#11699](https://github.com/getpaseo/paseo/pull/11699))
 - 禁止 `.worktreeinclude` 将本地文件复制到来自 fork PR 的 worktree 中 ([#11709](https://github.com/getpaseo/paseo/pull/11709))
@@ -1020,7 +1020,7 @@
 - 在用量中新增 Antigravity 配额，仅在选择 **刷新** 时更新 ([#11585](https://github.com/getpaseo/paseo/pull/11585))
 - 为 OpenCode v2 Agent 新增仅回退对话的功能 ([#11675](https://github.com/getpaseo/paseo/pull/11675))
 - 为通过其他主机连接的主机上的工作区新增桌面端浏览器标签页 ([#11561](https://github.com/getpaseo/paseo/pull/11561))
-- 新增 `paseo hub run`，可从终端启动 Hub 手动触发器 ([#11408](https://github.com/getpaseo/paseo/pull/11408))
+- 新增 `agentlink hub run`，可从终端启动 Hub 手动触发器 ([#11408](https://github.com/getpaseo/paseo/pull/11408))
 - 在用量卡片和侧边栏摘要中新增 Claude Enterprise 月度支出 ([#11514](https://github.com/getpaseo/paseo/pull/11514)，贡献者：[@vivekkalyan](https://github.com/vivekkalyan))
 - 为 Codex 个人支出限额新增 Spend credits 金额显示 ([#11702](https://github.com/getpaseo/paseo/pull/11702)，贡献者：[@vivekkalyan](https://github.com/vivekkalyan))
 
@@ -1051,7 +1051,7 @@
 ### 插件
 
 - 新增工作区布局 API，插件可以打开、移动和关闭面板与标签页 ([#11328](https://github.com/getpaseo/paseo/pull/11328))
-- 新增 `ProviderIcon`，插件可以显示 Paseo 的 Provider 图标 ([#4664](https://github.com/getpaseo/paseo/pull/4664)，贡献者：[@omercnet](https://github.com/omercnet))
+- 新增 `ProviderIcon`，插件可以显示 AgentLink 的 Provider 图标 ([#4664](https://github.com/getpaseo/paseo/pull/4664)，贡献者：[@omercnet](https://github.com/omercnet))
 - 新增 `requirements.app`，可单独设置与 daemon 不同的最低应用版本 ([#11494](https://github.com/getpaseo/paseo/pull/11494)，贡献者：[@mcowger](https://github.com/mcowger))
 - 修复插件在按下处理函数或定时器中出错导致 iOS 和 Android 应用关闭的问题 ([#11412](https://github.com/getpaseo/paseo/pull/11412))
 - 修复网页端和桌面端插件弹出框每次打开都加载两次内容的问题 ([#11748](https://github.com/getpaseo/paseo/pull/11748)，贡献者：[@tomgrin10](https://github.com/tomgrin10))
@@ -1067,7 +1067,7 @@
 - 修复对排队消息使用 **立即发送** 时取消正在运行的轮次、而不是引导该轮次的问题 ([#11827](https://github.com/getpaseo/paseo/pull/11827))
 - 修复发送失败或完成后，覆盖发送期间输入的后续草稿的问题 ([#11448](https://github.com/getpaseo/paseo/pull/11448)，贡献者：[@suniceman](https://github.com/suniceman))
 - 修复附加超过 2000 px 的图片后，该对话之后的每一轮都失败的问题 ([#5119](https://github.com/getpaseo/paseo/pull/5119)，贡献者：[@RUIIIOVO](https://github.com/RUIIIOVO))
-- 修复关闭 Paseo 工具时语音模式 Agent 始终不回话的问题 ([#11161](https://github.com/getpaseo/paseo/pull/11161))
+- 修复关闭 AgentLink 工具时语音模式 Agent 始终不回话的问题 ([#11161](https://github.com/getpaseo/paseo/pull/11161))
 - 修复在没有 daemon 连接时关闭语音模式后麦克风仍保持开启的问题 ([#11587](https://github.com/getpaseo/paseo/pull/11587)，贡献者：[@luoph](https://github.com/luoph), [@RRD-dev](https://github.com/RRD-dev))
 - 修复应用从后台返回后需要长达一分钟才能重新连接的问题 ([#10348](https://github.com/getpaseo/paseo/pull/10348)，贡献者：[@dongsun1](https://github.com/dongsun1))
 - 修复一次 WebSocket 握手失败就使重连延迟翻倍的问题 ([#11428](https://github.com/getpaseo/paseo/pull/11428)，贡献者：[@suniceman](https://github.com/suniceman))
@@ -1088,7 +1088,7 @@
 - 修复 Markdown 表格单元格中的 `<br>` 拆分表格行的问题 ([#9587](https://github.com/getpaseo/paseo/pull/9587)，贡献者：[@apple-ouyang](https://github.com/apple-ouyang))
 - 修复网页端隐藏的对话行导致阅读位置偏移的问题 ([#11538](https://github.com/getpaseo/paseo/pull/11538)，贡献者：[@kogekiplay](https://github.com/kogekiplay))
 - 修复不带结尾斜杠的工作区外文件夹链接被打开为损坏的文件标签页的问题 ([#11786](https://github.com/getpaseo/paseo/pull/11786))
-- 修复 `paseo.json` 变更后 Scripts 菜单未更新的问题 ([#11768](https://github.com/getpaseo/paseo/pull/11768)，贡献者：[@odoo-mvds](https://github.com/odoo-mvds))
+- 修复 `agentlink.json` 变更后 Scripts 菜单未更新的问题 ([#11768](https://github.com/getpaseo/paseo/pull/11768)，贡献者：[@odoo-mvds](https://github.com/odoo-mvds))
 - 修复工具调用详情的空状态文字紧贴屏幕边缘的问题 ([#9129](https://github.com/getpaseo/paseo/pull/9129)，贡献者：[@ilteoood](https://github.com/ilteoood))
 - 修复带附件的插件斜杠命令被当作消息发送给 Agent 的问题 ([#11483](https://github.com/getpaseo/paseo/pull/11483)，贡献者：[@suniceman](https://github.com/suniceman))
 - 修复 **归档已完成的 subagent** 跳过已关闭子 Agent 的问题 ([#10865](https://github.com/getpaseo/paseo/pull/10865)，贡献者：[@sbhas2k](https://github.com/sbhas2k))
@@ -1099,15 +1099,15 @@
 - 修复远程主机上的工作区显示 Open in file manager 的问题 ([#11463](https://github.com/getpaseo/paseo/pull/11463)，贡献者：[@sleroq](https://github.com/sleroq))
 - 修复根目录为 `/` 的工作区无法使用 Reveal in Finder 的问题 ([#11206](https://github.com/getpaseo/paseo/pull/11206)，贡献者：[@suniceman](https://github.com/suniceman))
 - 修复桌面端预览大型 HTML 文件时显示空白面板的问题 ([#11504](https://github.com/getpaseo/paseo/pull/11504))
-- 修复 Paseo RPM 无法与其他 Electron RPM 同时安装的问题 ([#11354](https://github.com/getpaseo/paseo/pull/11354))
+- 修复 AgentLink RPM 无法与其他 Electron RPM 同时安装的问题 ([#11354](https://github.com/getpaseo/paseo/pull/11354))
 - 修复 Windows 上 Restart and close 终端后终端程序仍在运行的问题 ([#11398](https://github.com/getpaseo/paseo/pull/11398))
 - 修复已删除 worktree 的 Provider 检查导致 Agent 创建卡住的问题 ([#11646](https://github.com/getpaseo/paseo/pull/11646)，贡献者：[@ralston](https://github.com/ralston))
 - 修复重新打开对话或重启 daemon 后，已完成的 Claude 子 Agent 显示为运行中或已取消的问题 ([#10848](https://github.com/getpaseo/paseo/pull/10848), [#11594](https://github.com/getpaseo/paseo/pull/11594), [#11602](https://github.com/getpaseo/paseo/pull/11602)，贡献者：[@monarchmaisuriya](https://github.com/monarchmaisuriya), [@desmond-rai](https://github.com/desmond-rai))
-- 修复由 Paseo 启动的 Claude Agent 缺少 Claude Code 对话标题的问题 ([#11057](https://github.com/getpaseo/paseo/pull/11057)，贡献者：[@Zayooo00](https://github.com/Zayooo00))
+- 修复由 AgentLink 启动的 Claude Agent 缺少 Claude Code 对话标题的问题 ([#11057](https://github.com/getpaseo/paseo/pull/11057)，贡献者：[@Zayooo00](https://github.com/Zayooo00))
 - 修复 Claude 自行开始的轮次在重新打开的对话中被隐藏、直到 **重新加载** 才显示的问题 ([#11405](https://github.com/getpaseo/paseo/pull/11405))
 - 修复 Claude Code 系统通知从对话中丢失的问题 ([#11419](https://github.com/getpaseo/paseo/pull/11419)，贡献者：[@minamorl](https://github.com/minamorl))
 - 修复导入的 Claude Code 对话中缺少 Goal set 回复的问题 ([#11733](https://github.com/getpaseo/paseo/pull/11733))
-- 修复 Claude Code Stop hook 警告提示按下一个在 Paseo 中会打开 **添加项目** 的快捷键的问题 ([#11792](https://github.com/getpaseo/paseo/pull/11792))
+- 修复 Claude Code Stop hook 警告提示按下一个在 AgentLink 中会打开 **添加项目** 的快捷键的问题 ([#11792](https://github.com/getpaseo/paseo/pull/11792))
 - 修复在已归档的 Claude 对话中列出命令时启动 Claude Code 的问题 ([#11521](https://github.com/getpaseo/paseo/pull/11521)，贡献者：[@RawSalmon69](https://github.com/RawSalmon69))
 - 修复 **停止** 对无响应的 Pi 和 OMP Agent 无效的问题 ([#11618](https://github.com/getpaseo/paseo/pull/11618)，贡献者：[@LouisDeconinck](https://github.com/LouisDeconinck))
 - 修复扩展处理提示词时 Pi 轮次永远无法结束的问题 ([#10572](https://github.com/getpaseo/paseo/pull/10572)，贡献者：[@jsilhan](https://github.com/jsilhan))
@@ -1144,18 +1144,18 @@
 - 修复 Gitea 和 Forgejo 的草稿 PR 显示为已打开且存在冲突的问题 ([#11545](https://github.com/getpaseo/paseo/pull/11545)，贡献者：[@goodideal](https://github.com/goodideal))
 - 修复 Git 远程地址为 IPv6 的工作区无法识别其 Gitea 或 Forgejo forge 的问题 ([#11692](https://github.com/getpaseo/paseo/pull/11692)，贡献者：[@jamescordrey-ops](https://github.com/jamescordrey-ops))
 - 修复 `gh` 或 `glab` 命令忽略超时导致工作区刷新卡住的问题 ([#11252](https://github.com/getpaseo/paseo/pull/11252), [#11411](https://github.com/getpaseo/paseo/pull/11411))
-- 修复在 Paseo worktree 中运行定时任务时创建重复项目的问题 ([#10378](https://github.com/getpaseo/paseo/pull/10378)，贡献者：[@kotusenka](https://github.com/kotusenka))
+- 修复在 AgentLink worktree 中运行定时任务时创建重复项目的问题 ([#10378](https://github.com/getpaseo/paseo/pull/10378)，贡献者：[@kotusenka](https://github.com/kotusenka))
 - 修复在其他归档或关闭操作进行时归档 Agent 报 Unknown agent 错误的问题 ([#10590](https://github.com/getpaseo/paseo/pull/10590)，贡献者：[@apple-ouyang](https://github.com/apple-ouyang))
 - 修复 Agent 回复过程中收到通知导致最后一条回复被截断的问题 ([#11578](https://github.com/getpaseo/paseo/pull/11578)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
 - 修复排队消息以之后发送的提示词的模式运行的问题 ([#11722](https://github.com/getpaseo/paseo/pull/11722))
-- 修复 `paseo ls --json` 丢失时间戳和后台任务的问题 ([#11423](https://github.com/getpaseo/paseo/pull/11423)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
-- 修复 `paseo inspect` 和 `paseo ls` 隐藏 Cursor Auto 模型的问题 ([#11693](https://github.com/getpaseo/paseo/pull/11693))
-- 修复 `paseo ls --label` 使用格式错误的标签时列出所有 Agent 的问题 ([#11707](https://github.com/getpaseo/paseo/pull/11707)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
-- 修复 `paseo terminal capture` 和 `paseo terminal send-keys` 忽略 `--json` 的问题 ([#11710](https://github.com/getpaseo/paseo/pull/11710)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
-- 修复 `paseo terminal create --workspace` 对排在前十个之后的工作区失败的问题 ([#11799](https://github.com/getpaseo/paseo/pull/11799)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
-- 修复 `paseo schedule update --model` 必须重复指定 Provider 才能成功的问题 ([#11796](https://github.com/getpaseo/paseo/pull/11796)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
-- 修复 `paseo workspace ls` 将密码错误报告为 daemon 已停止的问题 ([#11676](https://github.com/getpaseo/paseo/pull/11676)，贡献者：[@chirag127](https://github.com/chirag127))
-- 修复 `paseo daemon status` 遗漏未确认的终端清理的问题 ([#11658](https://github.com/getpaseo/paseo/pull/11658)，贡献者：[@chirag127](https://github.com/chirag127))
+- 修复 `agentlink ls --json` 丢失时间戳和后台任务的问题 ([#11423](https://github.com/getpaseo/paseo/pull/11423)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- 修复 `agentlink inspect` 和 `agentlink ls` 隐藏 Cursor Auto 模型的问题 ([#11693](https://github.com/getpaseo/paseo/pull/11693))
+- 修复 `agentlink ls --label` 使用格式错误的标签时列出所有 Agent 的问题 ([#11707](https://github.com/getpaseo/paseo/pull/11707)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- 修复 `agentlink terminal capture` 和 `agentlink terminal send-keys` 忽略 `--json` 的问题 ([#11710](https://github.com/getpaseo/paseo/pull/11710)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- 修复 `agentlink terminal create --workspace` 对排在前十个之后的工作区失败的问题 ([#11799](https://github.com/getpaseo/paseo/pull/11799)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- 修复 `agentlink schedule update --model` 必须重复指定 Provider 才能成功的问题 ([#11796](https://github.com/getpaseo/paseo/pull/11796)，贡献者：[@KiritoXDone](https://github.com/KiritoXDone))
+- 修复 `agentlink workspace ls` 将密码错误报告为 daemon 已停止的问题 ([#11676](https://github.com/getpaseo/paseo/pull/11676)，贡献者：[@chirag127](https://github.com/chirag127))
+- 修复 `agentlink daemon status` 遗漏未确认的终端清理的问题 ([#11658](https://github.com/getpaseo/paseo/pull/11658)，贡献者：[@chirag127](https://github.com/chirag127))
 - 修复 CLI 归档、分离和重新加载时为匹配完整 Agent ID 而扫描全部 Agent 历史记录的问题 ([#11617](https://github.com/getpaseo/paseo/pull/11617)，贡献者：[@maci0](https://github.com/maci0))
 
 ## 0.18.2 - 2026-11-30
@@ -1164,14 +1164,14 @@
 - **文件操作与筛选**：支持按名称筛选文件树，并直接从对话文件链接、文件标签页和侧边栏文件树中定位文件、使用默认应用打开、下载或复制路径。([#11073](https://github.com/getpaseo/paseo/pull/11073), [#11299](https://github.com/getpaseo/paseo/pull/11299), [#11320](https://github.com/getpaseo/paseo/pull/11320)，贡献者：[@YASICJUNWOO](https://github.com/YASICJUNWOO), [@apple-ouyang](https://github.com/apple-ouyang), [@iqshen](https://github.com/iqshen), [@Ctrl-Creeper](https://github.com/Ctrl-Creeper), [@softyoda](https://github.com/softyoda))
 - **全新蝴蝶应用图标**：桌面端和移动端现已统一使用新版蝴蝶图标，并在 macOS 程序坞中具备正确的图标尺寸与系统光影。([#11091](https://github.com/getpaseo/paseo/pull/11091))
 - **实时用量更新**：Claude 和 Codex 的用量摘要现在会在轮次结束时实时更新，不再需要等待五分钟轮询。([#11170](https://github.com/getpaseo/paseo/pull/11170)，贡献者：[@Zayooo00](https://github.com/Zayooo00))
-- **更快的 CLI 启动速度**：Paseo CLI 仅按需加载所执行的命令，启动速度提升 7 至 22 倍。([#11155](https://github.com/getpaseo/paseo/pull/11155), [#11193](https://github.com/getpaseo/paseo/pull/11193), [#11363](https://github.com/getpaseo/paseo/pull/11363))
-- **原生 ACP 提问卡片**：Antigravity 等插件 ACP Provider 遇到交互式表单提问时，现在会暂停并显示 Paseo 原生提问卡片，而不再输出编号列表。([#11135](https://github.com/getpaseo/paseo/pull/11135)，贡献者：[@djbclark](https://github.com/djbclark), [@krazyjakee](https://github.com/krazyjakee))
+- **更快的 CLI 启动速度**：AgentLink CLI 仅按需加载所执行的命令，启动速度提升 7 至 22 倍。([#11155](https://github.com/getpaseo/paseo/pull/11155), [#11193](https://github.com/getpaseo/paseo/pull/11193), [#11363](https://github.com/getpaseo/paseo/pull/11363))
+- **原生 ACP 提问卡片**：Antigravity 等插件 ACP Provider 遇到交互式表单提问时，现在会暂停并显示 AgentLink 原生提问卡片，而不再输出编号列表。([#11135](https://github.com/getpaseo/paseo/pull/11135)，贡献者：[@djbclark](https://github.com/djbclark), [@krazyjakee](https://github.com/krazyjakee))
 - **OMP 后台任务**：OMP Agent 现在会在 Composer 上方列出正在运行的后台任务，并支持直接停止而不中断 Agent。([#11270](https://github.com/getpaseo/paseo/pull/11270)，贡献者：[@mcowger](https://github.com/mcowger))
 - **插件 HTTP 隧道**：插件现在可以通过隧道 Provider 将本地 HTTP 服务暴露为公网 HTTPS 地址，内置支持 `cloudflared` 和 Tailscale Funnel。([#11036](https://github.com/getpaseo/paseo/pull/11036))
 
 ### 新增
 
-- 为 `paseo schedule ls` 新增 `--all` 选项以列出指向现有 Agent 的定时任务，并在表格输出中提示已隐藏的定时任务 ([#11243](https://github.com/getpaseo/paseo/pull/11243)，贡献者：[@suniceman](https://github.com/suniceman))
+- 为 `agentlink schedule ls` 新增 `--all` 选项以列出指向现有 Agent 的定时任务，并在表格输出中提示已隐藏的定时任务 ([#11243](https://github.com/getpaseo/paseo/pull/11243)，贡献者：[@suniceman](https://github.com/suniceman))
 - 为非 Agent 发送方新增 `activeTurnBehavior: "queue"` 支持，使插件和界面操作可将提示词排队到当前运行轮次之后 ([#11169](https://github.com/getpaseo/paseo/pull/11169))
 
 ### 改进
@@ -1226,7 +1226,7 @@
 - 修复空闲 Claude Agent 进程以退出码 0 正常退出时被标记为失败的问题 ([#11273](https://github.com/getpaseo/paseo/pull/11273)，贡献者：[@lucamzanon](https://github.com/lucamzanon))
 - 修复重建对话历史时 Claude Advisor 工具调用一直停留在未完成状态的问题 ([#11202](https://github.com/getpaseo/paseo/pull/11202)，贡献者：[@LucasValeQueiroz](https://github.com/LucasValeQueiroz), [@SirisZheng](https://github.com/SirisZheng))
 - 修复更新后的插件系统提示词指令未能送达已恢复的 Claude 会话的问题 ([#10917](https://github.com/getpaseo/paseo/pull/10917)，贡献者：[@Tomblarom](https://github.com/Tomblarom))
-- 修复 Paseo 注入 MCP 服务器时 Codex 别名的 `-c mcp_servers.*` 覆盖配置丢失的问题 ([#11142](https://github.com/getpaseo/paseo/pull/11142))
+- 修复 AgentLink 注入 MCP 服务器时 Codex 别名的 `-c mcp_servers.*` 覆盖配置丢失的问题 ([#11142](https://github.com/getpaseo/paseo/pull/11142))
 - 修复 OpenCode v2 模型缺少 Default 思考选项、无法恢复模型默认行为的问题 ([#11184](https://github.com/getpaseo/paseo/pull/11184)，贡献者：[@3ae3ae](https://github.com/3ae3ae))
 - 修复 Pi 和 OMP 实时流式输出时思考块和回复块顺序错乱分割的问题 ([#11159](https://github.com/getpaseo/paseo/pull/11159))
 - 修复包含未关联标题或模型变更元数据的 Pi 对话历史打开为空的问题 ([#11379](https://github.com/getpaseo/paseo/pull/11379))
@@ -1238,17 +1238,17 @@
 - 修复 Antigravity 延迟轮次在发出中间回复后，最后一个后台工具完成时提前结束轮次的问题 ([#10924](https://github.com/getpaseo/paseo/pull/10924)，贡献者：[@Juns-g](https://github.com/Juns-g))
 - 修复停止无响应的 ACP Agent 后，后续提示词一直卡在活跃前台轮次之后的问题 ([#11152](https://github.com/getpaseo/paseo/pull/11152))
 - 修复恢复的 Muse 会话丢失 daemon 和插件系统指令的问题 ([#10915](https://github.com/getpaseo/paseo/pull/10915)，贡献者：[@Tomblarom](https://github.com/Tomblarom))
-- 修复监听 Unix 套接字、命名管道、非回环地址或处于 HTTP 代理后的 daemon 丢失内置 Paseo MCP 工具注入和终端活动上报的问题 ([#11144](https://github.com/getpaseo/paseo/pull/11144))
+- 修复监听 Unix 套接字、命名管道、非回环地址或处于 HTTP 代理后的 daemon 丢失内置 AgentLink MCP 工具注入和终端活动上报的问题 ([#11144](https://github.com/getpaseo/paseo/pull/11144))
 - 修复重复重启 daemon 在临时目录中不断复制 Provider 图片附件的问题 ([#7895](https://github.com/getpaseo/paseo/pull/7895)，贡献者：[@cleiter](https://github.com/cleiter))
 - 修复并发重载同一个 Agent 时返回“Unknown agent”错误的问题 ([#8369](https://github.com/getpaseo/paseo/pull/8369)，贡献者：[@tieo](https://github.com/tieo))
-- 修复 `paseo agent logs --tail` 在超长对话历史上超时的问题 ([#10723](https://github.com/getpaseo/paseo/pull/10723)，贡献者：[@minamorl](https://github.com/minamorl))
-- 修复 `paseo agent logs` 在 daemon 请求超时后挂起不退出的问题 ([#11360](https://github.com/getpaseo/paseo/pull/11360))
-- 修复 `paseo permit ls` 遗漏后台 Agent 以及前 200 个之后 Agent 的待处理权限的问题 ([#10655](https://github.com/getpaseo/paseo/pull/10655)，贡献者：[@NightMachinery](https://github.com/NightMachinery))
-- 修复 `paseo --host host:port` 遇到 HTTP 400 时只提示检查凭据而未建议对 TLS 端点使用 `wss://` 的问题 ([#11383](https://github.com/getpaseo/paseo/pull/11383))
+- 修复 `agentlink agent logs --tail` 在超长对话历史上超时的问题 ([#10723](https://github.com/getpaseo/paseo/pull/10723)，贡献者：[@minamorl](https://github.com/minamorl))
+- 修复 `agentlink agent logs` 在 daemon 请求超时后挂起不退出的问题 ([#11360](https://github.com/getpaseo/paseo/pull/11360))
+- 修复 `agentlink permit ls` 遗漏后台 Agent 以及前 200 个之后 Agent 的待处理权限的问题 ([#10655](https://github.com/getpaseo/paseo/pull/10655)，贡献者：[@NightMachinery](https://github.com/NightMachinery))
+- 修复 `agentlink --host host:port` 遇到 HTTP 400 时只提示检查凭据而未建议对 TLS 端点使用 `wss://` 的问题 ([#11383](https://github.com/getpaseo/paseo/pull/11383))
 
 ### 插件
 
-- 为 Paseo MCP 和 `PluginWorkspaceSnapshot` 新增 `update_workspace` 和工作区 `metadata` 支持 ([#11166](https://github.com/getpaseo/paseo/pull/11166))
+- 为 AgentLink MCP 和 `PluginWorkspaceSnapshot` 新增 `update_workspace` 和工作区 `metadata` 支持 ([#11166](https://github.com/getpaseo/paseo/pull/11166))
 - 修复依赖的类型声明导入 Node 环境类型时服务端插件编译失败的问题 ([#8618](https://github.com/getpaseo/paseo/pull/8618)，贡献者：[@nkwib](https://github.com/nkwib))
 
 ## 0.18.1 - 2026-11-27
@@ -1278,18 +1278,18 @@
 
 ## 0.18.0 - 2026-11-27
 
-- **远程工作区浏览器代理**：远程工作区中的桌面端浏览器标签页现在会通过该工作区的 daemon 转发流量，远程 `localhost` 服务可以直接在 Paseo 中打开。([#10944](https://github.com/getpaseo/paseo/pull/10944)，贡献者：[@airon-assustadus](https://github.com/airon-assustadus))
+- **远程工作区浏览器代理**：远程工作区中的桌面端浏览器标签页现在会通过该工作区的 daemon 转发流量，远程 `localhost` 服务可以直接在 AgentLink 中打开。([#10944](https://github.com/getpaseo/paseo/pull/10944)，贡献者：[@airon-assustadus](https://github.com/airon-assustadus))
 - **按设备配置通知偏好**：每台设备都可以分别选择哪些 Agent、终端和插件事件发送通知，插件现在也可以发送通知并处理点击。([#10888](https://github.com/getpaseo/paseo/pull/10888))
 - **智能体配置文件系统提示词**：在智能体配置文件中保存可选的系统提示词，以便在通过该配置启动新 Agent 时应用。([#10996](https://github.com/getpaseo/paseo/pull/10996))
 - **更多语法高亮语言**：语法高亮现已支持 diff 和 patch 文件，以及 Ruby、Kotlin、TOML、SQL、Lua、Protobuf、PowerShell、Groovy、Gradle、Scala、CMake、Properties、INI、R、Perl 和 LaTeX。([#11026](https://github.com/getpaseo/paseo/pull/11026)，贡献者：[@hmalaspina](https://github.com/hmalaspina), [@kukicola](https://github.com/kukicola), [@MaximeConan](https://github.com/MaximeConan), [@singleton11](https://github.com/singleton11), [@chandlerok](https://github.com/chandlerok))
 
 ### 变更
 
-- ACP Provider 现在会在 daemon 重启间将已发现的模型目录缓存到磁盘，不再在后台轮询，同时清理了多余的 Antigravity ACP 参数和元数据。需要 [Antigravity CLI 1.5.1 或更高版本](https://paseo.sh/zh-CN/docs/supported-providers/antigravity) ([#10992](https://github.com/getpaseo/paseo/pull/10992))
+- ACP Provider 现在会在 daemon 重启间将已发现的模型目录缓存到磁盘，不再在后台轮询，同时清理了多余的 Antigravity ACP 参数和元数据。需要 [Antigravity CLI 1.5.1 或更高版本](https://agentlink.ngnear.dev/zh-CN/docs/supported-providers/antigravity) ([#10992](https://github.com/getpaseo/paseo/pull/10992))
 
 ### 修复
 
-- 修复已启用的客户端插件导入 `react-native` 时，Paseo iOS 在连接后不久崩溃的问题 ([#11011](https://github.com/getpaseo/paseo/pull/11011))
+- 修复已启用的客户端插件导入 `react-native` 时，AgentLink iOS 在连接后不久崩溃的问题 ([#11011](https://github.com/getpaseo/paseo/pull/11011))
 - 修复流事件丢失或对话历史较大时，OpenCode v2 Agent 在点击停止后仍停留在运行中的问题 ([#10955](https://github.com/getpaseo/paseo/pull/10955))
 - 修复在 Pi Agent 运行其自行启动的轮次时发送引导消息会中止该轮次而不是引导它的问题 ([#10977](https://github.com/getpaseo/paseo/pull/10977)，贡献者：[@viiqswim](https://github.com/viiqswim))
 - 修复在 fork 克隆中根据 PR 创建工作区时，检出到 fork 中同编号 PR 的问题 ([#10987](https://github.com/getpaseo/paseo/pull/10987))
@@ -1309,7 +1309,7 @@
 
 ### 修复
 
-- 修复对话中出现代码块或引用时 Paseo Android 在三星设备上崩溃的问题 ([#10964](https://github.com/getpaseo/paseo/pull/10964))
+- 修复对话中出现代码块或引用时 AgentLink Android 在三星设备上崩溃的问题 ([#10964](https://github.com/getpaseo/paseo/pull/10964))
 - 修复在 Android 上使用鼠标点击无法选择模型选择器行的问题 ([#10972](https://github.com/getpaseo/paseo/pull/10972))
 - 修复 macOS 桌面端因 Dock 进度条更新在启动时卡死的问题 ([#10939](https://github.com/getpaseo/paseo/pull/10939))
 - 修复 Linux AppImage 将其运行时环境变量泄漏到 Shell 和子进程的问题 ([#10920](https://github.com/getpaseo/paseo/pull/10920))
@@ -1332,7 +1332,7 @@
 
 - 在主机选择器中新增主机图标、连接类型和延迟 ([#10702](https://github.com/getpaseo/paseo/pull/10702)，贡献者：[@artile](https://github.com/artile))
 - 在模型选择器搜索和命令中心中新增智能体配置文件 ([#10774](https://github.com/getpaseo/paseo/pull/10774))
-- 为 `paseo schedule create`、`paseo schedule update` 和定时任务 MCP 工具新增“完成后归档”选项 ([#8479](https://github.com/getpaseo/paseo/pull/8479)，贡献者：[@ArnoldHueteG](https://github.com/ArnoldHueteG))
+- 为 `agentlink schedule create`、`agentlink schedule update` 和定时任务 MCP 工具新增“完成后归档”选项 ([#8479](https://github.com/getpaseo/paseo/pull/8479)，贡献者：[@ArnoldHueteG](https://github.com/ArnoldHueteG))
 - 将 Factory Droid 的目录条目更新到 Droid 1.20.0，新增其较新的模型 ([#10779](https://github.com/getpaseo/paseo/pull/10779)，贡献者：[@dsingal0](https://github.com/dsingal0))
 
 ### 变更
@@ -1363,10 +1363,10 @@
 - 修复共享 OpenCode 服务器运行时，带有自己 MCP 服务器的 OpenCode 2 Agent 启动失败的问题。需要 OpenCode 2.0.29 或更高版本 ([#10752](https://github.com/getpaseo/paseo/pull/10752))
 - 修复已删除的 OpenCode 子 Agent 一直留在子 Agent 列表中的问题 ([#8332](https://github.com/getpaseo/paseo/pull/8332))
 - 修复重新打开父 Agent 后，已停止的 Claude 后台子 Agent 显示为运行中的问题 ([#9013](https://github.com/getpaseo/paseo/pull/9013))
-- 修复插件和 Paseo 的指令替换 Codex Agent 自身 `developer_instructions` 的问题 ([#10792](https://github.com/getpaseo/paseo/pull/10792))
+- 修复插件和 AgentLink 的指令替换 Codex Agent 自身 `developer_instructions` 的问题 ([#10792](https://github.com/getpaseo/paseo/pull/10792))
 - 修复 Go 密钥保存在 OpenCode 的 `auth.json` 中时 OpenCode Go 用量卡片消失的问题 ([#10678](https://github.com/getpaseo/paseo/pull/10678))
 - 修复 Windows 上 GitHub、GitLab 和 Gitea 命令破坏多行参数并展开 `%VAR%` 文本的问题 ([#10685](https://github.com/getpaseo/paseo/pull/10685))
-- 修复 `paseo hub login` 输出的链接不包含验证码的问题 ([#10751](https://github.com/getpaseo/paseo/pull/10751))
+- 修复 `agentlink hub login` 输出的链接不包含验证码的问题 ([#10751](https://github.com/getpaseo/paseo/pull/10751))
 - 修复 Hub 触发器在 Antigravity 等不支持工具策略的插件 Provider 上运行失败的问题 ([#10889](https://github.com/getpaseo/paseo/pull/10889))
 - 修复 Hub 会话读取 daemon 的 Provider 控件时被拒绝的问题 ([#10794](https://github.com/getpaseo/paseo/pull/10794))
 - 修复模型列表刷新超时后，Hermes 等插件 ACP Provider 留下进程继续运行的问题 ([#10867](https://github.com/getpaseo/paseo/pull/10867))
@@ -1383,7 +1383,7 @@
 
 - 新增启动包装，插件可以在沙箱中运行 Agent、终端和 worktree 命令 ([#10786](https://github.com/getpaseo/paseo/pull/10786)，贡献者：[@clkao](https://github.com/clkao), [@bendavid](https://github.com/bendavid))
 - 在插件的工作区快照中新增父工作区 ([#10781](https://github.com/getpaseo/paseo/pull/10781)，贡献者：[@spatenotte](https://github.com/spatenotte))
-- 将内置的 `paseo-plugin` 技能更新到当前的插件 API ([#10793](https://github.com/getpaseo/paseo/pull/10793))
+- 将内置的 `agentlink-plugin` 技能更新到当前的插件 API ([#10793](https://github.com/getpaseo/paseo/pull/10793))
 
 ## 0.17.4 - 2026-11-23
 
@@ -1395,8 +1395,8 @@
 - 修复发给已归档 Agent 的中断和引导消息进入队列后未启动新轮次的问题 ([#10611](https://github.com/getpaseo/paseo/pull/10611)，贡献者：[@thomasvan](https://github.com/thomasvan))
 - 修复 Hermes 的 Shell 工具行只显示命令摘要的问题，现在会显示完整命令 ([#10614](https://github.com/getpaseo/paseo/pull/10614))
 - 修复使用 OpenCode 2 数据库中保存的登录凭据时的 Go 用量显示，涵盖 Console 登录和 API 密钥 ([#8729](https://github.com/getpaseo/paseo/pull/8729), [#10612](https://github.com/getpaseo/paseo/pull/10612))
-- 修复 Paseo 工具定义变更后无法重新打开已有 OpenCode 会话的问题 ([#10533](https://github.com/getpaseo/paseo/pull/10533)，贡献者：[@Peanut-HZM](https://github.com/Peanut-HZM))
-- 修复使用 MCP 协议版本 `2026-07-28` 的 Agent 缺少 Paseo 工具的问题 ([#10558](https://github.com/getpaseo/paseo/pull/10558)，贡献者：[@apple-ouyang](https://github.com/apple-ouyang))
+- 修复 AgentLink 工具定义变更后无法重新打开已有 OpenCode 会话的问题 ([#10533](https://github.com/getpaseo/paseo/pull/10533)，贡献者：[@Peanut-HZM](https://github.com/Peanut-HZM))
+- 修复使用 MCP 协议版本 `2026-07-28` 的 Agent 缺少 AgentLink 工具的问题 ([#10558](https://github.com/getpaseo/paseo/pull/10558)，贡献者：[@apple-ouyang](https://github.com/apple-ouyang))
 - 修复 Codex MCP 启动失败时 daemon 未记录警告的问题 ([#10566](https://github.com/getpaseo/paseo/pull/10566))
 - 修复插件进程停止后 daemon 在关闭会话时退出的问题 ([#10585](https://github.com/getpaseo/paseo/pull/10585))
 - 修复目录结构与裸仓库相同时 Git 命令选错仓库的问题 ([#10587](https://github.com/getpaseo/paseo/pull/10587))
@@ -1439,9 +1439,9 @@
 
 ## 0.17.1 - 2026-11-21
 
-- **Antigravity 审批和历史记录**：选择权限模式、回复工具审批，以及导入或重新打开会话。需要 [Antigravity CLI 1.5.0 或更高版本](https://paseo.sh/zh-CN/docs/supported-providers/antigravity)。([#10193](https://github.com/getpaseo/paseo/pull/10193))
+- **Antigravity 审批和历史记录**：选择权限模式、回复工具审批，以及导入或重新打开会话。需要 [Antigravity CLI 1.5.0 或更高版本](https://agentlink.ngnear.dev/zh-CN/docs/supported-providers/antigravity)。([#10193](https://github.com/getpaseo/paseo/pull/10193))
 - **使用现有 worktree**：在已有的 worktree 中启动工作区，或从分支或 PR 创建 worktree。([#10190](https://github.com/getpaseo/paseo/pull/10190))
-- **在 Paseo 中更新 Provider**：查看各 Provider 的状态和已安装版本，并在应用内更新受支持的 CLI。([#9568](https://github.com/getpaseo/paseo/pull/9568), [#9661](https://github.com/getpaseo/paseo/pull/9661))
+- **在 AgentLink 中更新 Provider**：查看各 Provider 的状态和已安装版本，并在应用内更新受支持的 CLI。([#9568](https://github.com/getpaseo/paseo/pull/9568), [#9661](https://github.com/getpaseo/paseo/pull/9661))
 - **Provider 配额预测**：“使用情况”页面会显示配额按当前使用速度将在重置前何时用完。([#10289](https://github.com/getpaseo/paseo/pull/10289), [#10385](https://github.com/getpaseo/paseo/pull/10385))
 - **监视 PR 和 MR**：让 Agent 监视 PR 或 MR 的检查、审查和评论更新。([#10148](https://github.com/getpaseo/paseo/pull/10148), [#10279](https://github.com/getpaseo/paseo/pull/10279), [#10280](https://github.com/getpaseo/paseo/pull/10280))
 - **在后台任务中查看 heartbeat**：在 Agent 的后台任务旁查看和停止 heartbeat。([#10097](https://github.com/getpaseo/paseo/pull/10097), [#10216](https://github.com/getpaseo/paseo/pull/10216))
@@ -1451,7 +1451,7 @@
 
 ### 新增
 
-- 在“使用情况”页面和 `paseo usage` 中新增 OpenRouter 余额和 API 密钥支出 ([#10269](https://github.com/getpaseo/paseo/pull/10269))
+- 在“使用情况”页面和 `agentlink usage` 中新增 OpenRouter 余额和 API 密钥支出 ([#10269](https://github.com/getpaseo/paseo/pull/10269))
 - 在“使用情况”页面新增 Antigravity 账号配额 ([#10232](https://github.com/getpaseo/paseo/pull/10232)，贡献者：[@luoph](https://github.com/luoph), [@RRD-dev](https://github.com/RRD-dev))
 - 在 `/` 建议中新增 Antigravity 技能 ([#10383](https://github.com/getpaseo/paseo/pull/10383))
 - 为 Antigravity 新增内置编排技能 ([#10273](https://github.com/getpaseo/paseo/pull/10273))
@@ -1462,7 +1462,7 @@
 - 新增 Codex Flex 速度选项 ([#9809](https://github.com/getpaseo/paseo/pull/9809)，贡献者：[@qjqqyy](https://github.com/qjqqyy))
 - 新增 shell 脚本和 Dockerfile 的语法高亮 ([#10178](https://github.com/getpaseo/paseo/pull/10178))
 - 为 Hub 会话新增列出已连接 daemon 项目的能力 ([#10392](https://github.com/getpaseo/paseo/pull/10392))
-- 新增 `paseo ls --json` 输出的标签和工作区 ID ([#10076](https://github.com/getpaseo/paseo/pull/10076))
+- 新增 `agentlink ls --json` 输出的标签和工作区 ID ([#10076](https://github.com/getpaseo/paseo/pull/10076))
 
 ### 变更
 
@@ -1544,7 +1544,7 @@
 - 修复在“导入会话”中选择“加载更多”时丢失滚动位置的问题 ([#9974](https://github.com/getpaseo/paseo/pull/9974))
 - 修复主目录所在的文件系统拒绝 Unix 套接字时无法打开终端的问题，例如 AFS ([#9214](https://github.com/getpaseo/paseo/pull/9214)，贡献者：[@bendavid](https://github.com/bendavid))
 - 修复 Git 监视器设置超时后反复扫描大型仓库的问题 ([#9828](https://github.com/getpaseo/paseo/pull/9828)，贡献者：[@Spshulem](https://github.com/Spshulem))
-- 修复 `paseo workspace create --path .` 使用本地 daemon 的目录而非命令所在目录的问题 ([#10010](https://github.com/getpaseo/paseo/pull/10010))
+- 修复 `agentlink workspace create --path .` 使用本地 daemon 的目录而非命令所在目录的问题 ([#10010](https://github.com/getpaseo/paseo/pull/10010))
 - 修复针对空闲 Agent 查询 MCP 状态或列表时漏报后台任务的问题 ([#10022](https://github.com/getpaseo/paseo/pull/10022)，贡献者：[@ortschun](https://github.com/ortschun))
 - 修复 OMP 更改思考级别后，选择器仍显示旧级别的问题 ([#9841](https://github.com/getpaseo/paseo/pull/9841)，贡献者：[@dsingal0](https://github.com/dsingal0))
 
@@ -1554,7 +1554,7 @@
 
 - 修复 `permissions.ask` 规则或返回 `ask` 的钩子要求确认时，Claude Bypass 不显示权限卡片就批准操作的问题 ([#9927](https://github.com/getpaseo/paseo/pull/9927))
 - 修复触屏笔记本以触控板或鼠标为主要输入时，控件仍使用触控尺寸的问题 ([#9909](https://github.com/getpaseo/paseo/pull/9909)，贡献者：[@michaelhthomas](https://github.com/michaelhthomas))
-- 修复 Claude Code 正在续期已过期的访问令牌时，Paseo 刷新 Claude 模型列表导致 Claude 会话在执行 `/login` 前一直失败的问题 ([#9855](https://github.com/getpaseo/paseo/pull/9855)，贡献者：[@daysun-k](https://github.com/daysun-k))
+- 修复 Claude Code 正在续期已过期的访问令牌时，AgentLink 刷新 Claude 模型列表导致 Claude 会话在执行 `/login` 前一直失败的问题 ([#9855](https://github.com/getpaseo/paseo/pull/9855)，贡献者：[@daysun-k](https://github.com/daysun-k))
 - 修复 Web 端“添加主机”的文本字段没有输入框，导致主机密码字段不可见的问题 ([#9865](https://github.com/getpaseo/paseo/pull/9865)，贡献者：[@angusb93](https://github.com/angusb93))
 - 修复新消息引导当前回合后，OpenCode 提问既无法回答也无法关闭的问题 ([#9891](https://github.com/getpaseo/paseo/pull/9891))
 - 修复名称包含 `/` 的 Pi 和 OMP 模型被截成最后一个斜杠之后文本的问题 ([#9823](https://github.com/getpaseo/paseo/pull/9823), [#9836](https://github.com/getpaseo/paseo/pull/9836)，贡献者：[@rms523](https://github.com/rms523))
@@ -1566,19 +1566,19 @@
 ## 0.16.0 - 2026-11-16
 
 - **后台任务**：在 Composer 上方查看并停止 Claude Code、Codex 和 OpenCode v2 的后台任务。 ([#6220](https://github.com/getpaseo/paseo/pull/6220), [#9162](https://github.com/getpaseo/paseo/pull/9162), [#9635](https://github.com/getpaseo/paseo/pull/9635)，贡献者：[@fxlelouarn](https://github.com/fxlelouarn))
-- **内置插件库**：无需离开 Paseo，即可浏览、搜索和安装插件，并在同一页面管理插件设置和更新。 ([#9752](https://github.com/getpaseo/paseo/pull/9752))
+- **内置插件库**：无需离开 AgentLink，即可浏览、搜索和安装插件，并在同一页面管理插件设置和更新。 ([#9752](https://github.com/getpaseo/paseo/pull/9752))
 - **命令中心标签页**：在工作区、文件和操作之间切换，最近使用的工作区优先显示。搜索现在包含已归档工作区，还可匹配工作区内的 Agent 标题。 ([#9689](https://github.com/getpaseo/paseo/pull/9689))
 - **插件侧边栏视图**：插件可以用自己的布局替换侧边栏，展示已连接主机上的工作区和 Agent。在“设置 → 侧边栏”中为每台设备选择视图。 ([#8906](https://github.com/getpaseo/paseo/pull/8906))
 - **插件 Composer 控件**：插件可以添加 Composer 控件、编辑草稿和附件，以及更改 Agent 设置。插件还可以添加“新建工作区”条目，并在 Agent 和工作区上保存元数据。 ([#8744](https://github.com/getpaseo/paseo/pull/8744), [#9209](https://github.com/getpaseo/paseo/pull/9209), [#9207](https://github.com/getpaseo/paseo/pull/9207), [#9734](https://github.com/getpaseo/paseo/pull/9734)，贡献者：[@michaelmwu](https://github.com/michaelmwu))
 - **排列用量卡片**：拖动 Provider 卡片来调整顺序，并关闭不想在侧边栏摘要中显示的卡片。在用量设置中选择主机。 ([#9660](https://github.com/getpaseo/paseo/pull/9660), [#9740](https://github.com/getpaseo/paseo/pull/9740), [#9748](https://github.com/getpaseo/paseo/pull/9748), [#9780](https://github.com/getpaseo/paseo/pull/9780))
-- **fx Provider**：在 Paseo 中运行 Vercel Labs 的编程 Agent [fx](https://paseo.sh/zh-CN/docs/supported-providers/fx)。在“设置 → Hosts → 提供方”的 Provider 目录中添加。 ([#9160](https://github.com/getpaseo/paseo/pull/9160))
-- **返回应用时更少提示**：返回没有变化的聊天时，不再闪现“正在更新消息”。Paseo 会保留可用的连接，并在你返回时恢复断开的连接。重连后，已是最新状态的聊天也不再显示额外的更新提示。 ([#9242](https://github.com/getpaseo/paseo/pull/9242), [#8651](https://github.com/getpaseo/paseo/pull/8651), [#9086](https://github.com/getpaseo/paseo/pull/9086), [#8855](https://github.com/getpaseo/paseo/pull/8855), [#9116](https://github.com/getpaseo/paseo/pull/9116), [#9558](https://github.com/getpaseo/paseo/pull/9558)，贡献者：[@adamcstephens](https://github.com/adamcstephens))
+- **fx Provider**：在 AgentLink 中运行 Vercel Labs 的编程 Agent [fx](https://agentlink.ngnear.dev/zh-CN/docs/supported-providers/fx)。在“设置 → Hosts → 提供方”的 Provider 目录中添加。 ([#9160](https://github.com/getpaseo/paseo/pull/9160))
+- **返回应用时更少提示**：返回没有变化的聊天时，不再闪现“正在更新消息”。AgentLink 会保留可用的连接，并在你返回时恢复断开的连接。重连后，已是最新状态的聊天也不再显示额外的更新提示。 ([#9242](https://github.com/getpaseo/paseo/pull/9242), [#8651](https://github.com/getpaseo/paseo/pull/8651), [#9086](https://github.com/getpaseo/paseo/pull/9086), [#8855](https://github.com/getpaseo/paseo/pull/8855), [#9116](https://github.com/getpaseo/paseo/pull/9116), [#9558](https://github.com/getpaseo/paseo/pull/9558)，贡献者：[@adamcstephens](https://github.com/adamcstephens))
 - **重建移动端聊天**：在 iOS 和 Android 上展开轮次摘要、待办卡片和工具组时，阅读位置保持不变。滚动期间发送消息会移到新提示词处。 ([#8717](https://github.com/getpaseo/paseo/pull/8717), [#9085](https://github.com/getpaseo/paseo/pull/9085), [#9806](https://github.com/getpaseo/paseo/pull/9806), [#9693](https://github.com/getpaseo/paseo/pull/9693))
 - **更快的 diff 加载**：“更改”在文件内容加载完成前先显示文件树。大型 diff 分批加载，且优先于后台 worktree 扫描。 ([#8907](https://github.com/getpaseo/paseo/pull/8907), [#9241](https://github.com/getpaseo/paseo/pull/9241), [#9243](https://github.com/getpaseo/paseo/pull/9243), [#9584](https://github.com/getpaseo/paseo/pull/9584))
 - **更快的 Composer 菜单**：大型列表中的命令和文件建议更快打开，并随 Composer 尺寸变化保持贴合。 ([#9657](https://github.com/getpaseo/paseo/pull/9657), [#9647](https://github.com/getpaseo/paseo/pull/9647), [#9642](https://github.com/getpaseo/paseo/pull/9642))
 - **移动端键盘快捷键**：连接键盘后，iPad 和 Android 可使用与桌面端相同的快捷键，包括自定义绑定。在 iPad Composer 中按 Shift+Tab 会切换模式，不再输入制表符。 ([#8625](https://github.com/getpaseo/paseo/pull/8625), [#9561](https://github.com/getpaseo/paseo/pull/9561)，贡献者：[@jeroenfrenken](https://github.com/jeroenfrenken), [@lstroud](https://github.com/lstroud))
 - **适合触控的平板控件**：触屏设备上的宽屏布局使用更大的按钮和行。空间不足时，Composer 会将控件收进模型菜单。 ([#8748](https://github.com/getpaseo/paseo/pull/8748), [#8885](https://github.com/getpaseo/paseo/pull/8885), [#8891](https://github.com/getpaseo/paseo/pull/8891), [#8909](https://github.com/getpaseo/paseo/pull/8909), [#9151](https://github.com/getpaseo/paseo/pull/9151), [#9238](https://github.com/getpaseo/paseo/pull/9238), [#8739](https://github.com/getpaseo/paseo/pull/8739)，贡献者：[@zeyugao](https://github.com/zeyugao))
-- **撤销工作区归档**：在六秒提示期间，点击“撤销”或按 Cmd/Ctrl+Z 可恢复已归档的工作区。Paseo 在移除 worktree 前会检查未保存的文件和未推送的提交。 ([#8904](https://github.com/getpaseo/paseo/pull/8904), [#9104](https://github.com/getpaseo/paseo/pull/9104), [#9625](https://github.com/getpaseo/paseo/pull/9625), [#9753](https://github.com/getpaseo/paseo/pull/9753)，贡献者：[@ragokan](https://github.com/ragokan))
+- **撤销工作区归档**：在六秒提示期间，点击“撤销”或按 Cmd/Ctrl+Z 可恢复已归档的工作区。AgentLink 在移除 worktree 前会检查未保存的文件和未推送的提交。 ([#8904](https://github.com/getpaseo/paseo/pull/8904), [#9104](https://github.com/getpaseo/paseo/pull/9104), [#9625](https://github.com/getpaseo/paseo/pull/9625), [#9753](https://github.com/getpaseo/paseo/pull/9753)，贡献者：[@ragokan](https://github.com/ragokan))
 
 ### 新增
 
@@ -1587,7 +1587,7 @@
 - 新增 iPhone Duo 布局，侧边栏和工作区分列折痕两侧 ([#8741](https://github.com/getpaseo/paseo/pull/8741), [#8901](https://github.com/getpaseo/paseo/pull/8901)，贡献者：[@zeyugao](https://github.com/zeyugao))
 - 新增后台 Agent，不占用标签页、不发送通知，也不出现在默认 Agent 列表中 ([#8683](https://github.com/getpaseo/paseo/pull/8683))
 - 新增 Terraform 和 HCL 文件（`.tf`、`.tfvars`、`.hcl`）的语法高亮 ([#9106](https://github.com/getpaseo/paseo/pull/9106))
-- 在每个 Agent 的环境中新增 `PASEO_WORKSPACE_ID`，Agent 可据此识别、重命名或归档自己的工作区 ([#8939](https://github.com/getpaseo/paseo/pull/8939)，贡献者：[@DTTerastar](https://github.com/DTTerastar))
+- 在每个 Agent 的环境中新增 `AGENTLINK_WORKSPACE_ID`，Agent 可据此识别、重命名或归档自己的工作区 ([#8939](https://github.com/getpaseo/paseo/pull/8939)，贡献者：[@DTTerastar](https://github.com/DTTerastar))
 - 为侧边栏工作区行新增插件徽章 ([#7645](https://github.com/getpaseo/paseo/pull/7645)，贡献者：[@jtomaszewski](https://github.com/jtomaszewski))
 - 为无法预览的文件新增“下载”按钮 ([#9640](https://github.com/getpaseo/paseo/pull/9640))
 - 在用量中新增 Copilot 高级请求用量和剩余额度 ([#8489](https://github.com/getpaseo/paseo/pull/8489)，贡献者：[@thisisryanswift](https://github.com/thisisryanswift))
@@ -1648,7 +1648,7 @@
 - 修复插件子 Agent 在会话关闭时从失败或已取消变为已完成的问题 ([#8563](https://github.com/getpaseo/paseo/pull/8563)，贡献者：[@hadan8977](https://github.com/hadan8977))
 - 修复完整 Agent ID 不存在时，CLI 命令误操作标题与该 ID 相同的其他 Agent 的问题 ([#9680](https://github.com/getpaseo/paseo/pull/9680), [#9731](https://github.com/getpaseo/paseo/pull/9731)，贡献者：[@ese111](https://github.com/ese111))
 - 修复无法归档、分离或重新加载未出现在 CLI 列表中的 Agent 的问题 ([#9726](https://github.com/getpaseo/paseo/pull/9726)，贡献者：[@xunWhale](https://github.com/xunWhale))
-- 修复 `paseo agent wait` 在没有 Agent 匹配 ID 时仍成功退出的问题 ([#9782](https://github.com/getpaseo/paseo/pull/9782)，贡献者：[@Eapp1e](https://github.com/Eapp1e))
+- 修复 `agentlink agent wait` 在没有 Agent 匹配 ID 时仍成功退出的问题 ([#9782](https://github.com/getpaseo/paseo/pull/9782)，贡献者：[@Eapp1e](https://github.com/Eapp1e))
 - 修复语音输入和输出都使用 OpenAI 时无法启动语音模式的问题 ([#9779](https://github.com/getpaseo/paseo/pull/9779)，贡献者：[@Huyvux12](https://github.com/Huyvux12))
 - 修复听写流错误被 30 秒交付超时掩盖的问题 ([#9784](https://github.com/getpaseo/paseo/pull/9784)，贡献者：[@tieo](https://github.com/tieo))
 - 修复插件 Provider 在 All 模式下拒绝 Review 附件的问题 ([#9590](https://github.com/getpaseo/paseo/pull/9590)，贡献者：[@ese111](https://github.com/ese111))
@@ -1673,7 +1673,7 @@
 - 修复流式回复期间聊天一滚动上下文窗口浮层就自行关闭的问题 ([#8742](https://github.com/getpaseo/paseo/pull/8742)，贡献者：[@3ae3ae](https://github.com/3ae3ae))
 - 修复侧边栏用量摘要只在打开“使用情况”时才更新的问题 ([#7806](https://github.com/getpaseo/paseo/pull/7806)，贡献者：[@ragokan](https://github.com/ragokan))
 - 修复在“历史”页面刷新网页版后显示“无法加载历史”的问题 ([#9029](https://github.com/getpaseo/paseo/pull/9029))
-- 修复 HTML 文件预览中的章节链接把预览替换成 Paseo 应用、而不是在文件内滚动的问题 ([#8559](https://github.com/getpaseo/paseo/pull/8559)，贡献者：[@3ae3ae](https://github.com/3ae3ae))
+- 修复 HTML 文件预览中的章节链接把预览替换成 AgentLink 应用、而不是在文件内滚动的问题 ([#8559](https://github.com/getpaseo/paseo/pull/8559)，贡献者：[@3ae3ae](https://github.com/3ae3ae))
 - 修复“文件”刷新期间文件夹处于折叠状态时，新建的文件一直不显示的问题 ([#8582](https://github.com/getpaseo/paseo/pull/8582)，贡献者：[@hadan8977](https://github.com/hadan8977))
 - 修复分支仍在加载或请求失败时，分支切换器显示“没有找到分支。”的问题 ([#8938](https://github.com/getpaseo/paseo/pull/8938))
 - 修复文件被移到上一级目录时，提交历史显示双斜杠、没有重命名状态也没有 diff 的问题 ([#8509](https://github.com/getpaseo/paseo/pull/8509)，贡献者：[@hadan8977](https://github.com/hadan8977))
@@ -1702,7 +1702,7 @@
 - 修复向进程已退出的 ACP Agent 发送提示词后一直停留在运行中、而不是报错失败的问题 ([#8406](https://github.com/getpaseo/paseo/pull/8406)，贡献者：[@DAnaeto](https://github.com/DAnaeto))
 - 修复 ACP Agent 放弃审批请求并结束轮次后一直卡在“waiting for permission”的问题 ([#8548](https://github.com/getpaseo/paseo/pull/8548)，贡献者：[@3ae3ae](https://github.com/3ae3ae))
 - 修复 ACP Agent 发送配置更新后，更改其模式因 `invalid_params` 失败的问题 ([#8912](https://github.com/getpaseo/paseo/pull/8912)，贡献者：[@a-sh](https://github.com/a-sh))
-- 修复在运行中的 ACP Agent 上选择不可用的模型后，Paseo 仍显示并保存该模型的问题 ([#8957](https://github.com/getpaseo/paseo/pull/8957))
+- 修复在运行中的 ACP Agent 上选择不可用的模型后，AgentLink 仍显示并保存该模型的问题 ([#8957](https://github.com/getpaseo/paseo/pull/8957))
 - 修复导入会话时把它从自身的模型切换为 Provider 默认模型的问题 ([#8948](https://github.com/getpaseo/paseo/pull/8948))
 - 修复来自其他 Agent 的消息在你作答之前取消接收方待处理的提问或审批的问题 ([#8453](https://github.com/getpaseo/paseo/pull/8453)，贡献者：[@DAnaeto](https://github.com/DAnaeto))
 - 修复向已连接主机上已关闭或已归档的 Agent 发送提示词后，发送方 Agent 一直收不到完成通知的问题 ([#8575](https://github.com/getpaseo/paseo/pull/8575))
@@ -1716,7 +1716,7 @@
 - 修复 daemon 网页界面对不存在的 `/.well-known/*` 请求返回应用页面而非 404 的问题 ([#8622](https://github.com/getpaseo/paseo/pull/8622)，贡献者：[@HomicideZero](https://github.com/HomicideZero))
 - 修复定时任务接受单个数字后的 cron 步长（例如 `0/15 * * * *`）并按每小时运行的问题；现在会拒绝这类表达式 ([#8607](https://github.com/getpaseo/paseo/pull/8607)，贡献者：[@Mar-garet](https://github.com/Mar-garet))
 - 修复同时设置了日期和星期的 cron 定时任务只在两者都匹配时运行、而不是任一匹配即运行的问题 ([#8611](https://github.com/getpaseo/paseo/pull/8611)，贡献者：[@Mar-garet](https://github.com/Mar-garet))
-- 修复 `paseo logs --json` 输出纯文本对话记录而非 JSON 的问题 ([#8589](https://github.com/getpaseo/paseo/pull/8589)，贡献者：[@hadan8977](https://github.com/hadan8977))
+- 修复 `agentlink logs --json` 输出纯文本对话记录而非 JSON 的问题 ([#8589](https://github.com/getpaseo/paseo/pull/8589)，贡献者：[@hadan8977](https://github.com/hadan8977))
 - 修复 `create_agent` 工具没有告知 Agent 在其他 Provider 上创建 Agent 需要指定模式的问题 ([#8483](https://github.com/getpaseo/paseo/pull/8483)，贡献者：[@guerinnoah](https://github.com/guerinnoah))
 - 修复在 Windows PowerShell 无法运行 `Get-CimInstance` 的 Windows 机器上终端无法打开的问题 ([#8818](https://github.com/getpaseo/paseo/pull/8818))
 - 修复程序查询终端版本时，终端把版本应答输入到 shell 中的问题 ([#8419](https://github.com/getpaseo/paseo/pull/8419)，贡献者：[@DAnaeto](https://github.com/DAnaeto))
@@ -1737,7 +1737,7 @@
 - 修复主机的 npm 使用镜像源时，从插件库安装插件因“npm artifact changed since review”失败的问题 ([#8756](https://github.com/getpaseo/paseo/pull/8756)，贡献者：[@tlipoca9](https://github.com/tlipoca9))
 - 修复 daemon 因无效消息终止插件后，该插件仍留在列表中且未报告退出的问题 ([#9285](https://github.com/getpaseo/paseo/pull/9285)，贡献者：[@Brandon168](https://github.com/Brandon168))
 - 修复 ACP Provider 插件丢弃 Agent 在提示词响应中报告的 token 用量的问题 ([#9396](https://github.com/getpaseo/paseo/pull/9396)，贡献者：[@Myasuka](https://github.com/Myasuka))
-- 修复已发布的 `@getpaseo/*` npm 包未声明许可证的问题；现在声明为 Apache-2.0 ([#7816](https://github.com/getpaseo/paseo/pull/7816)，贡献者：[@mdlawson](https://github.com/mdlawson)、[@ragokan](https://github.com/ragokan))
+- 修复已发布的 `@agentlink/*` npm 包未声明许可证的问题；现在声明为 Apache-2.0 ([#7816](https://github.com/getpaseo/paseo/pull/7816)，贡献者：[@mdlawson](https://github.com/mdlawson)、[@ragokan](https://github.com/ragokan))
 - 修复由插件渲染最终回复时，“折叠轮次”让轮次保持展开或折叠到较早回复的问题 ([#8811](https://github.com/getpaseo/paseo/pull/8811)，贡献者：[@geoqiao](https://github.com/geoqiao))
 - 修复应用刷新后插件目录仍在加载时，插件页面显示“This plugin surface is unavailable”的问题 ([#8123](https://github.com/getpaseo/paseo/pull/8123)，贡献者：[@vs-tahir](https://github.com/vs-tahir))
 - 修复插件添加了许多导航项时，矮屏上的工作区列表被挤出移动端侧边栏的问题 ([#8727](https://github.com/getpaseo/paseo/pull/8727)，贡献者：[@jaredwang](https://github.com/jaredwang))
@@ -1774,7 +1774,7 @@
 
 ### 新增
 
-- 在 Paseo 桌面版和网页版新增首次运行引导，依次带新用户设置主题、提供商、项目、Agent 编排和移动端应用，并可通过“设置 → 通用 → Show setup again”重新打开 ([#8363](https://github.com/getpaseo/paseo/pull/8363))
+- 在 AgentLink 桌面版和网页版新增首次运行引导，依次带新用户设置主题、提供商、项目、Agent 编排和移动端应用，并可通过“设置 → 通用 → Show setup again”重新打开 ([#8363](https://github.com/getpaseo/paseo/pull/8363))
 - 在引导的“项目”步骤中，根据你运行过 Claude Code、Codex、OpenCode 或 Pi 的文件夹推荐项目 ([#8363](https://github.com/getpaseo/paseo/pull/8363))
 
 ### 改进
@@ -1791,7 +1791,7 @@
 
 ### 修复
 
-- 修复终端工作进程无法读取自身进程标识时 daemon 无法启动的问题；此前在 Windows PowerShell 5.1 无法运行 `Get-CimInstance` 的 Windows 机器上，Paseo 桌面版因此没有可用的 daemon ([#8810](https://github.com/getpaseo/paseo/pull/8810))
+- 修复终端工作进程无法读取自身进程标识时 daemon 无法启动的问题；此前在 Windows PowerShell 5.1 无法运行 `Get-CimInstance` 的 Windows 机器上，AgentLink 桌面版因此没有可用的 daemon ([#8810](https://github.com/getpaseo/paseo/pull/8810))
 
 ## 0.15.0 - 2026-11-03
 
@@ -1847,7 +1847,7 @@ worktree 初始化支持复制被忽略的文件，并在 Agent 启动前使用�
 - 在直接连接的主机字段中支持 host:port 和粘贴的 URL ([#8223](https://github.com/getpaseo/paseo/pull/8223)，贡献者：[@DaydreamCoding](https://github.com/DaydreamCoding))
 - 修复了非 Mac 键盘通过普通 HTTP 访问网页终端时 Ctrl+V 无法粘贴的问题 ([#8230](https://github.com/getpaseo/paseo/pull/8230)，贡献者：[@DaydreamCoding](https://github.com/DaydreamCoding))
 - 停止在历史加载失败后反复重新打开 Provider，可在聊天中手动重试 ([#8278](https://github.com/getpaseo/paseo/pull/8278))
-- 修复了 Paseo 添加自身启动设置时丢弃 Claude 设置文件的问题 ([#8148](https://github.com/getpaseo/paseo/pull/8148)，贡献者：[@yayugu](https://github.com/yayugu))
+- 修复了 AgentLink 添加自身启动设置时丢弃 Claude 设置文件的问题 ([#8148](https://github.com/getpaseo/paseo/pull/8148)，贡献者：[@yayugu](https://github.com/yayugu))
 - 修复了引导消息替换尚在启动的轮次并丢失原始提示词的问题 ([#6192](https://github.com/getpaseo/paseo/pull/6192))
 - 修复了 Pi 工具结果中的图片在流式输出和重新打开聊天后缺失的问题 ([#8280](https://github.com/getpaseo/paseo/pull/8280)，贡献者：[@duyiliu](https://github.com/duyiliu))
 - 修复了 `edxeth/pi-subagents` 子 Agent 完成后仍显示为工作中的问题 ([#8176](https://github.com/getpaseo/paseo/pull/8176)，贡献者：[@Zeno2019](https://github.com/Zeno2019))
@@ -1932,7 +1932,7 @@ worktree 初始化支持复制被忽略的文件，并在 Agent 启动前使用�
 - 语音模式默认关闭，可在语音设置中启用
 - 如果通过环境变量选择 OpenAI 语音，请将仅保存在旧版 `providers.openai` 中的密钥和服务地址移至语音设置
 - 降级至 0.13.2 前，请恢复备份的 `config.json` 或转换 0.14.0 保存的语音凭据和空闲清理设置
-- 安装可选的 [Claude Code entrypoint 插件](https://paseo.sh/plugins/getpaseo/claude-code-entrypoint-env)，即可使用 `CLAUDE_CODE_ENTRYPOINT=Paseo` 启动 Claude 会话；这是针对订阅额度消耗过快问题的社区变通方案 ([#7976](https://github.com/getpaseo/paseo/pull/7976), [#8164](https://github.com/getpaseo/paseo/pull/8164) by [@david828019-oss](https://github.com/david828019-oss))
+- 安装可选的 [Claude Code entrypoint 插件](https://paseo.sh/plugins/getpaseo/claude-code-entrypoint-env)，即可使用 `CLAUDE_CODE_ENTRYPOINT=AgentLink` 启动 Claude 会话；这是针对订阅额度消耗过快问题的社区变通方案 ([#7976](https://github.com/getpaseo/paseo/pull/7976), [#8164](https://github.com/getpaseo/paseo/pull/8164) by [@david828019-oss](https://github.com/david828019-oss))
 
 ## 0.13.2 - 2026-10-26
 
@@ -1956,16 +1956,16 @@ worktree 初始化支持复制被忽略的文件，并在 Agent 启动前使用�
 将你的 daemon 连接到另一台机器，然后让 Agent 把工作委派过去：
 
 ```sh
-paseo host add 192.168.1.20:6767 --label studio
-paseo host add 'ssh://me@build-box' --label build-box
-paseo host add 'relay://...' --label laptop
+agentlink host add 192.168.1.20:6767 --label studio
+agentlink host add 'ssh://me@build-box' --label build-box
+agentlink host add 'relay://...' --label laptop
 ```
 
 ### 新增
 
 - 新增对 iPhone Duo 等折叠屏手机的支持，展开后切换到宽屏布局 ([#7424](https://github.com/getpaseo/paseo/pull/7424), [#7705](https://github.com/getpaseo/paseo/pull/7705))
 - 新增已连接主机，Agent 可以在其他机器上创建、提示和监控 Agent，并在 Subagents 中查看它们 ([#7370](https://github.com/getpaseo/paseo/pull/7370), [#7593](https://github.com/getpaseo/paseo/pull/7593))
-- 新增简体中文版 paseo.sh，地址为 [paseo.sh/zh-CN](https://paseo.sh/zh-CN) ([#7373](https://github.com/getpaseo/paseo/pull/7373))
+- 新增简体中文版 agentlink.ngnear.dev，地址为 [agentlink.ngnear.dev/zh-CN](https://agentlink.ngnear.dev/zh-CN) ([#7373](https://github.com/getpaseo/paseo/pull/7373))
 - Changes 窗格新增 All changes 并设为默认，在一个 diff 中显示自分支基点以来已提交和未提交的工作 ([#7576](https://github.com/getpaseo/paseo/pull/7576))
 - 如果进入 Plan 前开启了 Auto，Claude 计划审批新增 Implement with Auto mode ([#7453](https://github.com/getpaseo/paseo/pull/7453))
 - 新增在终端中粘贴图片和拖放文件，Claude Code、Codex 等 Agent TUI 可以读取它们，远程主机同样适用 ([#3795](https://github.com/getpaseo/paseo/pull/3795) by [@gerardbalaoro](https://github.com/gerardbalaoro))
@@ -1992,13 +1992,13 @@ paseo host add 'relay://...' --label laptop
 
 ### 插件
 
-- 新增[文件面板](https://paseo.sh/zh-CN/docs/plugins/reference#file-panels)，插件可以在文件标签页中打开匹配的文件，例如 PDF 查看器或富文本 Markdown 编辑器 ([#7411](https://github.com/getpaseo/paseo/pull/7411), [#7366](https://github.com/getpaseo/paseo/pull/7366), [#7614](https://github.com/getpaseo/paseo/pull/7614))
+- 新增[文件面板](https://agentlink.ngnear.dev/zh-CN/docs/plugins/reference#file-panels)，插件可以在文件标签页中打开匹配的文件，例如 PDF 查看器或富文本 Markdown 编辑器 ([#7411](https://github.com/getpaseo/paseo/pull/7411), [#7366](https://github.com/getpaseo/paseo/pull/7366), [#7614](https://github.com/getpaseo/paseo/pull/7614))
 - 新增 `useTabState`，用于保存每个标签页的面板状态并在重新加载后恢复，并新增 `addAgentPanel`；工作区、Agent 和文件面板共用 `workspaceId`、`params`、`revision` 和 `tab` 属性 ([#7685](https://github.com/getpaseo/paseo/pull/7685))
-- 新增[插件翻译](https://paseo.sh/zh-CN/docs/plugins/reference#runtime-translations)，插件内容和标签会跟随应用的语言 ([#7478](https://github.com/getpaseo/paseo/pull/7478))
-- 新增插件列表翻译，可通过 `paseo-plugin.json` 中的 `translations` 和 `OVERVIEW.zh-CN.md` 提供 ([#7373](https://github.com/getpaseo/paseo/pull/7373))
-- `@getpaseo/plugin/client/ui` 新增 `Markdown`，可使用 Paseo 的渲染器渲染 Markdown ([#7579](https://github.com/getpaseo/paseo/pull/7579))
+- 新增[插件翻译](https://agentlink.ngnear.dev/zh-CN/docs/plugins/reference#runtime-translations)，插件内容和标签会跟随应用的语言 ([#7478](https://github.com/getpaseo/paseo/pull/7478))
+- 新增插件列表翻译，可通过 `agentlink-plugin.json` 中的 `translations` 和 `OVERVIEW.zh-CN.md` 提供 ([#7373](https://github.com/getpaseo/paseo/pull/7373))
+- `@agentlink/plugin/client/ui` 新增 `Markdown`，可使用 AgentLink 的渲染器渲染 Markdown ([#7579](https://github.com/getpaseo/paseo/pull/7579))
 - 所有插件 `icon` 新增对内联 SVG 和组件图标的支持 ([#7368](https://github.com/getpaseo/paseo/pull/7368))
-- 所有插件 UI 导入改为 `@getpaseo/plugin/client/ui`；原入口（包括 `useRevealedText`）仍可使用，但已弃用 ([#7474](https://github.com/getpaseo/paseo/pull/7474), [#7780](https://github.com/getpaseo/paseo/pull/7780) by [@luoph](https://github.com/luoph), [@RRD-dev](https://github.com/RRD-dev), [@mcowger](https://github.com/mcowger))
+- 所有插件 UI 导入改为 `@agentlink/plugin/client/ui`；原入口（包括 `useRevealedText`）仍可使用，但已弃用 ([#7474](https://github.com/getpaseo/paseo/pull/7474), [#7780](https://github.com/getpaseo/paseo/pull/7780) by [@luoph](https://github.com/luoph), [@RRD-dev](https://github.com/RRD-dev), [@mcowger](https://github.com/mcowger))
 - 弃用面板的 `context` 和 `agentId` 属性，以及 `addWorkspacePanel` 的 `context` 字段；请改用 `params.agentId` 和 `addAgentPanel` ([#7685](https://github.com/getpaseo/paseo/pull/7685))
 - turn-ended hook 现在发送空的 `timeline`；请改用 `timeline.refetch` 获取最近的历史记录 ([#7477](https://github.com/getpaseo/paseo/pull/7477))
 - 修复了插件标题栏按钮在手机和窄窗口中不显示的问题；它们现在显示在工作区的 ··· 菜单中 ([#7630](https://github.com/getpaseo/paseo/pull/7630))
@@ -2033,7 +2033,7 @@ paseo host add 'relay://...' --label laptop
 - 修复了 Android 上键盘遮挡已聚焦的设置字段的问题 ([#7362](https://github.com/getpaseo/paseo/pull/7362))
 - 修复了紧凑 Changes 菜单中 Pull 或 Push 出现两次的问题 ([#7355](https://github.com/getpaseo/paseo/pull/7355) by [@az33zy](https://github.com/az33zy))
 - 修复了“跳转到标签”和“跳转到 workspace”可以保存不以数字结尾的快捷键的问题 ([#7365](https://github.com/getpaseo/paseo/pull/7365))
-- 修复了 `paseo agent archive` 对前 200 个之后的 Agent 报告 `AGENT_NOT_FOUND` 的问题 ([#7535](https://github.com/getpaseo/paseo/pull/7535) by [@L4XB](https://github.com/L4XB), [@hteo1337](https://github.com/hteo1337))
+- 修复了 `agentlink agent archive` 对前 200 个之后的 Agent 报告 `AGENT_NOT_FOUND` 的问题 ([#7535](https://github.com/getpaseo/paseo/pull/7535) by [@L4XB](https://github.com/L4XB), [@hteo1337](https://github.com/hteo1337))
 - 修复了读取历史记录后已归档的 Agent 重新出现在 MCP `list_agents` 中的问题 ([#7532](https://github.com/getpaseo/paseo/pull/7532) by [@thomasvan](https://github.com/thomasvan))
 - 修复了使用 `notifyOnFinish` 创建的分离 Agent 从不通知其创建者的问题 ([#7528](https://github.com/getpaseo/paseo/pull/7528) by [@thomasvan](https://github.com/thomasvan))
 - 修复了 OpenCode Agent 被告知 `notifyOnFinish` 默认关闭的问题 ([#7383](https://github.com/getpaseo/paseo/pull/7383) by [@gszep](https://github.com/gszep))
@@ -2045,7 +2045,7 @@ paseo host add 'relay://...' --label laptop
 
 后台工作区、新的 Markdown 渲染器（手机上可跨段落选择文本）、重新设计的手机布局，以及超过 120 项修复。
 
-**升级前须知**：`paseo run --background` 已弃用，请改用 `--no-wait`；当 daemon 在 15 秒内未确认时，`paseo permit allow` 和 `deny` 现在会以非零状态退出
+**升级前须知**：`agentlink run --background` 已弃用，请改用 `--no-wait`；当 daemon 在 15 秒内未确认时，`agentlink permit allow` 和 `deny` 现在会以非零状态退出
 
 ### 新增
 
@@ -2055,7 +2055,7 @@ paseo host add 'relay://...' --label laptop
 - 一个 Agent 发给另一个 Agent 的消息现在会显示发送者的名称 ([#6373](https://github.com/getpaseo/paseo/pull/6373))
 - 当已安装的 Claude Code 提供 Claude Mythos 5.1 时新增该模型 ([#6403](https://github.com/getpaseo/paseo/pull/6403))
 - Claude 问题卡片新增选项预览 ([#6171](https://github.com/getpaseo/paseo/pull/6171) by [@gabrielgiordan](https://github.com/gabrielgiordan))
-- 新增 `paseo usage`，可在 CLI 中查看账号配额、余额和重置时间 ([#6474](https://github.com/getpaseo/paseo/pull/6474))
+- 新增 `agentlink usage`，可在 CLI 中查看账号配额、余额和重置时间 ([#6474](https://github.com/getpaseo/paseo/pull/6474))
 
 ### 改进
 
@@ -2069,9 +2069,9 @@ paseo host add 'relay://...' --label laptop
 - 手机上的 diff 评论改为在底部面板中打开，而不是在代码中嵌入编辑器 ([#6455](https://github.com/getpaseo/paseo/pull/6455))
 - 手机上的 Settings 改为大图块，并分为 App 和 Host 两组 ([#7129](https://github.com/getpaseo/paseo/pull/7129))
 - Command Center 现在按匹配度和最近使用对工作区和 Agent 排序，并显示时间戳、项目图标和高亮的匹配内容 ([#7277](https://github.com/getpaseo/paseo/pull/7277))
-- 子 Agent 列表中每个 Paseo 子 Agent 的标题下方新增其模型、思考、模式和上下文 ([#7290](https://github.com/getpaseo/paseo/pull/7290))
+- 子 Agent 列表中每个 AgentLink 子 Agent 的标题下方新增其模型、思考、模式和上下文 ([#7290](https://github.com/getpaseo/paseo/pull/7290))
 - 手机上 Subagents 面板中的子 Agent 行更高了，其归档和分离按钮也使用了标准的按压高亮 ([#7364](https://github.com/getpaseo/paseo/pull/7364))
-- 聊天中的 Paseo 工具调用现在以操作及其上下文开头，例如 Send message · 提示词的第一行 ([#7283](https://github.com/getpaseo/paseo/pull/7283))
+- 聊天中的 AgentLink 工具调用现在以操作及其上下文开头，例如 Send message · 提示词的第一行 ([#7283](https://github.com/getpaseo/paseo/pull/7283))
 - 手机上的 New workspace 表单改为全宽字段，Import session 移到了标题栏 ([#7239](https://github.com/getpaseo/paseo/pull/7239))
 - 减少了回复流式输出时长聊天的渲染工作量 ([#7052](https://github.com/getpaseo/paseo/pull/7052) by [@colonelpanic8](https://github.com/colonelpanic8), [#7342](https://github.com/getpaseo/paseo/pull/7342))
 - 重新打开侧边栏的速度提升约 45% ([#7157](https://github.com/getpaseo/paseo/pull/7157))
@@ -2081,11 +2081,11 @@ paseo host add 'relay://...' --label laptop
 
 ### 插件
 
-- 修复了导入 Paseo 协议类型的插件安装失败并提示 "Could not resolve type dependency" 的问题 ([#7023](https://github.com/getpaseo/paseo/pull/7023))
+- 修复了导入 AgentLink 协议类型的插件安装失败并提示 "Could not resolve type dependency" 的问题 ([#7023](https://github.com/getpaseo/paseo/pull/7023))
 - 修复了移动应用上的插件中 `providers.waitForReady` 抛出错误的问题 ([#6760](https://github.com/getpaseo/paseo/pull/6760) by [@GeorgeR](https://github.com/GeorgeR))
 - 修复了聊天大纲无法跳转到由时间线插件渲染的提示词的问题 ([#6690](https://github.com/getpaseo/paseo/pull/6690) by [@lukeRRD](https://github.com/lukeRRD))
 - 修复了按 Escape 会停止正在运行的 Agent，而不是先关闭打开的插件预览的问题 ([#7110](https://github.com/getpaseo/paseo/pull/7110) by [@RRD-dev](https://github.com/RRD-dev), [@luoph](https://github.com/luoph))
-- 修复了 `paseo plugin reload` 在重新加载仍在进行时因 60 秒超时而失败的问题 ([#6306](https://github.com/getpaseo/paseo/pull/6306) by [@Mtuchel](https://github.com/Mtuchel))
+- 修复了 `agentlink plugin reload` 在重新加载仍在进行时因 60 秒超时而失败的问题 ([#6306](https://github.com/getpaseo/paseo/pull/6306) by [@Mtuchel](https://github.com/Mtuchel))
 - 修复了插件 ACP Agent 运行期间发送的后续消息失败并提示 "Provider does not support prompt.steer" 的问题 ([#7270](https://github.com/getpaseo/paseo/pull/7270) by [@simonepri](https://github.com/simonepri))
 - 修复了 Find 在时间线插件绘制的提示词文本中找不到匹配的问题 ([#7253](https://github.com/getpaseo/paseo/pull/7253) by [@a-grasso](https://github.com/a-grasso))
 - 修复了重新打开聊天后，延迟加载的 Composer 插件胶囊遮挡 Copy 和 Fork 的问题 ([#7341](https://github.com/getpaseo/paseo/pull/7341) by [@sholiday](https://github.com/sholiday))
@@ -2118,8 +2118,8 @@ paseo host add 'relay://...' --label laptop
 - 修复了保存的模式不被 Provider 提供时 New workspace 失败并提示 "Invalid mode" 的问题 ([#5847](https://github.com/getpaseo/paseo/pull/5847) by [@mcowger](https://github.com/mcowger))
 - 修复了回答 OpenCode v2 的多选问题失败并提示 "Invalid answer" 的问题 ([#6149](https://github.com/getpaseo/paseo/pull/6149) by [@gammons](https://github.com/gammons))
 - 修复了 OpenCode v2 Agent 上浏览器截图导致回合失败的问题 ([#6330](https://github.com/getpaseo/paseo/pull/6330))
-- 修复了 OpenCode v2 Agent 收到 "HTTP 500" 而不是 Paseo 工具错误的问题 ([#6519](https://github.com/getpaseo/paseo/pull/6519))
-- 修复了 OpenCode Agent 使用无效参数或未知名称调用 Paseo 工具时收到 "HTTP 500" 而不是可读错误的问题 ([#7183](https://github.com/getpaseo/paseo/pull/7183))
+- 修复了 OpenCode v2 Agent 收到 "HTTP 500" 而不是 AgentLink 工具错误的问题 ([#6519](https://github.com/getpaseo/paseo/pull/6519))
+- 修复了 OpenCode Agent 使用无效参数或未知名称调用 AgentLink 工具时收到 "HTTP 500" 而不是可读错误的问题 ([#7183](https://github.com/getpaseo/paseo/pull/7183))
 - 修复了 Provider 设置了 `CLAUDE_CONFIG_DIR` 时回退 Claude 对话失败并提示 "Session not found" 的问题 ([#6325](https://github.com/getpaseo/paseo/pull/6325))
 - 修复了先修改正在运行的 Claude Agent 的思考级别、再修改其模式会终止其正在运行的命令的问题 ([#7179](https://github.com/getpaseo/paseo/pull/7179))
 - 修复了 Provider 命令是包装脚本时需要较新 Claude Code 的 Claude 模型被隐藏的问题 ([#7209](https://github.com/getpaseo/paseo/pull/7209) by [@SulthanZahran1](https://github.com/SulthanZahran1))
@@ -2141,8 +2141,8 @@ paseo host add 'relay://...' --label laptop
 - 修复了 Changes 丢失以 `--` 开头的删除行（例如 SQL 注释）的问题 ([#6569](https://github.com/getpaseo/paseo/pull/6569) by [@Mar-garet](https://github.com/Mar-garet))
 - 修复了干净的工作区在第一次编辑后 Diff 标签页一直转圈的问题 ([#6745](https://github.com/getpaseo/paseo/pull/6745))
 - 修复了在添加时还不是 Git 仓库的项目中运行 `git init` 后创建 worktree 失败的问题 ([#6785](https://github.com/getpaseo/paseo/pull/6785))
-- 修复了新 worktree 在设置完成后不打开 `paseo.json` 中配置的终端的问题 ([#6999](https://github.com/getpaseo/paseo/pull/6999) by [@davidyang](https://github.com/davidyang))
-- 修复了新添加到 `paseo.json` 的服务在 daemon 重启之前无法启动的问题 ([#6542](https://github.com/getpaseo/paseo/pull/6542))
+- 修复了新 worktree 在设置完成后不打开 `agentlink.json` 中配置的终端的问题 ([#6999](https://github.com/getpaseo/paseo/pull/6999) by [@davidyang](https://github.com/davidyang))
+- 修复了新添加到 `agentlink.json` 的服务在 daemon 重启之前无法启动的问题 ([#6542](https://github.com/getpaseo/paseo/pull/6542))
 - 修复了服务只监听 IPv6 localhost 时工作区服务 URL 返回 502 的问题 ([#6753](https://github.com/getpaseo/paseo/pull/6753) by [@marcelocastrobarbosa](https://github.com/marcelocastrobarbosa))
 - 修复了命令缺失或立即退出时终端无法关闭的问题 ([#6792](https://github.com/getpaseo/paseo/pull/6792) by [@KiraPC](https://github.com/KiraPC))
 - 修复了 MCP 终端按键命令输入方向键和修饰键的名称，而不是发送这些按键的问题 ([#7343](https://github.com/getpaseo/paseo/pull/7343) by [@Aling33](https://github.com/Aling33))
@@ -2172,7 +2172,7 @@ paseo host add 'relay://...' --label laptop
 - 修复了 Light 主题下以及系统主题变化后 Android 状态栏图标难以辨认的问题 ([#6707](https://github.com/getpaseo/paseo/pull/6707) by [@terayang](https://github.com/terayang))
 - 修复了 iOS 和 Android 上配对二维码被裁切的问题 ([#6758](https://github.com/getpaseo/paseo/pull/6758) by [@fdkevin0](https://github.com/fdkevin0))
 - 修复了启动器停止读取控制台输出时 Linux 桌面端出现 `write EPIPE` 错误对话框的问题 ([#6639](https://github.com/getpaseo/paseo/pull/6639))
-- 修复了通过 SSH 执行 `paseo permit allow` 和 `deny` 时报告成功但请求仍处于待处理状态的问题 ([#6607](https://github.com/getpaseo/paseo/pull/6607) by [@budivoogt](https://github.com/budivoogt))
+- 修复了通过 SSH 执行 `agentlink permit allow` 和 `deny` 时报告成功但请求仍处于待处理状态的问题 ([#6607](https://github.com/getpaseo/paseo/pull/6607) by [@budivoogt](https://github.com/budivoogt))
 - 修复了名称以两个点开头的文件和文件夹（例如 `..notes.txt`）被隐藏和拒绝的问题 ([#6604](https://github.com/getpaseo/paseo/pull/6604), [#6720](https://github.com/getpaseo/paseo/pull/6720) by [@Mar-garet](https://github.com/Mar-garet))
 - 修复了 Markdown 预览在非 HTML 的 `<`（例如 `List<Item>`）之后丢失表格行的问题 ([#6370](https://github.com/getpaseo/paseo/pull/6370) by [@gengjiawen](https://github.com/gengjiawen))
 - 修复了 HTML 标题包含带链接的图片时显示字面标题标签的问题 ([#6650](https://github.com/getpaseo/paseo/pull/6650))
@@ -2189,21 +2189,21 @@ paseo host add 'relay://...' --label laptop
 - 修复了起始 ref 选择器无法按编号找到 GitLab 合并请求和 issue 的问题 ([#6525](https://github.com/getpaseo/paseo/pull/6525))
 - 修复了起始 ref 选择器隐藏只在描述中匹配的变更请求的问题 ([#6558](https://github.com/getpaseo/paseo/pull/6558))
 - 修复了 @ 提及找不到 `.cursor/plans` 下的计划文件的问题 ([#6641](https://github.com/getpaseo/paseo/pull/6641) by [@chyendongnhanh338](https://github.com/chyendongnhanh338))
-- 修复了保存设置时 Paseo 把作为符号链接的 `config.json` 替换为普通文件的问题 ([#6023](https://github.com/getpaseo/paseo/pull/6023))
+- 修复了保存设置时 AgentLink 把作为符号链接的 `config.json` 替换为普通文件的问题 ([#6023](https://github.com/getpaseo/paseo/pull/6023))
 - 修复了发布的配置 schema 拒绝 `agentProfiles` 和 `plugins` 等有效设置的问题 ([#6621](https://github.com/getpaseo/paseo/pull/6621) by [@ragokan](https://github.com/ragokan))
 - 修复了复制文件夹会把其中的相对符号链接变成指向原始位置的绝对链接的问题 ([#6771](https://github.com/getpaseo/paseo/pull/6771) by [@Mar-garet](https://github.com/Mar-garet))
 - 修复了当某个已跟踪文件把未跟踪文件（例如 `[id].tsx`）当作模式匹配时，重命名该文件失败的问题 ([#6573](https://github.com/getpaseo/paseo/pull/6573) by [@Mar-garet](https://github.com/Mar-garet))
 - 修复了保存名称较长的工作区文件时以 `ENAMETOOLONG` 失败的问题 ([#6658](https://github.com/getpaseo/paseo/pull/6658) by [@Mar-garet](https://github.com/Mar-garet))
 - 修复了文件夹名称以空格结尾的项目创建 worktree 和使用 Changes 失败的问题 ([#6686](https://github.com/getpaseo/paseo/pull/6686))
 - 修复了基础分支的 worktree 路径包含换行符或以空格结尾时合并 worktree 的问题 ([#6668](https://github.com/getpaseo/paseo/pull/6668) by [@Mar-garet](https://github.com/Mar-garet))
-- 修复了 `paseo agent ls` 只列出前 200 个 Agent 的问题 ([#6033](https://github.com/getpaseo/paseo/pull/6033) by [@hteo1337](https://github.com/hteo1337))
-- 修复了 `paseo worktree ls` 和 `paseo worktree archive` 失败并提示 "cwd or repoRoot is required" 的问题 ([#6467](https://github.com/getpaseo/paseo/pull/6467) by [@jasonhnd](https://github.com/jasonhnd))
-- 修复了 `paseo worktree ls` 在最多 15 秒内仍列出已归档 worktree 的问题 ([#6545](https://github.com/getpaseo/paseo/pull/6545) by [@Mar-garet](https://github.com/Mar-garet))
-- 修复了 `paseo logs --since` 输出请求时间戳之前的活动的问题 ([#6514](https://github.com/getpaseo/paseo/pull/6514) by [@Mar-garet](https://github.com/Mar-garet))
-- 修复了 `paseo logs --follow` 在文本流式输出时把单词拆到多行的问题 ([#6528](https://github.com/getpaseo/paseo/pull/6528) by [@fiorelorenzo](https://github.com/fiorelorenzo))
-- 修复了 `paseo logs` 把推理内容输出在其后的回复之后的问题 ([#6546](https://github.com/getpaseo/paseo/pull/6546))
+- 修复了 `agentlink agent ls` 只列出前 200 个 Agent 的问题 ([#6033](https://github.com/getpaseo/paseo/pull/6033) by [@hteo1337](https://github.com/hteo1337))
+- 修复了 `agentlink worktree ls` 和 `agentlink worktree archive` 失败并提示 "cwd or repoRoot is required" 的问题 ([#6467](https://github.com/getpaseo/paseo/pull/6467) by [@jasonhnd](https://github.com/jasonhnd))
+- 修复了 `agentlink worktree ls` 在最多 15 秒内仍列出已归档 worktree 的问题 ([#6545](https://github.com/getpaseo/paseo/pull/6545) by [@Mar-garet](https://github.com/Mar-garet))
+- 修复了 `agentlink logs --since` 输出请求时间戳之前的活动的问题 ([#6514](https://github.com/getpaseo/paseo/pull/6514) by [@Mar-garet](https://github.com/Mar-garet))
+- 修复了 `agentlink logs --follow` 在文本流式输出时把单词拆到多行的问题 ([#6528](https://github.com/getpaseo/paseo/pull/6528) by [@fiorelorenzo](https://github.com/fiorelorenzo))
+- 修复了 `agentlink logs` 把推理内容输出在其后的回复之后的问题 ([#6546](https://github.com/getpaseo/paseo/pull/6546))
 - 修复了取消 HTTP 下载后 daemon 仍保持文件打开的问题 ([#6567](https://github.com/getpaseo/paseo/pull/6567) by [@Mar-garet](https://github.com/Mar-garet))
-- 修复了 Linux 桌面窗口显示通用图标而不是 Paseo 图标的问题 ([#6645](https://github.com/getpaseo/paseo/pull/6645) by [@whme](https://github.com/whme), [@panta82](https://github.com/panta82))
+- 修复了 Linux 桌面窗口显示通用图标而不是 AgentLink 图标的问题 ([#6645](https://github.com/getpaseo/paseo/pull/6645) by [@whme](https://github.com/whme), [@panta82](https://github.com/panta82))
 - 修复了 Google Play 把没有摄像头的 Android 设备列为不兼容的问题 ([#6339](https://github.com/getpaseo/paseo/pull/6339))
 - 修复了在内存少于 15 GB 的 Mac 上 `nix build .#desktop` 内存耗尽的问题 ([#6537](https://github.com/getpaseo/paseo/pull/6537) by [@truelecter](https://github.com/truelecter))
 - 修复了 Refresh all 之后用量 Provider 的位置互换的问题 ([#6947](https://github.com/getpaseo/paseo/pull/6947) by [@sleroq](https://github.com/sleroq))
@@ -2215,7 +2215,7 @@ paseo host add 'relay://...' --label laptop
 
 ## 0.11.4 - 2026-10-15
 
-[Hoplite](https://hoplite.sh) 通过企业赞助计划成为 Paseo 的第一家赞助商。Hoplite 构建云端编码 Agent，可以把来自 GitHub、Linear、Slack 等的任务变成拉取请求。感谢 Hoplite 团队对 Paseo 的支持。
+[Hoplite](https://hoplite.sh) 通过企业赞助计划成为 AgentLink 的第一家赞助商。Hoplite 构建云端编码 Agent，可以把来自 GitHub、Linear、Slack 等的任务变成拉取请求。感谢 Hoplite 团队对 AgentLink 的支持。
 
 ### 修复
 
@@ -2256,9 +2256,9 @@ paseo host add 'relay://...' --label laptop
 
 ## 0.11.0 - 2026-10-07
 
-Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你可以在那里浏览社区插件，用 `paseo plugin add owner/slug` 安装插件，或者[提交你自己的插件](https://paseo.sh/docs/plugins/publishing#plugin-registry)。
+AgentLink 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你可以在那里浏览社区插件，用 `agentlink plugin add owner/slug` 安装插件，或者[提交你自己的插件](https://agentlink.ngnear.dev/docs/plugins/publishing#plugin-registry)。
 
-**升级前须知**：`paseo plugin add owner/repo` 现在从注册表安装，因此直接从 GitHub 安装请使用 `github:owner/repo`，安装本地目录请使用 `./path`。
+**升级前须知**：`agentlink plugin add owner/repo` 现在从注册表安装，因此直接从 GitHub 安装请使用 `github:owner/repo`，安装本地目录请使用 `./path`。
 
 ### 新增
 
@@ -2280,15 +2280,15 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 
 ### 插件
 
-- `paseo plugin add owner/slug` 现在从插件注册表安装经过审核的插件，因此本地目录需要使用 `./slug` 这样的路径，直接从 GitHub 安装需要使用 `github:owner/repo` ([#6224](https://github.com/getpaseo/paseo/pull/6224))
-- 插件 SDK 新增[界面以及侧边栏顶部和底部项](https://paseo.sh/docs/plugins/reference#screens-and-sidebar-items) ([#5685](https://github.com/getpaseo/paseo/pull/5685))
+- `agentlink plugin add owner/slug` 现在从插件注册表安装经过审核的插件，因此本地目录需要使用 `./slug` 这样的路径，直接从 GitHub 安装需要使用 `github:owner/repo` ([#6224](https://github.com/getpaseo/paseo/pull/6224))
+- 插件 SDK 新增[界面以及侧边栏顶部和底部项](https://agentlink.ngnear.dev/docs/plugins/reference#screens-and-sidebar-items) ([#5685](https://github.com/getpaseo/paseo/pull/5685))
 - 插件 SDK 新增用量来源 ([#5465](https://github.com/getpaseo/paseo/pull/5465), [#5876](https://github.com/getpaseo/paseo/pull/5876))
 - 插件 SDK 新增 `spawnProcess()`、`execCommand()` 和 `terminateProcess()`，用于启动 CLI，包括 Windows 的 `.cmd` 和 `.bat` 脚本 ([#6151](https://github.com/getpaseo/paseo/pull/6151))
 - 插件 SDK 新增 `client.playAudio()`，用于在每个客户端上播放音频 ([#5976](https://github.com/getpaseo/paseo/pull/5976))
 - 新增 `agent.closed` 插件生命周期事件 ([#5971](https://github.com/getpaseo/paseo/pull/5971) by [@ilteoood](https://github.com/ilteoood))
 - 插件 Provider 新增命令和环境变量覆盖以及可用性诊断 ([#5707](https://github.com/getpaseo/paseo/pull/5707))
 - 插件 manifest 新增显示名称、图标、截图和视频 ([#6263](https://github.com/getpaseo/paseo/pull/6263))
-- `paseo plugin init` 新增用于插件注册表列表的 `OVERVIEW.md` 模板 ([#6226](https://github.com/getpaseo/paseo/pull/6226))
+- `agentlink plugin init` 新增用于插件注册表列表的 `OVERVIEW.md` 模板 ([#6226](https://github.com/getpaseo/paseo/pull/6226))
 
 ### 变更
 
@@ -2302,7 +2302,7 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 - 新安装时侧边栏工作区行默认显示最近活动 ([#6087](https://github.com/getpaseo/paseo/pull/6087))
 - 紧凑侧边栏底部按钮的点击区域改为 44×44 ([#6044](https://github.com/getpaseo/paseo/pull/6044))
 - 从 `origin/main` 或其他远程分支创建的新工作区现在会先获取该分支 ([#5788](https://github.com/getpaseo/paseo/pull/5788) by [@odoo-mvds](https://github.com/odoo-mvds))
-- Paseo 内部用于生成分支名、提交消息和 PR 文本的 Claude Agent 现在在禁用 Claude hooks 的情况下运行 ([#5750](https://github.com/getpaseo/paseo/pull/5750))
+- AgentLink 内部用于生成分支名、提交消息和 PR 文本的 Claude Agent 现在在禁用 Claude hooks 的情况下运行 ([#5750](https://github.com/getpaseo/paseo/pull/5750))
 - OMP 审批模式的更改现在在下一次空闲重启时生效，并且在回合进行中会被拒绝 ([#5550](https://github.com/getpaseo/paseo/pull/5550))
 - Agent、定时任务和 Import session 行中的相对时间戳现在在显示期间会持续更新 ([#5340](https://github.com/getpaseo/paseo/pull/5340))
 
@@ -2327,25 +2327,25 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 - 修复了 `omp` 进程崩溃后 OMP Agent 仍绑定在已失效进程上的问题 ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@viet-initx](https://github.com/viet-initx))
 - 修复了 OMP 多选问题显示单选按钮并为每个选项分别提问的问题 ([#5550](https://github.com/getpaseo/paseo/pull/5550))
 - 修复了 OMP 上的 `/compact` 在 OMP 仍在压缩时于 60 秒后报告失败的问题 ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@Kh05ifr4nD](https://github.com/Kh05ifr4nD))
-- 修复了 `paseo import --provider omp` 使用默认模型而不是会话的模型启动 Agent 的问题 ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@alloevil](https://github.com/alloevil))
+- 修复了 `agentlink import --provider omp` 使用默认模型而不是会话的模型启动 Agent 的问题 ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@alloevil](https://github.com/alloevil))
 - 修复了重新加载后 OMP 注入的行显示 `[custom_message]` 前缀的问题 ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@jegork](https://github.com/jegork))
 - 修复了 OMP 工具行对失败的工具、Task、Wait、网页搜索和抓取显示原始对象或通用标签的问题 ([#5550](https://github.com/getpaseo/paseo/pull/5550))
 - 修复了 OMP `xd://` 写入的结果从时间线中消失的问题 ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@kasrakhosravi](https://github.com/kasrakhosravi))
 - 修复了 OMP 模型回退后 Composer 仍显示旧模型的问题 ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@gray-graff](https://github.com/gray-graff))
 - 修复了打开已归档的 OMP Agent 会启动一个持续运行的 `omp` 进程的问题 ([#5550](https://github.com/getpaseo/paseo/pull/5550) by [@thomasvan](https://github.com/thomasvan))
-- 修复了运行中包含 Paseo 不显示的消息（例如 OMP 规则提醒）时 OMP 回合一直处于运行中的问题 ([#6112](https://github.com/getpaseo/paseo/pull/6112))
+- 修复了运行中包含 AgentLink 不显示的消息（例如 OMP 规则提醒）时 OMP 回合一直处于运行中的问题 ([#6112](https://github.com/getpaseo/paseo/pull/6112))
 - 修复了被 OMP 拒绝的提示词（例如缺少 API 密钥）以没有错误的已完成回合结束的问题 ([#6110](https://github.com/getpaseo/paseo/pull/6110), [#6115](https://github.com/getpaseo/paseo/pull/6115))
 - 修复了重新打开的 OMP 聊天对压缩和 OMP 自行写入的其他条目显示 "Custom message" 行的问题 ([#6198](https://github.com/getpaseo/paseo/pull/6198), [#6215](https://github.com/getpaseo/paseo/pull/6215))
 - 修复了模型已被移除的 Pi 和 OMP 会话无法导入或重新打开的问题 ([#6061](https://github.com/getpaseo/paseo/pull/6061))
-- 修复了未安装 `pi-mcp-adapter` 时 Pi 0.99 上的 Pi Agent 启动时没有 Paseo 的 MCP 服务器的问题 ([#5762](https://github.com/getpaseo/paseo/pull/5762) by [@ArietidsZ](https://github.com/ArietidsZ))
+- 修复了未安装 `pi-mcp-adapter` 时 Pi 0.99 上的 Pi Agent 启动时没有 AgentLink 的 MCP 服务器的问题 ([#5762](https://github.com/getpaseo/paseo/pull/5762) by [@ArietidsZ](https://github.com/ArietidsZ))
 - 修复了正在运行的 Pi 子 Agent 在完成之前显示空白记录的问题 ([#5755](https://github.com/getpaseo/paseo/pull/5755))
 - 修复了分组的 Tintinweb pi-subagents 完成时只把第一个 Agent 标记为已完成，其余仍显示为工作中的问题 ([#5826](https://github.com/getpaseo/paseo/pull/5826))
-- 修复了针对 `paseo_*` 工具的 OpenCode `ask` 规则不经提示就运行工具的问题 ([#5801](https://github.com/getpaseo/paseo/pull/5801) by [@ymarcus93](https://github.com/ymarcus93))
+- 修复了针对 `agentlink_*` 工具的 OpenCode `ask` 规则不经提示就运行工具的问题 ([#5801](https://github.com/getpaseo/paseo/pull/5801) by [@ymarcus93](https://github.com/ymarcus93))
 - 修复了 OpenCode 服务器就绪较慢时第一条 OpenCode 提示词要等到事件流超时的问题 ([#5873](https://github.com/getpaseo/paseo/pull/5873) by [@axsuul](https://github.com/axsuul))
 - 修复了问题被关闭或工具权限被拒绝后 OpenCode v2 Agent 仍处于运行中的问题 ([#6177](https://github.com/getpaseo/paseo/pull/6177), [#6188](https://github.com/getpaseo/paseo/pull/6188))
 - 修复了 Nix 包无法启动 daemon 和打开终端的问题 ([#5523](https://github.com/getpaseo/paseo/pull/5523) by [@wongcallum](https://github.com/wongcallum))
 - 修复了 OpenCode v2 Agent 在 Nix 包上无法启动的问题 ([#5988](https://github.com/getpaseo/paseo/pull/5988))
-- 修复了每个 Paseo 技能在 Codex 的技能列表中出现两次的问题 ([#5827](https://github.com/getpaseo/paseo/pull/5827) by [@3ae3ae](https://github.com/3ae3ae))
+- 修复了每个 AgentLink 技能在 Codex 的技能列表中出现两次的问题 ([#5827](https://github.com/getpaseo/paseo/pull/5827) by [@3ae3ae](https://github.com/3ae3ae))
 - 修复了 Codex 图片生成失败后聊天中没有留下任何行的问题 ([#5810](https://github.com/getpaseo/paseo/pull/5810) by [@3ae3ae](https://github.com/3ae3ae))
 - 修复了被拒绝的 Codex 命令或文件编辑在回合结束后仍显示运行中图标的问题 ([#5717](https://github.com/getpaseo/paseo/pull/5717) by [@3ae3ae](https://github.com/3ae3ae))
 - 修复了在 Codex 0.156 及更新版本上回退旧版 Codex 聊天失败并提示 `unknown variant thread/rollback` 的问题 ([#5711](https://github.com/getpaseo/paseo/pull/5711) by [@3ae3ae](https://github.com/3ae3ae))
@@ -2372,14 +2372,14 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 - 修复了在桌面布局的触摸屏上打开 Agent 时弹出屏幕键盘的问题 ([#5477](https://github.com/getpaseo/paseo/pull/5477) by [@dinhphieu](https://github.com/dinhphieu))
 - 修复了 macOS 终端中 Option+方向键、Cmd+方向键和 Cmd+Backspace 的行编辑 ([#3339](https://github.com/getpaseo/paseo/pull/3339) by [@gpambrozio](https://github.com/gpambrozio))
 - 修复了 Add Project 的目录搜索遇到读取永不返回的文件夹时 daemon 冻结的问题 ([#6029](https://github.com/getpaseo/paseo/pull/6029), [#6041](https://github.com/getpaseo/paseo/pull/6041) by [@lardissone](https://github.com/lardissone))
-- 修复了 `paseo.json` 无法解析时新的 worktree 工作区被归档的问题 ([#6036](https://github.com/getpaseo/paseo/pull/6036) by [@3ae3ae](https://github.com/3ae3ae))
+- 修复了 `agentlink.json` 无法解析时新的 worktree 工作区被归档的问题 ([#6036](https://github.com/getpaseo/paseo/pull/6036) by [@3ae3ae](https://github.com/3ae3ae))
 - 修复了工作区脚本状态在其他已连接的客户端中不更新的问题 ([#6007](https://github.com/getpaseo/paseo/pull/6007) by [@swbiggart](https://github.com/swbiggart))
 - 修复了 Agent 和终端继承语音库路径，导致 Windows 上 Git Bash 的 PATH 被截断的问题 ([#5987](https://github.com/getpaseo/paseo/pull/5987) by [@hanh9898](https://github.com/hanh9898))
 - 修复了 daemon 在解压本地语音模型时停止后，语音输入一直失败直到手动删除该模型的问题 ([#6210](https://github.com/getpaseo/paseo/pull/6210) by [@3ae3ae](https://github.com/3ae3ae))
 - 修复了网络不提供主机名时 macOS 主机显示为 `UNKNOWN` 的问题 ([#5922](https://github.com/getpaseo/paseo/pull/5922))
-- 修复了主机从睡眠中唤醒后 `paseo daemon status` 把 Linux 虚拟机中的 daemon 报告为已停止的问题 ([#6279](https://github.com/getpaseo/paseo/pull/6279))
+- 修复了主机从睡眠中唤醒后 `agentlink daemon status` 把 Linux 虚拟机中的 daemon 报告为已停止的问题 ([#6279](https://github.com/getpaseo/paseo/pull/6279))
 - 修复了中继连接在握手之前停滞后，中继重新连接被忽略的问题 ([#5648](https://github.com/getpaseo/paseo/pull/5648) by [@3ae3ae](https://github.com/3ae3ae))
-- 修复了启动 `paseo daemon run` 的程序停止读取其输出时，它以 "Daemon failed to start" 退出的问题 ([#6117](https://github.com/getpaseo/paseo/pull/6117))
+- 修复了启动 `agentlink daemon run` 的程序停止读取其输出时，它以 "Daemon failed to start" 退出的问题 ([#6117](https://github.com/getpaseo/paseo/pull/6117))
 - 修复了输出不再被读取时 CLI 命令因 `EPIPE` 崩溃，以及 Windows 桌面应用显示错误对话框的问题 ([#6097](https://github.com/getpaseo/paseo/pull/6097))
 - 修复了以链接方式全局安装时 daemon 自更新给出错误的拒绝原因的问题 ([#6095](https://github.com/getpaseo/paseo/pull/6095))
 - 修复了 npm 安装在非 npm 全局前缀下时 daemon 自更新失败的问题 ([#5649](https://github.com/getpaseo/paseo/pull/5649) by [@3ae3ae](https://github.com/3ae3ae))
@@ -2397,18 +2397,18 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 - 修复了应用缩放时浏览器标注截图截取错误区域的问题 ([#5703](https://github.com/getpaseo/paseo/pull/5703))
 - 修复了没有本地 daemon 运行时桌面应用每秒启动一个 `daemon status` 进程的问题 ([#5636](https://github.com/getpaseo/paseo/pull/5636))
 - 修复了在选择项目或模型之前，草稿中的 `/` 菜单列出 `/clear` 和 `/exit` 的问题 ([#5594](https://github.com/getpaseo/paseo/pull/5594) by [@colonelpanic8](https://github.com/colonelpanic8))
-- 修复了 `paseo agent delete --all` 和 `--cwd` 遗留已归档 Agent 的问题 ([#6027](https://github.com/getpaseo/paseo/pull/6027) by [@3ae3ae](https://github.com/3ae3ae))
-- 修复了 `paseo agent` 命令对未知的 Agent ID 报告通用失败而不是 `AGENT_NOT_FOUND` 的问题 ([#6053](https://github.com/getpaseo/paseo/pull/6053))
-- 修复了 `paseo agent open` 对不存在的 Agent 打开 Desktop 并以 0 退出的问题 ([#5727](https://github.com/getpaseo/paseo/pull/5727))
-- 修复了 Provider 检查耗时超过一秒时 `paseo restart` 以 `RESTART_NOT_CONFIRMED` 退出的问题 ([#6009](https://github.com/getpaseo/paseo/pull/6009))
-- 修复了 `paseo schedule update --no-max-runs` 和 `--no-expires-in` 在到达 daemon 之前就失败的问题 ([#5973](https://github.com/getpaseo/paseo/pull/5973) by [@Mar-garet](https://github.com/Mar-garet))
+- 修复了 `agentlink agent delete --all` 和 `--cwd` 遗留已归档 Agent 的问题 ([#6027](https://github.com/getpaseo/paseo/pull/6027) by [@3ae3ae](https://github.com/3ae3ae))
+- 修复了 `agentlink agent` 命令对未知的 Agent ID 报告通用失败而不是 `AGENT_NOT_FOUND` 的问题 ([#6053](https://github.com/getpaseo/paseo/pull/6053))
+- 修复了 `agentlink agent open` 对不存在的 Agent 打开 Desktop 并以 0 退出的问题 ([#5727](https://github.com/getpaseo/paseo/pull/5727))
+- 修复了 Provider 检查耗时超过一秒时 `agentlink restart` 以 `RESTART_NOT_CONFIRMED` 退出的问题 ([#6009](https://github.com/getpaseo/paseo/pull/6009))
+- 修复了 `agentlink schedule update --no-max-runs` 和 `--no-expires-in` 在到达 daemon 之前就失败的问题 ([#5973](https://github.com/getpaseo/paseo/pull/5973) by [@Mar-garet](https://github.com/Mar-garet))
 - 修复了恢复的 Claude Agent 的对话记录缺失或无法读取时 `daemon.log` 中没有任何记录的问题 ([#5818](https://github.com/getpaseo/paseo/pull/5818) by [@gabrielgiordan](https://github.com/gabrielgiordan))
 - 修复了重新加载插件会在其 Provider 的已完成聊天中添加 `[System Error] Provider connection closed` 的问题 ([#5579](https://github.com/getpaseo/paseo/pull/5579))
-- 修复了 `paseo plugin add .` 在 daemon 的目录而不是 CLI 的目录中查找插件的问题 ([#6239](https://github.com/getpaseo/paseo/pull/6239))
+- 修复了 `agentlink plugin add .` 在 daemon 的目录而不是 CLI 的目录中查找插件的问题 ([#6239](https://github.com/getpaseo/paseo/pull/6239))
 - 修复了桌面端的插件设置界面无法返回 Plugins 页面的问题 ([#5620](https://github.com/getpaseo/paseo/pull/5620))
 - 修复了插件客户端代码无法导入只声明了 `main` 或 `module` 的 npm 包的问题 ([#5838](https://github.com/getpaseo/paseo/pull/5838))
 - 修复了 SDK 的 `send()` 和 `run()` 在 TypeScript 中拒绝 `activeTurnBehavior` 的问题 ([#5605](https://github.com/getpaseo/paseo/pull/5605) by [@wjxdy](https://github.com/wjxdy))
-- 修复了从 npm 打包 `@getpaseo/client` 时失败并提示 `Could not resolve "@getpaseo/relay/e2ee"` 的问题 ([#5815](https://github.com/getpaseo/paseo/pull/5815))
+- 修复了从 npm 打包 `@agentlink/client` 时失败并提示 `Could not resolve "@agentlink/relay/e2ee"` 的问题 ([#5815](https://github.com/getpaseo/paseo/pull/5815))
 
 ## 0.10.3 - 2026-10-02
 
@@ -2435,7 +2435,7 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 ### 修复
 
 - 修复了切换到不支持所选思考级别的模型后 OpenCode 聊天失败并提示 "Variant unavailable" 的问题 ([#5587](https://github.com/getpaseo/paseo/pull/5587))
-- 修复了回退 Codex 聊天会丢失其自定义 Provider 和 Paseo 工具的问题 ([#5345](https://github.com/getpaseo/paseo/pull/5345) by [@zbaibg](https://github.com/zbaibg))
+- 修复了回退 Codex 聊天会丢失其自定义 Provider 和 AgentLink 工具的问题 ([#5345](https://github.com/getpaseo/paseo/pull/5345) by [@zbaibg](https://github.com/zbaibg))
 - 修复了流式回复在聊天重新加载之前把代码块和 Mermaid 图表的行连在一起的问题 ([#5577](https://github.com/getpaseo/paseo/pull/5577))
 - 修复了从拆分窗格打开的子 Agent 在另一个窗格中打开的问题 ([#5451](https://github.com/getpaseo/paseo/pull/5451))
 - 修复了归档自定义 Codex Provider 的 Agent 后其会话仍留在 Import session 中的问题 ([#5572](https://github.com/getpaseo/paseo/pull/5572))
@@ -2454,7 +2454,7 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 - Pi 聊天新增 rpiv-ask-user-question 对话框，以一个问题表单的形式显示 ([#5309](https://github.com/getpaseo/paseo/pull/5309))
 - 中继连接新增密码校验，会拒绝错误的 daemon 密码；后续版本将强制要求密码 ([#5393](https://github.com/getpaseo/paseo/pull/5393))
 - Add host、配对链接和二维码配对新增密码字段，用于受密码保护的 daemon ([#5393](https://github.com/getpaseo/paseo/pull/5393))
-- `paseo daemon pair` 新增 `relay://` 连接字符串 ([#5393](https://github.com/getpaseo/paseo/pull/5393))
+- `agentlink daemon pair` 新增 `relay://` 连接字符串 ([#5393](https://github.com/getpaseo/paseo/pull/5393))
 - 在 OMP 17.4.2 及更新版本上，问题卡片新增 OMP Ask 选项描述 ([#3628](https://github.com/getpaseo/paseo/pull/3628) by [@joeshull](https://github.com/joeshull))
 
 ### 变更
@@ -2474,7 +2474,7 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 - 修复了使用自己 `CLAUDE_CONFIG_DIR` 的自定义 Claude Provider 上的 Agent 在 daemon 重启后打开为空白聊天的问题 ([#5437](https://github.com/getpaseo/paseo/pull/5437))
 - 修复了自定义 Codex Provider 的会话不出现在 Import session 中的问题 ([#5446](https://github.com/getpaseo/paseo/pull/5446))
 - 修复了 Provider 的版本检查耗时超过 1.5 秒时主机设置中的 Update daemon 和 Restart 失败的问题 ([#5372](https://github.com/getpaseo/paseo/pull/5372))
-- 修复了在 Agent 会话内执行 `paseo --host <other daemon> run` 失败并提示 "Caller agent not found" 的问题 ([#5392](https://github.com/getpaseo/paseo/pull/5392))
+- 修复了在 Agent 会话内执行 `agentlink --host <other daemon> run` 失败并提示 "Caller agent not found" 的问题 ([#5392](https://github.com/getpaseo/paseo/pull/5392))
 - 修复了之前回退过之后，Pi 聊天回退到比所选消息更早位置的问题 ([#5383](https://github.com/getpaseo/paseo/pull/5383))
 - 修复了 daemon 重启时 Pi 聊天的回退被撤销的问题 ([#5432](https://github.com/getpaseo/paseo/pull/5432))
 - 修复了未指定模型启动的 Pi Agent 忽略 Pi 配置的默认模型的问题 ([#5343](https://github.com/getpaseo/paseo/pull/5343))
@@ -2482,10 +2482,10 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 - 修复了自定义 ACP Provider 上新 Agent 的 `/` 菜单中缺少斜杠命令的问题 ([#5411](https://github.com/getpaseo/paseo/pull/5411))
 - 修复了向正在运行的子 Agent 发送提示词后父 Agent 收到两次子 Agent 完成通知的问题 ([#5407](https://github.com/getpaseo/paseo/pull/5407))
 - 修复了超过 30 秒等待时间的阻塞式 `send_agent_prompt` 在子 Agent 完成时从不通知调用方的问题 ([#5347](https://github.com/getpaseo/paseo/pull/5347))
-- 修复了 OSC 8 终端链接显示导航提示并打开空白 Paseo 窗口的问题 ([#5388](https://github.com/getpaseo/paseo/pull/5388) by [@liujin0506](https://github.com/liujin0506))
+- 修复了 OSC 8 终端链接显示导航提示并打开空白 AgentLink 窗口的问题 ([#5388](https://github.com/getpaseo/paseo/pull/5388) by [@liujin0506](https://github.com/liujin0506))
 - 修复了插件主题超出窗口时 Theme 菜单无法滚动的问题 ([#5374](https://github.com/getpaseo/paseo/pull/5374))
 - 修复了上周同一星期几的消息只显示星期几而不显示日期的问题 ([#5341](https://github.com/getpaseo/paseo/pull/5341))
-- 修复了 stdin 不是终端时 `paseo daemon set-password` 静默退出的问题 ([#5358](https://github.com/getpaseo/paseo/pull/5358))
+- 修复了 stdin 不是终端时 `agentlink daemon set-password` 静默退出的问题 ([#5358](https://github.com/getpaseo/paseo/pull/5358))
 
 ## 0.9.2 - 2026-09-24
 
@@ -2506,7 +2506,7 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 - 修复了 Agent 界面先于侧边栏打开时工作区标签缺失的问题 ([#5079](https://github.com/getpaseo/paseo/pull/5079) by [@morven-ai](https://github.com/morven-ai))
 - 修复了工作区所在的磁盘或网络共享不可用时工作区消失的问题 ([#5227](https://github.com/getpaseo/paseo/pull/5227))
 - 修复了会话导入失败导致已归档的 worktree 无法恢复的问题 ([#5238](https://github.com/getpaseo/paseo/pull/5238))
-- 修复了 Paseo 移除 worktree 后已归档 Agent 的日志读取失败的问题 ([#5229](https://github.com/getpaseo/paseo/pull/5229))
+- 修复了 AgentLink 移除 worktree 后已归档 Agent 的日志读取失败的问题 ([#5229](https://github.com/getpaseo/paseo/pull/5229))
 - 修复了新创建的分支通过继承的上游推送到默认分支的问题 ([#5249](https://github.com/getpaseo/paseo/pull/5249))
 - 修复了刷新后 fork 检出的拉取请求从工作区中消失的问题 ([#5221](https://github.com/getpaseo/paseo/pull/5221))
 - 修复了 Agent 创建的本地工作区接受不存在的路径或文件的问题 ([#5322](https://github.com/getpaseo/paseo/pull/5322))
@@ -2532,14 +2532,14 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 - 修复了插件 Provider 请求失败导致 daemon 崩溃的问题 ([#5298](https://github.com/getpaseo/paseo/pull/5298))
 - 修复了 Hub 执行无法为其创建的工作区设置标题的问题 ([#5302](https://github.com/getpaseo/paseo/pull/5302))
 - 修复了无效的定时任务文件导致 daemon 无法启动的问题 ([#5301](https://github.com/getpaseo/paseo/pull/5301))
-- 修复了空的 `paseo.pid` 导致 daemon 无法启动的问题 ([#5306](https://github.com/getpaseo/paseo/pull/5306))
+- 修复了空的 `agentlink.pid` 导致 daemon 无法启动的问题 ([#5306](https://github.com/getpaseo/paseo/pull/5306))
 - 修复了重启后被复用的 daemon PID 导致无法启动的问题 ([#5277](https://github.com/getpaseo/paseo/pull/5277))
 - 修复了 `config.json` 带有 UTF-8 BOM 时 daemon 启动失败的问题 ([#5315](https://github.com/getpaseo/paseo/pull/5315))
 - 修复了后台 daemon 的启动错误没有出现在报告的日志文件中的问题 ([#5332](https://github.com/getpaseo/paseo/pull/5332))
 - 修复了针对无效 `config.json` 的 CLI 错误没有指出文件和出错字段的问题 ([#5337](https://github.com/getpaseo/paseo/pull/5337))
 - 修复了密码被拒绝后 CLI 仍建议启动 daemon 的问题 ([#5310](https://github.com/getpaseo/paseo/pull/5310))
 - 修复了受密码保护的桌面 daemon 缺少 Open in editor 的问题 ([#5335](https://github.com/getpaseo/paseo/pull/5335))
-- 修复了 `paseo permit ls --json` 截短了 `permit allow` 和 `permit deny` 所需的请求 ID 的问题 ([#5305](https://github.com/getpaseo/paseo/pull/5305))
+- 修复了 `agentlink permit ls --json` 截短了 `permit allow` 和 `permit deny` 所需的请求 ID 的问题 ([#5305](https://github.com/getpaseo/paseo/pull/5305))
 - 修复了副本缓存的存储持续拒绝写入时读取一直空转的问题 ([#5290](https://github.com/getpaseo/paseo/pull/5290))
 - 修复了 MiniMax 卡片对未激活的 token 订阅显示原始错误的问题 ([#5258](https://github.com/getpaseo/paseo/pull/5258))
 - 修复了带修饰键的 Backspace 无法设为自定义快捷键的问题 ([#5224](https://github.com/getpaseo/paseo/pull/5224))
@@ -2575,11 +2575,11 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 ### 插件
 
 - 新增从 npm 安装插件，包括有作用域的包、版本、标签和范围 ([#4975](https://github.com/getpaseo/paseo/pull/4975))
-- 新增 `paseo plugin update`，支持 `--all`、`--check` 和 `--yes`，并在批准之前显示当前和拟更新的修订版本 ([#4975](https://github.com/getpaseo/paseo/pull/4975))
+- 新增 `agentlink plugin update`，支持 `--all`、`--check` 和 `--yes`，并在批准之前显示当前和拟更新的修订版本 ([#4975](https://github.com/getpaseo/paseo/pull/4975))
 - Settings → Plugins 新增每个插件的描述、来源和已安装的修订版本 ([#4975](https://github.com/getpaseo/paseo/pull/4975))
 - `navigation.openAgent()` 和 `navigation.openWorkspace()` 新增可选的 `serverId` ([#4942](https://github.com/getpaseo/paseo/pull/4942))
-- 新增通过 `useHosts()` 发现主机，以及通过 `getPaseoClient(serverId)` 获取指定主机的 SDK 客户端 ([#4971](https://github.com/getpaseo/paseo/pull/4971))
-- 新增 `openExternalUrl()` 和 `<ExternalLink>`，用于在 Paseo 之外打开 URL ([#4972](https://github.com/getpaseo/paseo/pull/4972))
+- 新增通过 `useHosts()` 发现主机，以及通过 `getAgentLinkClient(serverId)` 获取指定主机的 SDK 客户端 ([#4971](https://github.com/getpaseo/paseo/pull/4971))
+- 新增 `openExternalUrl()` 和 `<ExternalLink>`，用于在 AgentLink 之外打开 URL ([#4972](https://github.com/getpaseo/paseo/pull/4972))
 - 新增 `navigation.openBrowser()`，用于在桌面端的工作区浏览器中打开 URL ([#4972](https://github.com/getpaseo/paseo/pull/4972))
 - `registerSettings()` 现在返回一个带有 `read()` 和 `subscribe()` 的服务端设置句柄 ([#4674](https://github.com/getpaseo/paseo/pull/4674) by [@mcowger](https://github.com/mcowger))
 - `assistant_message` 转换器现在在每次更新时都会收到完整的累计消息 ([#4675](https://github.com/getpaseo/paseo/pull/4675) by [@mcowger](https://github.com/mcowger), [@jegork](https://github.com/jegork))
@@ -2595,7 +2595,7 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 - 工作区的 Restore 现在保持选中已归档的 Agent，并提供单独的 Unarchive 操作 ([#4736](https://github.com/getpaseo/paseo/pull/4736))
 - 工作区错误界面的 Retry 改为 Reload，会重新打开到项目选择器 ([#4598](https://github.com/getpaseo/paseo/pull/4598))
 - 关闭最后一个内容标签页后现在会留下 New 启动器，而不是一个无法使用的窗格 ([#4844](https://github.com/getpaseo/paseo/pull/4844))
-- `paseo daemon start` 现在读取持久化的配置；已移除的配置标志会失败并给出迁移说明 ([#4575](https://github.com/getpaseo/paseo/pull/4575))
+- `agentlink daemon start` 现在读取持久化的配置；已移除的配置标志会失败并给出迁移说明 ([#4575](https://github.com/getpaseo/paseo/pull/4575))
 
 ### 改进
 
@@ -2622,7 +2622,7 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 - 修复了 Android 上 Paste image 在附件到达 Composer 之前就失败的问题 ([#4758](https://github.com/getpaseo/paseo/pull/4758))
 - 修复了 Android 平板上 Provider 和模型选择器没有响应的问题 ([#4845](https://github.com/getpaseo/paseo/pull/4845) by [@cjcrjc](https://github.com/cjcrjc), [@mkuhl](https://github.com/mkuhl))
 - 修复了 Linux 桌面包在没有 Chromium 沙箱的情况下启动的问题 ([#4447](https://github.com/getpaseo/paseo/pull/4447))
-- 修复了 `paseo daemon stop` 关闭了所选 daemon 之外的 daemon 的问题 ([#4575](https://github.com/getpaseo/paseo/pull/4575))
+- 修复了 `agentlink daemon stop` 关闭了所选 daemon 之外的 daemon 的问题 ([#4575](https://github.com/getpaseo/paseo/pull/4575))
 - 修复了恢复的已归档工作区显示空的 Changes 和 Commits 的问题 ([#4926](https://github.com/getpaseo/paseo/pull/4926))
 - 修复了被拒绝的计划显示在拒绝它的后续消息下方的问题 ([#4756](https://github.com/getpaseo/paseo/pull/4756))
 - 修复了 Composer 获得焦点时 Cmd/Ctrl+F 无法打开聊天 Find 的问题 ([#4991](https://github.com/getpaseo/paseo/pull/4991))
@@ -2642,9 +2642,9 @@ Paseo 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你�
 
 ## 0.8.0 - 2026-09-10
 
-Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天组件，同时修复了桌面端更新和移动端键盘的问题。
+AgentLink 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天组件，同时修复了桌面端更新和移动端键盘的问题。
 
-**升级前须知**：macOS 桌面应用现在需要 macOS 13 或更新版本；Linux 和 Windows 的支持不变。为 0.7 编写的插件需要参考 [0.8 迁移指南](https://paseo.sh/docs/plugins/v0.8/migration)，包括分离的客户端/服务端入口以及修订后的 Composer 胶囊 API。
+**升级前须知**：macOS 桌面应用现在需要 macOS 13 或更新版本；Linux 和 Windows 的支持不变。为 0.7 编写的插件需要参考 [0.8 迁移指南](https://agentlink.ngnear.dev/docs/plugins/v0.8/migration)，包括分离的客户端/服务端入口以及修订后的 Composer 胶囊 API。
 
 ### 新增
 
@@ -2658,7 +2658,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - Web 和桌面端新增全屏 Mermaid 查看器 ([#4107](https://github.com/getpaseo/paseo/pull/4107) by [@gengjiawen](https://github.com/gengjiawen))
 - Web diff 的右键菜单新增 Copy、Copy line 和 Select all ([#4229](https://github.com/getpaseo/paseo/pull/4229))
 - ACP Provider 目录新增 Gajae Code ([#3471](https://github.com/getpaseo/paseo/pull/3471) by [@Yeachan-Heo](https://github.com/Yeachan-Heo))
-- 新增按 Provider 禁用全部或部分 Paseo 工具的控制 ([#4277](https://github.com/getpaseo/paseo/pull/4277) by [@mcowger](https://github.com/mcowger))
+- 新增按 Provider 禁用全部或部分 AgentLink 工具的控制 ([#4277](https://github.com/getpaseo/paseo/pull/4277) by [@mcowger](https://github.com/mcowger))
 - 在 fork 拉取请求的工作区中运行设置、自动终端或脚本之前新增显式批准 ([#4215](https://github.com/getpaseo/paseo/pull/4215))
 - 新增 Hub 对现有 Agent 的后续消息，包括恢复已归档的工作区 ([#4354](https://github.com/getpaseo/paseo/pull/4354))
 - Hub 执行新增 Provider 目录发现 ([#4242](https://github.com/getpaseo/paseo/pull/4242))
@@ -2675,21 +2675,21 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 新增标题栏按钮和 Composer 胶囊，支持操作、菜单、自定义弹出框和实时更新 ([#4577](https://github.com/getpaseo/paseo/pull/4577))
 - 新增自定义弹窗主体，支持滚动、感知键盘的输入框和剪贴板操作 ([#4392](https://github.com/getpaseo/paseo/pull/4392))
 - SDK 新增终端的创建、输入、捕获和管理 ([#4358](https://github.com/getpaseo/paseo/pull/4358))
-- 新增通过 `paseo.projects.subscribe()` 实时订阅项目 ([#3983](https://github.com/getpaseo/paseo/pull/3983) by [@omercnet](https://github.com/omercnet))
+- 新增通过 `agentlink.projects.subscribe()` 实时订阅项目 ([#3983](https://github.com/getpaseo/paseo/pull/3983) by [@omercnet](https://github.com/omercnet))
 - 新增通过 `agent.respondToPermission()` 响应权限请求 ([#3985](https://github.com/getpaseo/paseo/pull/3985) by [@omercnet](https://github.com/omercnet))
 - 新增通过 `providers.listUsage()` 查询 Provider 用量 ([#4062](https://github.com/getpaseo/paseo/pull/4062) by [@ivanbrykov](https://github.com/ivanbrykov))
-- 插件 manifest 新增支持的 Paseo 版本要求 ([#4430](https://github.com/getpaseo/paseo/pull/4430))
+- 插件 manifest 新增支持的 AgentLink 版本要求 ([#4430](https://github.com/getpaseo/paseo/pull/4430))
 - 插件现在分为客户端和服务端入口，并使用针对各自运行时的 SDK 导入 ([#4347](https://github.com/getpaseo/paseo/pull/4347) by [@liujin0506](https://github.com/liujin0506), [@panrafal](https://github.com/panrafal))
 - Composer 胶囊注册改为使用 `button`、`registration.update()` 和 `registration.remove()` ([#4577](https://github.com/getpaseo/paseo/pull/4577))
-- `paseo plugin ls` 现在显示运行时状态、已安装的提交和加载错误，而无需联系远程 ([#4265](https://github.com/getpaseo/paseo/pull/4265))
+- `agentlink plugin ls` 现在显示运行时状态、已安装的提交和加载错误，而无需联系远程 ([#4265](https://github.com/getpaseo/paseo/pull/4265))
 - 修复了 Explorer 菜单中缺少工作区插件面板的问题 ([#4446](https://github.com/getpaseo/paseo/pull/4446))
 
 ### 变更
 
 - 桌面应用现在需要 macOS 13 或更新版本；macOS 12 将不再收到桌面端更新 ([#4322](https://github.com/getpaseo/paseo/pull/4322))
-- `--host` 改为全局 CLI 选项：`paseo --host <target> <command>` ([#4238](https://github.com/getpaseo/paseo/pull/4238))
+- `--host` 改为全局 CLI 选项：`agentlink --host <target> <command>` ([#4238](https://github.com/getpaseo/paseo/pull/4238))
 - 侧边栏底部的 Home 按钮改为 Import session ([#4216](https://github.com/getpaseo/paseo/pull/4216))
-- `paseo hub init` 和默认的 `paseo hub deploy` 现在使用 `.paseo/triggers/` 中的组织触发器 ([#4517](https://github.com/getpaseo/paseo/pull/4517))
+- `agentlink hub init` 和默认的 `agentlink hub deploy` 现在使用 `.agentlink/triggers/` 中的组织触发器 ([#4517](https://github.com/getpaseo/paseo/pull/4517))
 - Codex Fast 的可用性改为基于受支持的模型列表，包括 GPT-6 Astra ([#4640](https://github.com/getpaseo/paseo/pull/4640))
 - CLI 安装现在解析到打过补丁的 React 19.1.x 版本 ([#4100](https://github.com/getpaseo/paseo/pull/4100) by [@liujin0506](https://github.com/liujin0506))
 
@@ -2706,7 +2706,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 
 - 修复了 macOS 桌面端更新关闭应用却没有安装新版本的问题 ([#4322](https://github.com/getpaseo/paseo/pull/4322))
 - 修复了发布清单可用之前桌面更新程序就报告已是最新的问题 ([#4201](https://github.com/getpaseo/paseo/pull/4201))
-- 修复了在 Linux `.deb`、RPM 和 tarball 安装中，从桌面端安装的 CLI 执行 `paseo restart` 失败的问题 ([#4207](https://github.com/getpaseo/paseo/pull/4207))
+- 修复了在 Linux `.deb`、RPM 和 tarball 安装中，从桌面端安装的 CLI 执行 `agentlink restart` 失败的问题 ([#4207](https://github.com/getpaseo/paseo/pull/4207))
 - 修复了打包后的 macOS Dock 图标显示过大的问题 ([#4389](https://github.com/getpaseo/paseo/pull/4389))
 - 修复了使用工具栏按键或 Enter 时移动端终端键盘关闭又重新打开的问题 ([#4469](https://github.com/getpaseo/paseo/pull/4469))
 - 修复了加载期间收到实时更新时缓存的对话和工作区列表无法显示的问题 ([#4436](https://github.com/getpaseo/paseo/pull/4436))
@@ -2779,7 +2779,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - Command Center 新增工作区管理和布局操作 ([#3013](https://github.com/getpaseo/paseo/pull/3013) by [@cleiter](https://github.com/cleiter))
 - 新增插件的上下文相关 Composer 胶囊贡献 ([#3956](https://github.com/getpaseo/paseo/pull/3956))
 - 新增面向客户端插件的宿主 UI 基础组件 ([#3967](https://github.com/getpaseo/paseo/pull/3967))
-- Paseo 工具调用新增可读的提示词、详情和结果 ([#4066](https://github.com/getpaseo/paseo/pull/4066))
+- AgentLink 工具调用新增可读的提示词、详情和结果 ([#4066](https://github.com/getpaseo/paseo/pull/4066))
 - 工作区图片和助手时间线预览新增缩放和平移 ([#4032](https://github.com/getpaseo/paseo/pull/4032), [#4049](https://github.com/getpaseo/paseo/pull/4049), [#4064](https://github.com/getpaseo/paseo/pull/4064))
 - 新增直接在首选的桌面编辑器中打开子文件夹 ([#3615](https://github.com/getpaseo/paseo/pull/3615) by [@caikovsky](https://github.com/caikovsky))
 - 新增从插件界面导航到 Agent 和工作区 ([#3901](https://github.com/getpaseo/paseo/pull/3901) by [@omercnet](https://github.com/omercnet))
@@ -2893,9 +2893,9 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 新增用于侧边栏组织和过滤的工作区标签 ([#3510](https://github.com/getpaseo/paseo/pull/3510) by [@cleiter](https://github.com/cleiter))
 - 在活动 Agent 的 Composer 上方新增实时的工作区更改计数 ([#3682](https://github.com/getpaseo/paseo/pull/3682))
 - Command Center 新增工作区面板、标签页和窗格操作 ([#3685](https://github.com/getpaseo/paseo/pull/3685))
-- 新增 `paseo project`，可在终端中创建、列出、重命名和删除项目 ([#3460](https://github.com/getpaseo/paseo/pull/3460))
-- 新增 `paseo reload`，无需重启 daemon 即可应用可在运行时安全生效的 `config.json` 更改 ([#3365](https://github.com/getpaseo/paseo/pull/3365))
-- Host → Agents 新增 Paseo 技能管理，包括远程主机 ([#3451](https://github.com/getpaseo/paseo/pull/3451))
+- 新增 `agentlink project`，可在终端中创建、列出、重命名和删除项目 ([#3460](https://github.com/getpaseo/paseo/pull/3460))
+- 新增 `agentlink reload`，无需重启 daemon 即可应用可在运行时安全生效的 `config.json` 更改 ([#3365](https://github.com/getpaseo/paseo/pull/3365))
+- Host → Agents 新增 AgentLink 技能管理，包括远程主机 ([#3451](https://github.com/getpaseo/paseo/pull/3451))
 - 侧边栏显示菜单新增按项目过滤 ([#3563](https://github.com/getpaseo/paseo/pull/3563) by [@cleiter](https://github.com/cleiter))
 - 工作区行新增可选显示的分支和项目名称 ([#3445](https://github.com/getpaseo/paseo/pull/3445))
 - 新增拖放调整已固定工作区的顺序 ([#3341](https://github.com/getpaseo/paseo/pull/3341))
@@ -2943,7 +2943,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 修复了自动重试成功期间 Pi 聊天以错误状态结束的问题 ([#3639](https://github.com/getpaseo/paseo/pull/3639))
 - 修复了 macOS 钥匙串中有多个凭据项时 Claude 用量显示为不可用的问题 ([#3597](https://github.com/getpaseo/paseo/pull/3597) by [@t-benoit](https://github.com/t-benoit))
 - 修复了 Provider 用量检查覆盖 Claude 或 Codex 凭据文件的问题 ([#3442](https://github.com/getpaseo/paseo/pull/3442) by [@danberindei](https://github.com/danberindei))
-- 修复了原生线程在 Paseo 之外被归档后活动的 Codex Agent 无法打开的问题 ([#3334](https://github.com/getpaseo/paseo/pull/3334))
+- 修复了原生线程在 AgentLink 之外被归档后活动的 Codex Agent 无法打开的问题 ([#3334](https://github.com/getpaseo/paseo/pull/3334))
 - 修复了 Provider 已经结束回合后 Agent 仍然无法停止的问题 ([#3742](https://github.com/getpaseo/paseo/pull/3742))
 - 修复了创建 worktree 时拒绝包含大写字母、下划线或点的合法 Git 分支名的问题 ([#3591](https://github.com/getpaseo/paseo/pull/3591))
 - 修复了 New Workspace 中项目图标显示过时图片的问题 ([#3600](https://github.com/getpaseo/paseo/pull/3600))
@@ -2956,7 +2956,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 
 ### 破坏性变更
 
-- 移除了 `paseo chat` 和 `paseo loop` ([#3053](https://github.com/getpaseo/paseo/pull/3053))
+- 移除了 `agentlink chat` 和 `agentlink loop` ([#3053](https://github.com/getpaseo/paseo/pull/3053))
 
 ### 新增
 
@@ -2966,7 +2966,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 聊天和 Markdown 预览新增可交互的 Mermaid 图表 ([#2306](https://github.com/getpaseo/paseo/pull/2306) by [@dmeledon](https://github.com/dmeledon))
 - 在 Composer 上方和时间线中新增实时任务进度 ([#3227](https://github.com/getpaseo/paseo/pull/3227))
 - 新增用于生成工作区标题、分支名、提交和拉取请求草稿的模型设置 ([#3215](https://github.com/getpaseo/paseo/pull/3215))
-- 新增受支持的 `@getpaseo/client` TypeScript SDK ([#3141](https://github.com/getpaseo/paseo/pull/3141))
+- 新增受支持的 `@agentlink/client` TypeScript SDK ([#3141](https://github.com/getpaseo/paseo/pull/3141))
 - CLI 新增 Provider 安装诊断 ([#3243](https://github.com/getpaseo/paseo/pull/3243))
 - CLI 新增工作区重命名 ([#3209](https://github.com/getpaseo/paseo/pull/3209) by [@martinhanzik](https://github.com/martinhanzik))
 
@@ -2987,7 +2987,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 修复了连接中断期间语音输入录音丢失的问题 ([#3159](https://github.com/getpaseo/paseo/pull/3159))
 - 修复了新工作区复用已有 worktree 的问题 ([#3224](https://github.com/getpaseo/paseo/pull/3224))
 - 修复了新 worktree 忽略 Project Settings 中保存的设置命令的问题 ([#3233](https://github.com/getpaseo/paseo/pull/3233))
-- 修复了所选基础分支包含不同的 `paseo.json` 时新 worktree 变脏的问题 ([#3311](https://github.com/getpaseo/paseo/pull/3311))
+- 修复了所选基础分支包含不同的 `agentlink.json` 时新 worktree 变脏的问题 ([#3311](https://github.com/getpaseo/paseo/pull/3311))
 - 修复了已移除的主机仍继续收到推送通知的问题 ([#3176](https://github.com/getpaseo/paseo/pull/3176))
 - 修复了权限提示或工作区关闭后委派 Agent 的通知停止的问题 ([#3177](https://github.com/getpaseo/paseo/pull/3177), [#3192](https://github.com/getpaseo/paseo/pull/3192) by [@thomasvan](https://github.com/thomasvan), [@wilgon456](https://github.com/wilgon456))
 - 修复了模型目录超过 protocol-v1 帧大小限制时 OMP Agent 无法启动的问题 ([#3184](https://github.com/getpaseo/paseo/pull/3184) by [@pi3123](https://github.com/pi3123))
@@ -2999,7 +2999,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 修复了持久化缓存不兼容时崩溃的问题 ([#3289](https://github.com/getpaseo/paseo/pull/3289))
 - 修复了打开的委派 Agent 随其父 Agent 一起被归档的问题 ([#3279](https://github.com/getpaseo/paseo/pull/3279))
 - 修复了配置包含所选 Provider 不支持的模式时创建 Agent 的问题 ([#3331](https://github.com/getpaseo/paseo/pull/3331))
-- 修复了 Claude Agent 需要等待 Paseo 十分钟 MCP 超时的问题 ([#3315](https://github.com/getpaseo/paseo/pull/3315))
+- 修复了 Claude Agent 需要等待 AgentLink 十分钟 MCP 超时的问题 ([#3315](https://github.com/getpaseo/paseo/pull/3315))
 - 修复了 Hermes Agent 的 Copy resume command ([#3300](https://github.com/getpaseo/paseo/pull/3300) by [@desmond-rai](https://github.com/desmond-rai))
 
 ## 0.3.1 - 2026-08-09
@@ -3047,7 +3047,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 可以在聊天中的提示词之间跳转 ([#2792](https://github.com/getpaseo/paseo/pull/2792))
 - 可以预览 HTML 文件 ([#2712](https://github.com/getpaseo/paseo/pull/2712) by [@nicholas-salgueiro-britecore](https://github.com/nicholas-salgueiro-britecore), [@nickmaglowsch](https://github.com/nickmaglowsch))
 - 可以在子 Agent 栏中查看 Claude workflow ([#2933](https://github.com/getpaseo/paseo/pull/2933))
-- 可以选择 Paseo 安装哪些编排技能 ([#2680](https://github.com/getpaseo/paseo/pull/2680))
+- 可以选择 AgentLink 安装哪些编排技能 ([#2680](https://github.com/getpaseo/paseo/pull/2680))
 - 可以用一个设置批准所有 ACP 工具调用 ([#2752](https://github.com/getpaseo/paseo/pull/2752))
 - 可以为直接主机连接添加自定义 HTTP 头 ([#2922](https://github.com/getpaseo/paseo/pull/2922))
 - 可以选择本地分支或其对应的 origin 分支作为新 worktree 的基础 ([#2328](https://github.com/getpaseo/paseo/pull/2328) by [@mcowger](https://github.com/mcowger))
@@ -3059,7 +3059,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 最近的聊天在后台保持实时，切换回去时立即显示最新消息 ([#2842](https://github.com/getpaseo/paseo/pull/2842))
 - 从 Settings 返回工作区更快 ([#2791](https://github.com/getpaseo/paseo/pull/2791))
 - 大型仓库中的工作区 Git 状态保持响应 ([#2979](https://github.com/getpaseo/paseo/pull/2979))
-- 在繁忙的机器上 Paseo 运行更少的 git 进程 ([#2797](https://github.com/getpaseo/paseo/pull/2797))
+- 在繁忙的机器上 AgentLink 运行更少的 git 进程 ([#2797](https://github.com/getpaseo/paseo/pull/2797))
 - 复制助手回复的一部分时保留其列表、链接和格式 ([#2808](https://github.com/getpaseo/paseo/pull/2808), [#2930](https://github.com/getpaseo/paseo/pull/2930), [#2935](https://github.com/getpaseo/paseo/pull/2935) by [@cleiter](https://github.com/cleiter))
 - 可以查看原生 Claude 子 Agent 的完整对话 ([#2498](https://github.com/getpaseo/paseo/pull/2498) by [@ebg1223](https://github.com/ebg1223), [#2760](https://github.com/getpaseo/paseo/pull/2760))
 - OpenCode 子 Agent 显示其任务、类型、模型和 token 用量 ([#2909](https://github.com/getpaseo/paseo/pull/2909) by [@BrianAguilarWasco](https://github.com/BrianAguilarWasco))
@@ -3077,7 +3077,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 文件变化或被删除时，文件查看器显示一个准确的状态 ([#2670](https://github.com/getpaseo/paseo/pull/2670), [#2694](https://github.com/getpaseo/paseo/pull/2694))
 - Nix 桌面包更小 ([#2550](https://github.com/getpaseo/paseo/pull/2550) by [@colonelpanic8](https://github.com/colonelpanic8))
 - Nix 桌面应用在 Linux 和 macOS 上使用正确的图标 ([#2506](https://github.com/getpaseo/paseo/pull/2506), [#2783](https://github.com/getpaseo/paseo/pull/2783) by [@colonelpanic8](https://github.com/colonelpanic8))
-- 可以在 macOS 上通过 Nix flake 构建 Paseo Desktop ([#2556](https://github.com/getpaseo/paseo/pull/2556) by [@colonelpanic8](https://github.com/colonelpanic8))
+- 可以在 macOS 上通过 Nix flake 构建 AgentLink Desktop ([#2556](https://github.com/getpaseo/paseo/pull/2556) by [@colonelpanic8](https://github.com/colonelpanic8))
 
 ### 修复
 
@@ -3138,7 +3138,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 中断 Pi 不再显示流错误 ([#2311](https://github.com/getpaseo/paseo/pull/2311) by [@mcowger](https://github.com/mcowger))
 - Settings 中重新显示 Grok 用量 ([#2353](https://github.com/getpaseo/paseo/pull/2353) by [@jasonhnd](https://github.com/jasonhnd))
 - 不报告上下文窗口的 OMP 模型现在可以加载 ([#2406](https://github.com/getpaseo/paseo/pull/2406) by [@astartsky](https://github.com/astartsky))
-- Paseo 自己的工具可以直接在 OMP 中使用 ([#2418](https://github.com/getpaseo/paseo/pull/2418) by [@perezd](https://github.com/perezd))
+- AgentLink 自己的工具可以直接在 OMP 中使用 ([#2418](https://github.com/getpaseo/paseo/pull/2418) by [@perezd](https://github.com/perezd))
 - Codex 可以找到项目中定义的技能 ([#2423](https://github.com/getpaseo/paseo/pull/2423) by [@dwyanewang](https://github.com/dwyanewang))
 - 包含 HTML 的拉取请求评论可以正确渲染 ([#2432](https://github.com/getpaseo/paseo/pull/2432) by [@mcowger](https://github.com/mcowger))
 - 自托管 forge 链接保留其端口 ([#2478](https://github.com/getpaseo/paseo/pull/2478) by [@muzhi1991](https://github.com/muzhi1991))
@@ -3197,7 +3197,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 可以直接从 Files 和 Changes 把文件添加到聊天 ([#2275](https://github.com/getpaseo/paseo/pull/2275) by [@nikuscs](https://github.com/nikuscs))
 - 可以在 Changes 中浏览工作区的提交历史并打开单个提交的 diff ([#1534](https://github.com/getpaseo/paseo/pull/1534), [#2146](https://github.com/getpaseo/paseo/pull/2146), [#2312](https://github.com/getpaseo/paseo/pull/2312) by [@adradr](https://github.com/adradr))
 - 可以从 Command Center 为活动的 Agent 和新草稿切换模型 ([#2147](https://github.com/getpaseo/paseo/pull/2147) by [@kedrzu](https://github.com/kedrzu))
-- 可以从 Paseo 链接或 CLI 打开已有的 Agent ([#2324](https://github.com/getpaseo/paseo/pull/2324))
+- 可以从 AgentLink 链接或 CLI 打开已有的 Agent ([#2324](https://github.com/getpaseo/paseo/pull/2324))
 - 可以用固定范围或外部分配器配置工作区服务端口 ([#2165](https://github.com/getpaseo/paseo/pull/2165) by [@mcowger](https://github.com/mcowger))
 - 可以按操作、说明或按键组合搜索键盘快捷键 ([#2160](https://github.com/getpaseo/paseo/pull/2160))
 - 可以为支持的 Claude 模型关闭思考 ([#2257](https://github.com/getpaseo/paseo/pull/2257))
@@ -3248,7 +3248,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 重新打开紧凑侧边栏时已固定的工作区不再短暂消失 ([#2210](https://github.com/getpaseo/paseo/pull/2210))
 - 焦点或可见性变化后终端窗格不再停留在 80x24 ([#2059](https://github.com/getpaseo/paseo/pull/2059), [#2154](https://github.com/getpaseo/paseo/pull/2154) by [@cleiter](https://github.com/cleiter))
 - 桌面浏览器中的登录弹窗现在可以顺利完成 ([#2137](https://github.com/getpaseo/paseo/pull/2137))
-- 在浏览器中输入和使用快捷键不再提交当前的 Paseo 提示词 ([#1982](https://github.com/getpaseo/paseo/pull/1982))
+- 在浏览器中输入和使用快捷键不再提交当前的 AgentLink 提示词 ([#1982](https://github.com/getpaseo/paseo/pull/1982))
 - 切换工作区后 Agent 的浏览器标签页仍可控制 ([#2156](https://github.com/getpaseo/paseo/pull/2156))
 - 已归档的工作区现在显示正确的 Unarchive 或 Restore 操作 ([#2002](https://github.com/getpaseo/paseo/pull/2002))
 - 可以把已归档的会话重新导入当前工作区 ([#2123](https://github.com/getpaseo/paseo/pull/2123), [#2265](https://github.com/getpaseo/paseo/pull/2265) by [@nikuscs](https://github.com/nikuscs))
@@ -3264,11 +3264,11 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 
 > **重要更新通知**
 >
-> 如果你安装的是 Paseo Desktop 0.1.108，需要[手动下载并重新安装 Paseo](https://paseo.sh/download) 才能获得此修复。0.1.108 中的缺陷导致其自动更新程序无法安装 0.1.109。使用 0.1.107 或更早版本的用户可以正常更新。
+> 如果你安装的是 AgentLink Desktop 0.1.108，需要[手动下载并重新安装 AgentLink](https://agentlink.ngnear.dev/download) 才能获得此修复。0.1.108 中的缺陷导致其自动更新程序无法安装 0.1.109。使用 0.1.107 或更早版本的用户可以正常更新。
 
 ### 修复
 
-- Paseo Desktop 更新后不再卡在连接中或丢失原生窗口控件 ([#2111](https://github.com/getpaseo/paseo/pull/2111) by [@cleiter](https://github.com/cleiter))
+- AgentLink Desktop 更新后不再卡在连接中或丢失原生窗口控件 ([#2111](https://github.com/getpaseo/paseo/pull/2111) by [@cleiter](https://github.com/cleiter))
 
 ## 0.1.108 - 2026-07-16
 
@@ -3293,16 +3293,16 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 ### 修复
 
 - 切换项目或主机时，New Workspace 保留你的提示词和附件 ([#2030](https://github.com/getpaseo/paseo/pull/2030), [#2036](https://github.com/getpaseo/paseo/pull/2036))
-- OpenCode 会话关闭时不再导致 Paseo 崩溃 ([#2027](https://github.com/getpaseo/paseo/pull/2027) by [@mcowger](https://github.com/mcowger))
+- OpenCode 会话关闭时不再导致 AgentLink 崩溃 ([#2027](https://github.com/getpaseo/paseo/pull/2027) by [@mcowger](https://github.com/mcowger))
 - Pi 斜杠命令不再让聊天卡在运行中 ([#2066](https://github.com/getpaseo/paseo/pull/2066) by [@ebg1223](https://github.com/ebg1223))
 - 后台 Agent 的更新现在显示在主回复之后 ([#2058](https://github.com/getpaseo/paseo/pull/2058) by [@1254087415](https://github.com/1254087415))
 - Codex 子 Agent 不再从 Subagents 栏中消失 ([#2068](https://github.com/getpaseo/paseo/pull/2068))
 - fork 的聊天在新标签页中打开后即可编辑 ([#2038](https://github.com/getpaseo/paseo/pull/2038))
-- 关机被中断后 Paseo Desktop 可以正常打开 ([#1962](https://github.com/getpaseo/paseo/pull/1962))
+- 关机被中断后 AgentLink Desktop 可以正常打开 ([#1962](https://github.com/getpaseo/paseo/pull/1962))
 - 键盘快捷键现在可以使用 `-`、`=`、`;` 和 `'` ([#2047](https://github.com/getpaseo/paseo/pull/2047) by [@OnCloud125252](https://github.com/OnCloud125252))
 - Codebuddy Code 模型现在出现在模型选择器中 ([#1979](https://github.com/getpaseo/paseo/pull/1979) by [@park0er](https://github.com/park0er))
 - 工作区搜索现在包含 OpenCode 命令和 workflow ([#2049](https://github.com/getpaseo/paseo/pull/2049))
-- Nix 安装现在包含 Paseo Web 应用 ([#1978](https://github.com/getpaseo/paseo/pull/1978) by [@liamdiprose](https://github.com/liamdiprose))
+- Nix 安装现在包含 AgentLink Web 应用 ([#1978](https://github.com/getpaseo/paseo/pull/1978) by [@liamdiprose](https://github.com/liamdiprose))
 
 ## 0.1.107 - 2026-07-13
 
@@ -3333,7 +3333,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 
 ### 新增
 
-- 可以在 Paseo 中批准 Codex MCP 权限请求 ([#2001](https://github.com/getpaseo/paseo/pull/2001))
+- 可以在 AgentLink 中批准 Codex MCP 权限请求 ([#2001](https://github.com/getpaseo/paseo/pull/2001))
 
 ### 改进
 
@@ -3344,7 +3344,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 减少了 Agent 流式输出时切换工作区导致的移动端聊天冻结和白屏 ([#1989](https://github.com/getpaseo/paseo/pull/1989))
 - OpenCode 会话可以可靠地启动，不再偶尔丢失第一个回合 ([#2015](https://github.com/getpaseo/paseo/pull/2015) by [@mcowger](https://github.com/mcowger))
 - 在工作区之间切换不再闪白屏
-- Paseo 添加自己的 MCP 工具时，Pi 保留你已有的 MCP 工具和设置 ([#1990](https://github.com/getpaseo/paseo/pull/1990) by [@mcowger](https://github.com/mcowger))
+- AgentLink 添加自己的 MCP 工具时，Pi 保留你已有的 MCP 工具和设置 ([#1990](https://github.com/getpaseo/paseo/pull/1990) by [@mcowger](https://github.com/mcowger))
 
 ## 0.1.105 - 2026-07-10
 
@@ -3392,7 +3392,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - Agent 打开的浏览器标签页会保持在后台，直到你切换过去 ([#1875](https://github.com/getpaseo/paseo/pull/1875))
 - Agent 提问时的卡片更清晰 ([#1643](https://github.com/getpaseo/paseo/pull/1643) by [@cleiter](https://github.com/cleiter))
 - 诊断报告包含桌面应用日志 ([#1914](https://github.com/getpaseo/paseo/pull/1914))
-- Paseo 的内置工具占用更少的上下文 ([#1939](https://github.com/getpaseo/paseo/pull/1939))
+- AgentLink 的内置工具占用更少的上下文 ([#1939](https://github.com/getpaseo/paseo/pull/1939))
 
 ### 修复
 
@@ -3421,7 +3421,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 可以把聊天 fork 到新标签页或新 worktree ([#1788](https://github.com/getpaseo/paseo/pull/1788))
 - 可以查看所有已连接主机上的工作区 ([#1538](https://github.com/getpaseo/paseo/pull/1538), [#1775](https://github.com/getpaseo/paseo/pull/1775), [#1825](https://github.com/getpaseo/paseo/pull/1825))
 - daemon 现在可以提供 Web UI ([#1635](https://github.com/getpaseo/paseo/pull/1635), [#1739](https://github.com/getpaseo/paseo/pull/1739))
-- 可以使用官方 Docker 镜像运行 Paseo ([#1740](https://github.com/getpaseo/paseo/pull/1740) by [@Herbrant](https://github.com/Herbrant))
+- 可以使用官方 Docker 镜像运行 AgentLink ([#1740](https://github.com/getpaseo/paseo/pull/1740) by [@Herbrant](https://github.com/Herbrant))
 - 可以从应用远程更新 daemon ([#1513](https://github.com/getpaseo/paseo/pull/1513) by [@thedavidweng](https://github.com/thedavidweng))
 - 可以为语音转文字和文字转语音分别配置 OpenAI 端点 ([#1823](https://github.com/getpaseo/paseo/pull/1823))
 - 可以把文件拖放到任何 Composer 中 ([#1750](https://github.com/getpaseo/paseo/pull/1750), [#1801](https://github.com/getpaseo/paseo/pull/1801))
@@ -3448,7 +3448,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - 流式输出的聊天图片保持顺序 ([#1805](https://github.com/getpaseo/paseo/pull/1805))
 - 聊天操作保持在工具输出下方 ([#1827](https://github.com/getpaseo/paseo/pull/1827))
 - Claude 子 Agent 的旁白不再出现在聊天中 ([#1807](https://github.com/getpaseo/paseo/pull/1807))
-- Kiro 的斜杠命令和技能出现在 Paseo 中 ([#1792](https://github.com/getpaseo/paseo/pull/1792) by [@park0er](https://github.com/park0er))
+- Kiro 的斜杠命令和技能出现在 AgentLink 中 ([#1792](https://github.com/getpaseo/paseo/pull/1792) by [@park0er](https://github.com/park0er))
 - 存在过时的项目记录时 Agent 列表仍可正常显示 ([#1812](https://github.com/getpaseo/paseo/pull/1812))
 - Windows 图片预览可以处理带盘符的路径 ([#1811](https://github.com/getpaseo/paseo/pull/1811))
 - OpenCode 在 Windows 上可以正常关闭 ([#1771](https://github.com/getpaseo/paseo/pull/1771) by [@agamotto](https://github.com/agamotto))
@@ -3456,7 +3456,7 @@ Paseo 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天
 - Claude Code 清理时会终止子进程 ([#1540](https://github.com/getpaseo/paseo/pull/1540) by [@TommyLike](https://github.com/TommyLike))
 - OpenCode 不再索引你的主目录 ([#1704](https://github.com/getpaseo/paseo/pull/1704) by [@rex-chang](https://github.com/rex-chang))
 - 打包的 macOS CLI daemon 不再显示额外的 Dock 图标 ([#1759](https://github.com/getpaseo/paseo/pull/1759) by [@yzim](https://github.com/yzim))
-- `paseo daemon status` 无需加载 Agent 即可工作 ([#1810](https://github.com/getpaseo/paseo/pull/1810))
+- `agentlink daemon status` 无需加载 Agent 即可工作 ([#1810](https://github.com/getpaseo/paseo/pull/1810))
 - PR worktree 正确显示已推送状态 ([#1804](https://github.com/getpaseo/paseo/pull/1804))
 
 ## 0.1.101 - 2026-06-26
@@ -3656,7 +3656,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 修复
 
-- 新的 Paseo worktree 分支可以推送其第一批提交
+- 新的 AgentLink worktree 分支可以推送其第一批提交
 - 导入的会话不再打开为空白或打开到错误的工作区
 - Windows 资源管理器打开所选的工作区而不是 Documents ([#1412](https://github.com/getpaseo/paseo/pull/1412) by [@bjspi](https://github.com/bjspi))
 - 以命令 shim 方式安装的 Windows 编辑器快捷方式可以正确启动 ([#1387](https://github.com/getpaseo/paseo/pull/1387) by [@Peter7896](https://github.com/Peter7896))
@@ -3705,7 +3705,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - 新工作区界面不再在移动端侧边栏后面打开
 - 全局 Agent 列表恢复正常 ([#1420](https://github.com/getpaseo/paseo/pull/1420))
 - OpenCode 压缩摘要不再出现在聊天中
-- 共享同一工作区的 OpenCode Agent 各自保留自己的 Paseo 工具
+- 共享同一工作区的 OpenCode Agent 各自保留自己的 AgentLink 工具
 
 ## 0.1.90 - 2026-06-04
 
@@ -3715,7 +3715,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - **无需先选择项目，即可从全局侧边栏按钮开始一个新工作区** ([#1324](https://github.com/getpaseo/paseo/pull/1324))
 - **直接在编辑器、文件管理器或 GitHub 中打开当前文件，而不只是打开工作区根目录** ([#1285](https://github.com/getpaseo/paseo/pull/1285) by [@aaronzhongg](https://github.com/aaronzhongg))
 - **可以在主机设置中开启：PR 合并后自动归档干净的 PR 工作区** ([#1313](https://github.com/getpaseo/paseo/pull/1313))
-- **安装较新的桌面构建后，桌面端管理的 Paseo 技能保持最新** ([#1309](https://github.com/getpaseo/paseo/pull/1309))
+- **安装较新的桌面构建后，桌面端管理的 AgentLink 技能保持最新** ([#1309](https://github.com/getpaseo/paseo/pull/1309))
 - **Dart 文件和 Dart 代码块现在支持语法高亮** ([#1326](https://github.com/getpaseo/paseo/pull/1326))
 
 ### 改进
@@ -3725,7 +3725,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - 定时运行的 Agent 打开时显示真实的提示词和标题，而不是看起来空空的 ([#1316](https://github.com/getpaseo/paseo/pull/1316))
 - Git 控件优先提供让已就绪的分支得以发布的操作 ([#1316](https://github.com/getpaseo/paseo/pull/1316))
 - 多个 Agent 问题逐个显示
-- 带有自由填写答案的 OpenCode 问题会在 Paseo 中显示输入的回复
+- 带有自由填写答案的 OpenCode 问题会在 AgentLink 中显示输入的回复
 - 委派的 Agent 活动在父工作区中可见
 - 会话按最近活动排序
 - 更新了 ACP Provider 目录中 Claude Agent、Cline、Codebuddy Code、Factory Droid 和 Qoder 的条目
@@ -3796,7 +3796,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 新增
 
-- OpenCode 子 Agent 的权限提示现在会在 Paseo 中显示，以便你批准或拒绝
+- OpenCode 子 Agent 的权限提示现在会在 AgentLink 中显示，以便你批准或拒绝
 
 ### 修复
 
@@ -3847,10 +3847,10 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 改进
 
-- 可以复制 OpenCode 的恢复命令，在 Paseo 之外继续该会话
+- 可以复制 OpenCode 的恢复命令，在 AgentLink 之外继续该会话
 - 模型选择器列出所有已启用的 Provider，某个 Provider 加载失败时提供 Retry 按钮
 - Provider 设置更易于搜索和管理
-- 通过 MCP 连接到 Paseo 的其他 Agent 看到的 Provider、模型和模式与应用中一致 ([#1198](https://github.com/getpaseo/paseo/pull/1198))
+- 通过 MCP 连接到 AgentLink 的其他 Agent 看到的 Provider、模型和模式与应用中一致 ([#1198](https://github.com/getpaseo/paseo/pull/1198))
 - OpenCode Edit 工具调用渲染为内联 diff
 - 输入斜杠命令时最佳匹配排在最前面
 - 在包含许多 git 文件夹的工作区中 daemon 启动更快
@@ -3911,8 +3911,8 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 新增
 
-- **现在可以从支持的浏览器把 Paseo 安装为 Web 应用** ([#1144](https://github.com/getpaseo/paseo/pull/1144))
-- **Pi 扩展对话框现在以 Paseo 权限提示的形式出现** ([#1134](https://github.com/getpaseo/paseo/pull/1134) by [@yuruiz](https://github.com/yuruiz))
+- **现在可以从支持的浏览器把 AgentLink 安装为 Web 应用** ([#1144](https://github.com/getpaseo/paseo/pull/1144))
+- **Pi 扩展对话框现在以 AgentLink 权限提示的形式出现** ([#1134](https://github.com/getpaseo/paseo/pull/1134) by [@yuruiz](https://github.com/yuruiz))
 - 侧边栏新增社区链接和主页按钮
 
 ### 改进
@@ -3946,7 +3946,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 - **Pi 全面改版，获得一流支持**
   - 通过你已安装的 Pi CLI 运行，因此你的 Pi 扩展和配置都会沿用
-  - 安装了 Pi MCP 扩展后，Pi Agent 可以调用 Paseo 工具
+  - 安装了 Pi MCP 扩展后，Pi Agent 可以调用 AgentLink 工具
   - 可以导入你在终端中启动的 Pi 会话
   - 可以从任意 Agent 复制 Pi 的恢复命令，在终端中继续该会话
   - Windows：通过符号链接和目录联接访问的工作区路径中，Pi 会话能正确匹配
@@ -3963,7 +3963,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 ### 改进
 
 - **过时的主机连接会自动恢复，无需手动刷新**
-- Paseo 会打开到你上次使用时所在的工作区 ([#1101](https://github.com/getpaseo/paseo/pull/1101))
+- AgentLink 会打开到你上次使用时所在的工作区 ([#1101](https://github.com/getpaseo/paseo/pull/1101))
 - 工作区会记住你用哪个编辑器打开它们
 - 过时的 daemon 在收到无法理解的命令时会建议升级
 - Agent 运行时隐藏语音模式
@@ -4051,7 +4051,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - Claude Code 现在会读取 `~/.claude/settings.json` 中的模型，因此自定义的模型列表会显示在模型选择器中
 - 本地的 Claude Code 设置（`.claude/settings.local.json`）按工作区生效
 - 通用 ACP Provider 的诊断信息显示在模型选择器中
-- 可以为 Paseo 子 Agent 设置 fast 模式 ([#909](https://github.com/getpaseo/paseo/pull/909), [#910](https://github.com/getpaseo/paseo/pull/910) by [@kongjiadongyuan](https://github.com/kongjiadongyuan))
+- 可以为 AgentLink 子 Agent 设置 fast 模式 ([#909](https://github.com/getpaseo/paseo/pull/909), [#910](https://github.com/getpaseo/paseo/pull/910) by [@kongjiadongyuan](https://github.com/kongjiadongyuan))
 
 ### 改进
 
@@ -4102,7 +4102,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 修复
 
-- **OpenCode Agent 的回合不再停滞** Paseo 现在跟随 OpenCode 的全局事件流，因此回合能可靠地流式输出，而不会退回到脆弱的恢复路径 ([#916](https://github.com/getpaseo/paseo/pull/916))
+- **OpenCode Agent 的回合不再停滞** AgentLink 现在跟随 OpenCode 的全局事件流，因此回合能可靠地流式输出，而不会退回到脆弱的恢复路径 ([#916](https://github.com/getpaseo/paseo/pull/916))
 
 ## 0.1.73 - 2026-05-10
 
@@ -4133,10 +4133,10 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 新增
 
-- **把已有的 Claude、Codex 和 OpenCode 会话导入** Paseo——在终端中开始的对话可以在应用中继续，并保留完整的时间线 ([#766](https://github.com/getpaseo/paseo/pull/766), [#833](https://github.com/getpaseo/paseo/pull/833))
+- **把已有的 Claude、Codex 和 OpenCode 会话导入** AgentLink——在终端中开始的对话可以在应用中继续，并保留完整的时间线 ([#766](https://github.com/getpaseo/paseo/pull/766), [#833](https://github.com/getpaseo/paseo/pull/833))
 - **子 Agent 现在显示在 Composer 上方的可折叠区域中**，方便你跳转到主 Agent 创建的 Agent ([#532](https://github.com/getpaseo/paseo/pull/532))
 - 直接从检出窗格合并拉取请求 ([#814](https://github.com/getpaseo/paseo/pull/814))
-- 自定义 Paseo 按项目用于自动生成 Agent 标题、分支名、提交信息和拉取请求描述的提示词 ([#836](https://github.com/getpaseo/paseo/pull/836))
+- 自定义 AgentLink 按项目用于自动生成 Agent 标题、分支名、提交信息和拉取请求描述的提示词 ([#836](https://github.com/getpaseo/paseo/pull/836))
 - 无需先输入提示词即可打开空工作区 ([#834](https://github.com/getpaseo/paseo/pull/834))
 - 项目设置现在分组显示，并带有指向相关文档的行内链接 ([#837](https://github.com/getpaseo/paseo/pull/837))
 - 桌面端提供丰富的上下文菜单——复制链接、复制图片和拼写检查建议
@@ -4162,7 +4162,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 破坏性变更
 
-- **Claude Agent 现在要求 `claude` 位于 PATH 中** 运行 Claude Agent 之前请全局安装 Claude Code（`npm install -g @anthropic-ai/claude-code`）——Paseo 不再附带内置的回退二进制。这与 Codex 和 OpenCode 的做法一致，并让每个平台的桌面安装包缩小约 210 MB
+- **Claude Agent 现在要求 `claude` 位于 PATH 中** 运行 Claude Agent 之前请全局安装 Claude Code（`npm install -g @anthropic-ai/claude-code`）——AgentLink 不再附带内置的回退二进制。这与 Codex 和 OpenCode 的做法一致，并让每个平台的桌面安装包缩小约 210 MB
 
 ### 新增
 
@@ -4170,9 +4170,9 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - Codex `/goal` 斜杠命令——在 Codex Agent 运行时于回合中途设置或更新目标
 - 模型选择器中现在可以选择 Claude 的 Sonnet 4.6 1M 上下文模型
 - 识别粘贴到 Composer 搜索中的 GitHub issue 和 PR URL
-- `paseo worktree create` CLI 命令，功能与 MCP `create_worktree` 工具对等
-- `paseo schedule update` 可以原地编辑定时任务，无需重新创建
-- 用于 cron 式触发的 `paseo schedule run-once`，以及 `schedule` 和 `loop` 上的 `--mode`。后台运行现在默认使用无人值守模式
+- `agentlink worktree create` CLI 命令，功能与 MCP `create_worktree` 工具对等
+- `agentlink schedule update` 可以原地编辑定时任务，无需重新创建
+- 用于 cron 式触发的 `agentlink schedule run-once`，以及 `schedule` 和 `loop` 上的 `--mode`。后台运行现在默认使用无人值守模式
 - 项目设置现在列出来自任意远程仓库的工作区——GitLab、Gitea、Bitbucket、自托管和 SSH 风格的 URL，而不只是 GitHub ([#681](https://github.com/getpaseo/paseo/pull/681) by [@krumpyzoid](https://github.com/krumpyzoid))
 
 ### 改进
@@ -4196,7 +4196,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - 检出的简要统计现在会计入未跟踪的文件 ([#608](https://github.com/getpaseo/paseo/issues/608), [#762](https://github.com/getpaseo/paseo/pull/762) by [@somus](https://github.com/somus))
 - 端口 443 上的中继端点会自动使用 TLS ([#774](https://github.com/getpaseo/paseo/pull/774) by [@caoer](https://github.com/caoer))
 - 桌面端 CLI 透传的 TTY 处理——从桌面应用启动的交互式命令现在行为正确
-- CLI 会遵循 `PASEO_PASSWORD` 环境变量来连接受密码保护的 daemon
+- CLI 会遵循 `AGENTLINK_PASSWORD` 环境变量来连接受密码保护的 daemon
 - daemon 关闭时使用 tree-kill 干净地终止所有子进程
 - Agent 启动路径能更可靠地处理缺失的可执行文件和非常规的安装布局
 - OpenCode 现在会转发 Provider 的重试错误，而不是静默吞掉
@@ -4212,15 +4212,15 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - 在已注册工作区的子目录中创建 Agent 现在会在该子目录中运行，而不是跳到父目录 ([#551](https://github.com/getpaseo/paseo/issues/551))
 - 非 GitHub 项目的显示名称取自远程仓库的 owner/repo，而不是本地路径
 - 桌面端 IPC 封装进共享的 mutation/query hook，修复了过时状态和间歇性失败 ([#761](https://github.com/getpaseo/paseo/issues/761))
-- `paseo schedule create --host` 现在要求 `--cwd`，以免在错误的目录中运行定时任务
-- `paseo schedule create --every` 默认立即运行一次，之后按配置的间隔运行
+- `agentlink schedule create --host` 现在要求 `--cwd`，以免在错误的目录中运行定时任务
+- `agentlink schedule create --every` 默认立即运行一次，之后按配置的间隔运行
 - MCP `create_agent` 会校验所请求的模式，并拒绝静默的跨 Provider 继承
 
 ## 0.1.69 - 2026-05-05
 
 ### 修复
 
-- 内部 daemon 进程崩溃时 Paseo 现在会自动恢复——你的 Agent 保持连接而不会卡住，你也无需重启任何东西
+- 内部 daemon 进程崩溃时 AgentLink 现在会自动恢复——你的 Agent 保持连接而不会卡住，你也无需重启任何东西
 - 回答 Claude Agent 的交互式问题现在能正确送达 Claude，而不会被丢弃 ([#760](https://github.com/getpaseo/paseo/pull/760) by [@somus](https://github.com/somus))
 
 ## 0.1.68 - 2026-05-05
@@ -4255,11 +4255,11 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - git diff 窗格中的行内审查评论。点击行号即可开始评论 ([#530](https://github.com/getpaseo/paseo/pull/530))
 - 现在会显示 Codex、OpenCode 和 Claude 的子 Agent 活动 ([#672](https://github.com/getpaseo/paseo/pull/672), [#658](https://github.com/getpaseo/paseo/pull/658) by [@thisisryanswift](https://github.com/thisisryanswift))
 - 在更改窗格的 git 操作菜单中一步完成分支的拉取和推送
-- 使用 `paseo import --provider <name> <id>` 恢复已有的 Agent 会话 ([#632](https://github.com/getpaseo/paseo/pull/632))
+- 使用 `agentlink import --provider <name> <id>` 恢复已有的 Agent 会话 ([#632](https://github.com/getpaseo/paseo/pull/632))
 - daemon 连接支持密码认证和 SSL ([#635](https://github.com/getpaseo/paseo/pull/635))
 - 在 CLI 中使用配对邀请 URL 通过中继连接到 daemon ([#639](https://github.com/getpaseo/paseo/pull/639))
 - **Windows：** 现在提供原生 ARM64 构建
-- 内置的 Paseo 技能现在会在桌面应用启动时自动刷新
+- 内置的 AgentLink 技能现在会在桌面应用启动时自动刷新
 
 ### 改进
 
@@ -4272,7 +4272,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 ### 修复
 
 - **Apple Silicon Mac：** 桌面更新流水线现在以原子方式发布清单，消除了可能在 Apple Silicon Mac 上安装 Intel 构建并导致渲染进程 CPU 占用超过 100% 的竞态。受影响的用户会自动恢复——electron-updater 的 Rosetta 检测会在下一次检查更新时迁回 arm64 ([#555](https://github.com/getpaseo/paseo/issues/555))
-- **Linux：** `.deb` 和 `.rpm` 包现在在程序坞和进程列表中显示为 `Paseo`，而不是 `Paseo.bin`。`--no-sandbox` 现在只作用于 AppImage，与 VS Code 的沙箱处理一致 ([#602](https://github.com/getpaseo/paseo/issues/602))
+- **Linux：** `.deb` 和 `.rpm` 包现在在程序坞和进程列表中显示为 `AgentLink`，而不是 `AgentLink.bin`。`--no-sandbox` 现在只作用于 AppImage，与 VS Code 的沙箱处理一致 ([#602](https://github.com/getpaseo/paseo/issues/602))
 - **Windows：** Git diff 命令遇到包含特殊字符的路径不再出错 ([#629](https://github.com/getpaseo/paseo/pull/629))
 - Cursor CLI 和其他 ACP 自定义 Provider 可以可靠地启动 ([#628](https://github.com/getpaseo/paseo/pull/628))
 - WebSocket 客户端在流中途断开时 daemon 保持运行，崩溃时现在会写入一条致命日志，而不是静默消失 ([#613](https://github.com/getpaseo/paseo/pull/613) by [@yuruiz](https://github.com/yuruiz))
@@ -4289,7 +4289,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - Web 下拉菜单不再意外改变大小
 - 可见的更改窗格与工作树的 diff 保持同步
 - 时间线上的工具详情行恢复可选择
-- setup、teardown 和终端操作中的 `paseo.json` 解析错误现在会显示明确的错误，而不是静默失败
+- setup、teardown 和终端操作中的 `agentlink.json` 解析错误现在会显示明确的错误，而不是静默失败
 - 修复了 Web 上 diff 行号栏在某些情况下错位一行的问题
 - 在回合中途加载时间线时，流式的 Agent 输出可以干净地对齐 ([#663](https://github.com/getpaseo/paseo/pull/663))
 - 助手消息中的图片在加载时显示加载指示器，加载失败时显示“Image unavailable”回退，而不是一片空白
@@ -4308,18 +4308,18 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 修复
 
-- `paseo.json` 存在解析错误时工作区仍能加载
+- `agentlink.json` 存在解析错误时工作区仍能加载
 
 ## 0.1.63 - 2026-04-28
 
 ### 新增
 
-- 带有内置 `paseo.json` 编辑器的项目设置页面
+- 带有内置 `agentlink.json` 编辑器的项目设置页面
 - 冷启动会恢复你上次打开的工作区
 - 工具调用徽标上有一个按钮，可直接打开所引用的文件
 - 从工作区的打开菜单中在 GitHub 上打开当前分支 ([#583](https://github.com/getpaseo/paseo/pull/583) by [@Myriad-Dreamin](https://github.com/Myriad-Dreamin))
 - 在 Settings 中启用或停用 Provider，无需编辑配置文件
-- 缺少 worktree setup 脚本时，Paseo 会提示你进行配置
+- 缺少 worktree setup 脚本时，AgentLink 会提示你进行配置
 - 选择关闭桌面应用时是否关闭 daemon
 
 ### 改进
@@ -4328,13 +4328,13 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - 对于兼容 OpenAI 的 Provider，可以配置语音模式的转写端点 ([#570](https://github.com/getpaseo/paseo/pull/570) by [@yuruiz](https://github.com/yuruiz))
 - 添加项目不再等待 GitHub PR 状态加载
 - 启动屏幕更简洁——只有 logo 和一道淡淡的微光
-- `paseo.json` 的 setup 和 teardown 接受单个命令字符串，而不只是数组
+- `agentlink.json` 的 setup 和 teardown 接受单个命令字符串，而不只是数组
 - 归档 worktree 立即生效，无需等待后端确认
 - 加载或流式输出时，Agent 时间线和 git diff 列表不再跳动
 
 ### 修复
 
-- `paseo loop run` 和 `paseo run` 现在会遵循 `--provider` 和 `--model` 标志 ([#594](https://github.com/getpaseo/paseo/pull/594) by [@VincenzoRocchi](https://github.com/VincenzoRocchi))
+- `agentlink loop run` 和 `agentlink run` 现在会遵循 `--provider` 和 `--model` 标志 ([#594](https://github.com/getpaseo/paseo/pull/594) by [@VincenzoRocchi](https://github.com/VincenzoRocchi))
 - 只设置了 DeepSeek 或其他非 OpenAI/Anthropic/OpenRouter 的 API 密钥时，Pi Provider 也会显示
 - 为新 Agent 选择默认模型时，会考虑来自 `additionalModels` 和 `profileModels` 的自定义模型
 - 文件预览的行号在第 99 行之后仍保持在一行内
@@ -4367,15 +4367,15 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 ### 修复
 
 - 从 fork 打开的 PR 的拉取请求状态可以正确解析
-- 在打包构建中，从 macOS 桌面应用安装 paseo CLI 现在可以正常工作
+- 在打包构建中，从 macOS 桌面应用安装 agentlink CLI 现在可以正常工作
 - 从桌面应用启动的 Agent 不再继承仅限 Electron 的环境变量
 
 ## 0.1.61 - 2026-04-23
 
 ### 新增
 
-- Provider 配置中的 `additionalModels` 选项可以添加模型或重新命名模型，而无需替换整个列表——条目会与运行时发现的模型（ACP）或你的静态 `models` 列表合并。参见 [Provider 文档](https://paseo.sh/docs/providers)
-- 新的 [Provider 文档页面](https://paseo.sh/docs/providers)，在一处涵盖一流 Provider 和所有自定义 Provider 的配置模式
+- Provider 配置中的 `additionalModels` 选项可以添加模型或重新命名模型，而无需替换整个列表——条目会与运行时发现的模型（ACP）或你的静态 `models` 列表合并。参见 [Provider 文档](https://agentlink.ngnear.dev/docs/providers)
+- 新的 [Provider 文档页面](https://agentlink.ngnear.dev/docs/providers)，在一处涵盖一流 Provider 和所有自定义 Provider 的配置模式
 
 ### 改进
 
@@ -4387,7 +4387,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 新增
 
-- 每个 worktree 的脚本和服务——在 `paseo.json` 中定义命名命令，长时间运行的服务会被托管，拥有自己的端口和像 `http://web.my-app.localhost:6767` 这样友好的代理 URL。参见 [worktree 指南](https://paseo.sh/docs/worktrees)
+- 每个 worktree 的脚本和服务——在 `agentlink.json` 中定义命名命令，长时间运行的服务会被托管，拥有自己的端口和像 `http://web.my-app.localhost:6767` 这样友好的代理 URL。参见 [worktree 指南](https://agentlink.ngnear.dev/docs/worktrees)
 - 直接从工作区标题栏为 worktree 启动脚本和服务
 - 每个工作区中新增 Setup 标签页，实时显示 setup、teardown 和脚本进度
 - 资源管理器侧边栏中显示 GitHub 检查和 PR 审查，并提供展示完整明细的悬停卡片
@@ -4412,7 +4412,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - 打开 Settings 时键盘快捷键仍然可用
 - Escape 可以可靠地中断当前 Agent
 - 检出来自 fork 的拉取请求会落在带 owner 前缀的分支上，避免多个 fork 冲突
-- `paseo ls` 默认显示活跃的 Agent；传入 `-a` 可包含已归档的 Agent
+- `agentlink ls` 默认显示活跃的 Agent；传入 `-a` 可包含已归档的 Agent
 - GitHub 分支和 PR 选择器加载更快——查询会推迟到选择器打开时
 
 ### 修复
@@ -4458,7 +4458,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - OpenCode 的待办和压缩事件会在时间线中渲染 ([#429](https://github.com/getpaseo/paseo/pull/429) by [@aaronflorey](https://github.com/aaronflorey))
 - OpenCode 会话在关闭时干净地归档 ([#408](https://github.com/getpaseo/paseo/pull/408) by [@aaronflorey](https://github.com/aaronflorey))
 - OpenCode 斜杠命令可以从 SSE 超时中恢复 ([#407](https://github.com/getpaseo/paseo/pull/407) by [@aaronflorey](https://github.com/aaronflorey))
-- Paseo MCP 工具可以作用于已归档的 Agent，与 CLI 一致 ([#423](https://github.com/getpaseo/paseo/pull/423))
+- AgentLink MCP 工具可以作用于已归档的 Agent，与 CLI 一致 ([#423](https://github.com/getpaseo/paseo/pull/423))
 - 在所有 Web 视图中，原生滚动条与当前主题一致 ([#399](https://github.com/getpaseo/paseo/pull/399) by [@ethersh](https://github.com/ethersh))
 
 ### 修复
@@ -4484,8 +4484,8 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 新增
 
-- Provider 配置档——在 Paseo 配置中定义自定义 Provider，它们会与内置 Provider 一起显示。可以覆盖内置 Provider 的二进制、环境变量或模型，也可以创建全新的 Provider。参见[配置指南](https://github.com/getpaseo/paseo/blob/main/docs/custom-providers.md)
-- 支持 ACP Agent——在 Provider 配置中使用 `extends: "acp"` 即可把任何兼容 ACP 的 Agent 添加到 Paseo，无需修改代码
+- Provider 配置档——在 AgentLink 配置中定义自定义 Provider，它们会与内置 Provider 一起显示。可以覆盖内置 Provider 的二进制、环境变量或模型，也可以创建全新的 Provider。参见[配置指南](https://github.com/getpaseo/paseo/blob/main/docs/custom-providers.md)
+- 支持 ACP Agent——在 Provider 配置中使用 `extends: "acp"` 即可把任何兼容 ACP 的 Agent 添加到 AgentLink，无需修改代码
 - 创建定时任务 Agent 时可以选择 Provider 和模型
 - Opus 4.6 模型新增 Max 推理强度选项
 - Cmd+,（Windows/Linux 上为 Ctrl+,）打开设置
@@ -4513,8 +4513,8 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 改进
 
-- 默认不再向 Agent 注入 Paseo 工具——需要 Agent 之间的编排时可在 Settings 中选择开启
-- Agent 的 Provider 和模式现在在服务端解析，因此 `paseo run` 等 CLI 命令无需在客户端查找即可使用一致的默认值
+- 默认不再向 Agent 注入 AgentLink 工具——需要 Agent 之间的编排时可在 Settings 中选择开启
+- Agent 的 Provider 和模式现在在服务端解析，因此 `agentlink run` 等 CLI 命令无需在客户端查找即可使用一致的默认值
 
 ### 修复
 
@@ -4526,10 +4526,10 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 新增
 
-- Agent 自动获得 Paseo 工具——每个新 Agent 都能通过 MCP 访问终端、定时任务、worktree 和其他 Agent。可在 Settings 的“Inject Paseo tools”中关闭
+- Agent 自动获得 AgentLink 工具——每个新 Agent 都能通过 MCP 访问终端、定时任务、worktree 和其他 Agent。可在 Settings 的“Inject AgentLink tools”中关闭
 - Git pull——直接从工作区标题栏拉取远程更改。当你的分支落后于 origin 时会提升为主要操作
 - 子 Agent 通知——子 Agent 完成、出错或需要权限审批时会自动通知父 Agent
-- 重新加载 Agent——`paseo agent reload` 可以从 CLI 重启 Agent 的底层进程
+- 重新加载 Agent——`agentlink agent reload` 可以从 CLI 重启 Agent 的底层进程
 - 在桌面端用鼠标中键关闭标签页
 - 循环切换主题的键盘快捷键
 
@@ -4538,7 +4538,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - 不可用的 git 操作现在会在提示中说明原因，而不是静默变灰
 - 移动端的流式 markdown 渲染明显加快
 - 侧边栏、分支切换器和 Agent 面板不再进行不必要的重新渲染——在大型工作区上效果明显
-- Agent 时间线中的 Paseo 工具调用显示 Paseo logo 和易读的名称
+- Agent 时间线中的 AgentLink 工具调用显示 AgentLink logo 和易读的名称
 - 中继和配对 URL 会从 daemon 日志中去除
 
 ### 修复
@@ -4589,7 +4589,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 ### 新增
 
 - 上下文窗口用量表——查看 Agent 已使用了多少上下文窗口，并在 70% 和 90% 处有颜色阈值。适用于 Claude Code、Codex 和 OpenCode
-- 在编辑器中打开——从任意工作区直接跳转到 Cursor、VS Code、Zed 或文件管理器。Paseo 会记住你的选择
+- 在编辑器中打开——从任意工作区直接跳转到 Cursor、VS Code、Zed 或文件管理器。AgentLink 会记住你的选择
 - 并排 diff——在统一视图和分栏 diff 视图之间切换，并可选择是否显示空白字符
 - 语音消息——使用语音模式时，Agent 的语音现在作为普通消息出现在对话中，而不是原始工具输出
 - 计划操作——计划卡片现在显示 Agent 支持的操作（例如“Implement”“Deny”），而不是通用的接受/拒绝按钮
@@ -4639,7 +4639,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 修复
 
-- 桌面应用现在会在启动时解析用户完整的登录 shell 环境，修复了从 Finder 或 Dock 启动 Paseo 时找不到 `codex`、`node`、`bun` 和 `direnv` 等工具的问题。由 Paseo 创建的终端现在继承与普通终端会话相同的 PATH 和环境变量。做法借鉴自 VS Code 久经考验的 shell 环境解析
+- 桌面应用现在会在启动时解析用户完整的登录 shell 环境，修复了从 Finder 或 Dock 启动 AgentLink 时找不到 `codex`、`node`、`bun` 和 `direnv` 等工具的问题。由 AgentLink 创建的终端现在继承与普通终端会话相同的 PATH 和环境变量。做法借鉴自 VS Code 久经考验的 shell 环境解析
 - 运行中的 Agent 屏幕上的输入框现在可以正确获得键盘焦点
 - 移动端模型选择器的对齐和尺寸
 
@@ -4667,14 +4667,14 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 - Pi (pi.dev) Agent Provider——把 Pi 作为新的 Agent 类型连接，支持思考级别和工具调用
 - 在修复 ACP 兼容性后重新启用了 Copilot Agent Provider
-- `paseo .` 和 `paseo <path>` 会用指定的项目打开桌面应用，类似于 `code .`
+- `agentlink .` 和 `agentlink <path>` 会用指定的项目打开桌面应用，类似于 `code .`
 - Provider 声明的功能系统——Provider 可以暴露动态的开关和选项，应用会自动渲染它们。首个使用者：Codex fast 模式
 - Codex 计划模式——以仅计划模式启动 Agent，并通过专用的计划卡片界面在执行前审查拟议的更改
 - OpenCode 自定义 Agent 和斜杠命令——opencode.json 中用户定义的 Agent 现在会出现在模式选择器中，斜杠命令接受可选参数
-- 桌面端 Integrations 设置——直接在应用中安装 Paseo CLI 和编排技能，无需动用终端
+- 桌面端 Integrations 设置——直接在应用中安装 AgentLink CLI 和编排技能，无需动用终端
 - 桌面设置中的 daemon 状态对话框，用于快速检查运行状况
 - 版本不匹配时自动重启 daemon——桌面应用会检测到运行中的 daemon 已过时并自动重启它
-- 移动端欢迎屏幕上的设置提示和 paseo.sh 链接，让新的 App Store 用户知道下一步该做什么
+- 移动端欢迎屏幕上的设置提示和 agentlink.ngnear.dev 链接，让新的 App Store 用户知道下一步该做什么
 
 ### 改进
 
@@ -4775,7 +4775,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 新增
 
-- **从 CLI 管理终端**——新的 `paseo terminal` 命令组让你无需离开终端即可列出、创建工作区终端并与之交互
+- **从 CLI 管理终端**——新的 `agentlink terminal` 命令组让你无需离开终端即可列出、创建工作区终端并与之交互
 - **资源管理器中的 Material 文件图标**——文件浏览器树现在显示特定语言的图标（TypeScript、JSON、Markdown 等），让你一眼认出文件
 
 ### 修复
@@ -4834,8 +4834,8 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 新增
 
-- 新增 `paseo archive`，作为 `paseo agent archive` 的顶层别名
-- 为 Claude 和 Codex Agent 新增 `PASEO_AGENT_ID` 环境变量
+- 新增 `agentlink archive`，作为 `agentlink agent archive` 的顶层别名
+- 为 Claude 和 Codex Agent 新增 `AGENTLINK_AGENT_ID` 环境变量
 - 新增重新设计的命令自动补全，带有详情卡片和下拉样式
 - 把 Android 下载入口链接到 Google Play 商店
 
@@ -4850,7 +4850,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 修复
 
-- 修复了 `paseo send --no-wait` 不生效的问题
+- 修复了 `agentlink send --no-wait` 不生效的问题
 - 修复了中断后过时的中止结果污染替换回合的问题
 - 修复了 Claude 中断处理和自主唤醒的可靠性
 - 修复了嵌套 Claude Code 会话的检测和 Provider 可用性检查
@@ -4973,7 +4973,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 改进
 
-- 改进了 Windows 上的桌面运行时行为：隐藏控制台窗口，并把应用数据默认放在 `~/.paseo`
+- 改进了 Windows 上的桌面运行时行为：隐藏控制台窗口，并把应用数据默认放在 `~/.agentlink`
 - 在网站导航中新增了 Discord 链接
 
 ### 修复
@@ -5078,11 +5078,11 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 新增
 
-- 直接在 Settings 中更新 Paseo 桌面应用和本地 daemon
+- 直接在 Settings 中更新 AgentLink 桌面应用和本地 daemon
 - Settings 中的麦克风和通知权限控件
 - 思考/推理模式——当 Provider 支持时，Agent 可以使用扩展思考
 - 自主运行模式——让 Agent 持续工作，无需在每一步手动审批
-- `paseo wait` 现在会在等待期间显示 Agent 最近活动的快照
+- `agentlink wait` 现在会在等待期间显示 Agent 最近活动的快照
 
 ### 改进
 

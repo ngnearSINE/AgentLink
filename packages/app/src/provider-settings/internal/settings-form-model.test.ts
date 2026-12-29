@@ -1,4 +1,4 @@
-import type { ProviderConfigField } from "@getpaseo/protocol/provider-config";
+import type { ProviderConfigField } from "@agentlink/protocol/provider-config";
 import { describe, expect, it } from "vitest";
 import { createDeferred } from "@/test-utils/deferred";
 import type { ProviderSettingsWriter, SecretUpdate, SettingWrite } from "./instance-settings";

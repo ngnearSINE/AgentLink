@@ -4,17 +4,17 @@ import type {
   AccessInvitationRequest,
   AccessInvitationSummary,
   AccessPolicy,
-} from "@getpaseo/protocol/access";
-import { parseHostTarget } from "@getpaseo/protocol/host-target";
-import type { DirectEndpoint } from "@getpaseo/protocol/invite-links";
-import { DaemonRpcError } from "@getpaseo/client";
-import type { DaemonClientCore } from "@getpaseo/client/node/lean";
+} from "@agentlink/protocol/access";
+import { parseHostTarget } from "@agentlink/protocol/host-target";
+import type { DirectEndpoint } from "@agentlink/protocol/invite-links";
+import { DaemonRpcError } from "@agentlink/client";
+import type { DaemonClientCore } from "@agentlink/client/node/lean";
 import {
   getMainListenAddress,
   readPersistedConfig,
   resolveConfigFromPersisted,
-} from "@getpaseo/server/configuration";
-import { readDaemonInstance } from "@getpaseo/server/daemon-control";
+} from "@agentlink/server/configuration";
+import { readDaemonInstance } from "@agentlink/server/daemon-control";
 import { connectToDaemon } from "../../utils/client.js";
 import type { DaemonTarget } from "../../utils/daemon-target.js";
 import type { CommandError } from "../../output/index.js";
@@ -53,10 +53,10 @@ export interface RevokeTarget {
 
 /**
  * The owner's view of one daemon's access state, whether the daemon is running (reached over its
- * socket or a `--host` address) or stopped (read straight from `paseo.db`).
+ * socket or a `--host` address) or stopped (read straight from `agentlink.db`).
  */
 export interface AccessControl {
-  /** True when the daemon is stopped and these operations edit `paseo.db` directly. */
+  /** True when the daemon is stopped and these operations edit `agentlink.db` directly. */
   readonly offline: boolean;
   getStatus(): Promise<AccessStatus>;
   setPolicy(input: {
@@ -87,7 +87,7 @@ export function parseRevokeTarget(id: string): RevokeTarget {
   throw accessCommandError(
     "INVALID_ID",
     `Cannot tell what "${id}" is`,
-    "Use an account id (acc_...), device id (cred_...), or invite id (inv_...) from paseo access ls.",
+    "Use an account id (acc_...), device id (cred_...), or invite id (inv_...) from agentlink access ls.",
   );
 }
 
@@ -203,8 +203,8 @@ function createOnlineControl(
 
 async function openOfflineControl(home: string): Promise<AccessControl> {
   // Loaded only here: the database and crypto behind it are not needed to talk to a running daemon.
-  const { openOfflineAccess, isAccessError } = await import("@getpaseo/server/access-offline");
-  const access = await openOfflineAccess({ paseoHome: home });
+  const { openOfflineAccess, isAccessError } = await import("@agentlink/server/access-offline");
+  const access = await openOfflineAccess({ agentLinkHome: home });
   const toCommandError = (error: unknown): unknown =>
     isAccessError(error) ? accessCommandError(error.code.toUpperCase(), error.message) : error;
   const run = async <T>(operation: () => T | Promise<T>): Promise<T> => {
@@ -228,7 +228,7 @@ async function openOfflineControl(home: string): Promise<AccessControl> {
     revoke: (target) => run(() => access.revoke(target)),
     getRelayPairingUrl: async () => {
       const { resolveLocalPairingOffer } = await import("../daemon/pair.js");
-      return (await resolveLocalPairingOffer({ paseoHome: home })).url;
+      return (await resolveLocalPairingOffer({ agentLinkHome: home })).url;
     },
     getDirectEndpoint: () => {
       // Read only to compose an invite link: a damaged config must not block recovery.

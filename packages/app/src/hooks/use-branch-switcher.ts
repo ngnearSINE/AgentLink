@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { useHostQuery } from "@/data/host-query";
 import { useTranslation } from "react-i18next";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import type { ComboboxOption } from "@/components/ui/combobox";
 import type { ToastApi } from "@/components/toast-host";
 import { invalidateCheckoutGitQueriesForClient } from "@/git/query-keys";
@@ -104,7 +104,7 @@ export function useBranchSwitcher({
     async (branchId: string) => {
       if (!operations) return;
       try {
-        const stashPayload = await operations.listPaseoStashes();
+        const stashPayload = await operations.listAgentLinkStashes();
         const targetStash = stashPayload.entries.find((e) => e.branch === branchId);
         if (!targetStash) return;
         const shouldRestore = await confirmDialog({

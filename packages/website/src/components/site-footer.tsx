@@ -95,8 +95,8 @@ export function SiteFooter({
         <p className={COLUMN_HEADING_CLASS}>{t("footer.community")}</p>
         <div className="space-y-2">
           <ExternalLink href={DISCORD_URL}>Discord</ExternalLink>
-          <ExternalLink href="https://www.reddit.com/r/PaseoAI/">Reddit</ExternalLink>
-          <ExternalLink href="https://github.com/getpaseo/paseo">GitHub</ExternalLink>
+          <ExternalLink href="https://www.reddit.com/r/AgentLinkAI/">Reddit</ExternalLink>
+          <ExternalLink href="https://github.com/ngnearSINE/AgentLink">GitHub</ExternalLink>
         </div>
       </div>
       <div className="space-y-3">
@@ -104,7 +104,7 @@ export function SiteFooter({
         <div className="space-y-2">
           <ExternalLink href={appStoreUrl}>App Store</ExternalLink>
           <ExternalLink href={playStoreUrl}>Google Play</ExternalLink>
-          <ExternalLink href="https://github.com/getpaseo/paseo/releases">
+          <ExternalLink href="https://github.com/ngnearSINE/AgentLink/releases">
             {t("footer.desktop")}
           </ExternalLink>
           <ExternalLink href={webAppUrl}>{t("footer.webApp")}</ExternalLink>

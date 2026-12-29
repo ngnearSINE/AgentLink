@@ -1,5 +1,5 @@
-import type { PluginPopoverProps, PluginSidebarItemProps } from "@getpaseo/plugin/client";
-import { Shortcut, SidebarRow } from "@getpaseo/plugin/client/ui";
+import type { PluginPopoverProps, PluginSidebarItemProps } from "@agentlink/plugin/client";
+import { Shortcut, SidebarRow } from "@agentlink/plugin/client/ui";
 import { useCallback, useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
 import { DecisionList } from "./decision-list";

@@ -8,7 +8,7 @@ Keep the interface quiet, spacious, and plain. Every visual element serves eithe
 
 ## 2. Component reuse
 
-A semantic element used in three or more places belongs in `packages/app/src/components/ui/` or `packages/app/src/components/headers/`. Lint enforces the hard ones (`paseo/no-raw-pressable`, `paseo/no-raw-text-input`, `paseo/no-raw-settings-row`, `paseo/sf-symbol-boundary`).
+A semantic element used in three or more places belongs in `packages/app/src/components/ui/` or `packages/app/src/components/headers/`. Lint enforces the hard ones (`agentlink/no-raw-pressable`, `agentlink/no-raw-text-input`, `agentlink/no-raw-settings-row`, `agentlink/sf-symbol-boundary`).
 
 | Need                               | Primitive                                                                                                          |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -113,9 +113,9 @@ Identity badges use the fixed ten-color table (`identityColor` for fills, `ident
 ## 14. Forbidden
 
 - `fontWeight.medium` on row titles, body text, badges, or callout titles; color changes for disabled state.
-- Raw `Pressable`/`Touchable*` (`paseo/no-raw-pressable`), raw `EditingTextInput` outside the allowlist (`paseo/no-raw-text-input`), or `withUnistyles` around text inputs.
+- Raw `Pressable`/`Touchable*` (`agentlink/no-raw-pressable`), raw `EditingTextInput` outside the allowlist (`agentlink/no-raw-text-input`), or `withUnistyles` around text inputs.
 - Raw `ActivityIndicator` (use `<LoadingSpinner>`; not currently lint-enforced) or raw `Modal` for focused tasks.
 - `onHoverIn`/`onHoverOut` to drive hover-revealed state across nested pressables. Follow [hover.md](hover.md).
 - Raw DOM APIs without `isWeb`, spacing outside the scale, or hardcoded colors outside the palette/identity table.
 - Muted paragraphs between a section header and its card (§7), "checkout" in UI copy, destructive actions without `confirmDialog`, or bespoke status pills.
-- Icons drawn from `<View>`s, or importing `expo-symbols` outside `packages/app/src/components/ui/icon/` (`paseo/sf-symbol-boundary`).
+- Icons drawn from `<View>`s, or importing `expo-symbols` outside `packages/app/src/components/ui/icon/` (`agentlink/sf-symbol-boundary`).

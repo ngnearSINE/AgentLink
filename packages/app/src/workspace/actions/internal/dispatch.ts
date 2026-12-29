@@ -157,115 +157,115 @@ function toggleBothSidebars({ commands, host, isCompact }: WorkspaceActionContex
  * Every workspace action id and the command it runs.
  */
 const ALWAYS_AVAILABLE_ACTIONS: Readonly<Record<string, WorkspaceActionHandler>> = {
-  "paseo.workspace.terminal.new": ({ commands }) => {
+  "agentlink.workspace.terminal.new": ({ commands }) => {
     commands.create.terminal();
   },
-  "paseo.workspace.tab.menu.open": ({ commands, focusedPane }) => {
+  "agentlink.workspace.tab.menu.open": ({ commands, focusedPane }) => {
     commands.tabs.openNewTab({ paneId: focusedPane.pane?.id });
   },
-  "paseo.workspace.tab.close-current": ({ commands, host }) => {
+  "agentlink.workspace.tab.close-current": ({ commands, host }) => {
     const currentTabId = host.readFocusedTabId();
     if (currentTabId) {
       void commands.tabs.close(currentTabId);
     }
   },
-  "paseo.workspace.tab.navigate.index": ({ commands, focusedPane }, invocation) => {
+  "agentlink.workspace.tab.navigate.index": ({ commands, focusedPane }, invocation) => {
     if (invocation.index === undefined) return DECLINED;
     const next = focusedPane.tabs[invocation.index - 1]?.descriptor ?? null;
     if (next?.tabId) {
       commands.tabs.reveal(next.tabId);
     }
   },
-  "paseo.workspace.tab.previous": (ctx) => revealAdjacentTab(ctx, -1),
-  "paseo.workspace.tab.next": (ctx) => revealAdjacentTab(ctx, 1),
+  "agentlink.workspace.tab.previous": (ctx) => revealAdjacentTab(ctx, -1),
+  "agentlink.workspace.tab.next": (ctx) => revealAdjacentTab(ctx, 1),
 
-  "paseo.workspace.tab.target.agent": ({ commands, focusedPane }) => {
+  "agentlink.workspace.tab.target.agent": ({ commands, focusedPane }) => {
     commands.create.draft({ paneId: focusedPane.pane?.id });
   },
-  "paseo.workspace.tab.target.browser": ({ commands, focusedPane }) => {
+  "agentlink.workspace.tab.target.browser": ({ commands, focusedPane }) => {
     commands.create.browser({ paneId: focusedPane.pane?.id });
   },
-  "paseo.workspace.tab.target.changes": ({ commands, isGitCheckout, isCompact }) => {
+  "agentlink.workspace.tab.target.changes": ({ commands, isGitCheckout, isCompact }) => {
     if (isGitCheckout) {
       commands.explorer.openView("changes", { isCompact });
     }
   },
-  "paseo.workspace.tab.target.files": ({ commands, isCompact }) => {
+  "agentlink.workspace.tab.target.files": ({ commands, isCompact }) => {
     commands.explorer.openView("files", { isCompact });
   },
 
-  "paseo.workspace.tab.open.changes": openExplorerView("changes"),
-  "paseo.workspace.tab.open.files": openExplorerView("files"),
-  "paseo.workspace.tab.open.pull-request": openPullRequestInConfiguredPlace,
-  "paseo.workspace.tab.open.pull-request.side-pane": openPullRequestBeside,
-  "paseo.workspace.tab.open.pull-request.focused-pane": openPullRequestInFocusedPane,
+  "agentlink.workspace.tab.open.changes": openExplorerView("changes"),
+  "agentlink.workspace.tab.open.files": openExplorerView("files"),
+  "agentlink.workspace.tab.open.pull-request": openPullRequestInConfiguredPlace,
+  "agentlink.workspace.tab.open.pull-request.side-pane": openPullRequestBeside,
+  "agentlink.workspace.tab.open.pull-request.focused-pane": openPullRequestInFocusedPane,
 
-  "paseo.workspace.tab.rename-current": ({ focusedPane, host }) => {
+  "agentlink.workspace.tab.rename-current": ({ focusedPane, host }) => {
     const descriptor = focusedPane.activeTab?.descriptor;
     if (descriptor) host.renameTab(descriptor);
   },
-  "paseo.workspace.tab.reload-current": (ctx) => {
+  "agentlink.workspace.tab.reload-current": (ctx) => {
     const agentId = activeAgentId(ctx);
     if (agentId) void ctx.host.reloadAgent(agentId);
   },
-  "paseo.workspace.tab.copy-resume-command": (ctx) => {
+  "agentlink.workspace.tab.copy-resume-command": (ctx) => {
     const agentId = activeAgentId(ctx);
     if (agentId) void ctx.commands.copy.resumeCommand(agentId);
   },
-  "paseo.workspace.tab.copy-id": ({ commands, focusedPane }) => {
+  "agentlink.workspace.tab.copy-id": ({ commands, focusedPane }) => {
     const target = focusedPane.activeTab?.descriptor.target;
     if (target?.kind === "agent") void commands.copy.agentId(target.agentId);
     if (target?.kind === "terminal") void commands.copy.terminalId(target.terminalId);
   },
 
-  "paseo.workspace.tab.copy-file-path": (ctx) => {
+  "agentlink.workspace.tab.copy-file-path": (ctx) => {
     const path = activeFilePath(ctx);
     if (path !== null) void ctx.host.copyFilePath(path);
   },
-  "paseo.workspace.tab.reveal-in-files": (ctx) => {
+  "agentlink.workspace.tab.reveal-in-files": (ctx) => {
     const path = activeFilePath(ctx);
     if (path !== null) void ctx.host.revealFileInFiles(path);
   },
 
-  "paseo.workspace.tab.close-left": closeTabsAround((commands, id) =>
+  "agentlink.workspace.tab.close-left": closeTabsAround((commands, id) =>
     commands.tabs.closeToLeft(id),
   ),
-  "paseo.workspace.tab.close-right": closeTabsAround((commands, id) =>
+  "agentlink.workspace.tab.close-right": closeTabsAround((commands, id) =>
     commands.tabs.closeToRight(id),
   ),
-  "paseo.workspace.tab.close-others": closeTabsAround((commands, id) =>
+  "agentlink.workspace.tab.close-others": closeTabsAround((commands, id) =>
     commands.tabs.closeOthers(id),
   ),
 
-  "paseo.workspace.pane.split.right": splitFocusedPane("right"),
-  "paseo.workspace.pane.split.down": splitFocusedPane("bottom"),
-  "paseo.workspace.pane.close": ({ commands, focusedPane }) => {
+  "agentlink.workspace.pane.split.right": splitFocusedPane("right"),
+  "agentlink.workspace.pane.split.down": splitFocusedPane("bottom"),
+  "agentlink.workspace.pane.close": ({ commands, focusedPane }) => {
     if (focusedPane.pane) void commands.panes.close(focusedPane.pane.id);
   },
-  ...paneDirectionActions("paseo.workspace.pane.focus", ({ commands }, direction) => {
+  ...paneDirectionActions("agentlink.workspace.pane.focus", ({ commands }, direction) => {
     commands.panes.focusAdjacent(direction);
   }),
-  ...paneDirectionActions("paseo.workspace.pane.move-tab", ({ commands }, direction) => {
+  ...paneDirectionActions("agentlink.workspace.pane.move-tab", ({ commands }, direction) => {
     commands.panes.moveActiveTabAdjacent(direction);
   }),
-  "paseo.workspace.focus.toggle": ({ host }) => {
+  "agentlink.workspace.focus.toggle": ({ host }) => {
     host.toggleFocusMode();
   },
 
-  "paseo.sidebar.toggle.right": ({ commands, isCompact }) => {
+  "agentlink.sidebar.toggle.right": ({ commands, isCompact }) => {
     commands.explorer.toggle({ isCompact });
   },
-  "paseo.sidebar.toggle.both": toggleBothSidebars,
+  "agentlink.sidebar.toggle.both": toggleBothSidebars,
 };
 
 const SETUP_ACTIONS: Readonly<Record<string, WorkspaceActionHandler>> = {
-  "paseo.workspace.setup.show": ({ host }) => {
+  "agentlink.workspace.setup.show": ({ host }) => {
     host.openSetupTab();
   },
 };
 
 const REOPEN_CLOSED_ACTIONS: Readonly<Record<string, WorkspaceActionHandler>> = {
-  "paseo.workspace.tab.reopen-closed": ({ commands }) => commands.tabs.reopenClosed(),
+  "agentlink.workspace.tab.reopen-closed": ({ commands }) => commands.tabs.reopenClosed(),
 };
 
 function revealAdjacentTab({ commands, focusedPane }: WorkspaceActionContext, delta: 1 | -1): void {

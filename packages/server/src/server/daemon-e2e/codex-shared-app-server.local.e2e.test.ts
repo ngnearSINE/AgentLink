@@ -11,9 +11,9 @@ import { createTestLogger } from "../../test-utils/test-logger.js";
 import { spawnProcess } from "../../utils/spawn.js";
 import { terminateWithTreeKill } from "../../utils/tree-kill.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "../test-utils/agentlink-daemon.js";
 
-// Runs one real `codex app-server` over WebSocket. Every Paseo session reaches it through a
+// Runs one real `codex app-server` over WebSocket. Every AgentLink session reaches it through a
 // command that forwards stdio, so the server and its loaded threads outlive a session.
 // A local Responses endpoint stands in for the model, so no login is needed.
 
@@ -128,7 +128,7 @@ describe("Codex shared app-server", () => {
     );
     const url = await startSharedAppServer(codexHome);
 
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAgentLinkDaemon({
       logger: createTestLogger(),
       pluginsEnabled: false,
       providerOverrides: {

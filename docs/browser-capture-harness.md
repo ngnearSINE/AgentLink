@@ -3,13 +3,13 @@
 The capture harness verifies real-Electron compositor behavior that unit tests cannot see. Artifacts (`results.json` and PNGs) are written to `packages/desktop/capture-harness/out/`.
 
 ```bash
-npm run capture-harness --workspace=@getpaseo/desktop
+npm run capture-harness --workspace=@agentlink/desktop
 
 # Targeted groups:
-npm run build:main --workspace=@getpaseo/desktop
-PASEO_CAPTURE_HARNESS_GROUP=automation npm run capture-harness --workspace=@getpaseo/desktop
-PASEO_CAPTURE_HARNESS_GROUP=browser-profile npm run capture-harness --workspace=@getpaseo/desktop
-PASEO_CAPTURE_HARNESS_GROUP=titlebar-drag npm run capture-harness --workspace=@getpaseo/desktop
+npm run build:main --workspace=@agentlink/desktop
+AGENTLINK_CAPTURE_HARNESS_GROUP=automation npm run capture-harness --workspace=@agentlink/desktop
+AGENTLINK_CAPTURE_HARNESS_GROUP=browser-profile npm run capture-harness --workspace=@agentlink/desktop
+AGENTLINK_CAPTURE_HARNESS_GROUP=titlebar-drag npm run capture-harness --workspace=@agentlink/desktop
 ```
 
 Build desktop main before `automation` so the production guest preload exists. On macOS, `titlebar-drag` requires Xcode Command Line Tools, Accessibility permission for the terminal, and an idle mouse. The toolbar profile journey runs in [desktop browser regression](testing.md#desktop-browser-regression).

@@ -8,7 +8,7 @@ import type { SwitchCover } from "./workspace-switch";
 /** Switches that finish sooner than this never show a spinner behind the closing drawer. */
 export const SWITCH_SPINNER_DELAY_MS = 180;
 
-interface PaseoSwitchCoverNativeModule {
+interface AgentLinkSwitchCoverNativeModule {
   cover(switchId: number): void;
   requestUncover(switchId: number, force: boolean): void;
 }
@@ -31,14 +31,15 @@ export interface SwitchMountMarkerProps {
   liftOnMount: boolean;
 }
 
-const nativeSwitchCover = requireNativeModule<PaseoSwitchCoverNativeModule>("PaseoSwitchCover");
+const nativeSwitchCover =
+  requireNativeModule<AgentLinkSwitchCoverNativeModule>("AgentLinkSwitchCover");
 
 const NativeSwitchCoverHost = withUnistyles(
-  requireNativeView<SwitchCoverHostNativeProps>("PaseoSwitchCover", "SwitchCoverHostView"),
+  requireNativeView<SwitchCoverHostNativeProps>("AgentLinkSwitchCover", "SwitchCoverHostView"),
 );
 
 const NativeSwitchMountMarker = requireNativeView<SwitchMountMarkerNativeProps>(
-  "PaseoSwitchCover",
+  "AgentLinkSwitchCover",
   "SwitchMountMarker",
 );
 

@@ -23,16 +23,16 @@ interface LegacyConfigTarget {
 }
 
 function buildShellCommandPatterns(provider: "claude" | "codex"): readonly RegExp[] {
-  const hookCommand = `"\\$\\{PASEO_HOOK_CLI:-paseo\\}" hooks ${provider} [A-Za-z0-9_./:-]+`;
+  const hookCommand = `"\\$\\{AGENTLINK_HOOK_CLI:-agentlink\\}" hooks ${provider} [A-Za-z0-9_./:-]+`;
   return [
-    new RegExp(`^if \\[ -n "\\$PASEO_TERMINAL_ID" \\]; then ${hookCommand}; fi$`),
-    new RegExp(`^\\[ -n "\\$PASEO_TERMINAL_ID" \\] && ${hookCommand}$`),
+    new RegExp(`^if \\[ -n "\\$AGENTLINK_TERMINAL_ID" \\]; then ${hookCommand}; fi$`),
+    new RegExp(`^\\[ -n "\\$AGENTLINK_TERMINAL_ID" \\] && ${hookCommand}$`),
   ];
 }
 
 function buildWindowsCommandPatterns(provider: "claude" | "codex"): readonly RegExp[] {
   const hookArgs = `hooks ${provider} [A-Za-z0-9_./:-]+`;
-  const inner = `if defined PASEO_TERMINAL_ID \\(if defined PASEO_HOOK_CLI \\("%PASEO_HOOK_CLI%" ${hookArgs}\\) else \\(paseo ${hookArgs}\\)\\)`;
+  const inner = `if defined AGENTLINK_TERMINAL_ID \\(if defined AGENTLINK_HOOK_CLI \\("%AGENTLINK_HOOK_CLI%" ${hookArgs}\\) else \\(agentlink ${hookArgs}\\)\\)`;
   return [new RegExp(`^${inner} else \\(exit /b 0\\)$`), new RegExp(`^${inner}$`)];
 }
 
@@ -55,9 +55,9 @@ const LEGACY_CONFIG_TARGETS: readonly LegacyConfigTarget[] = [
   },
 ];
 
-const LEGACY_OPENCODE_PLUGIN_FILE = "plugins/paseo-terminal-activity.js";
+const LEGACY_OPENCODE_PLUGIN_FILE = "plugins/agentlink-terminal-activity.js";
 
-// Exact generated OpenCode plugin files ever shipped by Paseo (v1 and v1+v2).
+// Exact generated OpenCode plugin files ever shipped by AgentLink (v1 and v1+v2).
 const LEGACY_OPENCODE_PLUGIN_SOURCES = new Set([
   [
     "const STATUS_EVENTS = {",
@@ -66,17 +66,17 @@ const LEGACY_OPENCODE_PLUGIN_SOURCES = new Set([
     '  idle: "session.status.idle",',
     "};",
     "",
-    "function paseoEventFor(event) {",
+    "function agentLinkEventFor(event) {",
     '  if (event?.type === "permission.asked") return "permission.asked";',
     '  if (event?.type === "permission.replied") return "permission.replied";',
     '  if (event?.type !== "session.status") return null;',
     "  return STATUS_EVENTS[event?.properties?.status?.type] ?? null;",
     "}",
     "",
-    "function runPaseoHook(event) {",
-    "  if (!process.env.PASEO_TERMINAL_ID) return;",
+    "function runAgentLinkHook(event) {",
+    "  if (!process.env.AGENTLINK_TERMINAL_ID) return;",
     "  try {",
-    '    const child = Bun.spawn(["paseo", "hooks", "opencode", event], {',
+    '    const child = Bun.spawn(["agentlink", "hooks", "opencode", event], {',
     '      stdin: "ignore",',
     '      stdout: "ignore",',
     '      stderr: "ignore",',
@@ -87,8 +87,8 @@ const LEGACY_OPENCODE_PLUGIN_SOURCES = new Set([
     "",
     "export default async () => ({",
     "  event: async ({ event }) => {",
-    "    const paseoEvent = paseoEventFor(event);",
-    "    if (paseoEvent) runPaseoHook(paseoEvent);",
+    "    const agentLinkEvent = agentLinkEventFor(event);",
+    "    if (agentLinkEvent) runAgentLinkHook(agentLinkEvent);",
     "  },",
     "});",
     "",
@@ -109,7 +109,7 @@ const LEGACY_OPENCODE_PLUGIN_SOURCES = new Set([
     '  "permission.replied": "permission.replied",',
     "};",
     "",
-    "function paseoEventForV1(event) {",
+    "function agentLinkEventForV1(event) {",
     "  const type = event.type;",
     '  if (type === "permission.asked") return "permission.asked";',
     '  if (type === "permission.replied") return "permission.replied";',
@@ -119,11 +119,11 @@ const LEGACY_OPENCODE_PLUGIN_SOURCES = new Set([
     "",
     "let pendingHook = Promise.resolve();",
     "",
-    "function runPaseoHook(event) {",
-    "  if (!process.env.PASEO_TERMINAL_ID) return;",
+    "function runAgentLinkHook(event) {",
+    "  if (!process.env.AGENTLINK_TERMINAL_ID) return;",
     "  pendingHook = pendingHook.then(async () => {",
     "    try {",
-    '      const child = Bun.spawn(["paseo", "hooks", "opencode", event], {',
+    '      const child = Bun.spawn(["agentlink", "hooks", "opencode", event], {',
     '        stdin: "ignore",',
     '        stdout: "ignore",',
     '        stderr: "ignore",',
@@ -135,12 +135,12 @@ const LEGACY_OPENCODE_PLUGIN_SOURCES = new Set([
     "}",
     "",
     "export default {",
-    '  id: "paseo-terminal-activity",',
+    '  id: "agentlink-terminal-activity",',
     "  server() {",
     "    return {",
     "      event: async ({ event }) => {",
-    "        const paseoEvent = paseoEventForV1(event);",
-    "        if (paseoEvent) await runPaseoHook(paseoEvent);",
+    "        const agentLinkEvent = agentLinkEventForV1(event);",
+    "        if (agentLinkEvent) await runAgentLinkHook(agentLinkEvent);",
     "      },",
     "    };",
     "  },",
@@ -148,8 +148,8 @@ const LEGACY_OPENCODE_PLUGIN_SOURCES = new Set([
     "    const controller = new AbortController();",
     "    void (async () => {",
     "      for await (const event of ctx.event.subscribe({ signal: controller.signal })) {",
-    "        const paseoEvent = V2_EVENTS[event.type];",
-    "        if (paseoEvent) await runPaseoHook(paseoEvent);",
+    "        const agentLinkEvent = V2_EVENTS[event.type];",
+    "        if (agentLinkEvent) await runAgentLinkHook(agentLinkEvent);",
     "      }",
     "    })().catch(() => {});",
     "    return () => controller.abort();",
@@ -161,7 +161,7 @@ const LEGACY_OPENCODE_PLUGIN_SOURCES = new Set([
 
 /**
  * Removes legacy terminal agent hook entries and plugin files left behind by
- * earlier Paseo versions before native OSC 7501 status replaced them.
+ * earlier AgentLink versions before native OSC 7501 status replaced them.
  */
 export async function cleanupLegacyTerminalAgentHooks(
   options: LegacyHookCleanupOptions = {},
@@ -269,7 +269,7 @@ function filterEventMatchers(
       continue;
     }
 
-    const retainedHooks = entry.hooks.filter((hook) => !isLegacyPaseoHook(hook, target));
+    const retainedHooks = entry.hooks.filter((hook) => !isLegacyAgentLinkHook(hook, target));
     if (retainedHooks.length === entry.hooks.length) {
       entries.push(entry);
       continue;
@@ -284,7 +284,7 @@ function filterEventMatchers(
   return { entries, removed };
 }
 
-function isLegacyPaseoHook(hook: unknown, target: LegacyConfigTarget): boolean {
+function isLegacyAgentLinkHook(hook: unknown, target: LegacyConfigTarget): boolean {
   if (!isRecord(hook)) {
     return false;
   }

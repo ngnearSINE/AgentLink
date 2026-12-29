@@ -16,9 +16,9 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { chromium } from "playwright";
 import { expect } from "@playwright/test";
 import { WebSocket, WebSocketServer } from "ws";
-import { createPaseoApi } from "@getpaseo/client";
-import { createHostClient } from "@getpaseo/client/node";
-import { exportPublicKey, generateKeyPair, openDaemonSecureChannel } from "@getpaseo/relay/e2ee";
+import { createAgentLinkApi } from "@agentlink/client";
+import { createHostClient } from "@agentlink/client/node";
+import { exportPublicKey, generateKeyPair, openDaemonSecureChannel } from "@agentlink/relay/e2ee";
 import { hideDeveloperToasts } from "../../app/e2e/support/developer-ui.mjs";
 import { createIsolatedTestDaemonEnv } from "../../server/src/test-utils/isolated-daemon-env.mjs";
 
@@ -85,8 +85,8 @@ function writeJson(filePath, value) {
   fs.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-function seedPaseoHome({
-  paseoHome,
+function seedAgentLinkHome({
+  agentLinkHome,
   listen,
   workspaceRoot,
   workspaceId,
@@ -129,7 +129,7 @@ function seedPaseoHome({
     });
   }
 
-  writeJson(path.join(paseoHome, "config.json"), {
+  writeJson(path.join(agentLinkHome, "config.json"), {
     version: 1,
     daemon: {
       listen,
@@ -139,8 +139,8 @@ function seedPaseoHome({
       cors: { allowedOrigins: ["*"] },
     },
   });
-  writeJson(path.join(paseoHome, "projects", "projects.json"), projects);
-  writeJson(path.join(paseoHome, "projects", "workspaces.json"), workspaces);
+  writeJson(path.join(agentLinkHome, "projects", "projects.json"), projects);
+  writeJson(path.join(agentLinkHome, "projects", "workspaces.json"), workspaces);
 }
 
 function spawnLogged(name, command, args, options, logDir) {
@@ -476,7 +476,7 @@ async function bridgeLegacyDaemonConnection({
 
 /**
  * Connects to the local relay as `serverId` using Noise NK E2EE, forwarding to a
- * real local Paseo daemon while stripping `features.networkTunnel` from `server_info`
+ * real local AgentLink daemon while stripping `features.networkTunnel` from `server_info`
  * to simulate an older daemon that lacks network tunnel support.
  */
 async function startLegacyDaemonRelayAdapter({ relayPort, serverId, upstreamDaemonPort }) {
@@ -534,7 +534,7 @@ async function startLegacyDaemonRelayAdapter({ relayPort, serverId, upstreamDaem
 
 function hostBrowserProxyPartition(serverId) {
   const digest = createHash("sha256").update(serverId, "utf8").digest("hex").slice(0, 16);
-  return `persist:paseo-browser-host-${digest}`;
+  return `persist:agentlink-browser-host-${digest}`;
 }
 
 /**
@@ -563,20 +563,20 @@ async function connectWhenReady({ daemonPort, password }) {
 
 async function registerRoutedHost({ daemonPort, password, connection, label }) {
   const origin = await connectWhenReady({ daemonPort, password });
-  const paseo = createPaseoApi(origin);
+  const agentlink = createAgentLinkApi(origin);
   try {
-    const registration = await paseo.hosts.add({ connection, label });
+    const registration = await agentlink.hosts.add({ connection, label });
     await expect
       .poll(
         async () =>
-          (await paseo.hosts.list()).hosts.find(
+          (await agentlink.hosts.list()).hosts.find(
             (host) => host.registrationId === registration.registrationId,
           )?.status,
         { timeout: 30_000, intervals: [250, 500, 1000] },
       )
       .toBe("online");
   } finally {
-    await paseo.dispose();
+    await agentlink.dispose();
     await origin.close();
   }
 }
@@ -596,10 +596,10 @@ function processOwningConnection({ localPort, peerPort }) {
   return pid ? Number(pid) : null;
 }
 
-/** Names the daemon a process belongs to: every daemon process inherits PASEO_SERVER_ID. */
+/** Names the daemon a process belongs to: every daemon process inherits AGENTLINK_SERVER_ID. */
 function describeProcess(pid) {
   const environ = fs.readFileSync(`/proc/${pid}/environ`, "utf8").split("\0");
-  const serverId = environ.find((entry) => entry.startsWith("PASEO_SERVER_ID="))?.slice(16);
+  const serverId = environ.find((entry) => entry.startsWith("AGENTLINK_SERVER_ID="))?.slice(16);
   const command = fs.readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0").join(" ").trim();
   return { pid, serverId: serverId ?? null, command };
 }
@@ -719,7 +719,7 @@ async function verifyHostProxiedProfiles({
 
   // 2. Work still goes through the host: same SOCKS5 port, same tunnel, host daemon egress.
   const status = await page.evaluate(
-    async () => await window.paseoDesktop.browser.getHostProxyStatus("e2e-remote-host"),
+    async () => await window.agentLinkDesktop.browser.getHostProxyStatus("e2e-remote-host"),
   );
   assert(
     status?.status === "ready" &&
@@ -776,7 +776,7 @@ async function verifyHostProxiedProfiles({
     "Switch browser routing from Local to Remote Proxy Host",
     { timeout: 15_000 },
   );
-  await poll(() => guestAt("persist:paseo-profile-work")).toMatchObject({
+  await poll(() => guestAt("persist:agentlink-profile-work")).toMatchObject({
     ...loadedPage,
     marker: null,
   });
@@ -821,7 +821,7 @@ async function verifyHostProxiedProfiles({
   await expect(page.getByTestId("settings-browser-profile-row-work")).toHaveCount(0);
   await poll(() => fs.existsSync(hostWorkDir)).toBe(false);
   const statusAfterRemove = await page.evaluate(
-    async () => await window.paseoDesktop.browser.getHostProxyStatus("e2e-remote-host"),
+    async () => await window.agentLinkDesktop.browser.getHostProxyStatus("e2e-remote-host"),
   );
   assert(
     statusAfterRemove?.status === "ready" &&
@@ -842,7 +842,7 @@ async function verifyHostProxiedProfiles({
   await expect(picker()).toHaveAttribute("aria-label", "Browser profile: Work");
   await poll(() => guestAt(hostWork2Partition)).toMatchObject({ ...loadedPage, marker: null });
   const statusAfterRebind = await page.evaluate(
-    async () => await window.paseoDesktop.browser.getHostProxyStatus("e2e-remote-host"),
+    async () => await window.agentLinkDesktop.browser.getHostProxyStatus("e2e-remote-host"),
   );
   assert(
     statusAfterRebind?.status === "ready" &&
@@ -890,8 +890,8 @@ async function waitForDesktopStatus(page) {
   while (Date.now() < deadline) {
     try {
       const status = await page.evaluate(async () => {
-        if (typeof window.paseoDesktop?.invoke !== "function") return null;
-        return await window.paseoDesktop.invoke("desktop_daemon_status");
+        if (typeof window.agentLinkDesktop?.invoke !== "function") return null;
+        return await window.agentLinkDesktop.invoke("desktop_daemon_status");
       });
       if (typeof status?.serverId === "string") return status;
     } catch {
@@ -986,7 +986,7 @@ async function openNewBrowserTabAndNavigate(page, url) {
  */
 async function verifyRoutedHostBrowsing({ page, targetServer, targetUrl }) {
   const routedProfile = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("@paseo:daemon-registry") ?? "[]").find(
+    JSON.parse(localStorage.getItem("@agentlink:daemon-registry") ?? "[]").find(
       (host) => host.serverId === "e2e-routed-host",
     ),
   );
@@ -1033,7 +1033,7 @@ async function verifyRoutedHostBrowsing({ page, targetServer, targetUrl }) {
     });
 
   const routedProxyStatus = await page.evaluate(
-    async () => await window.paseoDesktop.browser.getHostProxyStatus("e2e-routed-host"),
+    async () => await window.agentLinkDesktop.browser.getHostProxyStatus("e2e-routed-host"),
   );
   assert(
     routedProxyStatus?.status === "ready" &&
@@ -1066,23 +1066,23 @@ async function verifyRoutedHostBrowsing({ page, targetServer, targetUrl }) {
   };
 }
 
-async function createMcpClient({ daemonPort, password, paseoHome, callerAgentId }) {
+async function createMcpClient({ daemonPort, password, agentLinkHome, callerAgentId }) {
   const url = new URL(`http://127.0.0.1:${daemonPort}/_internal/mcp/agents`);
   if (callerAgentId) {
     url.searchParams.set("callerAgentId", callerAgentId);
   }
   let requestInit;
   if (password) requestInit = { headers: { Authorization: `Bearer ${password}` } };
-  else if (paseoHome) {
-    const pidLock = JSON.parse(fs.readFileSync(path.join(paseoHome, "paseo.pid"), "utf8"));
+  else if (agentLinkHome) {
+    const pidLock = JSON.parse(fs.readFileSync(path.join(agentLinkHome, "agentlink.pid"), "utf8"));
     requestInit = { dispatcher: new IpcAgent({ socketPath: pidLock.ownerEndpoint }) };
   }
   const transport = new StreamableHTTPClientTransport(url, { requestInit });
   return await experimental_createMCPClient({ transport });
 }
 
-async function createMcpCallerAgent({ daemonPort, password, paseoHome, workspaceId }) {
-  const client = await createMcpClient({ daemonPort, password, paseoHome });
+async function createMcpCallerAgent({ daemonPort, password, agentLinkHome, workspaceId }) {
+  const client = await createMcpClient({ daemonPort, password, agentLinkHome });
   try {
     const response = await client.callTool({
       name: "create_agent",
@@ -1136,7 +1136,7 @@ async function verifyCrossHostAutomationAndUploadBoundary({
   });
   const remoteAgentId = await createMcpCallerAgent({
     daemonPort: remoteDaemonPort,
-    paseoHome: remoteHome,
+    agentLinkHome: remoteHome,
     workspaceId: sharedWorkspaceId,
   });
 
@@ -1147,7 +1147,7 @@ async function verifyCrossHostAutomationAndUploadBoundary({
   });
   const remoteClient = await createMcpClient({
     daemonPort: remoteDaemonPort,
-    paseoHome: remoteHome,
+    agentLinkHome: remoteHome,
     callerAgentId: remoteAgentId,
   });
 
@@ -1259,9 +1259,9 @@ async function verifyCrossHostAutomationAndUploadBoundary({
 
 async function main() {
   const artifactDir =
-    process.env.PASEO_DESKTOP_BROWSER_PROXY_E2E_ARTIFACT_DIR ??
-    fs.mkdtempSync(path.join(os.tmpdir(), "paseo-browser-proxy-e2e-artifacts-"));
-  const runtimeDir = fs.mkdtempSync(path.join(os.tmpdir(), "paseo-browser-proxy-e2e-"));
+    process.env.AGENTLINK_DESKTOP_BROWSER_PROXY_E2E_ARTIFACT_DIR ??
+    fs.mkdtempSync(path.join(os.tmpdir(), "agentlink-browser-proxy-e2e-artifacts-"));
+  const runtimeDir = fs.mkdtempSync(path.join(os.tmpdir(), "agentlink-browser-proxy-e2e-"));
   fs.mkdirSync(artifactDir, { recursive: true });
 
   const localHome = path.join(runtimeDir, "local-home");
@@ -1301,8 +1301,8 @@ async function main() {
 
   try {
     const sharedWorkspaceId = "wks-shared-scope";
-    seedPaseoHome({
-      paseoHome: localHome,
+    seedAgentLinkHome({
+      agentLinkHome: localHome,
       listen: `127.0.0.1:${localDaemonPort}`,
       workspaceRoot,
       workspaceId: "wks-local-proxy",
@@ -1316,8 +1316,8 @@ async function main() {
         },
       ],
     });
-    seedPaseoHome({
-      paseoHome: remoteHome,
+    seedAgentLinkHome({
+      agentLinkHome: remoteHome,
       listen: `127.0.0.1:${remoteDaemonPort}`,
       workspaceRoot,
       workspaceId: "wks-remote-proxy",
@@ -1336,15 +1336,15 @@ async function main() {
         useTls: false,
       },
     });
-    seedPaseoHome({
-      paseoHome: oldHome,
+    seedAgentLinkHome({
+      agentLinkHome: oldHome,
       listen: `127.0.0.1:${oldDaemonPort}`,
       workspaceRoot,
       workspaceId: "wks-old-proxy",
       workspaceTitle: "Old Legacy Workspace",
     });
-    seedPaseoHome({
-      paseoHome: routedHome,
+    seedAgentLinkHome({
+      agentLinkHome: routedHome,
       listen: `127.0.0.1:${routedDaemonPort}`,
       workspaceRoot,
       workspaceId: "wks-routed-proxy",
@@ -1353,13 +1353,13 @@ async function main() {
 
     const baseEnv = {
       ...process.env,
-      PASEO_CORS_ORIGINS: "*",
-      PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
-      PASEO_DICTATION_ENABLED: "0",
-      PASEO_VOICE_MODE_ENABLED: "0",
+      AGENTLINK_CORS_ORIGINS: "*",
+      AGENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
+      AGENTLINK_DICTATION_ENABLED: "0",
+      AGENTLINK_VOICE_MODE_ENABLED: "0",
       FORCE_COLOR: "0",
       NO_COLOR: "1",
-      PASEO_NODE_ENV: "development",
+      AGENTLINK_NODE_ENV: "development",
     };
 
     const supervisorEntry = path.join(rootDir, "packages/server/scripts/supervisor-entrypoint.ts");
@@ -1377,11 +1377,11 @@ async function main() {
         cwd: rootDir,
         env: {
           ...daemonEnvFor("local-daemon"),
-          PASEO_HOME: localHome,
-          PASEO_LISTEN: `127.0.0.1:${localDaemonPort}`,
-          PASEO_SERVER_ID: "e2e-local-host",
-          PASEO_PASSWORD: localDaemonPassword,
-          PASEO_DESKTOP_MANAGED: "1",
+          AGENTLINK_HOME: localHome,
+          AGENTLINK_LISTEN: `127.0.0.1:${localDaemonPort}`,
+          AGENTLINK_SERVER_ID: "e2e-local-host",
+          AGENTLINK_PASSWORD: localDaemonPassword,
+          AGENTLINK_DESKTOP_MANAGED: "1",
         },
       },
       artifactDir,
@@ -1396,9 +1396,9 @@ async function main() {
         cwd: rootDir,
         env: {
           ...daemonEnvFor("remote-daemon"),
-          PASEO_HOME: remoteHome,
-          PASEO_LISTEN: `127.0.0.1:${remoteDaemonPort}`,
-          PASEO_SERVER_ID: "e2e-remote-host",
+          AGENTLINK_HOME: remoteHome,
+          AGENTLINK_LISTEN: `127.0.0.1:${remoteDaemonPort}`,
+          AGENTLINK_SERVER_ID: "e2e-remote-host",
         },
       },
       artifactDir,
@@ -1413,9 +1413,9 @@ async function main() {
         cwd: rootDir,
         env: {
           ...daemonEnvFor("old-daemon"),
-          PASEO_HOME: oldHome,
-          PASEO_LISTEN: `127.0.0.1:${oldDaemonPort}`,
-          PASEO_SERVER_ID: "e2e-old-host",
+          AGENTLINK_HOME: oldHome,
+          AGENTLINK_LISTEN: `127.0.0.1:${oldDaemonPort}`,
+          AGENTLINK_SERVER_ID: "e2e-old-host",
         },
       },
       artifactDir,
@@ -1430,9 +1430,9 @@ async function main() {
         cwd: rootDir,
         env: {
           ...daemonEnvFor("routed-daemon"),
-          PASEO_HOME: routedHome,
-          PASEO_LISTEN: `127.0.0.1:${routedDaemonPort}`,
-          PASEO_SERVER_ID: "e2e-routed-host",
+          AGENTLINK_HOME: routedHome,
+          AGENTLINK_LISTEN: `127.0.0.1:${routedDaemonPort}`,
+          AGENTLINK_SERVER_ID: "e2e-routed-host",
         },
       },
       artifactDir,
@@ -1484,15 +1484,15 @@ async function main() {
         cwd: rootDir,
         env: {
           ...baseEnv,
-          PASEO_HOME: localHome,
-          PASEO_LISTEN: `127.0.0.1:${localDaemonPort}`,
-          PASEO_DAEMON_ENDPOINT: `localhost:${localDaemonPort}`,
+          AGENTLINK_HOME: localHome,
+          AGENTLINK_LISTEN: `127.0.0.1:${localDaemonPort}`,
+          AGENTLINK_DAEMON_ENDPOINT: `localhost:${localDaemonPort}`,
           EXPO_UNSTABLE_HEADLESS: "1",
           EXPO_PORT: String(expoPort),
           EXPO_DEV_URL: `http://localhost:${expoPort}`,
-          PASEO_ELECTRON_REMOTE_DEBUGGING_PORT: String(cdpPort),
-          PASEO_ELECTRON_USER_DATA_DIR: userData,
-          PASEO_ELECTRON_FLAGS: `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${cdpPort}`,
+          AGENTLINK_ELECTRON_REMOTE_DEBUGGING_PORT: String(cdpPort),
+          AGENTLINK_ELECTRON_USER_DATA_DIR: userData,
+          AGENTLINK_ELECTRON_FLAGS: `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${cdpPort}`,
         },
       },
       artifactDir,
@@ -1517,7 +1517,7 @@ async function main() {
     // Register both remote hosts (connected via our local relay bridge)
     await page.evaluate(
       ({ relayPort, remotePubKey, oldPubKey }) => {
-        const key = "@paseo:daemon-registry";
+        const key = "@agentlink:daemon-registry";
         const registry = JSON.parse(localStorage.getItem(key) ?? "[]");
         const now = new Date().toISOString();
         const remoteConn = {
@@ -1592,7 +1592,8 @@ async function main() {
 
     await expect
       .poll(
-        async () => await readGuestState(page, { partitionPrefix: "persist:paseo-browser-host-" }),
+        async () =>
+          await readGuestState(page, { partitionPrefix: "persist:agentlink-browser-host-" }),
         { timeout: 30_000, intervals: [250, 500, 1000] },
       )
       .toMatchObject({
@@ -1602,10 +1603,10 @@ async function main() {
       });
 
     const hostGuest = await readGuestState(page, {
-      partitionPrefix: "persist:paseo-browser-host-",
+      partitionPrefix: "persist:agentlink-browser-host-",
     });
     assert(
-      /^persist:paseo-browser-host-[0-9a-f]{16}$/.test(hostGuest.partition),
+      /^persist:agentlink-browser-host-[0-9a-f]{16}$/.test(hostGuest.partition),
       `Expected deterministic host proxy partition, got ${hostGuest.partition}`,
     );
 
@@ -1628,7 +1629,7 @@ async function main() {
     // Write storage marker in host proxy partition to verify isolation on toggle
     await page.evaluate(async () => {
       const wv = [...document.querySelectorAll("webview")].find((el) =>
-        (el.getAttribute("partition") ?? "").startsWith("persist:paseo-browser-host-"),
+        (el.getAttribute("partition") ?? "").startsWith("persist:agentlink-browser-host-"),
       );
       await wv.executeJavaScript('localStorage.setItem("partition_marker", "from-host-partition")');
     });
@@ -1646,13 +1647,16 @@ async function main() {
     );
 
     await expect
-      .poll(async () => await readGuestState(page, { exactPartition: "persist:paseo-browser" }), {
-        timeout: 30_000,
-        intervals: [250, 500, 1000],
-      })
+      .poll(
+        async () => await readGuestState(page, { exactPartition: "persist:agentlink-browser" }),
+        {
+          timeout: 30_000,
+          intervals: [250, 500, 1000],
+        },
+      )
       .toMatchObject({
         found: true,
-        partition: "persist:paseo-browser",
+        partition: "persist:agentlink-browser",
         heading: "Proxied HTTP OK",
         wsResult: "WS_OK:ack:hello-tunnel",
         marker: null,
@@ -1722,7 +1726,7 @@ async function main() {
       const clip = statusEl?.closest('[data-testid^="browser-webview-clip-"]');
       const browserId = clip?.getAttribute("data-testid")?.replace("browser-webview-clip-", "");
       if (!browserId) return -1;
-      return document.querySelectorAll(`webview[data-paseo-browser-id="${browserId}"]`).length;
+      return document.querySelectorAll(`webview[data-agentlink-browser-id="${browserId}"]`).length;
     });
     assert(
       oldTabWebviewCount === 0,
@@ -1748,13 +1752,16 @@ async function main() {
       { timeout: 15_000 },
     );
     await expect
-      .poll(async () => await readGuestState(page, { exactPartition: "persist:paseo-browser" }), {
-        timeout: 30_000,
-        intervals: [250, 500, 1000],
-      })
+      .poll(
+        async () => await readGuestState(page, { exactPartition: "persist:agentlink-browser" }),
+        {
+          timeout: 30_000,
+          intervals: [250, 500, 1000],
+        },
+      )
       .toMatchObject({
         found: true,
-        partition: "persist:paseo-browser",
+        partition: "persist:agentlink-browser",
         heading: "Proxied HTTP OK",
       });
 

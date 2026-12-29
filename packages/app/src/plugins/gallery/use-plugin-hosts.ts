@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { useShallow } from "zustand/shallow";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@agentlink/protocol/messages";
 import { useHostQueries } from "@/data/host-query";
 import { useDaemonConfigs } from "@/hooks/use-daemon-config";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type {
   ProviderInstallationLaunch,
   ProviderUpdateReport,
-} from "@getpaseo/plugin/server/provider";
+} from "@agentlink/plugin/server/provider";
 import { readAgyVersion } from "./agy-cli.js";
 import { antigravityManifestTarget, createAntigravityInstallation } from "./installation.js";
 
@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 
 async function createFakeAgyBinary(body: string | ((dir: string) => string), name = "agy") {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "paseo-agy-install-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "agentlink-agy-install-"));
   temporary.push(dir);
   const binDir = path.join(dir, "bin");
   await mkdir(binDir, { recursive: true });
@@ -273,7 +273,7 @@ describe("createAntigravityInstallation update", () => {
   });
 
   it("rejects custom wrappers and extra flags before acp without executing them", async () => {
-    const markerDir = await mkdtemp(path.join(os.tmpdir(), "paseo-agy-marker-"));
+    const markerDir = await mkdtemp(path.join(os.tmpdir(), "agentlink-agy-marker-"));
     temporary.push(markerDir);
     const marker = path.join(markerDir, "ran");
     const recordMarker = `

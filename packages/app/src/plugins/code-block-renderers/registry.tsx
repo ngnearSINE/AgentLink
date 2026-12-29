@@ -3,7 +3,7 @@ import type {
   PluginCodeBlockContext,
   PluginCodeBlockRendererContribution,
   PluginHostProps,
-} from "@getpaseo/plugin/client";
+} from "@agentlink/plugin/client";
 import {
   createSurfaceCodeFenceRegistry,
   FenceDrawing,

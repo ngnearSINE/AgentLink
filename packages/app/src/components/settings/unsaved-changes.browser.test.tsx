@@ -260,14 +260,14 @@ describe("leaving a Settings item page", () => {
     questions = [];
     removals = new Map();
     ownLeaves = [];
-    window.paseoDesktop = {
+    window.agentLinkDesktop = {
       dialog: {
         ask: (_message: string, options?: { title?: string }) =>
           new Promise<boolean>((resolve) => {
             questions.push({ title: options?.title ?? "", answer: resolve });
           }),
       },
-    } as unknown as typeof window.paseoDesktop;
+    } as unknown as typeof window.agentLinkDesktop;
     container = document.createElement("div");
     document.body.append(container);
     root = createRoot(container);
@@ -279,7 +279,7 @@ describe("leaving a Settings item page", () => {
   afterEach(async () => {
     root.unmount();
     container.remove();
-    delete window.paseoDesktop;
+    delete window.agentLinkDesktop;
     await nextTask();
     window.history.replaceState(window.history.state, "", originalUrl);
   });

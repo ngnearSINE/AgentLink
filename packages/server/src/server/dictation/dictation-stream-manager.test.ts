@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { EventEmitter } from "node:events";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import pino from "pino";
 import { WSInboundMessageSchema } from "../messages.js";
 
@@ -96,17 +96,17 @@ const tick = async (): Promise<void> => {
 
 describe("DictationStreamManager (finish buffer-too-small tolerance)", () => {
   const env = {
-    dictationDebug: process.env.PASEO_DICTATION_DEBUG,
+    dictationDebug: process.env.AGENTLINK_DICTATION_DEBUG,
   };
 
   beforeEach(() => {
     vi.useFakeTimers();
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    process.env.AGENTLINK_DICTATION_DEBUG = "false";
   });
 
   afterEach(() => {
     vi.useRealTimers();
-    process.env.PASEO_DICTATION_DEBUG = env.dictationDebug;
+    process.env.AGENTLINK_DICTATION_DEBUG = env.dictationDebug;
   });
 
   it("treats buffer-too-small as benign and finalizes with existing transcripts", async () => {
@@ -147,26 +147,26 @@ describe("DictationStreamManager (finish buffer-too-small tolerance)", () => {
 });
 
 describe("DictationStreamManager (provider-preferred auto-commit window)", () => {
-  const originalAutoCommitEnv = process.env.PASEO_DICTATION_AUTO_COMMIT_SECONDS;
-  const originalDebugEnv = process.env.PASEO_DICTATION_DEBUG;
+  const originalAutoCommitEnv = process.env.AGENTLINK_DICTATION_AUTO_COMMIT_SECONDS;
+  const originalDebugEnv = process.env.AGENTLINK_DICTATION_DEBUG;
 
   beforeEach(() => {
     vi.useFakeTimers();
-    delete process.env.PASEO_DICTATION_AUTO_COMMIT_SECONDS;
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    delete process.env.AGENTLINK_DICTATION_AUTO_COMMIT_SECONDS;
+    process.env.AGENTLINK_DICTATION_DEBUG = "false";
   });
 
   afterEach(() => {
     vi.useRealTimers();
     if (originalAutoCommitEnv === undefined) {
-      delete process.env.PASEO_DICTATION_AUTO_COMMIT_SECONDS;
+      delete process.env.AGENTLINK_DICTATION_AUTO_COMMIT_SECONDS;
     } else {
-      process.env.PASEO_DICTATION_AUTO_COMMIT_SECONDS = originalAutoCommitEnv;
+      process.env.AGENTLINK_DICTATION_AUTO_COMMIT_SECONDS = originalAutoCommitEnv;
     }
     if (originalDebugEnv === undefined) {
-      delete process.env.PASEO_DICTATION_DEBUG;
+      delete process.env.AGENTLINK_DICTATION_DEBUG;
     } else {
-      process.env.PASEO_DICTATION_DEBUG = originalDebugEnv;
+      process.env.AGENTLINK_DICTATION_DEBUG = originalDebugEnv;
     }
   });
 
@@ -229,8 +229,8 @@ describe("DictationStreamManager (provider-preferred auto-commit window)", () =>
     manager.cleanupAll();
   });
 
-  it("lets PASEO_DICTATION_AUTO_COMMIT_SECONDS override the provider window", async () => {
-    process.env.PASEO_DICTATION_AUTO_COMMIT_SECONDS = "15";
+  it("lets AGENTLINK_DICTATION_AUTO_COMMIT_SECONDS override the provider window", async () => {
+    process.env.AGENTLINK_DICTATION_AUTO_COMMIT_SECONDS = "15";
     const session = new FakeRealtimeSession();
     session.requiredSampleRate = 16000;
     session.preferredAutoCommitSeconds = 600;
@@ -253,8 +253,8 @@ describe("DictationStreamManager (provider-preferred auto-commit window)", () =>
     manager.cleanupAll();
   });
 
-  it("lets PASEO_DICTATION_AUTO_COMMIT_SECONDS=0 disable auto-commit even when provider sets 15s", async () => {
-    process.env.PASEO_DICTATION_AUTO_COMMIT_SECONDS = "0";
+  it("lets AGENTLINK_DICTATION_AUTO_COMMIT_SECONDS=0 disable auto-commit even when provider sets 15s", async () => {
+    process.env.AGENTLINK_DICTATION_AUTO_COMMIT_SECONDS = "0";
     const session = new FakeRealtimeSession();
     session.requiredSampleRate = 16000;
     session.preferredAutoCommitSeconds = 15;
@@ -335,7 +335,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
     try {
       writeFileSync(path.join(home, "config.json"), JSON.stringify(params.persisted ?? {}));
       const result = resolveSpeechConfig({
-        paseoHome: home,
+        agentLinkHome: home,
         env: params.env ?? {},
         persisted: loadPersistedConfig(home),
       });
@@ -369,20 +369,20 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
     expect(sttProvider.lastLanguage).toBeUndefined();
   });
 
-  it("uses PASEO_DICTATION_LANGUAGE when set", async () => {
+  it("uses AGENTLINK_DICTATION_LANGUAGE when set", async () => {
     const sttProvider = await startWithResolvedDictationLanguage({
       env: {
-        PASEO_DICTATION_LANGUAGE: "pt",
+        AGENTLINK_DICTATION_LANGUAGE: "pt",
       } as NodeJS.ProcessEnv,
     });
 
     expect(sttProvider.lastLanguage).toBe("pt");
   });
 
-  it("treats empty PASEO_DICTATION_LANGUAGE as unset", async () => {
+  it("treats empty AGENTLINK_DICTATION_LANGUAGE as unset", async () => {
     const sttProvider = await startWithResolvedDictationLanguage({
       env: {
-        PASEO_DICTATION_LANGUAGE: "  ",
+        AGENTLINK_DICTATION_LANGUAGE: "  ",
       } as NodeJS.ProcessEnv,
     });
 
@@ -408,7 +408,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
   it("uses env dictation language over settings dictation STT language", async () => {
     const sttProvider = await startWithResolvedDictationLanguage({
       env: {
-        PASEO_DICTATION_LANGUAGE: "pt",
+        AGENTLINK_DICTATION_LANGUAGE: "pt",
       } as NodeJS.ProcessEnv,
       persisted: {
         features: {
@@ -452,8 +452,8 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
   });
 
   it("auto-commits while streaming and assembles final transcript in segment order", async () => {
-    const originalDebug = process.env.PASEO_DICTATION_DEBUG;
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    const originalDebug = process.env.AGENTLINK_DICTATION_DEBUG;
+    process.env.AGENTLINK_DICTATION_DEBUG = "false";
 
     try {
       const session = new FakeRealtimeSession();
@@ -497,9 +497,9 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
       expect((final?.payload as { text?: string } | undefined)?.text).toBe("hello world");
     } finally {
       if (originalDebug === undefined) {
-        delete process.env.PASEO_DICTATION_DEBUG;
+        delete process.env.AGENTLINK_DICTATION_DEBUG;
       } else {
-        process.env.PASEO_DICTATION_DEBUG = originalDebug;
+        process.env.AGENTLINK_DICTATION_DEBUG = originalDebug;
       }
     }
   });
@@ -693,8 +693,8 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
 
   it("drops dangling uncommitted non-final transcripts when finishing after silence tail clear", async () => {
     vi.useFakeTimers();
-    const previousDebug = process.env.PASEO_DICTATION_DEBUG;
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    const previousDebug = process.env.AGENTLINK_DICTATION_DEBUG;
+    process.env.AGENTLINK_DICTATION_DEBUG = "false";
     try {
       const session = new FakeRealtimeSession();
       const emitted: Array<{ type: string; payload: unknown }> = [];
@@ -737,7 +737,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
       expect(error).toBeUndefined();
       expect((final?.payload as { text?: string } | undefined)?.text).toBe("hello");
     } finally {
-      process.env.PASEO_DICTATION_DEBUG = previousDebug;
+      process.env.AGENTLINK_DICTATION_DEBUG = previousDebug;
       vi.useRealTimers();
     }
   });
@@ -863,11 +863,11 @@ function errorsFrom(
 
 describe("DictationStreamManager (non-blocking start)", () => {
   beforeEach(() => {
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    process.env.AGENTLINK_DICTATION_DEBUG = "false";
   });
 
   afterEach(() => {
-    delete process.env.PASEO_DICTATION_DEBUG;
+    delete process.env.AGENTLINK_DICTATION_DEBUG;
   });
 
   it("rejects explicit invalid sample rates before creating an STT session", async () => {
@@ -1229,13 +1229,13 @@ it("closes every dictation stream when one provider cleanup fails", async () => 
 });
 
 describe("DictationStreamManager (transcription prompt)", () => {
-  const originalPromptEnv = process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT;
+  const originalPromptEnv = process.env.AGENTLINK_DICTATION_TRANSCRIPTION_PROMPT;
 
   afterEach(() => {
     if (originalPromptEnv === undefined) {
-      delete process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT;
+      delete process.env.AGENTLINK_DICTATION_TRANSCRIPTION_PROMPT;
     } else {
-      process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT = originalPromptEnv;
+      process.env.AGENTLINK_DICTATION_TRANSCRIPTION_PROMPT = originalPromptEnv;
     }
   });
 
@@ -1257,42 +1257,42 @@ describe("DictationStreamManager (transcription prompt)", () => {
   };
 
   it("sends no prompt by default", async () => {
-    delete process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT;
+    delete process.env.AGENTLINK_DICTATION_TRANSCRIPTION_PROMPT;
     const { provider } = await startDictation();
     expect(provider.lastPrompt).toBeUndefined();
   });
 
   it("sends no prompt for non-English dictation by default", async () => {
-    delete process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT;
+    delete process.env.AGENTLINK_DICTATION_TRANSCRIPTION_PROMPT;
     const { provider } = await startDictation({ language: "zh" });
     expect(provider.lastLanguage).toBe("zh");
     expect(provider.lastPrompt).toBeUndefined();
   });
 
   it("passes an explicit prompt override through", async () => {
-    process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT =
-      "  Vocabulary: Paseo, Dokploy, Kubernetes.  ";
+    process.env.AGENTLINK_DICTATION_TRANSCRIPTION_PROMPT =
+      "  Vocabulary: AgentLink, Dokploy, Kubernetes.  ";
     const { provider } = await startDictation();
-    expect(provider.lastPrompt).toBe("Vocabulary: Paseo, Dokploy, Kubernetes.");
+    expect(provider.lastPrompt).toBe("Vocabulary: AgentLink, Dokploy, Kubernetes.");
   });
 
   it.each(["", "   "])("treats a blank override (%j) as no prompt", async (value) => {
-    process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT = value;
+    process.env.AGENTLINK_DICTATION_TRANSCRIPTION_PROMPT = value;
     const { provider } = await startDictation();
     expect(provider.lastPrompt).toBeUndefined();
   });
 });
 
 describe("DictationStreamManager (progress-resetting watchdog and debug audio gating)", () => {
-  const originalDebugEnv = process.env.PASEO_DICTATION_DEBUG;
+  const originalDebugEnv = process.env.AGENTLINK_DICTATION_DEBUG;
   const originalDebugDirEnv = process.env.DICTATION_DEBUG_AUDIO_DIR;
 
   afterEach(() => {
     vi.useRealTimers();
     if (originalDebugEnv === undefined) {
-      delete process.env.PASEO_DICTATION_DEBUG;
+      delete process.env.AGENTLINK_DICTATION_DEBUG;
     } else {
-      process.env.PASEO_DICTATION_DEBUG = originalDebugEnv;
+      process.env.AGENTLINK_DICTATION_DEBUG = originalDebugEnv;
     }
     if (originalDebugDirEnv === undefined) {
       delete process.env.DICTATION_DEBUG_AUDIO_DIR;
@@ -1303,7 +1303,7 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
 
   it("keeps finalization alive past idle timeout and 5-minute ceiling while segments keep committing and producing transcripts", async () => {
     vi.useFakeTimers();
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    process.env.AGENTLINK_DICTATION_DEBUG = "false";
 
     const session = new FakeRealtimeSession();
     const emitted: DictationStreamOutboundMessage[] = [];
@@ -1345,7 +1345,7 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
 
   it("resets the finalization inactivity watchdog when late chunks are forwarded", async () => {
     vi.useFakeTimers();
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    process.env.AGENTLINK_DICTATION_DEBUG = "false";
 
     const session = new FakeRealtimeSession();
     const emitted: DictationStreamOutboundMessage[] = [];
@@ -1396,7 +1396,7 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
 
   it("times out stalled finalization after inactivity timeout", async () => {
     vi.useFakeTimers();
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    process.env.AGENTLINK_DICTATION_DEBUG = "false";
 
     const session = new FakeRealtimeSession();
     const emitted: DictationStreamOutboundMessage[] = [];
@@ -1435,7 +1435,7 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
 
   it("enforces the hard ceiling even when progress events continue arriving", async () => {
     vi.useFakeTimers();
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    process.env.AGENTLINK_DICTATION_DEBUG = "false";
 
     const session = new FakeRealtimeSession();
     const emitted: DictationStreamOutboundMessage[] = [];
@@ -1476,13 +1476,13 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
     expect(session.closed).toBe(true);
   });
 
-  it("buffers debugAudioChunks only when PASEO_DICTATION_DEBUG is enabled", async () => {
+  it("buffers debugAudioChunks only when AGENTLINK_DICTATION_DEBUG is enabled", async () => {
     const debugDir = mkdtempSync(path.join(tmpdir(), "dictation-debug-gating-"));
     try {
       process.env.DICTATION_DEBUG_AUDIO_DIR = debugDir;
 
       // 1. Debug disabled during chunk ingestion: chunks must not be retained in RAM
-      process.env.PASEO_DICTATION_DEBUG = "false";
+      process.env.AGENTLINK_DICTATION_DEBUG = "false";
       const sessionDisabled = new SyncFinalSession();
       const emittedDisabled: DictationStreamOutboundMessage[] = [];
       const managerDisabled = new DictationStreamManager({
@@ -1503,7 +1503,7 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
 
       // Flip debug on right before finish: if debugAudioChunks was gated during chunk ingestion,
       // nothing was retained so no WAV file is persisted.
-      process.env.PASEO_DICTATION_DEBUG = "true";
+      process.env.AGENTLINK_DICTATION_DEBUG = "true";
       await managerDisabled.handleFinish("d-off", 0);
       await vi.waitFor(() => {
         expect(finalsFrom(emittedDisabled)).toHaveLength(1);
@@ -1516,7 +1516,7 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
       ).toBeUndefined();
 
       // 2. Debug enabled during chunk ingestion: chunks ARE retained and persisted
-      process.env.PASEO_DICTATION_DEBUG = "true";
+      process.env.AGENTLINK_DICTATION_DEBUG = "true";
       const sessionEnabled = new SyncFinalSession();
       const emittedEnabled: DictationStreamOutboundMessage[] = [];
       const managerEnabled = new DictationStreamManager({
@@ -1550,7 +1550,7 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
   });
 
   it("auto-commits buffered replay chunks in segments even when handleFinish arrives before stt.connect() resolves", async () => {
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    process.env.AGENTLINK_DICTATION_DEBUG = "false";
 
     const session = new GatedRealtimeSession({ resolvedSampleRate: 16000 });
     const emitted: DictationStreamOutboundMessage[] = [];
@@ -1594,7 +1594,7 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
     vi.useFakeTimers({
       toFake: ["Date", "setTimeout", "clearTimeout", "setInterval", "clearInterval", "performance"],
     });
-    process.env.PASEO_DICTATION_DEBUG = "false";
+    process.env.AGENTLINK_DICTATION_DEBUG = "false";
     const session = new FakeRealtimeSession();
     let onInboundMessage: ((raw: string) => void) | null = null;
     let triggerOpen: (() => void) | null = null;

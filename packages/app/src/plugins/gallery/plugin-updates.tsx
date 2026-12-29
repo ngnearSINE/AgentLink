@@ -13,7 +13,7 @@ import {
   type PluginListing,
   type PluginListingDetail,
   type PluginRevision,
-} from "@getpaseo/protocol/plugin-registry";
+} from "@agentlink/protocol/plugin-registry";
 import { SettingsCard } from "@/components/settings";
 import { createCardRowGeometry } from "@/components/ui/control-geometry";
 import { ExternalLink } from "@/components/ui/external-link";

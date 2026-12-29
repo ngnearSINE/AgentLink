@@ -1,4 +1,4 @@
-import type { ProviderOptions, ToolPolicy } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions, ToolPolicy } from "@agentlink/protocol/agent-types";
 import { z } from "zod";
 
 import { preapprovedMcpTools } from "../../tool-policy.js";

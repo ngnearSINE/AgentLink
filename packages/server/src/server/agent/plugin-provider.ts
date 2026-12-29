@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import { isDeepStrictEqual } from "node:util";
 import { readFileStamp } from "../../utils/file-stamp.js";
-import { stripAgentIdentityEnv } from "../paseo-env.js";
+import { stripAgentIdentityEnv } from "../agentlink-env.js";
 import { FORMER_ACP_PROVIDER_IDS } from "./former-acp-providers.js";
 import { PluginSessionHistory } from "./plugin-session-history.js";
 import { join, resolve as resolvePath } from "node:path";
 import type { Logger } from "pino";
-import type { JsonValue, ProviderOptions } from "@getpaseo/protocol/agent-types";
-import type { ProviderInstallationInspection } from "@getpaseo/protocol/messages";
+import type { JsonValue, ProviderOptions } from "@agentlink/protocol/agent-types";
+import type { ProviderInstallationInspection } from "@agentlink/protocol/messages";
 import { z } from "zod";
 import {
   PROVIDER_CAPABILITIES,
@@ -39,7 +39,7 @@ import {
   type ProviderSessionConfig,
   type ProviderContent,
   type ProviderTimelineItem,
-} from "@getpaseo/plugin/server/provider";
+} from "@agentlink/plugin/server/provider";
 import type {
   AgentCapabilityFlags,
   AgentClient,
@@ -110,8 +110,8 @@ let cachedPluginClientInfo: ProviderClientInfo | null = null;
 function resolvePluginClientInfo(): ProviderClientInfo {
   if (!cachedPluginClientInfo) {
     cachedPluginClientInfo = {
-      name: "paseo",
-      title: "Paseo",
+      name: "agentlink",
+      title: "AgentLink",
       version: resolveDaemonVersion(import.meta.url),
     };
   }
@@ -2442,7 +2442,7 @@ function agentCapabilities(capabilities: readonly string[]): AgentCapabilityFlag
     supportsSessionListing: supports("session.list"),
     supportsDynamicModes: supports("session.configure"),
     supportsMcpServers: true,
-    supportsNativePaseoTools: false,
+    supportsNativeAgentLinkTools: false,
     supportsAppendSystemPrompt: true,
     supportsReasoningStream: true,
     supportsToolInvocations: true,

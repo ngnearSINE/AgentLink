@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { CheckoutPipeline } from "@getpaseo/protocol/messages";
+import type { CheckoutPipeline } from "@agentlink/protocol/messages";
 import { useHostQuery } from "@/data/host-query";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { prPanePipelineQueryKey } from "./query-keys";

@@ -93,7 +93,7 @@ function getNightlyNativeBuildNumber(version) {
  */
 function getAppConfigVersion(version, { iosNightly = false, androidNightly = false } = {}) {
   if (iosNightly && androidNightly) {
-    throw new Error("PASEO_IOS_NIGHTLY and PASEO_ANDROID_NIGHTLY are mutually exclusive.");
+    throw new Error("AGENTLINK_IOS_NIGHTLY and AGENTLINK_ANDROID_NIGHTLY are mutually exclusive.");
   }
 
   if (iosNightly) {

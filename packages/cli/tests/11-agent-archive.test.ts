@@ -7,28 +7,28 @@
  */
 
 import assert from "node:assert";
-import { createTempDirs, runPaseoCli, startTestDaemon } from "./helpers/test-daemon.ts";
+import { createTempDirs, runAgentLinkCli, startTestDaemon } from "./helpers/test-daemon.ts";
 import { writeFile } from "fs/promises";
 import { join } from "path";
 
 const TARGET_AGENT_ID = "11111111-2222-4333-8444-555555555555";
 
 /**
- * A PASEO_HOME whose archive-inclusive agent listing overflows one page.
+ * An AGENTLINK_HOME whose archive-inclusive agent listing overflows one page.
  * `fetch_agents` answers at most 200 entries, so the older unarchived agent
  * sits behind 201 newer archived ones and never appears on the first page.
  */
 async function seedHomePastPageCap(
   targetAgentId: string,
   newerAgentCount = 201,
-): Promise<{ paseoHome: string; workDir: string }> {
+): Promise<{ agentLinkHome: string; workDir: string }> {
   const dirs = await createTempDirs();
   const olderAt = "2026-09-03T18:29:21.949Z";
   const newerAt = "2026-09-10T12:00:00.000Z";
 
   const writeRecord = (record: Record<string, unknown>) =>
     writeFile(
-      join(dirs.paseoHome, "agents", `${record.id as string}.json`),
+      join(dirs.agentLinkHome, "agents", `${record.id as string}.json`),
       JSON.stringify(record, null, 2),
     );
 
@@ -80,7 +80,7 @@ console.log("=== Agent Archive Command Tests ===\n");
     const daemon = await startTestDaemon(await seedHomePastPageCap(TARGET_AGENT_ID));
     const host = `127.0.0.1:${daemon.port}`;
     try {
-      const listed = await runPaseoCli(daemon, [
+      const listed = await runAgentLinkCli(daemon, [
         "agent",
         "ls",
         "--global",
@@ -94,7 +94,7 @@ console.log("=== Agent Archive Command Tests ===\n");
         "the agent should be listed before it is archived",
       );
 
-      const detached = await runPaseoCli(daemon, [
+      const detached = await runAgentLinkCli(daemon, [
         "agent",
         "detach",
         TARGET_AGENT_ID,
@@ -104,7 +104,7 @@ console.log("=== Agent Archive Command Tests ===\n");
       ]);
       assert.strictEqual(detached.exitCode, 0, detached.stdout + detached.stderr);
 
-      const archived = await runPaseoCli(daemon, [
+      const archived = await runAgentLinkCli(daemon, [
         "agent",
         "archive",
         TARGET_AGENT_ID,
@@ -117,7 +117,7 @@ console.log("=== Agent Archive Command Tests ===\n");
       assert.strictEqual(result.agentId, TARGET_AGENT_ID);
       assert.strictEqual(result.status, "archived");
 
-      const remaining = await runPaseoCli(daemon, [
+      const remaining = await runAgentLinkCli(daemon, [
         "agent",
         "ls",
         "--global",
@@ -133,7 +133,7 @@ console.log("=== Agent Archive Command Tests ===\n");
         "the archived agent should leave the active list",
       );
 
-      const repeated = await runPaseoCli(daemon, [
+      const repeated = await runAgentLinkCli(daemon, [
         "agent",
         "archive",
         TARGET_AGENT_ID,
@@ -147,7 +147,7 @@ console.log("=== Agent Archive Command Tests ===\n");
         "AGENT_ALREADY_ARCHIVED",
       );
 
-      const missing = await runPaseoCli(daemon, [
+      const missing = await runAgentLinkCli(daemon, [
         "agent",
         "archive",
         "no-such-agent",
@@ -160,7 +160,7 @@ console.log("=== Agent Archive Command Tests ===\n");
         error: {
           code: "AGENT_NOT_FOUND",
           message: "Agent not found: no-such-agent",
-          details: 'Use "paseo ls" to list available agents',
+          details: 'Use "agentlink ls" to list available agents',
         },
       });
     } finally {
@@ -174,7 +174,7 @@ console.log("=== Agent Archive Command Tests ===\n");
     const olderAt = "2026-09-03T18:29:21.949Z";
     const writeAgent = (record: Record<string, unknown>) =>
       writeFile(
-        join(dirs.paseoHome, "agents", `${record.id as string}.json`),
+        join(dirs.agentLinkHome, "agents", `${record.id as string}.json`),
         JSON.stringify(record, null, 2),
       );
 
@@ -255,7 +255,7 @@ console.log("=== Agent Archive Command Tests ===\n");
       // Test 9: Keep archive's existing case-insensitive and unique partial-name inputs working.
       for (const entry of identifierCases) {
         console.log(`Test 9: archives by existing identifier form: ${entry.query}`);
-        const archived = await runPaseoCli(daemon, [
+        const archived = await runAgentLinkCli(daemon, [
           "agent",
           "archive",
           entry.query,
@@ -271,7 +271,14 @@ console.log("=== Agent Archive Command Tests ===\n");
 
       // Test 10: archives an agent whose workspace no longer exists (omitted from agent ls)
       console.log("Test 10: archives an agent whose workspace was deleted");
-      const listed = await runPaseoCli(daemon, ["agent", "ls", "-ag", "--json", "--host", host]);
+      const listed = await runAgentLinkCli(daemon, [
+        "agent",
+        "ls",
+        "-ag",
+        "--json",
+        "--host",
+        host,
+      ]);
       assert.strictEqual(listed.exitCode, 0, listed.stderr);
       const listedIds = new Set(
         (JSON.parse(listed.stdout) as Array<{ id: string }>).map((a) => a.id),
@@ -279,7 +286,7 @@ console.log("=== Agent Archive Command Tests ===\n");
       assert(!listedIds.has(orphanId), "orphaned agent should be omitted from agent ls");
       assert(!listedIds.has(titledId), "orphaned titled agent should be omitted from agent ls");
 
-      const inspected = await runPaseoCli(daemon, [
+      const inspected = await runAgentLinkCli(daemon, [
         "agent",
         "inspect",
         orphanId,
@@ -290,7 +297,7 @@ console.log("=== Agent Archive Command Tests ===\n");
       assert.strictEqual(inspected.exitCode, 0, inspected.stderr);
       assert.strictEqual((JSON.parse(inspected.stdout) as { Archived: boolean }).Archived, false);
 
-      const detached = await runPaseoCli(daemon, [
+      const detached = await runAgentLinkCli(daemon, [
         "agent",
         "detach",
         orphanId,
@@ -304,7 +311,7 @@ console.log("=== Agent Archive Command Tests ===\n");
         status: "detached",
       });
 
-      const reloaded = await runPaseoCli(daemon, [
+      const reloaded = await runAgentLinkCli(daemon, [
         "agent",
         "reload",
         orphanId,
@@ -318,7 +325,7 @@ console.log("=== Agent Archive Command Tests ===\n");
         "agent_refresh_failed",
       );
 
-      const archivedOrphan = await runPaseoCli(daemon, [
+      const archivedOrphan = await runAgentLinkCli(daemon, [
         "agent",
         "archive",
         orphanId,
@@ -337,7 +344,7 @@ console.log("=== Agent Archive Command Tests ===\n");
 
       // Test 11: archives an agent whose provider is not available
       console.log("Test 11: archives an agent whose provider is not available");
-      const archivedMissingProvider = await runPaseoCli(daemon, [
+      const archivedMissingProvider = await runAgentLinkCli(daemon, [
         "agent",
         "archive",
         missingProviderId,
@@ -359,7 +366,7 @@ console.log("=== Agent Archive Command Tests ===\n");
       // Test 12: a missing full ID never resolves to an unlisted agent titled with it
       console.log("Test 12: a missing full ID does not archive an agent titled with it");
       for (const command of ["archive", "detach", "reload"]) {
-        const result = await runPaseoCli(daemon, [
+        const result = await runAgentLinkCli(daemon, [
           "agent",
           command,
           missingId,
@@ -375,7 +382,7 @@ console.log("=== Agent Archive Command Tests ===\n");
         );
       }
 
-      const titled = await runPaseoCli(daemon, [
+      const titled = await runAgentLinkCli(daemon, [
         "agent",
         "inspect",
         titledId,

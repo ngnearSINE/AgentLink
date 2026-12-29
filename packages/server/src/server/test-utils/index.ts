@@ -1,4 +1,4 @@
-export { createTestPaseoDaemon, type TestPaseoDaemon } from "./paseo-daemon.js";
+export { createTestAgentLinkDaemon, type TestAgentLinkDaemon } from "./agentlink-daemon.js";
 export {
   DaemonClient,
   type DaemonClientConfig,

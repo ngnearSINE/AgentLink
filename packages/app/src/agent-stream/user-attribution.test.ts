@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AccessAccountSummary } from "@getpaseo/protocol/access";
+import type { AccessAccountSummary } from "@agentlink/protocol/access";
 import { createUserMessage, type UserMessageItem } from "@/types/stream";
 import {
   createThreadAttribution,

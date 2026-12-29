@@ -1,59 +1,62 @@
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@agentlink/protocol/messages";
 import type {
   WorkspaceLabelColor,
   WorkspaceLabelDefinition,
-} from "@getpaseo/protocol/workspace-labels";
+} from "@agentlink/protocol/workspace-labels";
 import type { DaemonClient } from "../daemon-client.js";
 import type { Own, OwnedResource } from "../connection/index.js";
 import { followSubscription, type FollowedSubscription } from "../followed-subscription/index.js";
 import { requireHostFeature } from "../host-features/index.js";
-import { toRequestOptions, type PaseoRequestOptions } from "../request-options/index.js";
+import { toRequestOptions, type AgentLinkRequestOptions } from "../request-options/index.js";
 
-export type PaseoWorkspaceLabelColor = WorkspaceLabelColor;
-export type PaseoWorkspaceLabel = WorkspaceLabelDefinition;
-export type PaseoWorkspaceLabelsSubscription = FollowedSubscription;
+export type AgentLinkWorkspaceLabelColor = WorkspaceLabelColor;
+export type AgentLinkWorkspaceLabel = WorkspaceLabelDefinition;
+export type AgentLinkWorkspaceLabelsSubscription = FollowedSubscription;
 
-export type PaseoWorkspaceLabelUpdate =
+export type AgentLinkWorkspaceLabelUpdate =
   | {
       readonly type: "upsert";
-      readonly label: PaseoWorkspaceLabel;
+      readonly label: AgentLinkWorkspaceLabel;
       /** Set when the label was renamed. */
       readonly previousName?: string;
     }
   | { readonly type: "remove"; readonly name: string }
   /** Live delivery resumed after a reconnect; `labels` is the fresh full catalog. */
-  | { readonly type: "subscription_restored"; readonly labels: readonly PaseoWorkspaceLabel[] }
+  | { readonly type: "subscription_restored"; readonly labels: readonly AgentLinkWorkspaceLabel[] }
   /** The subscription failed and was released. */
   | { readonly type: "error"; readonly error: string };
 
-export interface PaseoWorkspaceLabelActions {
-  list(options?: PaseoRequestOptions): Promise<{ labels: PaseoWorkspaceLabel[] }>;
+export interface AgentLinkWorkspaceLabelActions {
+  list(options?: AgentLinkRequestOptions): Promise<{ labels: AgentLinkWorkspaceLabel[] }>;
   /** Renames or recolors a label everywhere it is used. */
   update(
-    input: PaseoRequestOptions & {
+    input: AgentLinkRequestOptions & {
       name: string;
       newName?: string;
-      color?: PaseoWorkspaceLabelColor;
+      color?: AgentLinkWorkspaceLabelColor;
     },
-  ): Promise<{ label: PaseoWorkspaceLabel; affectedWorkspaceCount: number }>;
+  ): Promise<{ label: AgentLinkWorkspaceLabel; affectedWorkspaceCount: number }>;
   inspectDelete(
     name: string,
-    options?: PaseoRequestOptions,
+    options?: AgentLinkRequestOptions,
   ): Promise<{ affectedWorkspaceCount: number }>;
-  delete(name: string, options?: PaseoRequestOptions): Promise<{ affectedWorkspaceCount: number }>;
+  delete(
+    name: string,
+    options?: AgentLinkRequestOptions,
+  ): Promise<{ affectedWorkspaceCount: number }>;
   /**
    * Delivers catalog changes, not the current catalog. Await `ready` before `list()` so no change
    * falls between them.
    */
   subscribe(
-    listener: (update: PaseoWorkspaceLabelUpdate) => void,
-  ): PaseoWorkspaceLabelsSubscription;
+    listener: (update: AgentLinkWorkspaceLabelUpdate) => void,
+  ): AgentLinkWorkspaceLabelsSubscription;
 }
 
 export function createWorkspaceLabelActions(input: {
   client: DaemonClient;
   own: Own;
-}): PaseoWorkspaceLabelActions {
+}): AgentLinkWorkspaceLabelActions {
   const { client, own } = input;
   return {
     list: async (options) => {
@@ -100,7 +103,7 @@ export async function assignWorkspaceLabel(input: {
   workspaceId: string;
   name: string;
   assigned: boolean;
-  color?: PaseoWorkspaceLabelColor;
+  color?: AgentLinkWorkspaceLabelColor;
 }): Promise<{ labels: string[] }> {
   const { client, workspaceId, name, assigned, color = "violet" } = input;
   requireWorkspaceLabels(client);
@@ -119,9 +122,12 @@ function requireWorkspaceLabels(client: DaemonClient): void {
 
 function subscribe(
   client: DaemonClient,
-  listener: (update: PaseoWorkspaceLabelUpdate) => void,
-): OwnedResource<PaseoWorkspaceLabelsSubscription> {
-  return followSubscription<{ labels: readonly PaseoWorkspaceLabel[] }, PaseoWorkspaceLabelUpdate>({
+  listener: (update: AgentLinkWorkspaceLabelUpdate) => void,
+): OwnedResource<AgentLinkWorkspaceLabelsSubscription> {
+  return followSubscription<
+    { labels: readonly AgentLinkWorkspaceLabel[] },
+    AgentLinkWorkspaceLabelUpdate
+  >({
     observation: client.observeWorkspaceLabels(),
     events: {
       restored: ({ labels }) => ({ type: "subscription_restored", labels }),
@@ -136,7 +142,7 @@ function subscribe(
 
 function toLabelUpdate(
   change: Extract<SessionOutboundMessage, { type: "workspace.label.update" }>["payload"],
-): PaseoWorkspaceLabelUpdate {
+): AgentLinkWorkspaceLabelUpdate {
   if (change.kind === "remove") return { type: "remove", name: change.name };
   const { label, previousName } = change;
   return previousName === undefined

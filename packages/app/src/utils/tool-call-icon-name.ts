@@ -2,10 +2,10 @@ import type {
   McpToolIdentity,
   ToolCallDetail,
   ToolCallIconName,
-} from "@getpaseo/protocol/agent-types";
-import { isPaseoToolName } from "@getpaseo/protocol/tool-name-normalization";
+} from "@agentlink/protocol/agent-types";
+import { isAgentLinkToolName } from "@agentlink/protocol/tool-name-normalization";
 
-export type ToolCallIcon = ToolCallIconName | "paseo";
+export type ToolCallIcon = ToolCallIconName | "agentlink";
 
 const TOOL_DETAIL_ICON_NAMES: Record<ToolCallDetail["type"], ToolCallIcon> = {
   shell: "square_terminal",
@@ -39,8 +39,8 @@ export function resolveToolCallIconName(
   if (lowerName === "speak") {
     return "mic_vocal";
   }
-  if (isPaseoToolName(lowerName, mcp)) {
-    return "paseo";
+  if (isAgentLinkToolName(lowerName, mcp)) {
+    return "agentlink";
   }
   if (lowerName === "task") {
     return "bot";

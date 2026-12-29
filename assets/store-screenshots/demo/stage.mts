@@ -3,7 +3,7 @@
 //   npx tsx assets/store-screenshots/demo/stage.mts
 //
 // Starts an in-process daemon on DEMO_PORT (default 7791) with scripted Claude
-// Code and Codex clients, adds a local clone of this repository as the `paseo`
+// Code and Codex clients, adds a local clone of this repository as the `agentlink`
 // project, cuts real worktrees, applies a real change to the hero worktree, and
 // opens a terminal there. Leave it running while you capture.
 import { execFileSync, execSync } from "node:child_process";
@@ -24,10 +24,14 @@ const minute = 60_000;
 const DEMO_COMMIT = "eee27627bdf41ed60e53e980cb6de47542629366";
 
 function git(cwd: string, ...args: string[]): string {
-  return execFileSync("git", ["-c", "user.name=Mo", "-c", "user.email=mo@paseo.sh", ...args], {
-    cwd,
-    encoding: "utf8",
-  });
+  return execFileSync(
+    "git",
+    ["-c", "user.name=Mo", "-c", "user.email=mo@agentlink.ngnear.dev", ...args],
+    {
+      cwd,
+      encoding: "utf8",
+    },
+  );
 }
 
 function run(cwd: string, command: string): string {
@@ -37,16 +41,16 @@ function run(cwd: string, command: string): string {
 async function prepareRepos(): Promise<void> {
   // A fresh clone each run: worktrees from an earlier run stay registered in it.
   // Worktree setup (npm ci, builds) is dropped so new worktrees open instantly.
-  const paseo = path.join(codeRoot, "paseo");
-  await rm(paseo, { recursive: true, force: true });
+  const agentlink = path.join(codeRoot, "agentlink");
+  await rm(agentlink, { recursive: true, force: true });
   await mkdir(codeRoot, { recursive: true });
-  execFileSync("git", ["clone", "-q", "--local", repoRoot, paseo]);
-  git(paseo, "checkout", "-q", "-B", "main", DEMO_COMMIT);
-  git(paseo, "remote", "remove", "origin");
-  const config = JSON.parse(await readFile(path.join(paseo, "paseo.json"), "utf8"));
+  execFileSync("git", ["clone", "-q", "--local", repoRoot, agentlink]);
+  git(agentlink, "checkout", "-q", "-B", "main", DEMO_COMMIT);
+  git(agentlink, "remote", "remove", "origin");
+  const config = JSON.parse(await readFile(path.join(agentlink, "agentlink.json"), "utf8"));
   delete config.worktree;
-  await writeFile(path.join(paseo, "paseo.json"), `${JSON.stringify(config, null, 2)}\n`);
-  git(paseo, "commit", "-qam", "chore: skip worktree setup in demo");
+  await writeFile(path.join(agentlink, "agentlink.json"), `${JSON.stringify(config, null, 2)}\n`);
+  git(agentlink, "commit", "-qam", "chore: skip worktree setup in demo");
   const dotfiles = path.join(codeRoot, "dotfiles");
   if (!existsSync(dotfiles)) {
     await mkdir(dotfiles, { recursive: true });
@@ -71,9 +75,10 @@ async function main(): Promise<void> {
     plugins: { "preview-deploys": pluginDir },
   });
   const { client, agent } = host;
-  const paseo = await host.addProject(path.join(codeRoot, "paseo"));
+  const agentlink = await host.addProject(path.join(codeRoot, "agentlink"));
   const dotfiles = await host.addProject(path.join(codeRoot, "dotfiles"));
-  const worktree = (title: string, branchName: string) => host.worktree(paseo, title, branchName);
+  const worktree = (title: string, branchName: string) =>
+    host.worktree(agentlink, title, branchName);
 
   const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -241,7 +246,7 @@ async function main(): Promise<void> {
           name: "Bash",
           detail: {
             type: "shell",
-            command: "npm run test --workspace=@getpaseo/app -- i18n",
+            command: "npm run test --workspace=@agentlink/app -- i18n",
             output: "Test Files  3 passed (3)\n     Tests  41 passed (41)\n",
             exitCode: 0,
           },
@@ -305,8 +310,8 @@ async function main(): Promise<void> {
           name: "Write",
           detail: {
             type: "write",
-            filePath: "plugins/preview-deploys/paseo-plugin.json",
-            content: pluginSource("paseo-plugin.json"),
+            filePath: "plugins/preview-deploys/agentlink-plugin.json",
+            content: pluginSource("agentlink-plugin.json"),
           },
         },
         {
@@ -323,7 +328,7 @@ async function main(): Promise<void> {
           name: "Bash",
           detail: {
             type: "shell",
-            command: "paseo plugin install ./plugins/preview-deploys",
+            command: "agentlink plugin install ./plugins/preview-deploys",
             output: "Installed preview-deploys\n",
             exitCode: 0,
           },
@@ -467,11 +472,11 @@ async function main(): Promise<void> {
     }
   }
 
-  console.log(`READY port=${host.port} home=${host.paseoHome}`);
+  console.log(`READY port=${host.port} home=${host.agentLinkHome}`);
   await writeFile(
     path.join(demoRoot, "state.json"),
     JSON.stringify(
-      { port: host.port, home: host.paseoHome, hero: { workspaceId: jitter.id, cwd } },
+      { port: host.port, home: host.agentLinkHome, hero: { workspaceId: jitter.id, cwd } },
       null,
       2,
     ),

@@ -1,16 +1,16 @@
 import type {
-  PaseoAgentAttentionEvent,
-  PaseoProviderSubagentEvent,
-  PaseoTerminalStreamEvent,
-  PaseoWorkspaceLabelUpdate,
-} from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+  AgentLinkAgentAttentionEvent,
+  AgentLinkProviderSubagentEvent,
+  AgentLinkTerminalStreamEvent,
+  AgentLinkWorkspaceLabelUpdate,
+} from "@agentlink/client";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import {
   encodeTerminalStreamFrame,
   TerminalStreamOpcode,
-} from "@getpaseo/protocol/binary-frames/terminal";
+} from "@agentlink/protocol/binary-frames/terminal";
 import { afterEach, expect, it, vi } from "vitest";
-import { createMutableServerChannel, createServerPaseoApi } from "./server-channel";
+import { createMutableServerChannel, createServerAgentLinkApi } from "./server-channel";
 
 const SUBAGENT = {
   id: "child-1",
@@ -172,11 +172,11 @@ function follow(client: DaemonClient | null) {
   const channel = createMutableServerChannel("host-a", client);
   const lifetime = new AbortController();
   lifetimes.push(lifetime);
-  const paseo = createServerPaseoApi({ channel, signal: lifetime.signal });
+  const agentlink = createServerAgentLinkApi({ channel, signal: lifetime.signal });
   const events: string[] = [];
-  const record = (event: PaseoProviderSubagentEvent) =>
+  const record = (event: AgentLinkProviderSubagentEvent) =>
     events.push(event.type === "upsert" ? `upsert:${event.subagent.title}` : event.type);
-  const subscription = paseo.agents.ref("agent-a").providerSubagents.subscribe(record);
+  const subscription = agentlink.agents.ref("agent-a").providerSubagents.subscribe(record);
   return { channel, events, subscription };
 }
 
@@ -217,9 +217,9 @@ it("moves a workspace label subscription to the replacement client", async () =>
   const channel = createMutableServerChannel("host-a", c1.client);
   const lifetime = new AbortController();
   lifetimes.push(lifetime);
-  const paseo = createServerPaseoApi({ channel, signal: lifetime.signal });
-  const updates: PaseoWorkspaceLabelUpdate[] = [];
-  const subscription = paseo.workspaces.labels.subscribe((update) => updates.push(update));
+  const agentlink = createServerAgentLinkApi({ channel, signal: lifetime.signal });
+  const updates: AgentLinkWorkspaceLabelUpdate[] = [];
+  const subscription = agentlink.workspaces.labels.subscribe((update) => updates.push(update));
   await subscription.ready;
 
   channel.setClient(c2.client);
@@ -242,11 +242,11 @@ it("moves an agent attention subscription to the replacement client", async () =
   const channel = createMutableServerChannel("host-a", c1.client);
   const lifetime = new AbortController();
   lifetimes.push(lifetime);
-  const paseo = createServerPaseoApi({ channel, signal: lifetime.signal });
+  const agentlink = createServerAgentLinkApi({ channel, signal: lifetime.signal });
   const events: string[] = [];
-  const record = (event: PaseoAgentAttentionEvent) =>
+  const record = (event: AgentLinkAgentAttentionEvent) =>
     events.push(event.type === "attention" ? event.agentId : event.error);
-  const subscription = paseo.agents.subscribeAttention(record);
+  const subscription = agentlink.agents.subscribeAttention(record);
   await subscription.ready;
   c1.finishAgent("from-c1");
 
@@ -267,9 +267,9 @@ it("moves a timeline subscription to the replacement client", async () => {
   const channel = createMutableServerChannel("host-a", c1.client);
   const lifetime = new AbortController();
   lifetimes.push(lifetime);
-  const paseo = createServerPaseoApi({ channel, signal: lifetime.signal });
+  const agentlink = createServerAgentLinkApi({ channel, signal: lifetime.signal });
   const events: string[] = [];
-  const subscription = paseo.agents.ref("agent-a").timeline.subscribe(({ event }) => {
+  const subscription = agentlink.agents.ref("agent-a").timeline.subscribe(({ event }) => {
     events.push(event.type === "replacement" ? event.epoch : event.type);
   });
   await subscription.ready;
@@ -289,11 +289,11 @@ function followTerminal(client: DaemonClient) {
   const channel = createMutableServerChannel("host-a", client);
   const lifetime = new AbortController();
   lifetimes.push(lifetime);
-  const paseo = createServerPaseoApi({ channel, signal: lifetime.signal });
+  const agentlink = createServerAgentLinkApi({ channel, signal: lifetime.signal });
   const events: string[] = [];
-  const record = (event: PaseoTerminalStreamEvent) =>
+  const record = (event: AgentLinkTerminalStreamEvent) =>
     events.push(event.type === "output" ? new TextDecoder().decode(event.data) : event.type);
-  const subscription = paseo.terminals.ref("terminal-a").subscribe(record);
+  const subscription = agentlink.terminals.ref("terminal-a").subscribe(record);
   return { channel, events, subscription };
 }
 

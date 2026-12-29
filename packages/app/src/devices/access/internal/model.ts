@@ -5,19 +5,19 @@ import {
   type AccessCredentialSummary,
   type AccessInvitationSummary,
   type AccessPolicy,
-} from "@getpaseo/protocol/access";
+} from "@agentlink/protocol/access";
 import type {
   DaemonSessionSummary,
   DaemonSessionTransport,
-} from "@getpaseo/protocol/daemon-clients";
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
+} from "@agentlink/protocol/daemon-clients";
+import type { DaemonPermission } from "@agentlink/protocol/daemon-permissions";
 import { canManageAccess } from "@/devices/can-manage-access";
 import { partitionSessions, sessionsSignedInAs, type LiveClients } from "@/devices/live-clients";
 import {
   describeSignIn,
   signInRulesOf,
   type SignInStatus,
-} from "@getpaseo/protocol/sign-in-status";
+} from "@agentlink/protocol/sign-in-status";
 import {
   describeAccessControlChange,
   isRelayOpen,

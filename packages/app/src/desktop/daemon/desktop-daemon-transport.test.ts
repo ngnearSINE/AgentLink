@@ -5,7 +5,7 @@ import {
 } from "./desktop-daemon-transport";
 import { createFakeLocalDaemonTransportRpc } from "./test-local-daemon-transport-rpc";
 
-const LOCAL_URL = "paseo+desktop://socket?path=%2Ftmp%2Fpaseo.sock";
+const LOCAL_URL = "agentlink+desktop://socket?path=%2Ftmp%2Fagentlink.sock";
 
 describe("desktop-daemon-transport", () => {
   it("uses the main-process event as readiness when it races registration", async () => {
@@ -101,8 +101,12 @@ describe("desktop-daemon-transport", () => {
     const open = (target: Parameters<typeof buildDesktopDaemonTransportUrl>[0]) =>
       transportFactory!({ url: buildDesktopDaemonTransportUrl(target) });
 
-    expect(open({ transportType: "socket", transportPath: "/tmp/paseo.sock" }).local).toBe(true);
-    expect(open({ transportType: "pipe", transportPath: "\\\\.\\pipe\\paseo" }).local).toBe(true);
+    expect(open({ transportType: "socket", transportPath: "/tmp/agentlink.sock" }).local).toBe(
+      true,
+    );
+    expect(open({ transportType: "pipe", transportPath: "\\\\.\\pipe\\agentlink" }).local).toBe(
+      true,
+    );
     expect(open({ transportType: "ssh", host: "deploy@example.com" }).local).toBe(false);
   });
 

@@ -1,5 +1,5 @@
-import type { PluginListItem, PluginUpdatePreview } from "@getpaseo/protocol/messages";
-import { formatPluginIdentity } from "@getpaseo/protocol/plugin-source-reference";
+import type { PluginListItem, PluginUpdatePreview } from "@agentlink/protocol/messages";
+import { formatPluginIdentity } from "@agentlink/protocol/plugin-source-reference";
 import { installedListingId } from "./listing";
 import type { PluginOperation, PluginOperationKind } from "./operations";
 

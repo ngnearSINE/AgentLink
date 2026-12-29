@@ -339,7 +339,7 @@ describe("WorkspaceFileDraggable and WorkspaceFileDropZone", () => {
     // Complete legacy v1 workspace-file MIME drag without OS Files is rejected before drop.
     const legacyTransfer = new DataTransfer();
     legacyTransfer.setData(
-      "application/x-paseo-workspace-file+json",
+      "application/x-agentlink-workspace-file+json",
       JSON.stringify({
         version: 1,
         serverId: "srv-1",

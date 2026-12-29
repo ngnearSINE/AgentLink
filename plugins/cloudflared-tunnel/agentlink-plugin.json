@@ -1,0 +1,1 @@
+{ "id": "cloudflared-tunnel", "requirements": { "agentlink": ">=0.17.6" } }

@@ -107,7 +107,7 @@ function startSupervisor(): void {
     stdio: "inherit",
     env: {
       ...process.env,
-      PASEO_LOG_FORMAT: process.env.PASEO_LOG_FORMAT ?? "pretty",
+      AGENTLINK_LOG_FORMAT: process.env.AGENTLINK_LOG_FORMAT ?? "pretty",
     },
   });
 

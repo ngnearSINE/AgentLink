@@ -1,4 +1,4 @@
-import type { PluginListItem, PluginUpdatePreview } from "@getpaseo/protocol/messages";
+import type { PluginListItem, PluginUpdatePreview } from "@agentlink/protocol/messages";
 import {
   pluginFirstMediaImage,
   pluginLocalizedMedia,
@@ -7,7 +7,7 @@ import {
   pluginMediaKind,
   type PluginListingDetail,
   type PluginListing,
-} from "@getpaseo/protocol/plugin-registry";
+} from "@agentlink/protocol/plugin-registry";
 import type { PluginDirectory } from "./directory";
 
 export type DirectorySort = "popular" | "recent" | "name";

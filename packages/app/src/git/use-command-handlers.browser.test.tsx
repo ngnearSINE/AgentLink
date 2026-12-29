@@ -35,7 +35,7 @@ afterEach(() => {
 function fetchAction(ran: string[], unavailableMessage?: string): GitAction {
   return {
     id: "fetch",
-    commandId: "paseo.git.fetch",
+    commandId: "agentlink.git.fetch",
     label: "Fetch",
     pendingLabel: "Fetching...",
     successLabel: "Fetched",
@@ -101,10 +101,10 @@ describe("Git command handlers", () => {
       workspaceId: "one",
     });
 
-    expect(registry.dispatch("paseo.git.fetch")).toBe(true);
+    expect(registry.dispatch("agentlink.git.fetch")).toBe(true);
     // A shortcut asks this before it takes the first key of a chord.
-    expect(registry.canDispatch("paseo.git.sync")).toBe(false);
-    expect(registry.dispatch("paseo.git.sync")).toBe(false);
+    expect(registry.canDispatch("agentlink.git.sync")).toBe(false);
+    expect(registry.dispatch("agentlink.git.sync")).toBe(false);
     expect(ran).toEqual(["fetch"]);
   });
 
@@ -116,7 +116,7 @@ describe("Git command handlers", () => {
       workspaceId: "one",
     });
 
-    expect(registry.dispatch("paseo.git.fetch")).toBe(false);
+    expect(registry.dispatch("agentlink.git.fetch")).toBe(false);
     expect(ran).toEqual([]);
   });
 
@@ -129,7 +129,7 @@ describe("Git command handlers", () => {
     });
 
     act(() => {
-      registry.dispatch("paseo.git.fetch");
+      registry.dispatch("agentlink.git.fetch");
     });
 
     await expect.element(page.getByText("No remote configured for this branch.")).toBeVisible();

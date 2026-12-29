@@ -1,5 +1,5 @@
-import { ArchivedWorkspaceHead } from "@getpaseo/client";
-import type { ArchivedWorkspacePayload, ArchiveHeadMeta } from "@getpaseo/protocol/messages";
+import { ArchivedWorkspaceHead } from "@agentlink/client";
+import type { ArchivedWorkspacePayload, ArchiveHeadMeta } from "@agentlink/protocol/messages";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 

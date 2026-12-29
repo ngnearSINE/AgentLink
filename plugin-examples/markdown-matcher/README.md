@@ -1,9 +1,9 @@
 # Markdown matcher plugin example
 
-Makes ticket and incident IDs pressable wherever Paseo renders a host's Markdown.
+Makes ticket and incident IDs pressable wherever AgentLink renders a host's Markdown.
 
 ```bash
-paseo plugin add /absolute/path/to/paseo/plugin-examples/markdown-matcher
+agentlink plugin add /absolute/path/to/agentlink/plugin-examples/markdown-matcher
 ```
 
 Ask an agent to reply with `Fix ENG-123 before INC-4821 recurs` as plain text.

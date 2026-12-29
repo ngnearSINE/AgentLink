@@ -117,12 +117,12 @@ function renderComposer(options: {
 
 describe("MessageInput Enter-to-send across compact and desktop/touch capabilities", () => {
   beforeEach(() => {
-    delete window.paseoDesktop;
+    delete window.agentLinkDesktop;
   });
 
   afterEach(async () => {
     cleanup();
-    delete window.paseoDesktop;
+    delete window.agentLinkDesktop;
     await page.viewport(1280, 800);
   });
 
@@ -238,9 +238,9 @@ describe("MessageInput Enter-to-send across compact and desktop/touch capabiliti
     expect(onSelectItem).toHaveBeenCalledTimes(1);
   });
 
-  // Keep this last: getIsElectron() latches true once window.paseoDesktop is observed.
+  // Keep this last: getIsElectron() latches true once window.agentLinkDesktop is observed.
   it("submits on Enter in a narrow Electron window even when pointer/hardware presence reports coarse", async () => {
-    window.paseoDesktop = { platform: "linux" };
+    window.agentLinkDesktop = { platform: "linux" };
     await page.viewport(520, 800);
     await expect.poll(() => Dimensions.get("window").width).toBe(520);
 

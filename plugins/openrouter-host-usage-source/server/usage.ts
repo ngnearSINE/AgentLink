@@ -1,4 +1,4 @@
-// Adapted from kiawin/paseo-openrouter-usage. See LICENSE.
+// Adapted from kiawin/agentlink-openrouter-usage. See LICENSE.
 import {
   balanceToneFromRemaining,
   unavailable,
@@ -6,7 +6,7 @@ import {
   type UsageBalance,
   type UsageReport,
   type UsageScope,
-} from "@getpaseo/plugin/server/usage";
+} from "@agentlink/plugin/server/usage";
 import { z } from "zod";
 
 const meters = {

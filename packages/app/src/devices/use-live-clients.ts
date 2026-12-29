@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { DaemonClientsSnapshot } from "@getpaseo/protocol/daemon-clients";
+import type { DaemonClientsSnapshot } from "@agentlink/protocol/daemon-clients";
 import { useRetainedValue } from "@/hooks/use-retained-value";
 import { useHostRuntimeClient, useHostRuntimeSnapshot } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";

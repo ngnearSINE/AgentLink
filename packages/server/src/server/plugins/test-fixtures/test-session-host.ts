@@ -1,11 +1,11 @@
-import type { PluginPaseoSessionHost } from "../runtime.js";
+import type { PluginAgentLinkSessionHost } from "../runtime.js";
 
 /**
- * A Paseo session host that only greets: enough for a plugin's SDK client to
+ * An AgentLink session host that only greets: enough for a plugin's SDK client to
  * connect, which every plugin has to do before it counts as started.
  */
-export function createTestSessionHost(daemonVersion: string): PluginPaseoSessionHost {
-  const attachPluginSocket: PluginPaseoSessionHost["attachPluginSocket"] = async (
+export function createTestSessionHost(daemonVersion: string): PluginAgentLinkSessionHost {
+  const attachPluginSocket: PluginAgentLinkSessionHost["attachPluginSocket"] = async (
     _pluginId,
     socket,
   ) => {

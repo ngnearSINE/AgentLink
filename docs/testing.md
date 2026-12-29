@@ -18,23 +18,23 @@ The smoke harness is an external observer of the production launch path. Do not 
 Linux CI runs on Ubuntu 24.04 twice: once with AppArmor user namespace restrictions enabled, once with user namespaces available. It tests `.deb`, AppImage (`--appimage-extract-and-run`), extracted tar, and RPM (`rpm --install --nodeps`, verifying payload and postinstall). Never `chmod 4755 chrome-sandbox` in the harness; run installers as root and launches as an ordinary user so restricted-host regressions stay visible.
 
 ```bash
-PASEO_DESKTOP_SMOKE=1 PASEO_DESKTOP_SMOKE_ARTIFACT_DIR=/tmp/paseo-desktop-smoke \
+AGENTLINK_DESKTOP_SMOKE=1 AGENTLINK_DESKTOP_SMOKE_ARTIFACT_DIR=/tmp/agentlink-desktop-smoke \
   npm run build:desktop -- --publish never --linux --x64 --dir
 ```
 
 ### Undeclared peer dependencies break `app.asar`
 
-`electron-builder` only walks declared production `dependencies`. A package importing a `peerDependency` passes hoisted workspace tests and then throws `ERR_MODULE_NOT_FOUND` inside `app.asar`. `packages/highlight/src/__tests__/dependency-closure.test.ts` catches this statically for `@getpaseo/highlight`. Keep web editor grammars under `packages/app/src/file-panels/source/editor/language/` (`.web` imports only), vendoring editor-extension parsers when needed.
+`electron-builder` only walks declared production `dependencies`. A package importing a `peerDependency` passes hoisted workspace tests and then throws `ERR_MODULE_NOT_FOUND` inside `app.asar`. `packages/highlight/src/__tests__/dependency-closure.test.ts` catches this statically for `@agentlink/highlight`. Keep web editor grammars under `packages/app/src/file-panels/source/editor/language/` (`.web` imports only), vendoring editor-extension parsers when needed.
 
 ## Desktop browser regression
 
 On Linux, install `xvfb`, `xauth`, and `xdotool` (required for `Ctrl+W` delivery). Run:
 
 ```bash
-npm run test:e2e:browser-tabs --workspace=@getpaseo/desktop
+npm run test:e2e:browser-tabs --workspace=@agentlink/desktop
 ```
 
-Set `PASEO_DESKTOP_BROWSER_PROFILES_ONLY=1` to run only the per-tab profile journey, and `PASEO_DESKTOP_BROWSER_E2E_ARTIFACT_DIR` to keep artifacts.
+Set `AGENTLINK_DESKTOP_BROWSER_PROFILES_ONLY=1` to run only the per-tab profile journey, and `AGENTLINK_DESKTOP_BROWSER_E2E_ARTIFACT_DIR` to keep artifacts.
 
 ## File naming
 
@@ -69,12 +69,12 @@ Playwright notes:
 
 ## Ad-hoc daemon testing
 
-Use `createTestPaseoDaemon` and `DaemonClient` from `packages/server/src/server/test-utils/` to drive an isolated in-process daemon in tests. Never restart the main daemon on port `6767` or the dev daemon on port `6768`.
+Use `createTestAgentLinkDaemon` and `DaemonClient` from `packages/server/src/server/test-utils/` to drive an isolated in-process daemon in tests. Never restart the main daemon on port `6797` or the dev daemon on port `6798`.
 
 - Pass `appVersion: "0.1.45"` or newer to `DaemonClient` when testing non-legacy providers; older or missing versions hide them.
 - Call `client.fetchAgents({ subscribe: {} })` when a test needs agent subscriptions; `daemon-test-context.ts` runs it automatically.
-- Pass `providerOverrides` on `createTestPaseoDaemon` to override provider configuration in isolation.
-- `createTestPaseoDaemon` is test-only. Executable daemon processes boot through `scripts/supervisor-entrypoint.ts` (which launches `daemon-worker.ts` and calls `createPaseoDaemon`).
+- Pass `providerOverrides` on `createTestAgentLinkDaemon` to override provider configuration in isolation.
+- `createTestAgentLinkDaemon` is test-only. Executable daemon processes boot through `scripts/supervisor-entrypoint.ts` (which launches `daemon-worker.ts` and calls `createAgentLinkDaemon`).
 
 ## Server integration tests on Windows
 

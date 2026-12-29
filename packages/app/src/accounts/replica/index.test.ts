@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, onTestFinished } from "vitest";
-import type { AccessAccountSummary } from "@getpaseo/protocol/access";
+import type { AccessAccountSummary } from "@agentlink/protocol/access";
 import { createTestDevice, type TestDevice } from "@/runtime/replica-cache/device.test-fixture";
 import { useSessionStore } from "@/stores/session-store";
 import { createDeferred } from "@/test-utils/deferred";

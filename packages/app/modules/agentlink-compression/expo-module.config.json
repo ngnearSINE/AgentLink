@@ -1,0 +1,5 @@
+{
+  "platforms": ["android", "ios"],
+  "android": { "modules": ["dev.ngnear.agentlink.compression.AgentLinkCompressionModule"] },
+  "ios": { "modules": ["AgentLinkCompressionModule"] }
+}

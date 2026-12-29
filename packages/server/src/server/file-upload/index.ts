@@ -2,9 +2,12 @@ import { constants } from "node:fs";
 import { appendFile, lstat, mkdir, open, realpath, rm, writeFile } from "node:fs/promises";
 import { basename, extname, isAbsolute, join, relative, sep } from "node:path";
 
-import { FileTransferOpcode, type FileTransferFrame } from "@getpaseo/protocol/binary-frames/index";
-import { getErrorMessage } from "@getpaseo/protocol/error-utils";
-import type { UploadedFileAttachment, UploadedImage } from "@getpaseo/protocol/messages";
+import {
+  FileTransferOpcode,
+  type FileTransferFrame,
+} from "@agentlink/protocol/binary-frames/index";
+import { getErrorMessage } from "@agentlink/protocol/error-utils";
+import type { UploadedFileAttachment, UploadedImage } from "@agentlink/protocol/messages";
 import { createUploadId, uploadDirectory, uploadsRoot } from "../attachment-files.js";
 import type { FileUploadRequest, FileUploadResponse } from "../messages.js";
 
@@ -23,10 +26,10 @@ export interface ResolvedUploadedImageFile {
  * inside the uploads directory and that the opened target is a bounded regular file.
  */
 export async function readUploadedImageFile(input: {
-  paseoHome: string;
+  agentLinkHome: string;
   uploadedImage: UploadedImage;
 }): Promise<ResolvedUploadedImageFile> {
-  const uploadsRootPath = uploadsRoot(input.paseoHome);
+  const uploadsRootPath = uploadsRoot(input.agentLinkHome);
   let canonicalRoot: string;
   try {
     canonicalRoot = await realpath(uploadsRootPath);
@@ -77,7 +80,7 @@ export async function readUploadedImageFile(input: {
 
 /** Saves an image a client sent inline, so records can name the file instead of its bytes. */
 export async function writeUploadedImage(input: {
-  paseoHome: string;
+  agentLinkHome: string;
   data: string;
   mimeType: string;
 }): Promise<UploadedFileAttachment & { role: "image" }> {
@@ -85,7 +88,7 @@ export async function writeUploadedImage(input: {
   const id = createUploadId();
   const subtype = input.mimeType.split("/")[1]?.replace(/[^a-z0-9]/gi, "") || "bin";
   const fileName = `image.${subtype}`;
-  const directory = uploadDirectory(input.paseoHome, id);
+  const directory = uploadDirectory(input.agentLinkHome, id);
   const path = join(directory, fileName);
   await mkdir(directory, { recursive: true });
   await writeFile(path, bytes);
@@ -101,7 +104,7 @@ export async function writeUploadedImage(input: {
 }
 
 interface FileUploadStoreOptions {
-  paseoHome: string;
+  agentLinkHome: string;
   staleUploadTimeoutMs?: number;
 }
 
@@ -125,13 +128,13 @@ interface PendingUpload {
 export class FileUploadStore {
   private static readonly defaultStaleUploadTimeoutMs = 10 * 60 * 1000;
 
-  private readonly paseoHome: string;
+  private readonly agentLinkHome: string;
   private readonly staleUploadTimeoutMs: number;
   private readonly defaultSource = {};
   private readonly pending = new Map<object, Map<string, PendingUpload>>();
 
   constructor(options: FileUploadStoreOptions) {
-    this.paseoHome = options.paseoHome;
+    this.agentLinkHome = options.agentLinkHome;
     this.staleUploadTimeoutMs =
       options.staleUploadTimeoutMs ?? FileUploadStore.defaultStaleUploadTimeoutMs;
   }
@@ -145,7 +148,7 @@ export class FileUploadStore {
     if (existingUpload) void this.cancel(existingUpload).catch(() => {});
     const fileName = sanitizeFileName(request.fileName);
     const id = createUploadId();
-    const uploadDir = uploadDirectory(this.paseoHome, id);
+    const uploadDir = uploadDirectory(this.agentLinkHome, id);
     const upload: PendingUpload = {
       requestId: request.requestId,
       id,
@@ -218,7 +221,7 @@ export class FileUploadStore {
 
   private async startWriting(upload: PendingUpload): Promise<void> {
     if (upload.started) throw new Error("Upload begin frame repeated.");
-    await mkdir(uploadDirectory(this.paseoHome, upload.id), { recursive: true });
+    await mkdir(uploadDirectory(this.agentLinkHome, upload.id), { recursive: true });
     await writeFile(upload.path, new Uint8Array());
     upload.started = true;
   }
@@ -293,7 +296,7 @@ export class FileUploadStore {
   }
 
   private async removeUploadDirectory(upload: PendingUpload): Promise<void> {
-    await rm(uploadDirectory(this.paseoHome, upload.id), { recursive: true, force: true });
+    await rm(uploadDirectory(this.agentLinkHome, upload.id), { recursive: true, force: true });
   }
 }
 

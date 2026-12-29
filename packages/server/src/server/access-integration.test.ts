@@ -8,16 +8,16 @@ import { afterEach, describe, expect, test } from "vitest";
 import { join } from "node:path";
 import pino from "pino";
 import { WebSocket } from "ws";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 import {
   ACCESS_PERMISSION_PRESETS,
   type AccessAccountEntry,
   type DaemonSessionSummary,
   type ServerInfoStatusPayload,
-} from "@getpaseo/protocol/messages";
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
-import { createMemoryDeviceKeyStore, generateDeviceKeypair } from "@getpaseo/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@agentlink/protocol/messages";
+import type { DaemonPermission } from "@agentlink/protocol/daemon-permissions";
+import { createMemoryDeviceKeyStore, generateDeviceKeypair } from "@agentlink/client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { buildDeviceAuthTranscript } from "./access/index.js";
 import { resolveDaemonVersion } from "./daemon-version.js";
 import {
@@ -27,7 +27,10 @@ import {
 } from "./plugins/test-fixtures/access-e2e-harness.js";
 import { createPushNotifications } from "./push/index.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "./test-utils/agentlink-daemon.js";
 import { hashDaemonPassword } from "./auth.js";
 
 const DAEMON_PROTOCOL_VERSION = 1;
@@ -468,7 +471,7 @@ function inviteExistingAccount(owner: RawWsSession, accountId: string): Promise<
 }
 
 describe("daemon accounts & admission integration", () => {
-  const daemons: TestPaseoDaemon[] = [];
+  const daemons: TestAgentLinkDaemon[] = [];
 
   afterEach(async () => {
     while (daemons.length > 0) {
@@ -476,8 +479,8 @@ describe("daemon accounts & admission integration", () => {
     }
   });
 
-  async function bootDaemon(options?: Parameters<typeof createTestPaseoDaemon>[0]) {
-    const handle = await createTestPaseoDaemon(options);
+  async function bootDaemon(options?: Parameters<typeof createTestAgentLinkDaemon>[0]) {
+    const handle = await createTestAgentLinkDaemon(options);
     daemons.push(handle);
     return handle;
   }
@@ -560,7 +563,7 @@ describe("daemon accounts & admission integration", () => {
     expect(await ipcFetch(daemon.ownerEndpoint!, "/_internal/mcp/agents", "POST")).not.toBe(401);
 
     // Remote WS bearer fails with 4401 on protected passwordless daemon
-    const bearerWs = new WebSocket(wsUrl, ["paseo.bearer.not-valid"]);
+    const bearerWs = new WebSocket(wsUrl, ["agentlink.bearer.not-valid"]);
     bearerWs.once("open", () =>
       bearerWs.send(
         JSON.stringify({
@@ -945,7 +948,9 @@ describe("daemon accounts & admission integration", () => {
     const daemon = await bootDaemon({ daemonVersion: version });
     const owner = makeOwnerIpcClient(daemon.ownerEndpoint!, version, "owner");
     let device: DaemonClient | undefined;
-    const database = new DatabaseSync(join(daemon.paseoHome, "paseo.db"), { timeout: 5_000 });
+    const database = new DatabaseSync(join(daemon.agentLinkHome, "agentlink.db"), {
+      timeout: 5_000,
+    });
     try {
       await owner.connect();
       await owner.setAccessPolicy({ mode: "protected" });
@@ -1357,7 +1362,7 @@ describe("daemon accounts & admission integration", () => {
     const sharedClientId = "cid_shared_in_open_mode";
 
     async function connectOpenModeSocket(
-      daemon: TestPaseoDaemon,
+      daemon: TestAgentLinkDaemon,
       device?: ReturnType<typeof makeDeviceKeyPair>,
       deviceLabel = "Open Mode Laptop",
     ) {
@@ -1600,7 +1605,7 @@ describe("daemon accounts & admission integration", () => {
   });
 
   test("stamps each person's prompt with the account that sent it, across direct, steered, queued and restart, and never takes an author from the wire", async () => {
-    const root = await createTempDir("paseo-attribution-", { cleanup: "manual" });
+    const root = await createTempDir("agentlink-attribution-", { cleanup: "manual" });
     const workDir = join(root, "work");
     await mkdir(workDir, { recursive: true });
     let holdTurns = false;
@@ -1621,8 +1626,8 @@ describe("daemon accounts & admission integration", () => {
         return { status: "accepted" };
       },
     });
-    const options = { paseoHomeRoot: root, workDir, cleanup: false, agentClients };
-    const closeDaemon = async (handle: TestPaseoDaemon) => {
+    const options = { agentLinkHomeRoot: root, workDir, cleanup: false, agentClients };
+    const closeDaemon = async (handle: TestAgentLinkDaemon) => {
       daemons.splice(daemons.indexOf(handle), 1);
       await handle.close();
     };
@@ -1802,7 +1807,7 @@ describe("daemon accounts & admission integration", () => {
       alex.ws.close();
       await closeDaemon(daemon);
 
-      const restarted = await bootDaemon({ ...options, paseoHomeRoot: root });
+      const restarted = await bootDaemon({ ...options, agentLinkHomeRoot: root });
       const ownerAgain = await openRawWsSession({
         url: "ws://localhost/ws",
         createConnection: () => connect(restarted.ownerEndpoint!),
@@ -1962,7 +1967,7 @@ describe("daemon accounts & admission integration", () => {
   });
 
   test("a routed session's own scope limits the phone it registers, also after activity on it", async () => {
-    const home = await createTempDir("paseo-routed-phone-");
+    const home = await createTempDir("agentlink-routed-phone-");
     const deliveries: string[][] = [];
     const daemon = await bootDaemon({
       pushNotifications: createPushNotifications({

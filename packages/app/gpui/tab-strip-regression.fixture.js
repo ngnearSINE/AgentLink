@@ -126,4 +126,4 @@ function TabStripRegressionRoot() {
   );
 }
 
-AppRegistry.registerComponent("Paseo", () => TabStripRegressionRoot);
+AppRegistry.registerComponent("AgentLink", () => TabStripRegressionRoot);

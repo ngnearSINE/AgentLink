@@ -1,6 +1,6 @@
 ---
 title: Plugin API
-description: Complete reference for Paseo plugins — manifests, client and server runtimes, UI contributions, RPCs, lifecycle hooks, and CLI commands.
+description: Complete reference for AgentLink plugins — manifests, client and server runtimes, UI contributions, RPCs, lifecycle hooks, and CLI commands.
 nav: Plugin API
 order: 74
 category: References
@@ -10,9 +10,9 @@ category: References
 
 Start with the [plugin quickstart](/docs/plugins) to create your first plugin.
 
-Local plugins are directory sources installed into one Paseo daemon. A plugin can contribute:
+Local plugins are directory sources installed into one AgentLink daemon. A plugin can contribute:
 
-- React Native screens and sidebar header and footer items to Paseo clients;
+- React Native screens and sidebar header and footer items to AgentLink clients;
 - a [sidebar view](/docs/plugins/sidebar-views) that replaces the sidebar list, and [badges](#workspace-row-badge-items) on workspace rows;
 - workspace and agent panels opened as workspace tabs, and the [layout](#workspace-layout) of those tabs;
 - [file panels](#file-panels) for viewing or editing matching files;
@@ -26,18 +26,18 @@ Local plugins are directory sources installed into one Paseo daemon. A plugin ca
 - schema-validated RPC handlers and event streams running beside the daemon;
 - [hooks](#hooks) that change or observe workspace, worktree, and agent operations;
 - [agent providers](/docs/plugins/providers), [usage sources](#usage-sources), and [worktree managers](#worktree-managers);
-- normal Paseo operations through the TypeScript SDK.
+- normal AgentLink operations through the TypeScript SDK.
 
-Plugin code is trusted and unsandboxed. Client surfaces run in the Paseo app. Backend contributions run in a subprocess with access to the daemon machine, including its files, processes, credentials, and network.
+Plugin code is trusted and unsandboxed. Client surfaces run in the AgentLink app. Backend contributions run in a subprocess with access to the daemon machine, including its files, processes, credentials, and network.
 
 ## Connected hosts
 
-`usePaseo().hosts` in a client surface and `context.paseo.hosts` in a server handler or lifecycle hook
+`useAgentLink().hosts` in a client surface and `context.agentlink.hosts` in a server handler or lifecycle hook
 use the same [SDK host API](/docs/reference/sdk#clienthosts). They describe the selected daemon's saved
-connections. Existing `useHosts()` and `getPaseoClient(serverId)` keep describing app-known hosts.
+connections. Existing `useHosts()` and `getAgentLinkClient(serverId)` keep describing app-known hosts.
 
 ```ts
-const remote = await context.paseo.hosts.client("srv_build_box");
+const remote = await context.agentlink.hosts.client("srv_build_box");
 try {
   return await remote.workspaces.list();
 } finally {
@@ -52,11 +52,11 @@ by the authenticated link and originating plugin.
 
 ## Project files
 
-`paseo plugin init /absolute/path/to/my-plugin` creates:
+`agentlink plugin init /absolute/path/to/my-plugin` creates:
 
 ```text
 my-plugin/
-  paseo-plugin.json
+  agentlink-plugin.json
   index.client.tsx
   index.server.ts
   client/greeting.tsx
@@ -70,46 +70,46 @@ my-plugin/
 Pass `--server-only` to omit `index.client.tsx`, `client/`, `shared/`, and React dependencies when
 the plugin runs only on the daemon.
 
-The required root manifest is `paseo-plugin.json`:
+The required root manifest is `agentlink-plugin.json`:
 
 ```json
 {
   "id": "my-plugin",
   "description": "Reviews changes before merge",
-  "requirements": { "paseo": ">=0.8.0" }
+  "requirements": { "agentlink": ">=0.8.0" }
 }
 ```
 
-| Field          | Required | Behavior                                                                                                                                                                        |
-| -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`           | Yes      | Default installation ID.                                                                                                                                                        |
-| `name`         | No       | Non-empty display name for the registry, the website, your row in **Settings → Plugins**, and your settings header. Without it, Paseo shows the ID.                             |
-| `icon`         | No       | Relative path to a PNG inside the plugin package.                                                                                                                               |
-| `media`        | No       | Array of default (English) image or video paths inside the package, or HTTPS URLs. Capture screenshots in English (**Settings → Language → English**). An empty array is valid. |
-| `description`  | No       | Non-empty summary shown below the plugin name in **Settings → Plugins**.                                                                                                        |
-| `translations` | No       | Localized `name`, `description`, and `media` in other languages, read by the registry and ignored by Paseo. See [other languages](/docs/plugins/publishing#other-languages).    |
-| `requirements` | No       | Supported Paseo versions, described below.                                                                                                                                      |
-| `build`        | No       | Preparation commands, described in the CLI reference.                                                                                                                           |
+| Field          | Required | Behavior                                                                                                                                                                         |
+| -------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`           | Yes      | Default installation ID.                                                                                                                                                         |
+| `name`         | No       | Non-empty display name for the registry, the website, your row in **Settings → Plugins**, and your settings header. Without it, AgentLink shows the ID.                          |
+| `icon`         | No       | Relative path to a PNG inside the plugin package.                                                                                                                                |
+| `media`        | No       | Array of default (English) image or video paths inside the package, or HTTPS URLs. Capture screenshots in English (**Settings → Language → English**). An empty array is valid.  |
+| `description`  | No       | Non-empty summary shown below the plugin name in **Settings → Plugins**.                                                                                                         |
+| `translations` | No       | Localized `name`, `description`, and `media` in other languages, read by the registry and ignored by AgentLink. See [other languages](/docs/plugins/publishing#other-languages). |
+| `requirements` | No       | Supported AgentLink versions, described below.                                                                                                                                   |
+| `build`        | No       | Preparation commands, described in the CLI reference.                                                                                                                            |
 
-Paths are relative to `paseo-plugin.json`, use forward slashes, and cannot contain `..`
+Paths are relative to `agentlink-plugin.json`, use forward slashes, and cannot contain `..`
 segments. Registry listings for visual plugins require an interface image even though `media` is
 optional in the runtime manifest. Capture default `media` in English (**Settings → Language →
 English**), and put localized screenshots in `translations.<locale>.media`. See
 [icons and screenshots](/docs/plugins/publishing#icons-and-screenshots) and
 [other languages](/docs/plugins/publishing#other-languages) for accepted formats, before/after
 examples, and listing rules.
-Paseo validates the references without opening local assets or fetching URLs.
+AgentLink validates the references without opening local assets or fetching URLs.
 
 Unknown top-level fields are ignored. Known fields still validate, and unknown keys inside
 `requirements` are rejected so a misspelled constraint cannot silently skip a compatibility check.
-Manifests using `name`, `icon`, or `media` require Paseo 0.11.0 or later; older daemons reject
+Manifests using `name`, `icon`, or `media` require AgentLink 0.11.0 or later; older daemons reject
 these fields during installation.
 
 ### Requirements
 
-`requirements` is an optional object. Its supported keys, `paseo` and `app`, accept an npm semver
-range. An omitted `requirements.paseo` means `<0.8.0`: the plugin predates the first breaking
-plugin release. Paseo 0.8 and later reject it because `requirements.paseo` is required for current plugins.
+`requirements` is an optional object. Its supported keys, `agentlink` and `app`, accept an npm semver
+range. An omitted `requirements.agentlink` means `<0.8.0`: the plugin predates the first breaking
+plugin release. AgentLink 0.8 and later reject it because `requirements.agentlink` is required for current plugins.
 Empty strings, invalid ranges, and unknown manifest requirement keys are rejected.
 
 | Range            | Compatible releases                                                          |
@@ -118,11 +118,11 @@ Empty strings, invalid ranges, and unknown manifest requirement keys are rejecte
 | `^0.8.0`         | 0.8.x releases, including prereleases                                        |
 | `>=0.8.3 <0.9.0` | 0.8.3 through the last 0.8 patch, including prereleases                      |
 
-Prerelease Paseo versions also satisfy a range their stable core (`major.minor.patch`) satisfies, so `0.8.0-beta.1` satisfies `>=0.8.0` but not `<0.8.0`.
+Prerelease AgentLink versions also satisfy a range their stable core (`major.minor.patch`) satisfies, so `0.8.0-beta.1` satisfies `>=0.8.0` but not `<0.8.0`.
 
 A prerelease minimum such as `>=0.12.0-beta.4` therefore also admits `0.12.0-beta.3` through its stable core `0.12.0`. Use a different stable core when you need to exclude earlier builds of that core.
 
-`paseo plugin init` writes `>=` followed by the current CLI version and pins the matching SDK
+`agentlink plugin init` writes `>=` followed by the current CLI version and pins the matching SDK
 for typechecking. Raise the minimum when adopting a newer API. Add an upper bound when a later
 release is incompatible; a minimum alone does not promise protection from future breaking changes.
 
@@ -132,32 +132,32 @@ Each connected app checks its own version before evaluating client code and show
 in Settings → Plugins. A compatible daemon does not make an older app compatible. A plugin with no
 client entry does not require the connected app to match.
 
-By default `requirements.paseo` applies to both the daemon and the app. Add `requirements.app` to
-split them: `paseo` then constrains only the daemon, and `app` constrains only the app's client
+By default `requirements.agentlink` applies to both the daemon and the app. Add `requirements.app` to
+split them: `agentlink` then constrains only the daemon, and `app` constrains only the app's client
 bundle. Use it when the backend needs a newer release than the client code does, since mobile apps
 lag the daemon.
 
 ```json
-{ "requirements": { "paseo": ">=0.18.2", "app": ">=0.12.0" } }
+{ "requirements": { "agentlink": ">=0.18.2", "app": ">=0.12.0" } }
 ```
 
 `requirements.app` needs a daemon from the release that introduces it. Older daemons validate
 manifests strictly and reject the unknown key at install and load, before any range check runs, so
-they never show a version message. Always set `requirements.paseo` to that release or later when you
-use `app`; `paseo` remains the daemon minimum and the fallback for apps that predate `app`, which
-ignore it and keep applying `paseo`.
+they never show a version message. Always set `requirements.agentlink` to that release or later when you
+use `app`; `agentlink` remains the daemon minimum and the fallback for apps that predate `app`, which
+ignore it and keep applying `agentlink`.
 
-For example: `Plugin "review" requires Paseo >=0.8.0. Your daemon is 0.7.2.` When `requirements.app`
-is the failing range, the message reads `requires Paseo app >=0.12.0. Your app is 0.11.0.` Use a
+For example: `Plugin "review" requires AgentLink >=0.8.0. Your daemon is 0.7.2.` When `requirements.app`
+is the failing range, the message reads `requires AgentLink app >=0.12.0. Your app is 0.11.0.` Use a
 compatible plugin revision or update the named runtime. Releases before 0.8 do not understand this manifest field
 and cannot show this new diagnostic.
 
 ### Runtime entries
 
-| Entry              | Runtime               | Receives              | Required                                                                        |
-| ------------------ | --------------------- | --------------------- | ------------------------------------------------------------------------------- |
-| `index.client.tsx` | Paseo app, per client | `PluginClientContext` | When the plugin has any UI, callback, theme, or attachment source               |
-| `index.server.ts`  | Daemon subprocess     | `PluginServerContext` | When the plugin contributes handlers, hooks, settings persistence, or providers |
+| Entry              | Runtime                   | Receives              | Required                                                                        |
+| ------------------ | ------------------------- | --------------------- | ------------------------------------------------------------------------------- |
+| `index.client.tsx` | AgentLink app, per client | `PluginClientContext` | When the plugin has any UI, callback, theme, or attachment source               |
+| `index.server.ts`  | Daemon subprocess         | `PluginServerContext` | When the plugin contributes handlers, hooks, settings persistence, or providers |
 
 At least one entry is required; both accept `.ts` or `.tsx`. A directory that still has only an
 old `index.ts` fails to load; split it into `index.client.tsx` and/or `index.server.ts`.
@@ -165,8 +165,8 @@ old `index.ts` fails to load; split it into `index.client.tsx` and/or `index.ser
 Plugin, screen, sidebar-item, workspace-panel, Command Center item, attachment-source, and
 slash-command IDs start with a lowercase letter and contain lowercase letters, numbers, or hyphens.
 
-The generated `package.json` installs `@getpaseo/plugin` and the other host modules as development
-dependencies for local typechecking and tests. Paseo supplies their runtime instances. Consumers do
+The generated `package.json` installs `@agentlink/plugin` and the other host modules as development
+dependencies for local typechecking and tests. AgentLink supplies their runtime instances. Consumers do
 not install them when adding the plugin.
 
 Every other module lives in one of three directories. Nesting inside them is fine; a module at the
@@ -180,20 +180,20 @@ plugin root is a compile error.
 
 ## Runtime translations {#runtime-translations}
 
-**Unreleased API.** Set `requirements.paseo` to the release that introduces these APIs before publishing your plugin. The [translation example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/translations) uses `>=0.12.1` provisionally; the introducing release has not been assigned.
+**Unreleased API.** Set `requirements.agentlink` to the release that introduces these APIs before publishing your plugin. The [translation example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/translations) uses `>=0.12.1` provisionally; the introducing release has not been assigned.
 
 Ship JSON resources with your client bundle. English (`en`) is required; other keys use canonical language tags such as `zh-CN`. Resources contain nested objects with string leaves. Other languages may omit keys, which fall back to English. Unknown keys, malformed resources, noncanonical locale tags, and mismatched interpolation placeholders are rejected when defining translations.
 
 ```ts
 // client/messages.ts
-import { defineTranslations } from "@getpaseo/plugin/client";
+import { defineTranslations } from "@agentlink/plugin/client";
 import en from "./locales/en.json";
 import zhCN from "./locales/zh-CN.json";
 
 export const messages = defineTranslations({ resources: { en, "zh-CN": zhCN } });
 ```
 
-Enable `resolveJsonModule` in your plugin's `tsconfig.json`. Paseo bundles these imports locally; no network loader runs. For example, the resource pair can contain:
+Enable `resolveJsonModule` in your plugin's `tsconfig.json`. AgentLink bundles these imports locally; no network loader runs. For example, the resource pair can contain:
 
 `client/locales/en.json`:
 
@@ -219,7 +219,7 @@ Enable `resolveJsonModule` in your plugin's `tsconfig.json`. Paseo bundles these
 Call the plugin hook in React UI:
 
 ```tsx
-import { useTranslation } from "@getpaseo/plugin/client";
+import { useTranslation } from "@agentlink/plugin/client";
 import { Text } from "react-native";
 import { messages } from "./messages";
 
@@ -253,30 +253,30 @@ Return language-neutral structured RPC data and translate its presentation in th
 
 ## Runtime modules
 
-Paseo builds each bundle from its matching entry. An import from `client/` into the daemon bundle,
+AgentLink builds each bundle from its matching entry. An import from `client/` into the daemon bundle,
 from `server/` into the app bundle, or of a Node module anywhere in the app bundle is a compile
 error. Server imports of React, React Native, or client SDK entries also fail. Shared code imports
 only shared code: no Node, React, runtime-specific SDK entries, or runtime-specific types.
 
-The SDK root (`@getpaseo/plugin`) contains shared data, schemas, and runtime-neutral helpers only.
+The SDK root (`@agentlink/plugin`) contains shared data, schemas, and runtime-neutral helpers only.
 Import client contexts and hooks from `/client`, server contexts and lifecycle contracts from
 `/server`, and UI from `/client/ui`. These rules include type imports and transitive
 dependencies. `/client/host` is private to the app host; plugins cannot import it.
 
 ### Client runtime
 
-Paseo provides these modules to client code:
+AgentLink provides these modules to client code:
 
-| Module                       | Use it for                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------------- |
-| `@getpaseo/plugin`           | Shared data, `defineRpc`, `defineSettings`, `defineAttachmentSource`, `RpcInput`, and `RpcOutput` |
-| `@getpaseo/plugin/client/ui` | Paseo UI components and UI hooks                                                                  |
-| `@getpaseo/plugin/client`    | Client contribution contexts, `usePaseo`, `useRpc`, `useSettings`, and data hooks                 |
-| `@tanstack/react-query`      | Request state and caching                                                                         |
-| `react`                      | Components and hooks                                                                              |
-| `react/jsx-runtime`          | Compiled JSX                                                                                      |
-| `react-native`               | Cross-platform UI                                                                                 |
-| `zod`                        | Shared schemas                                                                                    |
+| Module                        | Use it for                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- |
+| `@agentlink/plugin`           | Shared data, `defineRpc`, `defineSettings`, `defineAttachmentSource`, `RpcInput`, and `RpcOutput` |
+| `@agentlink/plugin/client/ui` | AgentLink UI components and UI hooks                                                              |
+| `@agentlink/plugin/client`    | Client contribution contexts, `useAgentLink`, `useRpc`, `useSettings`, and data hooks             |
+| `@tanstack/react-query`       | Request state and caching                                                                         |
+| `react`                       | Components and hooks                                                                              |
+| `react/jsx-runtime`           | Compiled JSX                                                                                      |
+| `react-native`                | Cross-platform UI                                                                                 |
+| `zod`                         | Shared schemas                                                                                    |
 
 The host owns its paired React and renderer versions. The SDK's React peer range permits patch
 versions for tooling and Node consumers; it does not change the app's pinned React version or
@@ -284,19 +284,19 @@ guarantee compatibility with another host's renderer.
 
 These exact module specifiers use the host's runtime instances. A client bundle that requests another host module fails with `Module "<name>" is not available in plugin client code`.
 
-Do not import `lucide-react-native`, `react-native-svg`, or DOM libraries. Use the host-rendered `Icon` and `ProviderIcon` components in plugin UI. Contribution `icon` fields take a [Lucide icon name](https://lucide.dev/icons/), inline SVG, or a component; Paseo validates the icon and renders it. See [Icons](#icons).
+Do not import `lucide-react-native`, `react-native-svg`, or DOM libraries. Use the host-rendered `Icon` and `ProviderIcon` components in plugin UI. Contribution `icon` fields take a [Lucide icon name](https://lucide.dev/icons/), inline SVG, or a component; AgentLink validates the icon and renders it. See [Icons](#icons).
 
 ### Cross-platform rules
 
 Client code runs on iOS, Android, and in browsers through React Native Web. A component that works
 in your browser and crashes on a phone is the most common plugin bug. The rules:
 
-| Do                                                                                                                          | Do not                                                                      |
-| --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `View`, `Text`, `Pressable`, `TextInput` from `react-native`; `ScrollView` and `FlatList` from `@getpaseo/plugin/client/ui` | `<div>`, `<span>`, `<button>`, or any HTML element                          |
-| `style` objects built from `theme.colors` and `layout.compact`                                                              | `className`, CSS strings, or hardcoded colors                               |
-| `onPress`                                                                                                                   | `onClick`, `onMouseEnter`, or other DOM handlers                            |
-| `Linking`, `Clipboard`-style React Native APIs                                                                              | `window`, `document`, `localStorage`, `navigator`, `location` in components |
+| Do                                                                                                                           | Do not                                                                      |
+| ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `View`, `Text`, `Pressable`, `TextInput` from `react-native`; `ScrollView` and `FlatList` from `@agentlink/plugin/client/ui` | `<div>`, `<span>`, `<button>`, or any HTML element                          |
+| `style` objects built from `theme.colors` and `layout.compact`                                                               | `className`, CSS strings, or hardcoded colors                               |
+| `onPress`                                                                                                                    | `onClick`, `onMouseEnter`, or other DOM handlers                            |
+| `Linking`, `Clipboard`-style React Native APIs                                                                               | `window`, `document`, `localStorage`, `navigator`, `location` in components |
 
 The scaffold's `tsconfig.json` omits the DOM library. Keep DOM globals out of cross-platform
 components; do not add `/// <reference lib="dom" />` or `"DOM"` to `lib`.
@@ -306,15 +306,15 @@ The desktop (Electron) app reports `"web"`.
 ### Uncaught errors
 
 On iOS and Android, React Native treats an error thrown out of a press handler, timer, animation
-frame, or microtask as fatal: a release app terminates. Paseo catches such an error when its stack
+frame, or microtask as fatal: a release app terminates. AgentLink catches such an error when its stack
 has a frame of plugin code. The app logs `[Plugins] Uncaught error in <host>/<plugin>` and keeps
 running. Render and effect errors stay inside the plugin error boundary.
 
-Paseo finds plugin code by its source URL, `paseo-plugin://<host>/<plugin>/index.client.js`. Code
+AgentLink finds plugin code by its source URL, `agentlink-plugin://<host>/<plugin>/index.client.js`. Code
 that your client bundle compiles with `new Function` gets a source URL too. Other compiled code has
 no source URL on Hermes, so its errors stay fatal. This includes code from `eval`, from
 `globalThis.Function`, and from a `new Function` call inside code that was itself compiled. If you
-compile code that way, end the source with `//# sourceURL=paseo-plugin://<plugin-id>/<file>.js`.
+compile code that way, end the source with `//# sourceURL=agentlink-plugin://<plugin-id>/<file>.js`.
 
 ### Play audio
 
@@ -329,7 +329,7 @@ await client.playAudio(audio);
 ```
 
 The promise resolves when playback finishes and rejects if the file is invalid, playback
-fails, or the plugin unloads. Calls share Paseo's voice playback queue and play in order.
+fails, or the plugin unloads. Calls share AgentLink's voice playback queue and play in order.
 Unloading a plugin cancels its active and queued audio. Voice playback controls can also
 interrupt that shared queue. Playback does not request microphone permission.
 
@@ -341,13 +341,13 @@ and does not promise delivery while the app is suspended or closed.
 
 ### External links and workspace browsers
 
-Use `ExternalLink` to open documentation outside Paseo:
+Use `ExternalLink` to open documentation outside AgentLink:
 
 ```tsx
-import { ExternalLink } from "@getpaseo/plugin/client/ui";
+import { ExternalLink } from "@agentlink/plugin/client/ui";
 
 export function DocumentationLink() {
-  return <ExternalLink href="https://paseo.sh/docs">Open documentation</ExternalLink>;
+  return <ExternalLink href="https://agentlink.ngnear.dev/docs">Open documentation</ExternalLink>;
 }
 ```
 
@@ -355,10 +355,10 @@ The component has accessible link semantics and uses the same opener as
 `openExternalUrl(url: string): Promise<void>`:
 
 ```ts
-import { openExternalUrl } from "@getpaseo/plugin/client";
+import { openExternalUrl } from "@agentlink/plugin/client";
 
 export async function openDocumentation() {
-  await openExternalUrl("https://paseo.sh/docs");
+  await openExternalUrl("https://agentlink.ngnear.dev/docs");
 }
 ```
 
@@ -370,17 +370,17 @@ Call the function directly from a user interaction so the browser permits a new 
 | Browser web   | New tab with `noopener,noreferrer`; browser handles custom schemes | `undefined`                                      |
 | iOS / Android | OS URL handler for HTTP(S); consent sheet for custom app schemes   | `undefined`                                      |
 
-Navigable `paseo://` links (such as `paseo://h/<serverId>/agent/<agentId>`) navigate inside Paseo on every platform instead of bouncing out to the OS.
+Navigable `agentlink://` links (such as `agentlink://h/<serverId>/agent/<agentId>`) navigate inside AgentLink on every platform instead of bouncing out to the OS.
 
 #### ExternalLink props
 
-| Prop                            | Required | Behavior / default                                                         |
-| ------------------------------- | -------- | -------------------------------------------------------------------------- |
-| `href: string`                  | Yes      | Destination URL (HTTP(S), custom app scheme, or navigable `paseo://` link) |
-| `children: ReactNode`           | Yes      | Link text or inline React Native content                                   |
-| `accessibilityLabel: string`    | No       | Overrides the accessible name derived from the content                     |
-| `testID: string`                | No       | Test identifier; unset by default                                          |
-| `onError(error: unknown): void` | No       | Receives opening errors; defaults to logging them                          |
+| Prop                            | Required | Behavior / default                                                             |
+| ------------------------------- | -------- | ------------------------------------------------------------------------------ |
+| `href: string`                  | Yes      | Destination URL (HTTP(S), custom app scheme, or navigable `agentlink://` link) |
+| `children: ReactNode`           | Yes      | Link text or inline React Native content                                       |
+| `accessibilityLabel: string`    | No       | Overrides the accessible name derived from the content                         |
+| `testID: string`                | No       | Test identifier; unset by default                                              |
+| `onError(error: unknown): void` | No       | Receives opening errors; defaults to logging them                              |
 
 #### Open a workspace browser
 
@@ -388,13 +388,13 @@ Use `navigation.openBrowser` from any surface that receives `navigation`. Check 
 the action. This workspace panel chooses an external link on other platforms:
 
 ```tsx
-import type { PluginWorkspacePanelProps } from "@getpaseo/plugin/client";
-import { ExternalLink } from "@getpaseo/plugin/client/ui";
+import type { PluginWorkspacePanelProps } from "@agentlink/plugin/client";
+import { ExternalLink } from "@agentlink/plugin/client/ui";
 import { Pressable, Text } from "react-native";
 
 export function DocumentationPanel({ navigation, workspaceId, theme }: PluginWorkspacePanelProps) {
   const openBrowser = navigation?.openBrowser;
-  const url = "https://paseo.sh/docs";
+  const url = "https://agentlink.ngnear.dev/docs";
 
   if (!openBrowser) {
     return <ExternalLink href={url}>Open documentation</ExternalLink>;
@@ -443,9 +443,9 @@ Use `openSettings` and `openScreen` for your own registered contributions, and t
 
 ### Server runtime
 
-Paseo provides `@getpaseo/plugin`, `@getpaseo/plugin/server`,
-`@getpaseo/plugin/server/provider`, `@getpaseo/plugin/server/acp`, `@getpaseo/plugin/server/usage`,
-`@getpaseo/plugin/server/authentication`, and `zod` to server code. Backend
+AgentLink provides `@agentlink/plugin`, `@agentlink/plugin/server`,
+`@agentlink/plugin/server/provider`, `@agentlink/plugin/server/acp`, `@agentlink/plugin/server/usage`,
+`@agentlink/plugin/server/authentication`, and `zod` to server code. Backend
 contributions run in a daemon subprocess with Node access to the host machine. Keep filesystem,
 process, credential, and other machine-local work under `server/`. A plugin without
 `index.server.ts` starts no subprocess.
@@ -456,7 +456,7 @@ Follow [Build a provider plugin](/docs/plugins/providers) for direct and ACP imp
 session lifecycle, option controls, timeline renderers, testing, and distribution.
 
 Call `server.registerProvider()` with a `ProviderRegistration` from
-`@getpaseo/plugin/server/provider`. Its connection accepts inputs with `send()` and emits complete state
+`@agentlink/plugin/server/provider`. Its connection accepts inputs with `send()` and emits complete state
 snapshots through `onEvent()`. `send()` reports acceptance only; prompt disposition, turns,
 configuration, persistence, permissions, and failures are events.
 
@@ -475,32 +475,32 @@ for configuration and merge semantics.
 Host tools arrive as MCP servers in the complete
 session config.
 
-Paseo refreshes an agent by closing its current provider session and opening it with current
+AgentLink refreshes an agent by closing its current provider session and opening it with current
 configuration and persistence. Providers re-read external state during `session.open`.
 
-Use `runAcpProvider()` from `@getpaseo/plugin/server/acp` to adapt a command-backed ACP. Add transformer
+Use `runAcpProvider()` from `@agentlink/plugin/server/acp` to adapt a command-backed ACP. Add transformer
 hooks for vendor behavior. See [Adapt an ACP agent](/docs/plugins/providers#adapt-an-acp-agent).
 
 In `discover` and `configure`, call `context.request(method, params)` to send an ACP extension
 request. The promise returns a JSON value or rejects with the agent's JSON-RPC error.
 
-In `toolCall`, use `context.mcpServerNames` to recognize servers that Paseo supplied when it opened
+In `toolCall`, use `context.mcpServerNames` to recognize servers that AgentLink supplied when it opened
 the ACP session. Include an empty-list fallback for older SDK versions or servers configured
 directly in the agent. `toolCall.content` holds the call's ACP `content` blocks, and
-`context.previous` is the call as Paseo last presented it, after every transformer. Both are absent
+`context.previous` is the call as AgentLink last presented it, after every transformer. Both are absent
 on older SDK versions, and `previous` is absent on a call's first update. See
 [Adapt an ACP agent](/docs/plugins/providers#adapt-an-acp-agent) for the standard tool cards.
 
-`toolCall.mcp` is `{ server, tool }` for an MCP call, and Paseo copies it to the timeline row and
-the permission request. Paseo fills it when the call's `name` is `mcp__server__tool`,
+`toolCall.mcp` is `{ server, tool }` for an MCP call, and AgentLink copies it to the timeline row and
+the permission request. AgentLink fills it when the call's `name` is `mcp__server__tool`,
 `mcp_server_tool`, or `server.tool` for a server in `context.mcpServerNames`. If your agent spells
 MCP calls another way, set `mcp` in `toolCall`, using `parseMcpToolName(name, serverNames)` from
-`@getpaseo/plugin/server/acp` for those three spellings. Leave `mcp` unset when you would have to
+`@agentlink/plugin/server/acp` for those three spellings. Leave `mcp` unset when you would have to
 guess the server. A provider built without ACP sets `mcp` on its own `tool_call` items and
 permission requests.
 
-Use `config(state, context)` to return the configuration snapshot that Paseo displays.
-Paseo calls this synchronous hook for initial, notification, and committed configuration snapshots.
+Use `config(state, context)` to return the configuration snapshot that AgentLink displays.
+AgentLink calls this synchronous hook for initial, notification, and committed configuration snapshots.
 Use `configure` to send changes to the agent.
 
 Publish `session.commands` to advertise slash commands and skills. Each entry carries `name`,
@@ -514,16 +514,16 @@ slash command. For example, a plugin with a vendor skill registry can set the ki
 
 `ProviderRegistration.icon` is a file path relative to the plugin directory, such as `icon.svg`.
 It must resolve inside that directory to a regular file that follows the
-[SVG icon rules](#svg-rules). Paseo reads and validates the file when the plugin starts; the string
+[SVG icon rules](#svg-rules). AgentLink reads and validates the file when the plugin starts; the string
 is never inline SVG or a URL.
 
 #### Provider installation
 
-**Requires Paseo 0.17.** Older versions ignore `installation`.
+**Requires AgentLink 0.17.** Older versions ignore `installation`.
 `ProviderRegistration.installation` fills the **Installation** section of the provider's settings.
-Every member is optional. Paseo hides the section when you declare neither `inspect` nor
+Every member is optional. AgentLink hides the section when you declare neither `inspect` nor
 `installUrl`. [Report installation and updates](/docs/plugins/providers#report-installation-and-updates)
-has a complete example. Import the types from `@getpaseo/plugin/server/provider`.
+has a complete example. Import the types from `@agentlink/plugin/server/provider`.
 
 ```ts
 interface ProviderInstallation {
@@ -535,16 +535,16 @@ interface ProviderInstallation {
 }
 ```
 
-| Member            | Called                                                       | Deadline | Answer kept                                      |
-| ----------------- | ------------------------------------------------------------ | -------- | ------------------------------------------------ |
-| `inspect`         | When the provider list or a provider's page shows            | 20 s     | 30 s                                             |
-| `checkForUpdates` | After `inspect` answers `installed`, or without `inspect`    | 25 s     | 1 hour for `current` or `available`, else 30 s   |
-| `update`          | When the user selects **Update**, one at a time per provider | None     | Paseo reads both answers again after `succeeded` |
+| Member            | Called                                                       | Deadline | Answer kept                                          |
+| ----------------- | ------------------------------------------------------------ | -------- | ---------------------------------------------------- |
+| `inspect`         | When the provider list or a provider's page shows            | 20 s     | 30 s                                                 |
+| `checkForUpdates` | After `inspect` answers `installed`, or without `inspect`    | 25 s     | 1 hour for `current` or `available`, else 30 s       |
+| `update`          | When the user selects **Update**, one at a time per provider | None     | AgentLink reads both answers again after `succeeded` |
 
-**Refresh** in the provider's settings skips the kept answers and clears a failed update. Paseo
+**Refresh** in the provider's settings skips the kept answers and clears a failed update. AgentLink
 never calls these members before a session or on a schedule. A deadline or a throw becomes an error that shows the message.
 
-`installUrl` and `updateUrl` are `http` or `https` pages that Paseo opens in the browser. The
+`installUrl` and `updateUrl` are `http` or `https` pages that AgentLink opens in the browser. The
 plugin fails to start when either is another kind of URL.
 
 The context:
@@ -552,12 +552,12 @@ The context:
 | Field              | Type                                      | Meaning                                                                                                                         |
 | ------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `launch`           | `ProviderInstallationLaunch \| undefined` | The launch a session would use, with `resolved`. Absent when the registration declares no `command`.                            |
-| `signal`           | `AbortSignal`                             | Aborts when Paseo stops waiting or the daemon stops.                                                                            |
+| `signal`           | `AbortSignal`                             | Aborts when AgentLink stops waiting or the daemon stops.                                                                        |
 | `installedVersion` | `string \| undefined`                     | `checkForUpdates` only. The `version` `inspect` reported, as written. Absent when it reported none or you declare no `inspect`. |
 | `report`           | `(event: ProviderUpdateReport) => void`   | `update` only. Shows `{ type: "stdout" \| "stderr" \| "message", text }` to the user in order.                                  |
 
 `ProviderInstallationLaunch` is `{ command, args, env, resolved }`. With `resolved: true`, `command`
-is the executable's path. With `resolved: false`, Paseo did not find the executable and `command`
+is the executable's path. With `resolved: false`, AgentLink did not find the executable and `command`
 is the configured name.
 
 Answers:
@@ -568,31 +568,31 @@ Answers:
 | `ProviderUpdateCheck`  | `{ status: "current" }`, `{ status: "available", versions?: string[], message?: string }`, or `{ status: "unknown", message?: string }` |
 | `ProviderUpdateResult` | `{ status: "succeeded", message?: string }` or `{ status: "failed", message: string }`                                                  |
 
-Paseo shows `version`, `versions` and `message` as written and does not parse or sort them. It
+AgentLink shows `version`, `versions` and `message` as written and does not parse or sort them. It
 reuses a `current` or `available` answer for up to an hour while `inspect` reports the same
 `version`. It keeps the last 65,536 characters of `report` output. An answer that does not match these
 shapes is an error. **Update** appears once `inspect` reports the CLI installed and you declare
-`update`, whatever `checkForUpdates` answers and whether you declare it; without `update`, Paseo
+`update`, whatever `checkForUpdates` answers and whether you declare it; without `update`, AgentLink
 offers `updateUrl` on the same terms.
 
 #### Provider troubleshooting
 
-**Requires Paseo 0.18.** Older versions ignore `docsUrl` and show only the `diagnostic` text.
+**Requires AgentLink 0.18.** Older versions ignore `docsUrl` and show only the `diagnostic` text.
 The ⋮ menu in the provider's settings has **Diagnostic report** and **Docs**. Users copy the report into a bug report, so put the facts
 that explain a wrong result into it.
 
 `ProviderRegistration.docsUrl` is the `http` or `https` page that **Docs** opens. Point it at the
 page that says how to set up the provider and how to fix its common problems. The plugin fails to
-start when it is another kind of URL. Paseo hides **Docs** when you declare none.
+start when it is another kind of URL. AgentLink hides **Docs** when you declare none.
 
-The report is your provider's `label` and one `Label: value` row per line. Paseo writes these rows:
+The report is your provider's `label` and one `Label: value` row per line. AgentLink writes these rows:
 
-| Row                                                            | Shown                                                                  |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `Command source`, `Configured command`                         | When you declare `command`                                             |
-| `Daemon PATH`, `Daemon shell`, `PATH matches`, `Resolved path` | When you declare `command`                                             |
-| `Version`                                                      | When Paseo found the executable and you declare `installation.inspect` |
-| `Models`, `Status`                                             | Always                                                                 |
+| Row                                                            | Shown                                                                      |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `Command source`, `Configured command`                         | When you declare `command`                                                 |
+| `Daemon PATH`, `Daemon shell`, `PATH matches`, `Resolved path` | When you declare `command`                                                 |
+| `Version`                                                      | When AgentLink found the executable and you declare `installation.inspect` |
+| `Models`, `Status`                                             | Always                                                                     |
 
 `status(request)` adds your rows after them. `request.launch` is the launch a session would use.
 
@@ -609,14 +609,14 @@ async status({ launch }) {
 | `{ available: true, diagnostic? }` | Each line of `diagnostic` is one row. Write each line as `Label: value`.       |
 | `{ available: false, diagnostic }` | The provider is unavailable. The report shows `diagnostic` in the `Error` row. |
 
-Paseo calls `status` each time it checks whether the provider is available, not only for the
+AgentLink calls `status` each time it checks whether the provider is available, not only for the
 report. The report does not wrap lines, so write short rows.
 
 ### Usage sources
 
-**Requires Paseo 0.11.** Register a source from your server entry with
+**Requires AgentLink 0.11.** Register a source from your server entry with
 `server.registerUsageSource()`. Import its contract and helpers from
-`@getpaseo/plugin/server/usage`.
+`@agentlink/plugin/server/usage`.
 
 A source that needs its plugin's provider command may set `provider` to that provider's ID.
 The daemon supplies the resolved launch in `scope.launch` for global discovery and for that
@@ -699,28 +699,28 @@ directory, `dir`. Each report lists the providers that run on its login, and Usa
 after them, so your source does not add provider names to labels. Agent session scopes and older
 hosts omit `instance`.
 
-Inputs name credential stores; never put credentials in inputs or reports. Paseo validates each
+Inputs name credential stores; never put credentials in inputs or reports. AgentLink validates each
 input against your schema before calling `fetch()`. The same key in any scope is the same report;
 fetches share a five-minute cache only when their ordered login inputs match. Each login fetch
 has a 20-second deadline.
 
 Set `refresh: "manual"` when each fetch costs the user something, for example a vendor quota check
-that the vendor asks you to run only on request. **Requires Paseo 0.19.0**; older versions ignore
-the field and fetch on their own schedule, so set `requirements.paseo` to `>=0.19.0`. Paseo then
-calls `fetch()` only when the user selects **Refresh** in Usage or runs `paseo usage ls --refresh`.
+that the vendor asks you to run only on request. **Requires AgentLink 0.19.0**; older versions ignore
+the field and fetch on their own schedule, so set `requirements.agentlink` to `>=0.19.0`. AgentLink then
+calls `fetch()` only when the user selects **Refresh** in Usage or runs `agentlink usage ls --refresh`.
 Starting the daemon, opening Usage, the sidebar summary, and agent popovers do not call it. Until
 the first refresh after the daemon starts, the report has the status `not_fetched` and the card asks
-the user to refresh. After that, Paseo shows the last result until the next refresh, and it does
+the user to refresh. After that, AgentLink shows the last result until the next refresh, and it does
 not retry a failed fetch. The report carries `refresh: "manual"`, so every client can tell that its
 values change only on request. Discovery still runs on every list, so keep `discover()` free of the
 costly call.
 
 When the vendor says when to ask again, such as a rate limit's `Retry-After`, return
-`{ status: "error", error, retryAt }` with `retryAt` as an ISO time. **Requires Paseo 0.19.0**;
-older versions ignore the field. Paseo then does not call `fetch()` for that account before
+`{ status: "error", error, retryAt }` with `retryAt` as an ISO time. **Requires AgentLink 0.19.0**;
+older versions ignore the field. AgentLink then does not call `fetch()` for that account before
 `retryAt`, except when the user selects **Refresh**. If the vendor must not be called early even on
 Refresh, keep the wait in your source and answer from it. Put the reason in `error` and leave the
-time out: the Usage card counts down to `retryAt`, and `paseo usage` prints it. Clients older than
+time out: the Usage card counts down to `retryAt`, and `agentlink usage` prints it. Clients older than
 0.19.0 show only `error`.
 
 Built-in session routes:
@@ -759,7 +759,7 @@ do not establish duration. When the provider omits it, use a neutral name such a
 “Primary limit” and explain the missing metadata next to the adapter.
 
 For numeric durations, use `windowFromReportedDuration()` from
-`@getpaseo/plugin/server/usage` (Paseo 0.11+). Pass the reported seconds or `null`, a neutral
+`@agentlink/plugin/server/usage` (AgentLink 0.11+). Pass the reported seconds or `null`, a neutral
 `unknown` identity and name, and an optional stable quota `scope`. The helper derives the ID,
 label, and short label together; it accepts no duration-label override. For named API periods,
 use `windowFromUsedPct()` with names justified by that field. Set `durationSeconds` when
@@ -791,13 +791,13 @@ Only the CLI should redeem its refresh tokens or write its credential stores.
 Use `unavailable(problem)` to explain why an existing login cannot supply quota. It requires a
 problem; there is no zero-argument form. `expiresAt` is an ISO timestamp. A rejected login carries
 the upstream HTTP status. `refreshedBy` is a CLI name, such as `claude`, `codex`, `opencode`, `omp`, or
-`pi`. Paseo owns the remedy sentence. Do not put instructions or user-facing sentences in that
+`pi`. AgentLink owns the remedy sentence. Do not put instructions or user-facing sentences in that
 field. For `no_quota`, `detail` is displayed verbatim.
 
 ```ts
 import { z } from "zod";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
-import { hashAccountKey, unavailable } from "@getpaseo/plugin/server/usage";
+import type { PluginServerContext } from "@agentlink/plugin/server";
+import { hashAccountKey, unavailable } from "@agentlink/plugin/server/usage";
 import { findLoginStores, readLogin, readQuota } from "./server/logins";
 
 const input = z.object({ path: z.string() }).strict();
@@ -837,7 +837,7 @@ metadata or JWT claims. Pi and OMP logins remain discoverable when expired. OMP 
 `node:sqlite`.
 
 `usage.list_reports` discovers accounts for the requested agent. A host-wide request discovers
-the defaults and revisits the agents whose usage Paseo has already queried. A request with report
+the defaults and revisits the agents whose usage AgentLink has already queried. A request with report
 IDs fetches known reports using their existing discovery inputs. Reports are cached for five minutes
 by default; automatic sources can set `cacheTtlMs` to choose a different cache window.
 Set `forceRefresh` to bypass that cache. Entries carry `id`, `account.label`, and `fetchedAt`.
@@ -850,13 +850,13 @@ The source icon is a file path with the same rules as a provider icon.
 
 ## Worktree managers {#worktree-managers}
 
-**Requires Paseo 0.17.** Register a worktree manager from `index.server.ts` with
+**Requires AgentLink 0.17.** Register a worktree manager from `index.server.ts` with
 `server.registerWorktreeManager()` when an external tool such as Worktrunk should own creating,
-removing, and restoring Git worktrees instead of Paseo running `git worktree add` and
+removing, and restoring Git worktrees instead of AgentLink running `git worktree add` and
 `git worktree remove` directly.
 
 ```ts
-import { execCommand, type PluginServerContext } from "@getpaseo/plugin/server";
+import { execCommand, type PluginServerContext } from "@agentlink/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   return server.registerWorktreeManager({
@@ -925,40 +925,40 @@ export default function contribute(server: PluginServerContext) {
 
 - **Create** runs after all `worktree.create.before` hooks and before `worktree.create.after`.
   All managers share 120 seconds for each create request. Return `{ type: "created", path }` to
-  claim creation. If you return `undefined`, Paseo tries the next manager or uses built-in Git.
-  For branch-off, Paseo resolves `baseRef` and refreshes a remote-tracking starting ref before
-  calling the manager. If the fetch fails, Paseo uses the cached ref. When `request.untrusted` is `true` (for
-  example, a fork change request), skip repository-defined hooks. Paseo verifies that `path` is a
+  claim creation. If you return `undefined`, AgentLink tries the next manager or uses built-in Git.
+  For branch-off, AgentLink resolves `baseRef` and refreshes a remote-tracking starting ref before
+  calling the manager. If the fetch fails, AgentLink uses the cached ref. When `request.untrusted` is `true` (for
+  example, a fork change request), skip repository-defined hooks. AgentLink verifies that `path` is a
   safe, newly created Git worktree of the same repository on a named branch, then records the
   checked-out `HEAD` branch (managers may normalize or uniquely name the branch, and should create a
-  new branch for `branch-off`), writes comparison-base metadata, and seeds `paseo.json`. Paseo uses the
+  new branch for `branch-off`), writes comparison-base metadata, and seeds `agentlink.json`. AgentLink uses the
   returned path to roll back a failed adoption or later creation step. If the callback throws or
   its signal aborts before it returns, the manager is responsible for cleaning up any worktree it
   created. First-agent branch auto-rename is skipped for manager-created worktrees.
-- **Remove** is optional and runs on workspace archive and creation rollback, after Paseo runs
-  `paseo.json` teardown and saves `refs/paseo/kept-commits/<sha>` for restore. Return
+- **Remove** is optional and runs on workspace archive and creation rollback, after AgentLink runs
+  `agentlink.json` teardown and saves `refs/agentlink/kept-commits/<sha>` for restore. Return
   `{ type: "removed" }` after removing the directory, or `undefined` to fall back to Git. When
   `untrusted` is `true` (for example, a fork change request) or `repoRoot` is `null`, skip
-  repository-defined hooks and run against `repoRoot` when available. Paseo routes removal to the
+  repository-defined hooks and run against `repoRoot` when available. AgentLink routes removal to the
   plugin that created the worktree and falls back to Git when that plugin is disabled or uninstalled.
-  Paseo keeps the directory if it contains another linked Git worktree. Standalone clones and
+  AgentLink keeps the directory if it contains another linked Git worktree. Standalone clones and
   submodules follow normal removal. During archive, an active workspace nested inside the directory
-  also keeps it on disk. If the callback throws or times out after 120 seconds, Paseo skips Git
-  fallback. During archive, Paseo logs the callback failure and still archives the workspace.
+  also keeps it on disk. If the callback throws or times out after 120 seconds, AgentLink skips Git
+  fallback. During archive, AgentLink logs the callback failure and still archives the workspace.
   Any files the callback left stay on disk.
 - **Restore** is optional and runs when unarchiving a workspace whose worktree directory was deleted.
   It receives the recorded `path` that the recreated worktree must occupy, `target` (`branch`,
   `commit`, or `from-base`), and `untrusted`. Return `{ type: "restored", path }` or `undefined` to
-  fall back to Git. Paseo verifies the checkout matches the requested branch, detached commit, or
+  fall back to Git. AgentLink verifies the checkout matches the requested branch, detached commit, or
   new branch at the requested base commit. The same cleanup rules apply as for create. When
-  `restore` falls back to Git, Paseo clears the workspace's manager ownership
+  `restore` falls back to Git, AgentLink clears the workspace's manager ownership
   so subsequent archives also use Git.
 
-See the complete [worktrunk example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/worktrunk).
+See the complete [worktrunk example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/worktrunk).
 
 ## Tunnel providers {#tunnel-providers}
 
-**Requires Paseo 0.18.** Register a tunnel provider from `index.server.ts` with
+**Requires AgentLink 0.18.** Register a tunnel provider from `index.server.ts` with
 `server.registerTunnelProvider()` to turn a local HTTP `host:port` target into a public HTTPS URL.
 The registration returns a cleanup function that unregisters the provider and closes its active
 exposures.
@@ -969,7 +969,7 @@ import {
   spawnProcess,
   terminateProcess,
   type PluginServerContext,
-} from "@getpaseo/plugin/server";
+} from "@agentlink/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   return server.registerTunnelProvider({
@@ -1024,9 +1024,9 @@ export default function contribute(server: PluginServerContext) {
 ```
 
 - `id` must match `/^[a-z][a-z0-9._-]*$/` and must be unique across installed and built-in plugins.
-- `status({ paseo, signal })` checks whether the provider can open tunnels on this host. Return
+- `status({ agentlink, signal })` checks whether the provider can open tunnels on this host. Return
   `{ status: "available", detail? }` or `{ status: "unavailable", reason, installUrl?, fixHint? }`.
-- `open(target, { paseo, signal, report })` owns one exposure until `signal` aborts or the tunnel
+- `open(target, { agentlink, signal, report })` owns one exposure until `signal` aborts or the tunnel
   closes. `target` carries `{ id, host, port, label?, slug? }`.
 - Call `report(event)` as the exposure changes state:
   - `{ type: "connecting", detail? }`
@@ -1036,9 +1036,9 @@ export default function contribute(server: PluginServerContext) {
   - `{ type: "closed", reason? }`
 - Keep `open()` pending while the tunnel stays up. When `signal` aborts, stop child processes or
   remote rules, report `{ type: "closed" }`, and resolve. If `open()` throws or exits before
-  reporting `ready`, Paseo fails the exposure and removes it cleanly.
+  reporting `ready`, AgentLink fails the exposure and removes it cleanly.
 
-See the complete [tunnel-provider example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/tunnel-provider).
+See the complete [tunnel-provider example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/tunnel-provider).
 
 ## Authentication sources {#authentication-sources}
 
@@ -1056,17 +1056,17 @@ rejected retries preserve the recovery ID and explain that you must wait and ret
 Source sign-in does not establish binary, platform, or configuration readiness. A provider available
 through its effective configuration does not require the linked source to be signed in.
 
-Use the [CLI authentication commands](/docs/reference/cli#paseo-auth) to exercise your source
+Use the [CLI authentication commands](/docs/reference/cli#agentlink-auth) to exercise your source
 without an app UI.
 
 Register an authentication source in a server plugin when several backends need the same login.
 A panel backend, usage source, or agent provider consumes credentials with
-`server.authentication.acquire()`. Import contracts from `@getpaseo/plugin/server/authentication`
-or `@getpaseo/plugin/server`. Remote clients must check
+`server.authentication.acquire()`. Import contracts from `@agentlink/plugin/server/authentication`
+or `@agentlink/plugin/server`. Remote clients must check
 `server_info.features.pluginAuthentication` before using lifecycle operations.
 
 The source owns storage, vendor requests, validation, renewal locks, and remote revocation. Choose
-memory, files, a vendor SDK store, or another store appropriate to your plugin. Paseo owns sign-in
+memory, files, a vendor SDK store, or another store appropriate to your plugin. AgentLink owns sign-in
 attempts, presentation, ownership, cancellation, and transport. Source IDs are unique across the
 host and independent of provider and usage source IDs. Each source represents one current login.
 
@@ -1079,7 +1079,7 @@ code have no vendor sign-in behavior. Never enter a real credential into the syn
 Register your source from `index.server.ts` and keep its implementation under `server/`:
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { createSource } from "./server/source";
 
 export default function contribute(server: PluginServerContext) {
@@ -1166,10 +1166,10 @@ UI and CLI report the active override without presenting local sign-in or discon
 restrictions above. Metadata, status, and problem messages are public display data. Use safe
 messages, never a raw vendor response, token, login URL, or verification code in those fields.
 For deliberate sign-in guidance, throw `AuthenticationError` from
-`@getpaseo/plugin/server/authentication` (also exported by `/server`):
+`@agentlink/plugin/server/authentication` (also exported by `/server`):
 
 ```ts
-import { AuthenticationError } from "@getpaseo/plugin/server/authentication";
+import { AuthenticationError } from "@agentlink/plugin/server/authentication";
 // Inside authenticate(), after checking a vendor response:
 throw new AuthenticationError("Team policy forbids API keys. Contact your administrator.");
 ```
@@ -1269,7 +1269,7 @@ flow's `signal` in polling and other source work.
 
 ### Public lifecycle and ownership
 
-`PaseoApi.authentication` offers these safe lifecycle methods, gated by
+`AgentLinkApi.authentication` offers these safe lifecycle methods, gated by
 `server_info.features.pluginAuthentication`:
 
 | Method                                   | Result and authority                                                                          |
@@ -1325,7 +1325,7 @@ server.registerProvider({
 
 Linkage identifies the source for provider configuration and invalidates status/catalog when it changes.
 It grants no access: every server plugin already has acquisition. The provider must acquire through
-the same interface for status, catalog, and session requests that need credentials. Paseo does
+the same interface for status, catalog, and session requests that need credentials. AgentLink does
 not inject credential values into provider environment variables. Binary/platform/configuration
 availability and external credential overrides remain provider-owned. Identify an effective
 override separately so source status does not falsely describe it.
@@ -1344,10 +1344,10 @@ create a sandbox. Keep acquisition in backend code and return only derived data 
 
 Each present entry default-exports one contribution function and returns cleanup. Client entries
 receive `PluginClientContext`; server entries receive `PluginServerContext`. Client registration methods return idempotent removers, except header buttons and composer pills,
-which return `{ update, remove }` handles. The entry cleanup runs before Paseo removes remaining registrations.
+which return `{ update, remove }` handles. The entry cleanup runs before AgentLink removes remaining registrations.
 
 ```ts
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@agentlink/plugin/client";
 import { Main } from "./client/main";
 
 export default function contribute(client: PluginClientContext) {
@@ -1360,7 +1360,7 @@ Cleanup can be async. Release timers, watchers, sockets, and other resources cre
 
 ### Server entry {#server-entry}
 
-**Unreleased API.** Set `requirements.paseo` to the release that introduces `server.dataDir`,
+**Unreleased API.** Set `requirements.agentlink` to the release that introduces `server.dataDir`,
 `server.host`, and async server entries before publishing your plugin.
 
 The server entry can be `async`. Load saved state or open a database there, before you register
@@ -1370,7 +1370,7 @@ handlers:
 // index.server.ts
 import { appendFile } from "node:fs/promises";
 import path from "node:path";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 
 export default async function contribute(server: PluginServerContext) {
   const log = path.join(server.dataDir, "starts.log");
@@ -1379,26 +1379,26 @@ export default async function contribute(server: PluginServerContext) {
 }
 ```
 
-Paseo waits for the returned promise before the plugin is ready. A rejection, or a result that is
+AgentLink waits for the returned promise before the plugin is ready. A rejection, or a result that is
 not a cleanup function, fails the load. The entry has 30 seconds, and daemon startup waits for it,
 so do slow network work in the background.
 
 `server.dataDir` is your plugin's writable directory on this daemon,
-`<PASEO_HOME>/plugin-data/<pluginId>`. It exists before the server entry runs. Paseo never deletes
+`<AGENTLINK_HOME>/plugin-data/<pluginId>`. It exists before the server entry runs. AgentLink never deletes
 it: it survives reload, disable, update, and removal, so a reinstall under the same plugin ID finds
 its data.
 
 `server.host` is `{ id, label }` for the daemon running the plugin. `id` is the same value client
-code reads as `host.id`. `label` is the host name that `paseo.hosts.list()` reports. Each app can
+code reads as `host.id`. `label` is the host name that `agentlink.hosts.list()` reports. Each app can
 rename its saved hosts, so a client's `host.label` may differ.
 
 ## Notifications {#notifications}
 
-**Requires Paseo 0.18.** Call `server.notifications.send()` from a server hook, RPC handler, or background watcher—or `notifications.send()` from an [agent tool](#attach-tools-to-agents) via `AgentToolContext`—to notify the user on their active desktop/web client or via mobile push when away.
+**Requires AgentLink 0.18.** Call `server.notifications.send()` from a server hook, RPC handler, or background watcher—or `notifications.send()` from an [agent tool](#attach-tools-to-agents) via `AgentToolContext`—to notify the user on their active desktop/web client or via mobile push when away.
 
 ```ts
 // index.server.ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   const unhook = server.addHook("agent.turn.after", async ({ agent, outcome }) => {
@@ -1427,7 +1427,7 @@ export default function contribute(server: PluginServerContext) {
 
 Declarative `open` targets require no client entry:
 
-- `{ type: "agent", agentId: string }` opens and focuses the agent. When the user is already looking at that agent, Paseo [suppresses the notification](#suppressed-notifications).
+- `{ type: "agent", agentId: string }` opens and focuses the agent. When the user is already looking at that agent, AgentLink [suppresses the notification](#suppressed-notifications).
 - `{ type: "workspace", workspaceId: string }` opens the workspace.
 - `{ type: "screen", screenId: string, params?: Record<string, string> }` opens your plugin's screen with URL params.
 
@@ -1446,12 +1446,12 @@ Invalid fields, an empty `title`, or `open`/`data` larger than 1,024 UTF-8 bytes
 
 ### Suppressed notifications {#suppressed-notifications}
 
-Paseo suppresses a notification only when `open.type` is `"agent"` and a desktop or web app meets all of these:
+AgentLink suppresses a notification only when `open.type` is `"agent"` and a desktop or web app meets all of these:
 
 - It is visible and focused on that agent.
 - The user was active in it in the last 3 minutes.
 
-The iOS and Android apps do not count. A suppressed notification raises no system notification and sends no push. It counts against the rate limit and does not use up `key`, so the same send is delivered after the user looks away. Paseo does not retry it for you.
+The iOS and Android apps do not count. A suppressed notification raises no system notification and sends no push. It counts against the rate limit and does not use up `key`, so the same send is delivered after the user looks away. AgentLink does not retry it for you.
 
 ### Handle notification taps on the client
 
@@ -1459,7 +1459,7 @@ Register `client.onNotificationOpen(handler)` in `index.client.tsx` when you nee
 
 ```tsx
 // index.client.tsx
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@agentlink/plugin/client";
 
 export default function contribute(client: PluginClientContext) {
   const unsub = client.onNotificationOpen(({ event, openScreen, navigation }) => {
@@ -1476,14 +1476,14 @@ export default function contribute(client: PluginClientContext) {
 }
 ```
 
-The handler receives `PluginCommandCapabilities` (`paseo`, `rpc`, `openScreen`, `composers`, `openSettings`), `navigation.openAgent`, `navigation.openWorkspace`, and `event: { type: "opened", notificationId, data }`. Registering `onNotificationOpen` takes ownership of all notification taps for that plugin. On cold launch from a notification tap, Paseo waits for the target host's plugin catalog to finish loading before invoking your handler; if the plugin has no registered handler, every registered handler throws, or the catalog cannot load in time, Paseo falls back to the notification's declarative `open` target. See `plugin-examples/notifications`.
+The handler receives `PluginCommandCapabilities` (`agentlink`, `rpc`, `openScreen`, `composers`, `openSettings`), `navigation.openAgent`, `navigation.openWorkspace`, and `event: { type: "opened", notificationId, data }`. Registering `onNotificationOpen` takes ownership of all notification taps for that plugin. On cold launch from a notification tap, AgentLink waits for the target host's plugin catalog to finish loading before invoking your handler; if the plugin has no registered handler, every registered handler throws, or the catalog cannot load in time, AgentLink falls back to the notification's declarative `open` target. See `plugin-examples/notifications`.
 
 ## Hooks {#hooks}
 
-Use `server.addHook(name, handler)` in `index.server.ts`. Hooks run while the plugin is enabled, even with no app connected. `addHook` is available from Paseo 0.14; set `requirements.paseo` to the release you build against.
+Use `server.addHook(name, handler)` in `index.server.ts`. Hooks run while the plugin is enabled, even with no app connected. `addHook` is available from AgentLink 0.14; set `requirements.agentlink` to the release you build against.
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   const remove = server.addHook("agent.open.before", async ({ request }) => ({
@@ -1496,12 +1496,12 @@ export default function contribute(server: PluginServerContext) {
 
 ### Naming and timing
 
-Names follow `subject.operation.position`: the subject, the operation, then `before` or `after`. The name identifies a lifecycle position. Whether Paseo waits is a per-hook property shown in the table below. `workspace` covers every workspace; `worktree` covers only git worktrees. `terminal` covers every terminal Paseo starts in a workspace; `command` covers worktree setup and teardown commands.
+Names follow `subject.operation.position`: the subject, the operation, then `before` or `after`. The name identifies a lifecycle position. Whether AgentLink waits is a per-hook property shown in the table below. `workspace` covers every workspace; `worktree` covers only git worktrees. `terminal` covers every terminal AgentLink starts in a workspace; `command` covers worktree setup and teardown commands.
 
-- Waiting hooks finish before Paseo continues. Throwing, returning invalid data, or exceeding 30 seconds fails the operation with `Plugin <id> <hook> failed: …`. Request-changing hooks receive `{ request }` and may return a complete replacement request or `undefined`.
+- Waiting hooks finish before AgentLink continues. Throwing, returning invalid data, or exceeding 30 seconds fails the operation with `Plugin <id> <hook> failed: …`. Request-changing hooks receive `{ request }` and may return a complete replacement request or `undefined`.
 - [`workspace.archive.before`](#workspacearchivebefore) is one exception. It reports warnings instead of changing a request, and a failure becomes a warning instead of failing the archive.
 - [Decision hooks](#decision-hooks) are the other exception. They return a decision, and a failure is ignored unless the plugin is required.
-- Notifications receive the event object and return `Promise<void>`. Paseo does not wait; errors are logged against the plugin and the operation continues. `agent.turn.before` is a notification fired when a turn starts.
+- Notifications receive the event object and return `Promise<void>`. AgentLink does not wait; errors are logged against the plugin and the operation continues. `agent.turn.before` is a notification fired when a turn starts.
 
 All handlers must be async. Turn completion includes success, failure, and cancellation; inspect `outcome`. Permission completion includes every resolution of a pending request; inspect `resolution`.
 
@@ -1519,13 +1519,13 @@ server.addHook("worktree.create.after", async ({ worktree }) => {
 });
 ```
 
-Paseo only sees the returned promise, so detached work gets no error reporting and no cancellation `signal`.
+AgentLink only sees the returned promise, so detached work gets no error reporting and no cancellation `signal`.
 
 #### Decision hooks {#decision-hooks}
 
-`agent.permission.before`, `agent.message.before`, `access.admit.before`, `access.policy.before`, and `access.invitation.before` return a decision about an operation. Return `undefined` to leave it unchanged. Paseo asks plugins in plugin-ID order, and a `deny` from any plugin wins.
+`agent.permission.before`, `agent.message.before`, `access.admit.before`, `access.policy.before`, and `access.invitation.before` return a decision about an operation. Return `undefined` to leave it unchanged. AgentLink asks plugins in plugin-ID order, and a `deny` from any plugin wins.
 
-A decision hook **fails open**. When a handler throws, returns an invalid result, or the plugin takes more than 30 seconds, Paseo writes the error to the plugin's logs, ignores every decision that plugin made for the operation, and continues. For a [required plugin](#required-plugins), the failure counts as `deny`, so mark a plugin that enforces a policy as required.
+A decision hook **fails open**. When a handler throws, returns an invalid result, or the plugin takes more than 30 seconds, AgentLink writes the error to the plugin's logs, ignores every decision that plugin made for the operation, and continues. For a [required plugin](#required-plugins), the failure counts as `deny`, so mark a plugin that enforces a policy as required.
 
 A result with an unknown field, or a `message` longer than 400 characters, is invalid.
 
@@ -1603,12 +1603,12 @@ type PluginTurnOutcome =
 
 ### Metadata
 
-Agents and workspaces carry a `metadata` record for plugin data. Keys are strings, values are any JSON value, and Paseo stores the record without reading a key. Prefix keys with your plugin id so plugins do not collide. Labels stay strings for filtering and tagging; use metadata for structured data.
+Agents and workspaces carry a `metadata` record for plugin data. Keys are strings, values are any JSON value, and AgentLink stores the record without reading a key. Prefix keys with your plugin id so plugins do not collide. Labels stay strings for filtering and tagging; use metadata for structured data.
 
 Set metadata when you create the agent or workspace, or change it later. `null` removes a key, and any other value replaces the key's whole value:
 
 ```ts
-const agent = await paseo.agents.create({
+const agent = await agentlink.agents.create({
   config: { provider: "codex/gpt-5.5" },
   cwd: "/projects/shop",
   metadata: { "linear.issue": { id: "ENG-123" } },
@@ -1616,26 +1616,26 @@ const agent = await paseo.agents.create({
 
 agent.metadata; // { "linear.issue": { id: "ENG-123" } }
 await agent.setMetadata({ "linear.issue": null });
-await paseo.workspaces.ref(workspaceId).setMetadata({ "linear.issue": { id: "ENG-123" } });
+await agentlink.workspaces.ref(workspaceId).setMetadata({ "linear.issue": { id: "ENG-123" } });
 ```
 
 Metadata survives a daemon restart. Every hook payload carries it: `workspace.create.before` and `agent.create.before` receive the metadata the caller sent, and the `after` hooks and `agent.open.before` receive what is stored. Against a host that predates metadata, these calls throw "Update the host to use metadata."
 
 ### Launch wraps {#launch-wraps}
 
-`agent.open.before`, `terminal.create.before`, and `command.run.before` can return `wrap: [executable, ...args]`, a `PluginLaunchWrap`. Paseo then starts the process as `[...wrap, command, ...args]`, for example under a sandbox:
+`agent.open.before`, `terminal.create.before`, and `command.run.before` can return `wrap: [executable, ...args]`, a `PluginLaunchWrap`. AgentLink then starts the process as `[...wrap, command, ...args]`, for example under a sandbox:
 
 ```ts
-import type { PluginLaunchWrap } from "@getpaseo/plugin/server";
+import type { PluginLaunchWrap } from "@agentlink/plugin/server";
 
 const sandbox: PluginLaunchWrap = ["/usr/local/bin/sandbox-run", "--profile", "agent"];
 ```
 
-- The executable must be an absolute path on the daemon host. Paseo runs it without a shell, except Windows `.cmd` and `.bat` launchers, which go through cmd.exe. Each element stays one argument.
+- The executable must be an absolute path on the daemon host. AgentLink runs it without a shell, except Windows `.cmd` and `.bat` launchers, which go through cmd.exe. Each element stays one argument.
 - The first hook that returns a wrap selects it. A later hook, in the same plugin or a later one, may omit `wrap` or return the same value. A different value fails the operation.
 - A wrap is never saved. Every launch asks the hooks again.
 - A host that predates `wrap` rejects the field, so the operation fails instead of running unwrapped.
-- To make a wrap plugin fail closed across startup and runtime crashes, mark it as [required](#required-plugins) in **Settings → Plugins** or with `paseo plugin require <id>`.
+- To make a wrap plugin fail closed across startup and runtime crashes, mark it as [required](#required-plugins) in **Settings → Plugins** or with `agentlink plugin require <id>`.
 
 Each hook section below lists what its wrap covers.
 
@@ -1680,7 +1680,7 @@ server.addHook("workspace.create.after", async ({ workspace }) => {
 Report what archiving a workspace would destroy or interrupt that Restore cannot bring back, such as a live preview or an unsaved export. Receives `{ workspace }`. Return `{ warnings }` or `undefined`.
 
 ```ts
-import type { PluginArchiveWarning } from "@getpaseo/plugin/server";
+import type { PluginArchiveWarning } from "@agentlink/plugin/server";
 
 server.addHook("workspace.archive.before", async ({ workspace }, { signal }) => {
   const preview = await findPreview(workspace.cwd, { signal });
@@ -1693,12 +1693,12 @@ server.addHook("workspace.archive.before", async ({ workspace }, { signal }) => 
 });
 ```
 
-Any warning blocks the archive and nothing changes. The user sees each `message` as written, next to your plugin's name, and chooses whether to archive anyway. `code` is your own optional id; Paseo does not read it.
+Any warning blocks the archive and nothing changes. The user sees each `message` as written, next to your plugin's name, and chooses whether to archive anyway. `code` is your own optional id; AgentLink does not read it.
 
 - **When it runs.** Before a non-forced archive from the app, CLI, MCP, schedules, auto-archive, and the SDK, and when a client previews an archive to show warnings first. A preview calls the hook with no archive after it, and so does a blocked archive. `workspace.archive.after` fires only when the archive happens.
 - **Change nothing.** The payload is the same for a preview and a real archive, so your handler cannot tell them apart. Clean up in `workspace.archive.after`.
-- **Force skips it.** When the user archives anyway (`force: true`), Paseo does not call the hook.
-- **Plugins run in parallel.** Each plugin has 30 seconds. Paseo aborts `signal` when the archive is canceled or your time runs out.
+- **Force skips it.** When the user archives anyway (`force: true`), AgentLink does not call the hook.
+- **Plugins run in parallel.** Each plugin has 30 seconds. AgentLink aborts `signal` when the archive is canceled or your time runs out.
 - **A failure is a warning.** A throw, an invalid result, or a timeout becomes a `check_failed` warning naming your plugin, so the archive still blocks until the user forces it. A broken plugin can delay an archive but cannot prevent one.
 
 ### workspace.archive.after
@@ -1713,7 +1713,7 @@ server.addHook("workspace.archive.after", async ({ workspace }) => {
 
 ### worktree.create.before {#worktreecreatebefore}
 
-Choose the location and creation options for a new worktree. Paseo awaits this hook before `git worktree add`, on creation from the app, CLI, MCP, and agent creation. Receives `{ request }`; return a complete replacement request or `undefined` to keep it. Throwing, invalid returned data, or a 30-second timeout aborts creation with the plugin and hook named in the error.
+Choose the location and creation options for a new worktree. AgentLink awaits this hook before `git worktree add`, on creation from the app, CLI, MCP, and agent creation. Receives `{ request }`; return a complete replacement request or `undefined` to keep it. Throwing, invalid returned data, or a 30-second timeout aborts creation with the plugin and hook named in the error.
 
 ```ts
 import { basename, dirname, join } from "node:path";
@@ -1727,7 +1727,7 @@ server.addHook("worktree.create.before", async ({ request }) => ({
 }));
 ```
 
-For source `/home/me/src/paseo` and branch `feature/x`, this creates `/home/me/src/paseo.feature-x`. See the complete [worktree-placement example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/worktree-placement).
+For source `/home/me/src/agentlink` and branch `feature/x`, this creates `/home/me/src/agentlink.feature-x`. See the complete [worktree-placement example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/worktree-placement).
 
 | Request field                             | Meaning                                                                                                                                           |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1745,15 +1745,15 @@ For source `/home/me/src/paseo` and branch `feature/x`, this creates `/home/me/s
 
 Once `path` is returned, `slug` only feeds branch-off naming; the CLI looks up worktrees by the basename of their path.
 
-Every field except `repoRoot` and `sourceCheckout` is transformable. Return all required facts for the chosen `kind`. Paseo resolves the Git source plan after this hook, so handlers can change the branch and base before fetching refs, while Git can still choose a unique final branch name afterward.
+Every field except `repoRoot` and `sourceCheckout` is transformable. Return all required facts for the chosen `kind`. AgentLink resolves the Git source plan after this hook, so handlers can change the branch and base before fetching refs, while Git can still choose a unique final branch name afterward.
 
-Paseo resolves symlinked parents and validates the returned path. It must be absolute, must not exist, and must not be the filesystem root, your home directory, the repository root, inside a `.git` directory, or an ancestor of the repository. An existing destination fails creation; Paseo never adds a suffix to a plugin-chosen path. The plugin must leave directory creation to Paseo.
+AgentLink resolves symlinked parents and validates the returned path. It must be absolute, must not exist, and must not be the filesystem root, your home directory, the repository root, inside a `.git` directory, or an ancestor of the repository. An existing destination fails creation; AgentLink never adds a suffix to a plugin-chosen path. The plugin must leave directory creation to AgentLink.
 
 Ordering: `worktree.create.before` → worktree manager `create` (or `git worktree add`) → `worktree.create.after` → workspace registration. To delegate `git worktree add`, removal, and restoration to an external tool such as Worktrunk, register a [worktree manager](#worktree-managers) with `server.registerWorktreeManager()` instead of creating directories inside `worktree.create.before`. Restoring a missing worktree recreates it at its recorded path without running creation hooks, delegating to the owning manager's optional `restore` handler when present.
 
 ### worktree.create.after
 
-Paseo waits for this hook after a new git worktree exists and before workspace registration, setup, terminals, or agents. Receives `{ worktree: { path, branch, sourceCheckout, untrusted } }`: the absolute worktree path, branch name, source checkout directory, and whether the worktree comes from an untrusted source such as a fork change request. There is no workspace id yet. Return nothing; write files directly into the worktree. Skip copying secrets or running repository-defined automation when `worktree.untrusted` is `true`. Throwing or exceeding 30 seconds aborts creation and removes the new worktree.
+AgentLink waits for this hook after a new git worktree exists and before workspace registration, setup, terminals, or agents. Receives `{ worktree: { path, branch, sourceCheckout, untrusted } }`: the absolute worktree path, branch name, source checkout directory, and whether the worktree comes from an untrusted source such as a fork change request. There is no workspace id yet. Return nothing; write files directly into the worktree. Skip copying secrets or running repository-defined automation when `worktree.untrusted` is `true`. Throwing or exceeding 30 seconds aborts creation and removes the new worktree.
 
 This covers branch-off, branch checkout, and PR checkout creation. Restoring a missing archived worktree uses a separate recovery path and does not fire this hook.
 
@@ -1768,11 +1768,11 @@ server.addHook("worktree.create.after", async ({ worktree }) => {
 
 ### terminal.create.before {#terminalcreatebefore}
 
-Paseo waits for this hook before it starts a terminal in a workspace:
+AgentLink waits for this hook before it starts a terminal in a workspace:
 
 - **New terminal** and terminal profiles in the app, and terminals created through the CLI, SDK, and plugins
-- terminals agents open with Paseo tools
-- the terminals `paseo.json` scripts, services, and worktree terminals run in
+- terminals agents open with AgentLink tools
+- the terminals `agentlink.json` scripts, services, and worktree terminals run in
 
 Receives `{ request }`; return a replacement request or `undefined`. Only `env` and `wrap` may change. Throwing refuses the terminal, and whoever asked for it gets `Plugin <id> terminal.create.before failed: …`.
 
@@ -1783,22 +1783,22 @@ server.addHook("terminal.create.before", async ({ request }) => {
 });
 ```
 
-| Request field     | Meaning                                                                                                                                                                       |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `workspaceId`     | Read-only; the terminal's workspace                                                                                                                                           |
-| `cwd`             | Read-only; where the terminal starts                                                                                                                                          |
-| `source`          | Read-only. `agent`: an agent's Paseo tool. `script`: a `paseo.json` script or service. `worktree`: a `paseo.json` worktree terminal. `client`: the app, CLI, SDK, or a plugin |
-| `name`            | Read-only; the tab name, or null                                                                                                                                              |
-| `input`           | Read-only. For `script` and `worktree`, the command Paseo types into the shell once it starts; otherwise null                                                                 |
-| `command`, `args` | Read-only; the program and its arguments. `command` is null for the default shell                                                                                             |
-| `env`             | Variables Paseo adds to the terminal's environment                                                                                                                            |
-| `wrap`            | Optional [launch wrap](#launch-wraps). Paseo starts `[...wrap, command, ...args]`; with no `command`, it puts the default shell after the wrap                                |
+| Request field     | Meaning                                                                                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workspaceId`     | Read-only; the terminal's workspace                                                                                                                                                         |
+| `cwd`             | Read-only; where the terminal starts                                                                                                                                                        |
+| `source`          | Read-only. `agent`: an agent's AgentLink tool. `script`: an `agentlink.json` script or service. `worktree`: an `agentlink.json` worktree terminal. `client`: the app, CLI, SDK, or a plugin |
+| `name`            | Read-only; the tab name, or null                                                                                                                                                            |
+| `input`           | Read-only. For `script` and `worktree`, the command AgentLink types into the shell once it starts; otherwise null                                                                           |
+| `command`, `args` | Read-only; the program and its arguments. `command` is null for the default shell                                                                                                           |
+| `env`             | Variables AgentLink adds to the terminal's environment                                                                                                                                      |
+| `wrap`            | Optional [launch wrap](#launch-wraps). AgentLink starts `[...wrap, command, ...args]`; with no `command`, it puts the default shell after the wrap                                          |
 
-Scripts, services, and worktree terminals start the default shell and then type their command into it, so a wrap on the shell also covers what they run. A wrapped shell starts without Paseo's shell integration, so a wrapped `paseo.json` script does not report when its command finishes. A terminal that survives a daemon restart is adopted, not created again, and doesn't run the hook again. A plugin that creates a terminal from inside this hook runs the hook for that terminal too.
+Scripts, services, and worktree terminals start the default shell and then type their command into it, so a wrap on the shell also covers what they run. A wrapped shell starts without AgentLink's shell integration, so a wrapped `agentlink.json` script does not report when its command finishes. A terminal that survives a daemon restart is adopted, not created again, and doesn't run the hook again. A plugin that creates a terminal from inside this hook runs the hook for that terminal too.
 
 ### command.run.before {#commandrunbefore}
 
-Paseo waits for this hook before each `paseo.json` worktree `setup` and `teardown` command, and before each run of the `servicePorts.portScript` from `paseo.json` or the daemon config. Receives `{ request }`; return a replacement request or `undefined`. Only `env` and `wrap` may change. Throwing refuses the command: setup stops and reports the plugin's error, teardown stops and keeps the worktree directory, as a failing command does, and the service does not start.
+AgentLink waits for this hook before each `agentlink.json` worktree `setup` and `teardown` command, and before each run of the `servicePorts.portScript` from `agentlink.json` or the daemon config. Receives `{ request }`; return a replacement request or `undefined`. Only `env` and `wrap` may change. Throwing refuses the command: setup stops and reports the plugin's error, teardown stops and keeps the worktree directory, as a failing command does, and the service does not start.
 
 ```ts
 const profiles: Record<string, string> = { setup: "setup", teardown: "teardown", port: "port" };
@@ -1810,20 +1810,20 @@ server.addHook("command.run.before", async ({ request }) => {
 });
 ```
 
-Later Paseo releases can add `purpose` values. Wrap or refuse one your plugin doesn't know: returning `undefined` leaves the command without your wrap.
+Later AgentLink releases can add `purpose` values. Wrap or refuse one your plugin doesn't know: returning `undefined` leaves the command without your wrap.
 
-**`port` is unreleased.** Paseo 0.22.3 and earlier run the port script on the host without this hook. Before you publish a plugin that relies on wrapping it, set [`requirements.paseo`](#requirements) to the release that adds `port`.
+**`port` is unreleased.** AgentLink 0.22.3 and earlier run the port script on the host without this hook. Before you publish a plugin that relies on wrapping it, set [`requirements.agentlink`](#requirements) to the release that adds `port`.
 
-| Request field | Meaning                                                                                                                                                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `workspaceId` | Read-only; the workspace, or null when a worktree is archived by path and no workspace record remains                                                                                                               |
-| `cwd`         | Read-only; where the command runs                                                                                                                                                                                   |
-| `purpose`     | Read-only; `setup`, `teardown`, or `port`. `port` is the `servicePorts.portScript` run                                                                                                                              |
-| `command`     | Read-only; the command as configured. Paseo runs setup and teardown with `bash -c` on macOS and Linux, and with PowerShell or `cmd.exe` on Windows, and `portScript` without a shell                                |
-| `env`         | Variables Paseo adds to the daemon's environment: `PASEO_SOURCE_CHECKOUT_PATH`, `PASEO_WORKTREE_PATH`, `PASEO_BRANCH_NAME`, and the rest, or the [port script's variables](/docs/worktrees#dynamic-port-allocation) |
-| `wrap`        | Optional [launch wrap](#launch-wraps). Paseo starts the shell behind it: `[...wrap, "bash", "-c", command]` on macOS and Linux. A port script starts as `[...wrap, command, ...args]`                               |
+| Request field | Meaning                                                                                                                                                                                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workspaceId` | Read-only; the workspace, or null when a worktree is archived by path and no workspace record remains                                                                                                                               |
+| `cwd`         | Read-only; where the command runs                                                                                                                                                                                                   |
+| `purpose`     | Read-only; `setup`, `teardown`, or `port`. `port` is the `servicePorts.portScript` run                                                                                                                                              |
+| `command`     | Read-only; the command as configured. AgentLink runs setup and teardown with `bash -c` on macOS and Linux, and with PowerShell or `cmd.exe` on Windows, and `portScript` without a shell                                            |
+| `env`         | Variables AgentLink adds to the daemon's environment: `AGENTLINK_SOURCE_CHECKOUT_PATH`, `AGENTLINK_WORKTREE_PATH`, `AGENTLINK_BRANCH_NAME`, and the rest, or the [port script's variables](/docs/worktrees#dynamic-port-allocation) |
+| `wrap`        | Optional [launch wrap](#launch-wraps). AgentLink starts the shell behind it: `[...wrap, "bash", "-c", command]` on macOS and Linux. A port script starts as `[...wrap, command, ...args]`                                           |
 
-Setup starts after the workspace is registered and `workspace.create.after` is emitted, and runs alongside the first agent. When setup runs again, such as from **Run setup** on a worktree whose setup was blocked, each command runs the hook again. Teardown runs when the last workspace on a worktree is archived, before Paseo removes the directory. When a service starts, the port script runs once for each service of the workspace that has no port yet, and again for a stopped service that starts again, before the service's terminal and its `terminal.create.before`.
+Setup starts after the workspace is registered and `workspace.create.after` is emitted, and runs alongside the first agent. When setup runs again, such as from **Run setup** on a worktree whose setup was blocked, each command runs the hook again. Teardown runs when the last workspace on a worktree is archived, before AgentLink removes the directory. When a service starts, the port script runs once for each service of the workspace that has no port yet, and again for a stopped service that starts again, before the service's terminal and its `terminal.create.before`.
 
 ### agent.create.before
 
@@ -1891,8 +1891,8 @@ Receives `{ request }`; only `env`, `appendSystemPrompt`, `tools`, `mcpServers`,
 Do not await a write to the agent being opened: `setMetadata`, `setLabels`, or an option, model, thinking or mode change. The write waits for the open to finish, the open waits for your hook, so the hook times out and the open fails. Start the write without awaiting it; it runs right after the open:
 
 ```ts
-server.addHook("agent.open.before", async ({ request }, { paseo }) => {
-  void paseo.agents
+server.addHook("agent.open.before", async ({ request }, { agentlink }) => {
+  void agentlink.agents
     .ref(request.agentId)
     .setMetadata({ "my.plugin": { openedBy: "hook" } })
     .catch((error) => console.error(error));
@@ -1925,20 +1925,20 @@ server.addHook("agent.open.before", async ({ request }, { paseo }) => {
 }
 ```
 
-| Field          | Values                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `workspaceId`  | String or `null`                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `title`        | Read-only string or `null`; creation title on create, stored title on resume.                                                                                                                                                                                                                                                                                                                                                                         |
-| `background`   | Read-only `true` for a [background agent](#background-agents). Fixed at creation.                                                                                                                                                                                                                                                                                                                                                                     |
-| `labels`       | Read-only string map; creation labels on create, stored labels on resume.                                                                                                                                                                                                                                                                                                                                                                             |
-| `metadata`     | Read-only JSON map; the [metadata](#metadata) stored on the agent.                                                                                                                                                                                                                                                                                                                                                                                    |
-| `capabilities` | Read-only `PluginSessionOpenCapabilities` (`tools`, `disabledTools`, `appendSystemPrompt`, `mcpServers`). Omitted returns keep it unchanged. `tools`, `appendSystemPrompt`, and `mcpServers` are `false` for `purpose: "history"`; on ACP providers, HTTP MCP support is finalized after the agent connects; on plugin providers, `appendSystemPrompt` indicates that Paseo delivers `config.systemPrompt` rather than whether the plugin applies it. |
-| `tools`        | Editable `AgentToolDefinition[]`, local to this plugin. See [Attach tools to agents](#attach-tools-to-agents).                                                                                                                                                                                                                                                                                                                                        |
-| `mcpServers`   | Editable launch-only server map, local to this plugin. See [Inject MCP servers](#inject-mcp-servers).                                                                                                                                                                                                                                                                                                                                                 |
-| `reason`       | `create`, `resume`, `refresh`, `import`                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `purpose`      | `interactive`, `history`                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `env`          | Launch override map; excludes the daemon's inherited environment. Replace the map to add, replace, or remove overrides.                                                                                                                                                                                                                                                                                                                               |
-| `wrap`         | Optional [launch wrap](#launch-wraps) to start the harness behind. See [Run the harness behind a launch wrap](#run-the-harness-behind-a-launch-wrap).                                                                                                                                                                                                                                                                                                 |
+| Field          | Values                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workspaceId`  | String or `null`                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `title`        | Read-only string or `null`; creation title on create, stored title on resume.                                                                                                                                                                                                                                                                                                                                                                             |
+| `background`   | Read-only `true` for a [background agent](#background-agents). Fixed at creation.                                                                                                                                                                                                                                                                                                                                                                         |
+| `labels`       | Read-only string map; creation labels on create, stored labels on resume.                                                                                                                                                                                                                                                                                                                                                                                 |
+| `metadata`     | Read-only JSON map; the [metadata](#metadata) stored on the agent.                                                                                                                                                                                                                                                                                                                                                                                        |
+| `capabilities` | Read-only `PluginSessionOpenCapabilities` (`tools`, `disabledTools`, `appendSystemPrompt`, `mcpServers`). Omitted returns keep it unchanged. `tools`, `appendSystemPrompt`, and `mcpServers` are `false` for `purpose: "history"`; on ACP providers, HTTP MCP support is finalized after the agent connects; on plugin providers, `appendSystemPrompt` indicates that AgentLink delivers `config.systemPrompt` rather than whether the plugin applies it. |
+| `tools`        | Editable `AgentToolDefinition[]`, local to this plugin. See [Attach tools to agents](#attach-tools-to-agents).                                                                                                                                                                                                                                                                                                                                            |
+| `mcpServers`   | Editable launch-only server map, local to this plugin. See [Inject MCP servers](#inject-mcp-servers).                                                                                                                                                                                                                                                                                                                                                     |
+| `reason`       | `create`, `resume`, `refresh`, `import`                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `purpose`      | `interactive`, `history`                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `env`          | Launch override map; excludes the daemon's inherited environment. Replace the map to add, replace, or remove overrides.                                                                                                                                                                                                                                                                                                                                   |
+| `wrap`         | Optional [launch wrap](#launch-wraps) to start the harness behind. See [Run the harness behind a launch wrap](#run-the-harness-behind-a-launch-wrap).                                                                                                                                                                                                                                                                                                     |
 
 #### Run the harness behind a launch wrap
 
@@ -1951,12 +1951,12 @@ server.addHook("agent.open.before", async ({ request }) => ({
 }));
 ```
 
-- A provider applies a wrap when its provider snapshot entry has `launchWrap: true`. Every built-in provider and every custom ACP provider does. A plugin provider does when it declares support, as Muse Code and the ACP plugin providers such as Antigravity do. Read the field with `paseo.providers.snapshot()` in `agent.create.before` and choose a provider there. A wrap for any other provider fails the open; it is never dropped.
+- A provider applies a wrap when its provider snapshot entry has `launchWrap: true`. Every built-in provider and every custom ACP provider does. A plugin provider does when it declares support, as Muse Code and the ACP plugin providers such as Antigravity do. Read the field with `agentlink.providers.snapshot()` in `agent.create.before` and choose a provider there. A wrap for any other provider fails the open; it is never dropped.
 - History opens keep the wrap.
 - A wrapped OpenCode session gets its own OpenCode server, which starts behind the wrap. An OpenCode provider configured to use an existing server cannot start one, so a wrapped open fails.
-- The harness does not always start in the agent's directory. Codex starts it in the daemon's directory, and OpenCode starts its server in the `opencode-home` directory under the Paseo home. Both send the session directory over their protocol. If your launcher needs the directory, put `request.cwd` in the wrap's arguments.
-- Keep the system temp directory visible inside the wrap. Paseo writes the Pi extension there before it starts Pi, and Claude Code writes its tool output there. A launcher that hides it behind an empty private directory breaks those sessions.
-- The wrap covers the processes that Paseo starts for the session: the harness, the stdio MCP servers that Paseo hosts for the agent, and the terminals that an ACP agent asks Paseo to run. Paseo's host terminal tools, provider availability and catalog probes, and draft discovery run outside it.
+- The harness does not always start in the agent's directory. Codex starts it in the daemon's directory, and OpenCode starts its server in the `opencode-home` directory under the AgentLink home. Both send the session directory over their protocol. If your launcher needs the directory, put `request.cwd` in the wrap's arguments.
+- Keep the system temp directory visible inside the wrap. AgentLink writes the Pi extension there before it starts Pi, and Claude Code writes its tool output there. A launcher that hides it behind an empty private directory breaks those sessions.
+- The wrap covers the processes that AgentLink starts for the session: the harness, the stdio MCP servers that AgentLink hosts for the agent, and the terminals that an ACP agent asks AgentLink to run. AgentLink's host terminal tools, provider availability and catalog probes, and draft discovery run outside it.
 
 #### Append instructions on every session opening
 
@@ -1969,7 +1969,7 @@ server.addHook("agent.open.before", async ({ request }) => ({
 
 Instructions follow the saved agent prompt and daemon instructions, in plugin order. They are not saved in the agent configuration and are ignored for history opens. Reload the plugin after changing its data to apply new instructions on the next reopen. Running turns continue; removing an instruction does not remove conversation history. Internal agents also receive these instructions. The ACP adapter does not send system instructions to its providers. Plugin providers receive the composed prompt, but must apply it themselves.
 
-Codex instruction updates require Codex 0.121.0 or newer with a recognizable version reported by the app server. Source builds reporting `0.0.0` must use a versioned build. Paseo adds a current instruction snapshot to existing threads; earlier snapshots remain in the conversation. A crash during an update or rewinding a thread can repeat a snapshot.
+Codex instruction updates require Codex 0.121.0 or newer with a recognizable version reported by the app server. Source builds reporting `0.0.0` must use a versioned build. AgentLink adds a current instruction snapshot to existing threads; earlier snapshots remain in the conversation. A crash during an update or rewinding a thread can repeat a snapshot.
 
 #### Inject environment variables on every session opening
 
@@ -2011,10 +2011,10 @@ server.addHook("agent.open.before", async ({ request }) => {
 `request.mcpServers` uses the same server configurations as `AgentSessionConfig.mcpServers`.
 The map starts empty for each plugin and accumulates across that plugin's own callbacks. It never
 contains the agent's saved servers or another plugin's servers. Replace the map to add, replace,
-or remove this plugin's entries; returning `undefined` preserves it. Paseo merges the plugins'
+or remove this plugin's entries; returning `undefined` preserves it. AgentLink merges the plugins'
 final maps in plugin-ID order.
 
-A name colliding with a saved server, Paseo's internal `paseo` server, or another plugin's server
+A name colliding with a saved server, AgentLink's internal `agentlink` server, or another plugin's server
 fails the session open and names the server and both sources. A provider without MCP support fails
 with `does not support MCP servers`, naming the plugin. Opens with `purpose: "history"` ignore
 these servers. Install, disable, and reload changes reach existing agents through the
@@ -2029,7 +2029,7 @@ This example gives `append_workspace_note` only to agents with the label `notes/
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { defineAgentTool, type PluginServerContext } from "@getpaseo/plugin/server";
+import { defineAgentTool, type PluginServerContext } from "@agentlink/plugin/server";
 
 const appendWorkspaceNote = defineAgentTool({
   name: "append_workspace_note",
@@ -2057,7 +2057,7 @@ export default function contribute(server: PluginServerContext) {
 Set the label when creating an agent with the SDK:
 
 ```ts
-const agent = await paseo.agents.create({
+const agent = await agentlink.agents.create({
   config: { provider: "codex/gpt-5.4" },
   cwd: "/projects/shop",
   labels: { "notes/enabled": "true" },
@@ -2079,7 +2079,7 @@ callbacks in that plugin; replace the array to add or remove tools. Returning `u
 the request. Tools are ignored for `purpose: "history"`.
 
 Import `defineAgentTool`, `AgentToolDefinition`, `AgentToolContext`, and `AgentToolResult` from
-`@getpaseo/plugin/server`. The helper infers the validated input from your Zod schema:
+`@agentlink/plugin/server`. The helper infers the validated input from your Zod schema:
 
 ```ts
 declare function defineAgentTool<Input extends z.ZodType>(tool: {
@@ -2103,37 +2103,37 @@ interface AgentToolResult {
 | Execution context | Value                                                                                               |
 | ----------------- | --------------------------------------------------------------------------------------------------- |
 | `agent`           | Calling agent as a `PluginHookAgent`, including `id`, `workspaceId`, `provider`, `cwd`, and `title` |
-| `paseo`           | SDK connected to this daemon                                                                        |
+| `agentlink`       | SDK connected to this daemon                                                                        |
 | `notifications`   | `PluginNotifications` handle (`notifications.send(...)`) for sending user notifications             |
 | `signal`          | Abort signal for this tool call; pass it to file operations or external requests                    |
 
 `execute` runs in the plugin process. Closures and the original Zod schema stay there; only tool
-metadata and call inputs/results cross the process boundary. Paseo validates input before calling
+metadata and call inputs/results cross the process boundary. AgentLink validates input before calling
 `execute`. Invalid input returns schema issues to the agent. A thrown error becomes
 `{ isError: true, text: message }` and the plugin keeps running. Canceling the call or closing its
 transport aborts `signal` and discards the result. Tool calls have a 10 minute ceiling, separate
 from the 30 second hook timeout. Closing or reopening an agent session drops its old definitions.
 
 Return model-visible text in `text`. `structuredContent` must be JSON-serializable; when `text` is
-omitted, Paseo formats that value as text for the model. Set `isError: true` to report a tool error.
+omitted, AgentLink formats that value as text for the model. Set `isError: true` to report a tool error.
 
-Paseo delivers attached tools through its agent tool transport, using MCP or native registration
+AgentLink delivers attached tools through its agent tool transport, using MCP or native registration
 as the provider supports. The same definition and callback work with either. Attached tools obey
-the [same gates as Paseo tools](/docs/mcp#limit-paseo-tools-by-provider). Only that agent sees them.
+the [same gates as AgentLink tools](/docs/mcp#limit-agentlink-tools-by-provider). Only that agent sees them.
 
-Names must match `/^[a-z][a-z0-9_]*$/` and be at most 64 characters. A name colliding with a Paseo
+Names must match `/^[a-z][a-z0-9_]*$/` and be at most 64 characters. A name colliding with an AgentLink
 tool or another plugin's tool on the same agent fails the session open and names both owners.
 A duplicate name within one plugin also fails the session open. Agents the callback does not
 target are unaffected.
 
-| Change                                                        | When the agent receives it                                                                                                                                                                                 |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Start, stop, or reload a plugin declaring `agent.open.before` | Before the session's next agent tool call or prompt, as described below.                                                                                                                                   |
-| Change which agents the callback targets                      | Run `paseo plugin reload agent-tools` after editing this example, then send the agent a prompt when it is idle.                                                                                            |
-| Apply immediately                                             | Call `await paseo.agents.ref(id).reload({ requestId: "reload-notes" })`. `requestId` is optional. This reopens the provider session, reruns hooks with `reason: "refresh"`, and interrupts a running turn. |
-| Read the current snapshot                                     | Call `await paseo.agents.ref(id).refresh()`. This reads state without reopening the session.                                                                                                               |
+| Change                                                        | When the agent receives it                                                                                                                                                                                     |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Start, stop, or reload a plugin declaring `agent.open.before` | Before the session's next agent tool call or prompt, as described below.                                                                                                                                       |
+| Change which agents the callback targets                      | Run `agentlink plugin reload agent-tools` after editing this example, then send the agent a prompt when it is idle.                                                                                            |
+| Apply immediately                                             | Call `await agentlink.agents.ref(id).reload({ requestId: "reload-notes" })`. `requestId` is optional. This reopens the provider session, reruns hooks with `reason: "refresh"`, and interrupts a running turn. |
+| Read the current snapshot                                     | Call `await agentlink.agents.ref(id).refresh()`. This reads state without reopening the session.                                                                                                               |
 
-When a plugin declaring `agent.open.before` starts, stops, or reloads, Paseo reruns that plugin's
+When a plugin declaring `agent.open.before` starts, stops, or reloads, AgentLink reruns that plugin's
 callback for each open session, before the session's next agent tool call or prompt. The callback
 gets the request it saw at the session's last open, with `reason: "refresh"` and the agent's current
 title, workspace, labels, and metadata. A later plugin in the chain also reruns when the env or
@@ -2157,19 +2157,19 @@ the session continues as if the plugin stopped.
 - If nothing differs, the session keeps running with its background work and subagents. A plugin
   that does not target the agent leaves it as it is.
 - If the callback throws or times out, its tools stay off, and the session reopens before its next
-  idle prompt. Paseo does not rerun it for the same plugin instance.
-- If a returned tool collides with a Paseo tool or another plugin's tool, that plugin's tools stay
+  idle prompt. AgentLink does not rerun it for the same plugin instance.
+- If a returned tool collides with an AgentLink tool or another plugin's tool, that plugin's tools stay
   off, and the session reopens before its next idle prompt.
 - If two plugins return the same MCP server name, both plugins keep their agent tools, but the reopen
   before the next idle prompt fails with the collision error.
 
-Agents that receive Paseo tools natively (OpenCode with the bridge, OMP) keep the tool list they
+Agents that receive AgentLink tools natively (OpenCode with the bridge, OMP) keep the tool list they
 launched with until the reopen. Their calls to a listed tool reach the new instance of the plugin
 that attached it, and fail if that plugin no longer attaches it.
 
 If an automatic reopen fails, the triggering prompt fails with that error. The session keeps
 running with the tools it had, and each later idle prompt tries the reopen again. See the
-[complete agent-tools example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/agent-tools).
+[complete agent-tools example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/agent-tools).
 
 ### agent.close.after
 
@@ -2193,7 +2193,7 @@ server.addHook("agent.archive.after", async ({ agent, archivedAt }) => {
 
 ### agent.message.before {#agentmessagebefore}
 
-Refuse a prompt before Paseo sends or queues it. Receives `{ request }`:
+Refuse a prompt before AgentLink sends or queues it. Receives `{ request }`:
 
 ```ts
 interface PluginAgentMessageBeforeRequest {
@@ -2223,7 +2223,7 @@ server.addHook("agent.message.before", async ({ request }) => {
 });
 ```
 
-The hook covers prompts sent through the daemon API, which the app, CLI, and SDK use. It does **not** run for prompts that agents send to agents on the same host with Paseo's tools, for scheduled runs, or for voice input.
+The hook covers prompts sent through the daemon API, which the app, CLI, and SDK use. It does **not** run for prompts that agents send to agents on the same host with AgentLink's tools, for scheduled runs, or for voice input.
 
 ### agent.turn.before
 
@@ -2241,13 +2241,13 @@ A live turn completes, fails, or is canceled. Receives `{ agent, turnId, outcome
 
 #### Send a follow-up when a turn ends
 
-Copy [server/inspect.ts](https://github.com/getpaseo/paseo/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts)
-into your plugin. The helper imports types from `@getpaseo/protocol/agent-types`; add
-`@getpaseo/protocol` at the version matching your daemon to your development dependencies
+Copy [server/inspect.ts](https://github.com/ngnearSINE/AgentLink/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts)
+into your plugin. The helper imports types from `@agentlink/protocol/agent-types`; add
+`@agentlink/protocol` at the version matching your daemon to your development dependencies
 and install them before loading the plugin. `latestOutputText` joins text chunks after the latest user message.
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { latestOutputText } from "./server/inspect";
 
 export default function contribute(server: PluginServerContext) {
@@ -2256,7 +2256,7 @@ export default function contribute(server: PluginServerContext) {
       return;
     }
 
-    const agent = context.paseo.agents.ref(event.agent.id);
+    const agent = context.agentlink.agents.ref(event.agent.id);
     const page = await agent.timeline.refetch({ direction: "tail", limit: 1, wholeTurns: true });
     const turn = page.entries.filter((entry) => entry.turnId === event.turnId);
     const text = latestOutputText(turn.map(({ item }) => item));
@@ -2280,7 +2280,7 @@ add limits or delays in your plugin when needed. Attachments and tool effects ar
 
 ### agent.permission.before {#agentpermissionbefore}
 
-An agent asks for permission or asks a question. Paseo waits for this hook before it shows the request to users. Receives `{ agent, request }`; `request` is an `AgentPermissionRequest`. Return a `PluginAgentPermissionDecision`:
+An agent asks for permission or asks a question. AgentLink waits for this hook before it shows the request to users. Receives `{ agent, request }`; `request` is an `AgentPermissionRequest`. Return a `PluginAgentPermissionDecision`:
 
 The agent's [tool policy](/docs/reference/sdk#tool-policy) answers first. A request it approves or denies never reaches this hook, so even a required plugin cannot block a preapproved tool.
 
@@ -2292,11 +2292,11 @@ type PluginAgentPermissionDecision =
   | void;
 ```
 
-| Decision                     | Result                                               |
-| ---------------------------- | ---------------------------------------------------- |
-| `allow`                      | Paseo approves the request without showing it        |
-| `deny`                       | Paseo declines it with `message`, without showing it |
-| `passthrough` or `undefined` | The request stays pending for users                  |
+| Decision                     | Result                                                   |
+| ---------------------------- | -------------------------------------------------------- |
+| `allow`                      | AgentLink approves the request without showing it        |
+| `deny`                       | AgentLink declines it with `message`, without showing it |
+| `passthrough` or `undefined` | The request stays pending for users                      |
 
 When handlers disagree, `deny` beats `allow`, and `allow` beats `passthrough` and `undefined`. Failures follow the [decision hook](#decision-hooks) rule. If the provider rejects the answer, the request stays pending for users.
 
@@ -2304,10 +2304,10 @@ While a plugin registers this hook, parents of the agent are told about a pendin
 
 #### Answer a permission request
 
-Using `shellCommand` from the same [helper file](https://github.com/getpaseo/paseo/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts):
+Using `shellCommand` from the same [helper file](https://github.com/ngnearSINE/AgentLink/blob/main/plugin-examples/lifecycle-actions/server/inspect.ts):
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { shellCommand } from "./server/inspect";
 
 export default function contribute(server: PluginServerContext) {
@@ -2339,7 +2339,7 @@ export default function contribute(server: PluginServerContext) {
 The regex is an example policy, not a shell parser. Permission requests can also be questions,
 plans, and mode changes; requesting permission does not end the turn.
 
-To answer later, for example after an external approval, return `passthrough` and call `context.paseo.agents.ref(agent.id).respondToPermission(...)` after the hook has returned. Do not call it inside the hook: the request is not pending until the hook returns, so users can still be notified about a request you already answered.
+To answer later, for example after an external approval, return `passthrough` and call `context.agentlink.agents.ref(agent.id).respondToPermission(...)` after the hook has returned. Do not call it inside the hook: the request is not pending until the hook returns, so users can still be notified about a request you already answered.
 
 ### agent.permission.after
 
@@ -2367,7 +2367,7 @@ Receives `{ request }` with `authMethod`, `transport`, `sessionId?`, `credential
 - `permissions` and `scope` can only narrow the session's access.
 - The earliest `expiresAt`, an ISO 8601 timestamp, wins.
 - `sessionMetadata` is shallow-merged.
-- `action` is `{ type: "open_url", url, label? }`. Paseo drops it unless the URL is `http:` or `https:`.
+- `action` is `{ type: "open_url", url, label? }`. AgentLink drops it unless the URL is `http:` or `https:`.
 - `reason` is at most 64 characters.
 
 Failures follow the [decision hook](#decision-hooks) rule.
@@ -2411,9 +2411,9 @@ server.addHook("agent.turn.after", async ({ agent }) => {
 Creation request
   → agent.create.before hooks (plugin-ID order; registration order within each plugin)
   → resolve defaults and validate provider configuration
-  → derive launch configuration with Paseo runtime tools and daemon prompt
+  → derive launch configuration with AgentLink runtime tools and daemon prompt
   → agent.open.before hooks (same ordering; env and plugin-local tools and MCP servers)
-  → set PASEO_AGENT_ID, PASEO_AGENT_CWD, and PASEO_WORKSPACE_ID when the agent has a workspace
+  → set AGENTLINK_AGENT_ID, AGENTLINK_AGENT_CWD, and AGENTLINK_WORKSPACE_ID when the agent has a workspace
   → open provider session and save agent configuration
 ```
 
@@ -2432,7 +2432,7 @@ replaces that scope's prior value.
 
 | Contract                           | Behavior                                                                                                                                       |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `context.paseo`                    | Existing SDK connected to this daemon                                                                                                          |
+| `context.agentlink`                | Existing SDK connected to this daemon                                                                                                          |
 | `context.signal`                   | Aborted on invocation timeout or plugin stop; pass to external requests                                                                        |
 | Input data                         | Detached snapshot; change state through returned requests or SDK commands                                                                      |
 | Registration result                | Idempotent remover, e.g. `const remove = server.addHook(...); remove();`                                                                       |
@@ -2445,15 +2445,15 @@ replaces that scope's prior value.
 
 ### Complete examples
 
-| Plugin                                                                                                 | Includes                                                                                                                                                     |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [lifecycle-logger](https://github.com/getpaseo/paseo/tree/main/plugin-examples/lifecycle-logger)       | Agent, workspace, worktree, terminal, and command hooks; JSON logs with environment values redacted                                                          |
-| [lifecycle-actions](https://github.com/getpaseo/paseo/tree/main/plugin-examples/lifecycle-actions)     | Follow-ups, permissions (answered inside the hook; [return a decision](#agentpermissionbefore) instead), environment, provider switching, worktree selection |
-| [agent-configuration](https://github.com/getpaseo/paseo/tree/main/plugin-examples/agent-configuration) | MCP injection and Codex sandbox/approval options                                                                                                             |
-| [agent-tools](https://github.com/getpaseo/paseo/tree/main/plugin-examples/agent-tools)                 | Label-targeted tools and file operations in the plugin process                                                                                               |
-| [worktrunk](https://github.com/getpaseo/paseo/tree/main/plugin-examples/worktrunk)                     | Worktree manager (`create`, `remove`, `restore`) and agent activity markers                                                                                  |
+| Plugin                                                                                                       | Includes                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [lifecycle-logger](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/lifecycle-logger)       | Agent, workspace, worktree, terminal, and command hooks; JSON logs with environment values redacted                                                          |
+| [lifecycle-actions](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/lifecycle-actions)     | Follow-ups, permissions (answered inside the hook; [return a decision](#agentpermissionbefore) instead), environment, provider switching, worktree selection |
+| [agent-configuration](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/agent-configuration) | MCP injection and Codex sandbox/approval options                                                                                                             |
+| [agent-tools](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/agent-tools)                 | Label-targeted tools and file operations in the plugin process                                                                                               |
+| [worktrunk](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/worktrunk)                     | Worktree manager (`create`, `remove`, `restore`) and agent activity markers                                                                                  |
 
-Read logger output with `paseo plugin logs lifecycle-logger` or the host's `daemon.log`.
+Read logger output with `agentlink plugin logs lifecycle-logger` or the host's `daemon.log`.
 
 ### Renamed hooks
 
@@ -2491,7 +2491,7 @@ own registered sidebar views plus `"default"`:
 - `selectDefault()` restores `"default"`.
 - `toggle(viewId)` activates `viewId` when inactive, or switches back to `"default"` when active.
 - `subscribe(listener)` notifies when the active sidebar view selection changes and returns a
-  cleanup function; Paseo also releases active subscriptions when the plugin stops.
+  cleanup function; AgentLink also releases active subscriptions when the plugin stops.
 
 ```ts
 const stop = client.addSidebarView({
@@ -2511,13 +2511,13 @@ await client.sidebarView.toggle("agents");
 
 ## Screens and sidebar items
 
-A screen is a full page of plugin UI. A sidebar item is a component Paseo renders in the sidebar
+A screen is a full page of plugin UI. A sidebar item is a component AgentLink renders in the sidebar
 header or footer; it decides what a press does. Register the screen, then an item that opens it:
 
 `client/main.tsx`:
 
 ```tsx
-import type { PluginScreenProps } from "@getpaseo/plugin/client";
+import type { PluginScreenProps } from "@agentlink/plugin/client";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 
@@ -2546,8 +2546,8 @@ export function Main({ theme, host, layout }: PluginScreenProps) {
 `index.client.tsx`:
 
 ```tsx
-import type { PluginClientContext, PluginSidebarItemProps } from "@getpaseo/plugin/client";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+import type { PluginClientContext, PluginSidebarItemProps } from "@agentlink/plugin/client";
+import { SidebarRow } from "@agentlink/plugin/client/ui";
 import { Main } from "./client/main";
 
 function MainItem({ currentScreen, openScreen }: PluginSidebarItemProps) {
@@ -2571,15 +2571,15 @@ export default function contribute(client: PluginClientContext) {
 
 | Field        | Meaning                                                                                                                                                                                                                                                                                                                           |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `theme`      | Typed `PluginTheme` color and font-size tokens for the active Paseo theme.                                                                                                                                                                                                                                                        |
+| `theme`      | Typed `PluginTheme` color and font-size tokens for the active AgentLink theme.                                                                                                                                                                                                                                                    |
 | `host`       | Selected host `id` and display `label`.                                                                                                                                                                                                                                                                                           |
 | `layout`     | `compact` and the `ios`, `android`, or `web` platform.                                                                                                                                                                                                                                                                            |
 | `params`     | The params the screen was opened with, as string keys and values. `{}` when none.                                                                                                                                                                                                                                                 |
-| `openScreen` | Opens one of this plugin's screens on the screen's host: `{ screenId, params? }`. Unknown screen IDs throw. Requires a Paseo app newer than 0.19.1; set [`requirements.app`](#requirements) or check `typeof openScreen === "function"` on older apps.                                                                            |
+| `openScreen` | Opens one of this plugin's screens on the screen's host: `{ screenId, params? }`. Unknown screen IDs throw. Requires an AgentLink app newer than 0.19.1; set [`requirements.app`](#requirements) or check `typeof openScreen === "function"` on older apps.                                                                       |
 | `navigation` | Optional client navigation. `openAgent({ agentId, serverId? })` and `openWorkspace({ workspaceId, serverId? })` open targets on `serverId`, or on the selected host when omitted. `openBrowser({ url, workspaceId, serverId? })` is available only on Electron; see [links and browsers](#external-links-and-workspace-browsers). |
 
 If `navigation?.supportsFocusHost` is true, pass `focusHost: true` to `openAgent` or `openWorkspace`.
-Paseo selects only the destination host in the workspace sidebar, clears the project and label
+AgentLink selects only the destination host in the workspace sidebar, clears the project and label
 filters, and keeps the grouping mode. Omit the option to preserve the existing filters.
 
 ```ts
@@ -2588,7 +2588,7 @@ if (navigation?.supportsFocusHost) {
 }
 ```
 
-Paseo owns the route, header, close action, host picker, error boundary, and query client. The plugin owns the screen body.
+AgentLink owns the route, header, close action, host picker, error boundary, and query client. The plugin owns the screen body.
 
 `addScreen({ id, title, Component })` registers a screen. `title` is the screen header's title: a
 [display text](#runtime-translations), or a function that takes the screen's params and returns
@@ -2608,7 +2608,7 @@ above the footer icon line. `addSidebarFooterIcon` adds a compact icon action to
 three take `{ id, title, Component }` and return a cleanup function. The title labels the item in
 Settings > Sidebar, where users reorder and hide items.
 
-Render a footer icon with `SidebarFooterIcon` from `@getpaseo/plugin/client/ui`. Each
+Render a footer icon with `SidebarFooterIcon` from `@agentlink/plugin/client/ui`. Each
 `addSidebarFooterIcon` registration renders a single `SidebarFooterIcon` (or `null`), matching
 its one-slot footer budget. Returning `null` keeps that registered slot reserved in the footer or
 overflow menu; call the registration's cleanup function to release the slot when conditional content
@@ -2642,10 +2642,10 @@ Popovers hand your component a raw bounded canvas with no host scroll wrapper or
 (`minWidth: 280`, `maxWidth: 420`, `maxHeight: 440` on wide layouts; a bottom sheet capped at
 80% screen height with host bottom safe-area clearance on compact layouts). Supply your own
 padding, and wrap scrollable bodies in `<ScrollView>` or `<FlatList>` from
-`@getpaseo/plugin/client/ui` (for example `<View style={{ flex: 1, minHeight: 0 }}><Header /><ScrollView style={{ flex: 1 }}>...</ScrollView><Footer /></View>`)
+`@agentlink/plugin/client/ui` (for example `<View style={{ flex: 1, minHeight: 0 }}><Header /><ScrollView style={{ flex: 1 }}>...</ScrollView><Footer /></View>`)
 so one layout works identically in desktop popovers and mobile bottom sheets.
 
-Render the item with the sidebar kit from `@getpaseo/plugin/client/ui`:
+Render the item with the sidebar kit from `@agentlink/plugin/client/ui`:
 
 | Component           | Props and behavior                                                                                                                                                                                                                                                                                 |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2657,8 +2657,8 @@ A popover anchors to the row that was pressed, whether the press landed on the r
 `trailing` content, so a per-row "More" button opens its popover next to its own row.
 
 ```tsx
-import type { PluginSidebarItemProps, PluginPopoverProps } from "@getpaseo/plugin/client";
-import { SidebarFooterIcon, SidebarRow } from "@getpaseo/plugin/client/ui";
+import type { PluginSidebarItemProps, PluginPopoverProps } from "@agentlink/plugin/client";
+import { SidebarFooterIcon, SidebarRow } from "@agentlink/plugin/client/ui";
 import { Pressable, Text } from "react-native";
 
 function SyncDetails({ theme, close, openScreen }: PluginPopoverProps) {
@@ -2706,8 +2706,8 @@ import type {
   PluginClientContext,
   PluginScreenProps,
   PluginSidebarItemProps,
-} from "@getpaseo/plugin/client";
-import { SidebarRow, SidebarSeparator } from "@getpaseo/plugin/client/ui";
+} from "@agentlink/plugin/client";
+import { SidebarRow, SidebarSeparator } from "@agentlink/plugin/client/ui";
 import { Text } from "react-native";
 import { botName, useBots } from "./client/bots";
 
@@ -2777,7 +2777,7 @@ below a separator. Items start visible.
 
 `Component` renders once per workspace row on the plugin's host and receives
 `PluginWorkspaceRowBadgeItemProps`: `theme`, `host`, `layout`, and `workspaceId`. Render
-`WorkspaceRowBadge` from `@getpaseo/plugin/client/ui`, or `null` when there is nothing to say about
+`WorkspaceRowBadge` from `@agentlink/plugin/client/ui`, or `null` when there is nothing to say about
 the workspace:
 
 | Prop                 | Meaning                                                                        |
@@ -2793,9 +2793,9 @@ renders the component, so share one query across rows instead of fetching per wo
 plugin's React Query client is shared by all of its components on a host.
 
 ```tsx
-import type { PluginWorkspaceRowBadgeItemProps } from "@getpaseo/plugin/client";
-import { useRpc } from "@getpaseo/plugin/client";
-import { WorkspaceRowBadge } from "@getpaseo/plugin/client/ui";
+import type { PluginWorkspaceRowBadgeItemProps } from "@agentlink/plugin/client";
+import { useRpc } from "@agentlink/plugin/client";
+import { WorkspaceRowBadge } from "@agentlink/plugin/client/ui";
 import { useQuery } from "@tanstack/react-query";
 
 function ReviewState({ workspaceId }: PluginWorkspaceRowBadgeItemProps) {
@@ -2820,16 +2820,16 @@ client.addWorkspaceRowBadgeItem({
 
 Apps older than this API have no `addWorkspaceRowBadgeItem`; check for it before calling.
 
-See the [workspace row badges example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/workspace-row-badges).
+See the [workspace row badges example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/workspace-row-badges).
 
 ## Host UI
 
-Import Paseo-owned UI from `@getpaseo/plugin/client/ui` in client code. This example
+Import AgentLink-owned UI from `@agentlink/plugin/client/ui` in client code. This example
 opens a controlled modal, renders a host icon, and confirms the action with a toast:
 
 ```tsx
-import type { PluginSurfaceProps } from "@getpaseo/plugin/client";
-import { Icon, Modal, useToast } from "@getpaseo/plugin/client/ui";
+import type { PluginSurfaceProps } from "@agentlink/plugin/client";
+import { Icon, Modal, useToast } from "@agentlink/plugin/client/ui";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -2870,11 +2870,11 @@ export function IssueActions({ theme }: PluginSurfaceProps) {
 
 ### Markdown
 
-Import `Markdown` from `@getpaseo/plugin/client/ui` to render a string with Paseo's
+Import `Markdown` from `@agentlink/plugin/client/ui` to render a string with AgentLink's
 Markdown presentation on web, iOS, and Android:
 
 ```tsx
-import { Markdown } from "@getpaseo/plugin/client/ui";
+import { Markdown } from "@agentlink/plugin/client/ui";
 
 <Markdown>{"## Review\n\nThe checks **passed**."}</Markdown>;
 ```
@@ -2893,7 +2893,7 @@ on a screen, settings screen, or sidebar item, or to use a different workspace. 
 a workspace ID on your plugin's host. A `WorkspaceRef` can point to another host.
 
 ```tsx
-import { Markdown } from "@getpaseo/plugin/client/ui";
+import { Markdown } from "@agentlink/plugin/client/ui";
 
 export function Summary({ workspaceId }: { workspaceId: string }) {
   return (
@@ -2906,7 +2906,7 @@ export function Summary({ workspaceId }: { workspaceId: string }) {
 
 With `workspace`, a file link opens the file in that workspace and closes the popover,
 modal, or compact sidebar that the Markdown is in. A workspace that the host does not have
-resolves nothing. `workspace` requires a Paseo app newer than 0.22.4. Older apps ignore it,
+resolves nothing. `workspace` requires an AgentLink app newer than 0.22.4. Older apps ignore it,
 so set [`requirements.app`](#requirements) if your plugin depends on those links.
 
 The component adds no page padding or scroll container. Use a surrounding layout or
@@ -2915,12 +2915,12 @@ to your plugin.
 
 ### Agent chat
 
-Import `AgentChat` from `@getpaseo/plugin/client/ui` to show an agent's conversation the way its
+Import `AgentChat` from `@agentlink/plugin/client/ui` to show an agent's conversation the way its
 tab shows it, inside a screen, panel, or modal, without the tab's header. This screen lists agents
 on the left and talks to the selected one on the right through a plain message box:
 
 ```tsx
-import { AgentChat } from "@getpaseo/plugin/client/ui";
+import { AgentChat } from "@agentlink/plugin/client/ui";
 import { useState } from "react";
 import { View } from "react-native";
 import { AgentList } from "./agent-list";
@@ -2973,7 +2973,7 @@ Behavior that differs from the agent's tab:
 - **No pill track.** Tasks, subagents, and [composer pills](#composer-pills) open tabs and sheets
   of a workspace, so the chat does not show them.
 
-Showing an agent that is also open in a tab, or in several chats, adds no work: Paseo keeps one
+Showing an agent that is also open in a tab, or in several chats, adds no work: AgentLink keeps one
 live subscription per agent.
 
 Apps older than this API have no `AgentChat`; the export is undefined there. Check for it and fall
@@ -2989,7 +2989,7 @@ back to the agent's tab:
 }
 ```
 
-The runnable [agent chat example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/agent-chat)
+The runnable [agent chat example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/agent-chat)
 switches between the message box, the tab's composer, and no composer.
 
 ### Modal
@@ -3027,13 +3027,13 @@ and wide tablets.
 The close button, backdrop, platform back action, web Escape key, and compact sheet gesture dismiss
 the modal. Dismissal calls `onOpenChange(false)`; the plugin must update `open` to close it.
 
-Modal children keep the plugin runtime context. `usePaseo`, `useRpc`, `useWorkspace`, and
+Modal children keep the plugin runtime context. `useAgentLink`, `useRpc`, `useWorkspace`, and
 `useAgent` work inside them.
 
 ### Scrolling
 
-Import `ScrollView` and `FlatList` from `@getpaseo/plugin/client/ui` where a React Native scroller
-would fight Paseo's gestures. They accept React Native props and refs.
+Import `ScrollView` and `FlatList` from `@agentlink/plugin/client/ui` where a React Native scroller
+would fight AgentLink's gestures. They accept React Native props and refs.
 
 - **Every horizontal scroller**, on any surface: tabs, chips, wide tables, code. With `horizontal`,
   a sideways swipe that starts on the list scrolls the list. On a phone it does not open or close
@@ -3057,7 +3057,7 @@ container without changing these gestures. Expand the sheet before using list me
 `scrollToEnd`; the sheet locks list offsets below its largest height.
 
 ```tsx
-import { FlatList, Modal } from "@getpaseo/plugin/client/ui";
+import { FlatList, Modal } from "@agentlink/plugin/client/ui";
 import { Text } from "react-native";
 
 // Inside your controlled Modal:
@@ -3087,7 +3087,7 @@ user action and await it before reporting success. It rejects if the platform de
 clipboard is unavailable; browser permissions and secure-context requirements still apply.
 
 ```tsx
-import { copyText, useToast } from "@getpaseo/plugin/client/ui";
+import { copyText, useToast } from "@agentlink/plugin/client/ui";
 
 // Inside your component:
 const toast = useToast();
@@ -3102,14 +3102,14 @@ async function copyResult() {
 ```
 
 Programmatic copying and native text selection are separate interactions. Use `<Text selectable>`
-for long-press selection and OS Copy. Import `TextInput` from `@getpaseo/plugin/client/ui` for modal forms. It accepts React Native
+for long-press selection and OS Copy. Import `TextInput` from `@agentlink/plugin/client/ui` for modal forms. It accepts React Native
 input props and refs, supports OS Paste, and registers focus with the native sheet so the keyboard
 can raise the form. Outside a sheet it uses the ordinary input. A plain React Native input supports
 Paste too, but does not register focus with the sheet; the keyboard can cover it. No clipboard read
 API is needed for OS Paste. Avoid DOM clipboard code in native plugins and the deprecated
 `Clipboard` export from `react-native`.
 
-The runnable [modal UI example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/modal-ui)
+The runnable [modal UI example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/modal-ui)
 contains a padded form, full-width rows, a virtualized list, horizontal tabs, and a copy/paste input.
 
 ### Toasts
@@ -3133,7 +3133,7 @@ Showing another toast replaces the currently visible toast. An empty message is 
 ### Icons
 
 Every contribution `icon` field takes one of three forms, typed `PluginIcon` in
-`@getpaseo/plugin/client`:
+`@agentlink/plugin/client`:
 
 | Form        | Example                     | Use it for                                          |
 | ----------- | --------------------------- | --------------------------------------------------- |
@@ -3144,14 +3144,14 @@ Every contribution `icon` field takes one of three forms, typed `PluginIcon` in
 Attachment sources take a Lucide name or inline SVG (`PluginSerializableIcon`), because each
 attached item stores its source's icon.
 
-Paseo validates the icon when the contribution registers. An unknown Lucide name or an SVG that
+AgentLink validates the icon when the contribution registers. An unknown Lucide name or an SVG that
 breaks a rule fails the plugin with the reason:
 
 ```text
 Workspace panel review has an invalid icon: script elements are not allowed
 ```
 
-Paseo draws inline SVG at the surface's icon size and passes the surface's icon color as
+AgentLink draws inline SVG at the surface's icon size and passes the surface's icon color as
 `currentColor`. Paint with `currentColor` to follow the theme; fixed fills keep their colors.
 
 A component receives `PluginIconProps`, `{ size, color }`, and renders within that size. Header
@@ -3197,7 +3197,7 @@ client.addWorkspacePanel({ id: "review", title: "Review", icon: { svg: reviewIco
 
 #### Render an icon
 
-`Icon` from `@getpaseo/plugin/client/ui` draws an icon in your own UI. Plugin bundles do
+`Icon` from `@agentlink/plugin/client/ui` draws an icon in your own UI. Plugin bundles do
 not import `lucide-react-native` or `react-native-svg`.
 
 | Prop    | Type         | Required         | Behavior                                                     |
@@ -3209,7 +3209,7 @@ not import `lucide-react-native` or `react-native-svg`.
 
 An unknown name or an SVG that breaks a rule renders nothing.
 
-`ProviderIcon` renders Paseo's icon for a built-in, catalog, or plugin-provided agent provider.
+`ProviderIcon` renders AgentLink's icon for a built-in, catalog, or plugin-provided agent provider.
 When `hostId` is omitted, it uses the current plugin installation's host; pass `hostId` explicitly
 when rendering across hosts, such as in a sidebar view.
 
@@ -3225,20 +3225,20 @@ when rendering across hosts, such as in a sidebar view.
 | `size`     | `number` | No       | Icon width and height. Defaults to 24.                       |
 | `color`    | `string` | No       | Icon color and SVG `currentColor`. Use a plugin theme token. |
 
-Unknown providers render Paseo's standard provider fallback.
+Unknown providers render AgentLink's standard provider fallback.
 
-`ProjectIcon` renders a project's configured icon or its deterministic lettered placeholder. Import it alongside `ProviderIcon` from `@getpaseo/plugin/client/ui`.
+`ProjectIcon` renders a project's configured icon or its deterministic lettered placeholder. Import it alongside `ProviderIcon` from `@agentlink/plugin/client/ui`.
 
 ```tsx
 <ProjectIcon project={project} size={18} />
 ```
 
-| Prop          | Type         | Required | Behavior                                                                        |
-| ------------- | ------------ | -------- | ------------------------------------------------------------------------------- |
-| `project`     | `ProjectRef` | Yes      | Target project reference (`hostId` and `id`, resolved from Paseo's host store). |
-| `size`        | `number`     | No       | Icon width and height in px. Defaults to 16.                                    |
-| `displayName` | `string`     | No       | Fallback name for the lettered placeholder. Defaults to the host project name.  |
-| `testID`      | `string`     | No       | Optional test identifier forwarded to the icon container.                       |
+| Prop          | Type         | Required | Behavior                                                                            |
+| ------------- | ------------ | -------- | ----------------------------------------------------------------------------------- |
+| `project`     | `ProjectRef` | Yes      | Target project reference (`hostId` and `id`, resolved from AgentLink's host store). |
+| `size`        | `number`     | No       | Icon width and height in px. Defaults to 16.                                        |
+| `displayName` | `string`     | No       | Fallback name for the lettered placeholder. Defaults to the host project name.      |
+| `testID`      | `string`     | No       | Optional test identifier forwarded to the icon container.                           |
 
 ## Chat footer items {#chat-footer-items}
 
@@ -3258,7 +3258,7 @@ Footer items do not receive the plugin client as a prop. To play audio, pass `cl
 
 The host gives each item a raw bounded canvas at the chat column width with no imposed horizontal padding or card chrome. Supply your own spacing and styling, or return `null` when there is nothing to show (returning `null` keeps empty-chat prompts intact).
 
-Plugin footer items render in registration order before Paseo's turn status row, pending permission cards, and composer bottom clearance, so Paseo's own approvals stay closest to the composer. Each item renders in its own error boundary; a throw in one item does not break other plugins or the transcript. Interactive agent tabs, sheets, and `<AgentChat />` embeds render footer items, while read-only subagent views omit them.
+Plugin footer items render in registration order before AgentLink's turn status row, pending permission cards, and composer bottom clearance, so AgentLink's own approvals stay closest to the composer. Each item renders in its own error boundary; a throw in one item does not break other plugins or the transcript. Interactive agent tabs, sheets, and `<AgentChat />` embeds render footer items, while read-only subagent views omit them.
 
 Read reactive state inside the component with `useAgent(agentId, selector)` or plugin RPCs and subscriptions. Apps older than this API have no `addChatFooterItem`, so check `if (!client.addChatFooterItem) return () => {};` (or return your earlier cleanups) before calling it. Do not use `typeof client.addChatFooterItem === "function"` with an `else` branch, because `addChatFooterItem` is required on `PluginClientContext` and TypeScript narrows that `else` branch to `never`:
 
@@ -3268,7 +3268,7 @@ import {
   type PluginChatFooterItemProps,
   type PluginClientContext,
   type PluginScreenProps,
-} from "@getpaseo/plugin/client";
+} from "@agentlink/plugin/client";
 import { Pressable, Text, View } from "react-native";
 
 function DetailsScreen({ theme, params }: PluginScreenProps) {
@@ -3320,11 +3320,11 @@ export default function contribute(client: PluginClientContext) {
 ## Timeline items
 
 A plugin can replace an agent timeline entry with its own data and React Native renderer. Both
-registrations are client contributions. Paseo applies the transformer while building the render
+registrations are client contributions. AgentLink applies the transformer while building the render
 model, including every live streaming update.
 
 ```tsx
-import type { PluginClientContext, PluginTimelineItemProps } from "@getpaseo/plugin/client";
+import type { PluginClientContext, PluginTimelineItemProps } from "@agentlink/plugin/client";
 import { Text } from "react-native";
 import { z } from "zod";
 
@@ -3361,17 +3361,17 @@ export default function contribute(client: PluginClientContext) {
 }
 ```
 
-`query.itemType` is the stable, coarse selector. Paseo never passes `"plugin"` items to
+`query.itemType` is the stable, coarse selector. AgentLink never passes `"plugin"` items to
 transformers. Inspect the selected item inside `transform` for
 provider- or tool-specific recognition. Returning `undefined` keeps the original entry. Returning
 `items` replaces it; an empty array removes it. Item `data` must be JSON-compatible. The `phase`
 input is `"streaming"` for the live assistant message, running tool calls, and loading reasoning;
 it is `"complete"` for committed or fetched messages and finished tools or reasoning.
 Assistant and reasoning callbacks receive the full accumulated text on each update, including
-paragraph separators. Paseo invokes transformers before splitting native Markdown or grouping
+paragraph separators. AgentLink invokes transformers before splitting native Markdown or grouping
 tools in Overview. A claimed assistant message remains one source item throughout streaming;
 return `undefined` until recognizable if the first text is insufficient to identify it.
-Each replacement may set an optional plugin-local `id`; otherwise Paseo uses its index within that
+Each replacement may set an optional plugin-local `id`; otherwise AgentLink uses its index within that
 source item's output.
 
 A `user_message` item lists its images in `images`, and no other attachments. On the client that
@@ -3383,21 +3383,21 @@ A tool-call item can carry provider-specific values in `item.metadata`, typed as
 `Record<string, unknown>`. Check that a key exists and has the type you expect before you use it.
 
 OMP sets `item.metadata.intent`, a short string that says why the agent made the call. It is absent
-when OMP records no intent. OMP 19 and later do not record it for Paseo agents unless you turn on
-OMP's `tools.intentTracing` setting or set `PI_INTENT_TRACING`. Paseo's built-in timeline does not
+when OMP records no intent. OMP 19 and later do not record it for AgentLink agents unless you turn on
+OMP's `tools.intentTracing` setting or set `PI_INTENT_TRACING`. AgentLink's built-in timeline does not
 display it.
 
 Renderers receive `agentId`, `workspaceId`, `item`, `timestamp`, `theme`, `host`, `layout`,
 `navigation`, and `openScreen`. `workspaceId` is the agent's workspace, and is undefined when the
 agent has none here. `openScreen({ screenId, params? })` opens one of this plugin's screens; unknown
 IDs throw. Older apps pass no `workspaceId`, `navigation`, or `openScreen`, so hide the actions that
-need them when they are absent. Paseo validates
+need them when they are absent. AgentLink validates
 `item.data` with the registered schema before rendering. Keep transformers synchronous and
-deterministic. Paseo memoizes results by source-item reference and derives replacement identity from
+deterministic. AgentLink memoizes results by source-item reference and derives replacement identity from
 the source row, so updates to one streaming item do not remount its renderer. Render `<StreamedText text={item.data.text} phase={item.data.phase} />` from
-`@getpaseo/plugin/client/ui` for plain text paced like Paseo's assistant rows. It accepts React Native
+`@agentlink/plugin/client/ui` for plain text paced like AgentLink's assistant rows. It accepts React Native
 `Text` props (including `style`) and supplies assistant typography and foreground color by default.
-Completion displays the full text immediately; the host owns pacing while streaming. Requires Paseo 0.13 or later.
+Completion displays the full text immediately; the host owns pacing while streaming. Requires AgentLink 0.13 or later.
 
 Chat find (Ctrl or Cmd+F) finds and highlights text in replacement rows when the query also
 matches the original message. The host searches the original prompt text or the assistant reply
@@ -3411,10 +3411,10 @@ the web and desktop apps.
 A server handler can add a plugin-owned row to canonical history:
 
 ```ts
-import type { PluginHandlerContext } from "@getpaseo/plugin/server";
+import type { PluginHandlerContext } from "@agentlink/plugin/server";
 
-async function publishReview(agentId: string, { paseo }: PluginHandlerContext) {
-  await paseo.agents.ref(agentId).timeline.append({
+async function publishReview(agentId: string, { agentlink }: PluginHandlerContext) {
+  await agentlink.agents.ref(agentId).timeline.append({
     type: "plugin",
     id: "review",
     kind: "review-result",
@@ -3434,7 +3434,7 @@ async function publishReview(agentId: string, { paseo }: PluginHandlerContext) {
 
 The daemon stamps `pluginId` from the calling plugin session and rejects this RPC from non-plugin
 sessions. The row appears live, survives timeline refetches, and keeps only the latest value for the
-same plugin and `id`. If its renderer is missing, Paseo shows the existing unavailable row.
+same plugin and `id`. If its renderer is missing, AgentLink shows the existing unavailable row.
 
 `kind` starts with a lowercase letter and contains lowercase letters, numbers, or hyphens, the same
 rule `addTimelineRenderer` applies. Daemons reject any other `kind`. Daemons reject `data` over the
@@ -3449,7 +3449,7 @@ This plugin turns a `checklist` code block into rows the user can tick:
 
 ```tsx
 // index.client.tsx
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@agentlink/plugin/client";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -3499,7 +3499,7 @@ export default function contribute(client: PluginClientContext) {
 | `languages` | The fence languages to draw: the first word after the opening backticks or tildes. Case is ignored.                 |
 | `render`    | Returns the element to show, or `null` or `undefined` to leave the block alone. Runs synchronously, so not `async`. |
 
-`render` is a plain function, not a component. Do not call hooks in it. Return a component, such as `<Checklist />`, and call hooks there. Paseo can call `render` many times for one block, so keep it fast and free of side effects.
+`render` is a plain function, not a component. Do not call hooks in it. Return a component, such as `<Checklist />`, and call hooks there. AgentLink can call `render` many times for one block, so keep it fast and free of side effects.
 
 `render` receives `PluginCodeBlockRenderInput`:
 
@@ -3522,7 +3522,7 @@ export default function contribute(client: PluginClientContext) {
 | Is closed in a finished message                    | `"complete"`  | `true`   | `"complete"`   |
 | Has no closing line in a finished message          | `"complete"`  | `false`  | `"complete"`   |
 
-Wait for `messagePhase` to be `"complete"` before you offer an action that should follow the whole reply, such as sending a form. Paseo can shorten a very long message, and `messagePhase` is then `"complete"` without the rest on screen. Check `closed` before you act on a block that may have been cut off. In Markdown that does not stream, such as a file preview, `messagePhase` is always `"complete"`.
+Wait for `messagePhase` to be `"complete"` before you offer an action that should follow the whole reply, such as sending a form. AgentLink can shorten a very long message, and `messagePhase` is then `"complete"` without the rest on screen. Check `closed` before you act on a block that may have been cut off. In Markdown that does not stream, such as a file preview, `messagePhase` is always `"complete"`.
 
 `context` decides which IDs you get:
 
@@ -3541,26 +3541,26 @@ render(input) {
 }
 ```
 
-A renderer applies to the Markdown of its plugin's host: chat, plan and question cards, file previews, pull request comments and [`<Markdown>`](#markdown) in plugin UI. It does not apply to Paseo's changelog or the READMEs in the plugin gallery.
+A renderer applies to the Markdown of its plugin's host: chat, plan and question cards, file previews, pull request comments and [`<Markdown>`](#markdown) in plugin UI. It does not apply to AgentLink's changelog or the READMEs in the plugin gallery.
 
-When several renderers name a language, Paseo asks them in order of plugin ID and then registration, and uses the first element returned. A renderer for `mermaid` comes before Paseo's diagram; return `null` to keep the diagram. `math` blocks are always drawn as equations, so a renderer cannot claim them.
+When several renderers name a language, AgentLink asks them in order of plugin ID and then registration, and uses the first element returned. A renderer for `mermaid` comes before AgentLink's diagram; return `null` to keep the diagram. `math` blocks are always drawn as equations, so a renderer cannot claim them.
 
 Failures leave the user with the code:
 
-- If `render` returns `null` or `undefined`, or throws, Paseo asks the next renderer and then shows the normal code block.
-- If your component throws while rendering, Paseo shows the normal code block. It tries your element again when the block or its message's phase changes, or the plugin reloads.
+- If `render` returns `null` or `undefined`, or throws, AgentLink asks the next renderer and then shows the normal code block.
+- If your component throws while rendering, AgentLink shows the normal code block. It tries your element again when the block or its message's phase changes, or the plugin reloads.
 
 Your element fills the Markdown column with no padding or card around it. Copying a selection across it on web and desktop copies the original code block. On iOS and Android, a text selection stops at your element.
 
-Component state is not saved. Paseo can remount a block while its reply is still being written and when the reply finishes, which resets the state.
+Component state is not saved. AgentLink can remount a block while its reply is still being written and when the reply finishes, which resets the state.
 
-Apps older than this API have no `addCodeBlockRenderer`, so check for it as the example does. The [code block renderers example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/code-block-renderers) draws `csv` and `tsv` blocks as sortable tables.
+Apps older than this API have no `addCodeBlockRenderer`, so check for it as the example does. The [code block renderers example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/code-block-renderers) draws `csv` and `tsv` blocks as sortable tables.
 
 ## Theme and layout
 
-Plugin UI runs on desktop, browser, iOS, and Android, across every Paseo theme. `theme` is a typed `PluginTheme` mapped from the active host theme. Color and spacing must come from those props. Hardcoded colors and unstyled `Text` break when the host theme changes.
+Plugin UI runs on desktop, browser, iOS, and Android, across every AgentLink theme. `theme` is a typed `PluginTheme` mapped from the active host theme. Color and spacing must come from those props. Hardcoded colors and unstyled `Text` break when the host theme changes.
 
-Recreate styles when `theme` or `layout.compact` changes. `theme.fontSize` exposes `PluginFontSizes` tokens (`sm`, `base`, `lg`, `xl`, `"2xl"`, `"3xl"`, `"4xl"`, `content`, and `code`) scaled by Settings > Appearance (Interface, Content, and Code size). Because `theme.fontSize` is optional on older Paseo apps, provide a numeric fallback such as `theme.fontSize?.base ?? 14`.
+Recreate styles when `theme` or `layout.compact` changes. `theme.fontSize` exposes `PluginFontSizes` tokens (`sm`, `base`, `lg`, `xl`, `"2xl"`, `"3xl"`, `"4xl"`, `content`, and `code`) scaled by Settings > Appearance (Interface, Content, and Code size). Because `theme.fontSize` is optional on older AgentLink apps, provide a numeric fallback such as `theme.fontSize?.base ?? 14`.
 
 `theme.appearance` is `"light"` or `"dark"` for the active theme, including [contributed themes](#contribute-a-theme). Use it to choose what color tokens can't express, such as a light or dark image. Older apps pass none.
 
@@ -3599,7 +3599,7 @@ Workspace and agent panels receive the same `theme`, `layout`, and optional `nav
 `name`. A theme is data, so it needs no component file:
 
 ```ts
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@agentlink/plugin/client";
 
 export default function contribute(client: PluginClientContext) {
   client.addTheme({
@@ -3627,7 +3627,7 @@ export default function contribute(client: PluginClientContext) {
 }
 ```
 
-Every color is a hex string; anything else fails to load. Paseo expands the palette into the full
+Every color is a hex string; anything else fails to load. AgentLink expands the palette into the full
 token set the built-in dark themes use, so a contributed theme covers panels, menus, diffs, status
 colors, and the terminal without listing them.
 
@@ -3652,13 +3652,13 @@ Each optional override is used exactly as given. Omitted state, fill, and tertia
 independently from the palette. When you override a color, choose it for readable contrast with the
 surfaces or text it accompanies.
 
-`sidebar` and the five overrides require Paseo 0.16.0 or later. Older apps reject a theme with an unknown color, and the
-plugin's other contributions fail to load with it, so raise `requirements.paseo` when you use any of them.
+`sidebar` and the five overrides require AgentLink 0.16.0 or later. Older apps reject a theme with an unknown color, and the
+plugin's other contributions fail to load with it, so raise `requirements.agentlink` when you use any of them.
 
-`appearance` is `"light"` or `"dark"`. Paseo uses it to select the matching surface, status,
+`appearance` is `"light"` or `"dark"`. AgentLink uses it to select the matching surface, status,
 diff, syntax, terminal, and shadow derivation.
 
-Only one contributed theme is active at a time. Selecting one persists the choice and its palette, so the app opens in that theme before the plugin has loaded and keeps it while the host reconnects. If the plugin is later disabled or removed, Paseo falls back to the default theme once that host has loaded its plugins without it, rather than leaving the app unpainted.
+Only one contributed theme is active at a time. Selecting one persists the choice and its palette, so the app opens in that theme before the plugin has loaded and keeps it while the host reconnects. If the plugin is later disabled or removed, AgentLink falls back to the default theme once that host has loaded its plugins without it, rather than leaving the app unpainted.
 
 Themes need a host that supports them. A client released before `addTheme` cannot evaluate that client entry and reports
 `client.addTheme is not a function`. Update the client.
@@ -3678,19 +3678,19 @@ of your own screens. Each installation has its own values and route, even when s
 install the same plugin.
 
 The component receives `PluginSurfaceProps`. Older apps pass no `navigation` to settings screens, so
-hide the actions that need it when it is absent. Paseo owns the header, back navigation, safe areas,
+hide the actions that need it when it is absent. AgentLink owns the header, back navigation, safe areas,
 scrolling, and the centered settings column. Compact windows push a full-screen detail; wide
 windows keep the settings sidebar. Render content inside that frame using React Native components.
 A disabled or removed plugin leaves an unavailable screen with working Back navigation.
 
 ### Named UI components
 
-Import settings components from `@getpaseo/plugin/client/ui`. They work with your own state and RPCs;
+Import settings components from `@agentlink/plugin/client/ui`. They work with your own state and RPCs;
 no form wrapper or storage binding is required.
 
 ```tsx
 import { useState } from "react";
-import { SettingsCard, SettingsSection, SettingsSwitch } from "@getpaseo/plugin/client/ui";
+import { SettingsCard, SettingsSection, SettingsSwitch } from "@agentlink/plugin/client/ui";
 
 export function DisplaySettings() {
   const [visible, setVisible] = useState(true);
@@ -3704,15 +3704,15 @@ export function DisplaySettings() {
 }
 ```
 
-| Component         | Props and behavior                                                                                                                       |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `SettingsSection` | Required `title`, `children`; optional `info` tooltip, `trailing` content, `testID`. Own section spacing and headings.                   |
-| `SettingsCard`    | `children`, optional `testID`. Owns the card surface and dividers between direct children. Give mapped rows stable React keys.           |
-| `SettingsRow`     | Required `label`; optional `hint`, `error`, `children`, `testID`. Wrap any custom control or content.                                    |
-| `SettingsSwitch`  | Row props plus required `value: boolean`, `onValueChange`; optional `disabled`.                                                          |
-| `SettingsSelect`  | Row props plus required string `value`, `options: { label, value }[]`, `onValueChange`; optional `disabled`. Uses Paseo's adaptive menu. |
-| `SettingsInput`   | Row props plus required `onChangeText`; optional `initialValue`, `placeholder`, `disabled`, `secureTextEntry`, `ref`.                    |
-| `SettingsAction`  | Row props plus required `actionLabel`, `onPress`; optional `disabled`.                                                                   |
+| Component         | Props and behavior                                                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SettingsSection` | Required `title`, `children`; optional `info` tooltip, `trailing` content, `testID`. Own section spacing and headings.                       |
+| `SettingsCard`    | `children`, optional `testID`. Owns the card surface and dividers between direct children. Give mapped rows stable React keys.               |
+| `SettingsRow`     | Required `label`; optional `hint`, `error`, `children`, `testID`. Wrap any custom control or content.                                        |
+| `SettingsSwitch`  | Row props plus required `value: boolean`, `onValueChange`; optional `disabled`.                                                              |
+| `SettingsSelect`  | Row props plus required string `value`, `options: { label, value }[]`, `onValueChange`; optional `disabled`. Uses AgentLink's adaptive menu. |
+| `SettingsInput`   | Row props plus required `onChangeText`; optional `initialValue`, `placeholder`, `disabled`, `secureTextEntry`, `ref`.                        |
+| `SettingsAction`  | Row props plus required `actionLabel`, `onPress`; optional `disabled`.                                                                       |
 
 `SettingsInput` owns in-progress text. `initialValue` seeds it when mounted. Its ref exposes
 `focus()`, `blur()`, `getText()`, and `replaceText(text)` for explicit programmatic changes.
@@ -3724,7 +3724,7 @@ can sit beside or inside these components.
 Define a settings document in `shared/`:
 
 ```ts
-import { defineSettings } from "@getpaseo/plugin";
+import { defineSettings } from "@agentlink/plugin";
 import { z } from "zod";
 
 export const preferences = defineSettings({
@@ -3807,7 +3807,7 @@ versions produce `invalid` without silently resetting the file. Successful migra
 the new version once. These documents are ordinary host-side JSON, not a credential vault.
 Settings RPCs use the existing `daemon.manage` permission for plugin execution.
 
-See the complete [settings example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/settings)
+See the complete [settings example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/settings)
 for immediate controls, a draft editor with validation, custom content, and Command Center navigation.
 
 ## Workspace panels
@@ -3818,7 +3818,7 @@ Both receive the same panel contract as [file panels](#file-panels).
 `client/review.tsx`:
 
 ```tsx
-import { type PluginAgentPanelProps, useAgent, useWorkspace } from "@getpaseo/plugin/client";
+import { type PluginAgentPanelProps, useAgent, useWorkspace } from "@agentlink/plugin/client";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 
@@ -3849,7 +3849,7 @@ export function ReviewPanel({ theme, layout, workspaceId, params }: PluginAgentP
 `index.client.tsx`:
 
 ```ts
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@agentlink/plugin/client";
 import { ReviewPanel } from "./client/review";
 
 export default function contribute(client: PluginClientContext) {
@@ -3883,8 +3883,8 @@ Every panel receives `PluginPanelProps<Params>` with `theme`, `host`, `layout`, 
 - **`params`** are caller-sent, read-only inputs and retargeting hints validated by the panel's `params` schema. Workspace panels default to `{}`; agent panels always include required `agentId: string` alongside any schema fields. Panels whose `params` schema rejects `{}` are omitted from parameterless UI tab launchers.
 - **`identity(params)`** controls tab coalescing. When omitted, a workspace panel keeps one tab per workspace and an agent panel keeps one tab per `agentId`. When provided, tabs with the same key coalesce and different keys open separate tabs; any param excluded from `identity(params)` acts as a retargeting hint.
 - **`revision`** increments every time `workspaceLayout.open` delivers or re-sends `params` to the same tab (with `"reveal"` or `"background"`), including an identical request.
-- **`tab.state`** is panel-owned, opaque persisted JSON (never passed to `workspaceLayout.open`), preserved across in-place `params` updates, `revision` bumps, and app reloads. `tab.id` is the tab's ID in the [workspace layout](#workspace-layout). It requires Paseo 0.19.0 or later.
-- **`openScreen({ screenId, params })`** opens one of this plugin's screens on the panel's host; unknown screen IDs throw. `openScreen` on panels requires a Paseo app newer than 0.19.1; set [`requirements.app`](#requirements) or check `typeof openScreen === "function"` on older apps.
+- **`tab.state`** is panel-owned, opaque persisted JSON (never passed to `workspaceLayout.open`), preserved across in-place `params` updates, `revision` bumps, and app reloads. `tab.id` is the tab's ID in the [workspace layout](#workspace-layout). It requires AgentLink 0.19.0 or later.
+- **`openScreen({ screenId, params })`** opens one of this plugin's screens on the panel's host; unknown screen IDs throw. `openScreen` on panels requires an AgentLink app newer than 0.19.1; set [`requirements.app`](#requirements) or check `typeof openScreen === "function"` on older apps.
 
 ```tsx
 const prParams = z.object({
@@ -3909,7 +3909,7 @@ client.addWorkspacePanel({
 this tab's title while the panel is mounted; pass `null` or `""` to reset to the panel's static
 `title` (use `tab.setTitle?.(title)` when supporting older apps). `tab.state` is opaque
 persisted JSON, initially `undefined`; `tab.setState(value)` replaces it. Each tab owns its state.
-Paseo stores it without interpreting it. Validate it with `useTabState(tab, schema, defaultState)`:
+AgentLink stores it without interpreting it. Validate it with `useTabState(tab, schema, defaultState)`:
 
 ```tsx
 const schema = z.object({ view: z.enum(["preview", "source"]) });
@@ -3918,19 +3918,19 @@ const [state, setState] = useTabState(tab, schema, { view: "preview" });
 // In an event handler, call setState({ view: "source" }).
 ```
 
-Import `useTabState` from `@getpaseo/plugin/client` and `z` from `zod`. The setter replaces the
+Import `useTabState` from `@agentlink/plugin/client` and `z` from `zod`. The setter replaces the
 entire JSON value. State survives tab restoration and app reloads.
 
 `tab` is a new object when the value of `tab.state` changes, so a component that reads `tab.state` renders again after a write that changes it. Writing a value equal to the current primitive state does not. `tab.setModified`, `tab.setTitle`, and `tab.setState` never change, so you can destructure them (`const { setTitle } = tab`) and list them as effect dependencies without re-running the effect on a state write.
 
-The unified props, `addAgentPanel`, and `useTabState` require Paseo 0.13.0 or later.
+The unified props, `addAgentPanel`, and `useTabState` require AgentLink 0.13.0 or later.
 
 **Deprecated until removal after 2027-04-23:** the 0.12 panel `context` and flat `agentId` props,
 `addWorkspacePanel({ context: "workspace" })`, and `addWorkspacePanel({ context: "agent" })`
 continue to work. Omit workspace `context`, register agent panels with `addAgentPanel`, and read
 `params.agentId`.
 
-Read cached state with `useWorkspace(workspaceId, selector)` and `useAgent(params.agentId, selector)`. A selector is required. Paseo compares its result shallowly, so selecting `{ name, status }` does not re-render when unrelated fields change. Select every field the component renders in one call; do not select the whole snapshot.
+Read cached state with `useWorkspace(workspaceId, selector)` and `useAgent(params.agentId, selector)`. A selector is required. AgentLink compares its result shallowly, so selecting `{ name, status }` does not re-render when unrelated fields change. Select every field the component renders in one call; do not select the whole snapshot.
 
 Both hooks return `null` when the record is unavailable. Otherwise they run synchronously against normalized client state. Snapshot DTOs and their nested values are deeply readonly and frozen at runtime. Do not call plugin RPC to discover the current workspace or agent. Fetch optional or vendor-specific enrichment after the component renders.
 
@@ -3996,34 +3996,34 @@ if (busy === null) return null; // The agent is unavailable.
 ```
 
 To list or stop the work itself, use
-[`paseo.agents.ref(id).backgroundWork`](/docs/reference/sdk#agent-handle).
+[`agentlink.agents.ref(id).backgroundWork`](/docs/reference/sdk#agent-handle).
 
 `background` is `true` for a [background agent](/docs/sdk/agents-and-workspaces#run-a-helper-as-a-background-agent),
 a helper hidden from tabs, lists and attention. It is fixed when the agent is created. An agent in a
 background workspace reads `false` unless it was created as a background agent; read the
-workspace's own `background` for that. `backgroundWork` and `background` require Paseo 0.16.0 or
+workspace's own `background` for that. `backgroundWork` and `background` require AgentLink 0.16.0 or
 later.
 
 `lastUsage` holds the token, cost and context window figures the provider reported last. It is `null`
 until the provider reports any, and each figure inside it is optional. `sessionMetrics` holds the
 provider's own `{ label, value, tone? }` rows, already formatted for display. `pendingPermissions`
 holds the requests waiting for an answer; answer one with
-[`paseo.agents.ref(id).respondToPermission`](/docs/reference/sdk#agent-handle). Both lists are empty
+[`agentlink.agents.ref(id).respondToPermission`](/docs/reference/sdk#agent-handle). Both lists are empty
 when there is nothing to show. A pending request is frozen, so copy a list before you sort it or
 send it back, as in `updatedPermissions: [...request.suggestions]`. Type a helper that takes one as
-`PluginAgentSnapshot["pendingPermissions"][number]`; it accepts an `AgentPermissionRequest` too. These three fields require a Paseo app newer than 0.22.4; older apps
+`PluginAgentSnapshot["pendingPermissions"][number]`; it accepts an `AgentPermissionRequest` too. These three fields require an AgentLink app newer than 0.22.4; older apps
 omit them, so set [`requirements.app`](#requirements) or read them with `?.`. Import `AgentUsage`,
 `AgentMetric`, `AgentMetricTone`, `AgentPermissionRequest` and `AgentPermissionResponse` from
-`@getpaseo/plugin`.
+`@agentlink/plugin`.
 
-Paseo owns tab focus, splitting, closing, persistence, query state, the API/RPC providers, and the render error boundary. A restored tab whose plugin, panel, context, workspace, or agent is unavailable stays open with an unavailable message instead of crashing the workspace.
+AgentLink owns tab focus, splitting, closing, persistence, query state, the API/RPC providers, and the render error boundary. A restored tab whose plugin, panel, context, workspace, or agent is unavailable stays open with an unavailable message instead of crashing the workspace.
 
 ## Workspace layout
 
 A plugin reads and arranges the panes and tabs of a workspace on this client through a
 `PluginWorkspaceLayout` handle. Arranging is not navigating: no method changes the screen the user
 is on. To show the workspace after you arrange it, call `navigation.openWorkspace({ workspaceId })`
-from a component. Requires Paseo 0.19.0 or later.
+from a component. Requires AgentLink 0.19.0 or later.
 
 | Where you are                                               | How to get the handle                                  |
 | ----------------------------------------------------------- | ------------------------------------------------------ |
@@ -4042,7 +4042,10 @@ client.addCommandCenterItem({
   icon: "Columns2",
   context: "agent",
   onSelect({ workspaceLayout, agent }) {
-    const chat = workspaceLayout.open({ panelId: "paseo/agent", params: { agentId: agent.id } });
+    const chat = workspaceLayout.open({
+      panelId: "agentlink/agent",
+      params: { agentId: agent.id },
+    });
     workspaceLayout.open(
       { panelId: "review", params: { agentId: agent.id } },
       {
@@ -4056,7 +4059,7 @@ client.addCommandCenterItem({
 });
 ```
 
-The [workspace layout example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/workspace-layout)
+The [workspace layout example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/workspace-layout)
 has this command, a `/aside` slash command, and an outline panel that follows the focused file.
 
 ### Open and arrange tabs
@@ -4077,7 +4080,7 @@ when no tab or pane has the id.
 A `target` is `{ panelId, params? }`. `params` must be a flat record of `string`, finite `number`,
 or `undefined` values (validated against the panel's registered Zod schema; invalid params throw
 `Panel "<id>" does not accept these params`). By default, `open` reveals: if a tab of the same panel
-and `identity` key is open, Paseo focuses it where it is, updates its `params` in place, preserves
+and `identity` key is open, AgentLink focuses it where it is, updates its `params` in place, preserves
 `tab.state`, and increments `revision`. `placement` only decides where a tab that is not open yet
 goes. To move an open tab, call `move`.
 
@@ -4085,7 +4088,7 @@ goes. To move an open tab, call `move`.
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `{ type: "focused" }`                    | The default: the focused pane, or the panel's first location if it is not allowed there.                                                                                                |
 | `{ type: "pane", paneId }`               | That pane.                                                                                                                                                                              |
-| `{ type: "beside" }`                     | The side pane. Paseo creates it on first use.                                                                                                                                           |
+| `{ type: "beside" }`                     | The side pane. AgentLink creates it on first use.                                                                                                                                       |
 | `{ type: "split", paneId, side, size? }` | A new pane on the `left`, `right`, `top`, or `bottom` of `paneId`. `size` is its share of the space `paneId` had, 0.1 to 0.9. Without `size`, the split is sized as one made in the UI. |
 | `{ type: "explorer" }`                   | The Explorer.                                                                                                                                                                           |
 
@@ -4111,26 +4114,26 @@ qualified form. Without a `params` schema, a workspace panel accepts `{}` and an
 `{ agentId }`; with `params`, the panel accepts the schema's flat fields (plus `agentId` for agent
 panels).
 
-Paseo's own panels use the `paseo` namespace:
+AgentLink's own panels use the `agentlink` namespace:
 
-| Panel ID             | Shows                        | Params                           | Locations           |
-| -------------------- | ---------------------------- | -------------------------------- | ------------------- |
-| `paseo/agent`        | An agent's chat              | `{ agentId }`                    | workspace, explorer |
-| `paseo/subagent`     | A provider's subagent        | `{ parentAgentId, subagentId }`  | workspace, explorer |
-| `paseo/terminal`     | A terminal                   | `{ terminalId }`                 | workspace, explorer |
-| `paseo/browser`      | A browser tab                | `{ browserId }`                  | workspace           |
-| `paseo/file`         | A file                       | `{ path, lineStart?, lineEnd? }` | workspace, explorer |
-| `paseo/diff`         | The working diff             | none                             | workspace, explorer |
-| `paseo/commit-diff`  | The diff of one commit       | `{ sha }`                        | workspace, explorer |
-| `paseo/pull-request` | The workspace's pull request | none                             | workspace, explorer |
-| `paseo/changes`      | The Changes tree             | none                             | explorer            |
-| `paseo/files`        | The file tree                | `{ reveal? }`                    | explorer            |
+| Panel ID                 | Shows                        | Params                           | Locations           |
+| ------------------------ | ---------------------------- | -------------------------------- | ------------------- |
+| `agentlink/agent`        | An agent's chat              | `{ agentId }`                    | workspace, explorer |
+| `agentlink/subagent`     | A provider's subagent        | `{ parentAgentId, subagentId }`  | workspace, explorer |
+| `agentlink/terminal`     | A terminal                   | `{ terminalId }`                 | workspace, explorer |
+| `agentlink/browser`      | A browser tab                | `{ browserId }`                  | workspace           |
+| `agentlink/file`         | A file                       | `{ path, lineStart?, lineEnd? }` | workspace, explorer |
+| `agentlink/diff`         | The working diff             | none                             | workspace, explorer |
+| `agentlink/commit-diff`  | The diff of one commit       | `{ sha }`                        | workspace, explorer |
+| `agentlink/pull-request` | The workspace's pull request | none                             | workspace, explorer |
+| `agentlink/changes`      | The Changes tree             | none                             | explorer            |
+| `agentlink/files`        | The file tree                | `{ reveal? }`                    | explorer            |
 
 - `path` is relative to the workspace directory, or absolute. `lineEnd` needs `lineStart` and must
   not be smaller than it.
 - `reveal` is a path inside the workspace to expand and select. It is relative and has no `..`.
   Reads do not return it.
-- `paseo/new_tab`, `paseo/draft`, and `paseo/setup` appear in reads. `open` cannot open them.
+- `agentlink/new_tab`, `agentlink/draft`, and `agentlink/setup` appear in reads. `open` cannot open them.
 
 ### Read the layout
 
@@ -4146,7 +4149,7 @@ Paseo's own panels use the `paseo` namespace:
 
 For a workspace this client does not know, `get()` returns empty lists, `null` IDs, and a hidden
 Explorer. `get()` returns the same object until the layout changes. `subscribe(listener)` calls
-`listener({ type: "changed" })` after it changes and returns the unsubscribe function. Paseo
+`listener({ type: "changed" })` after it changes and returns the unsubscribe function. AgentLink
 releases the subscriptions that are left when the plugin stops.
 
 In a component, pass `useWorkspaceLayout` a selector. The component re-renders when the selection
@@ -4155,7 +4158,7 @@ changes, compared shallowly:
 ```tsx
 const path = useWorkspaceLayout(workspaceId, (state) => {
   const focused = state.tabs.find((tab) => tab.id === state.focusedTabId);
-  return focused?.panelId === "paseo/file" ? String(focused.params.path) : null;
+  return focused?.panelId === "agentlink/file" ? String(focused.params.path) : null;
 });
 ```
 
@@ -4189,19 +4192,19 @@ Create everything first. Then arrange it with no `await` between the layout call
 cannot change the layout halfway.
 
 ```ts
-async onSelect({ paseo, workspace, workspaceLayout }) {
-  const ref = paseo.workspaces.ref(workspace.id);
+async onSelect({ agentlink, workspace, workspaceLayout }) {
+  const ref = agentlink.workspaces.ref(workspace.id);
   const [agent, terminal] = await Promise.all([
     ref.agents.create({ config: { provider: "codex/gpt-5.5" }, prompt: "Run the tests" }),
     ref.terminals.create({ name: "tests" }),
   ]);
-  workspaceLayout.open({ panelId: "paseo/agent", params: { agentId: agent.id } });
-  const tests = workspaceLayout.open({ panelId: "paseo/terminal", params: { terminalId: terminal.id } });
+  workspaceLayout.open({ panelId: "agentlink/agent", params: { agentId: agent.id } });
+  const tests = workspaceLayout.open({ panelId: "agentlink/terminal", params: { terminalId: terminal.id } });
   workspaceLayout.move(tests.tabId, { type: "beside" });
 },
 ```
 
-Paseo adds a tab by itself for a new terminal and for a new agent that has no parent. That can
+AgentLink adds a tab by itself for a new terminal and for a new agent that has no parent. That can
 happen before your `open` runs, and `open` leaves an open tab where it is. Call `move` to put such a
 tab in its place. A child agent, created with `parent`, gets no tab by itself.
 
@@ -4213,7 +4216,7 @@ loading state, and writes the file when the user edits it. The tab shows a dot w
 reports unsaved changes.
 
 ```tsx
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@agentlink/plugin/client";
 import { PdfPanel } from "./client/pdf-panel";
 
 export default function contribute(client: PluginClientContext) {
@@ -4228,7 +4231,7 @@ export default function contribute(client: PluginClientContext) {
 ```
 
 `addFilePanel` takes a `PluginFilePanelContribution` and returns an idempotent cleanup function.
-Paseo also removes the registration when the client entry is unloaded.
+AgentLink also removes the registration when the client entry is unloaded.
 
 | Field       | Required | Meaning                                                                                                                                         |
 | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -4248,17 +4251,17 @@ for a filename-only selector. At least one extension or filename is required.
 `PluginFilePanelProps` includes the common `theme`, `host`, `layout`, and optional `navigation`
 props described under [Theme and layout](#theme-and-layout), plus:
 
-| Prop          | Type                                     | Meaning                                                                                                                                                                                                                                               |
-| ------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `workspaceId` | `string`                                 | Workspace containing the file tab.                                                                                                                                                                                                                    |
-| `params`      | `PluginFilePanelParams`                  | Read-only `path`, `lineStart?`, and `lineEnd?` from the opener.                                                                                                                                                                                       |
-| `revision`    | `number`                                 | Increments each time params are re-sent to this tab, even for the same line.                                                                                                                                                                          |
-| `file`        | `PluginFile`                             | File capability resolved from `params.path`, stable while the tab shows this file.                                                                                                                                                                    |
-| `tab`         | `PluginTab`                              | `setModified`, `setTitle`, opaque persisted `state`, and `setState`. See [Workspace panels](#workspace-panels).                                                                                                                                       |
-| `openScreen`  | `(input: PluginOpenScreenInput) => void` | Opens one of this plugin's screens on the panel's host: `{ screenId, params? }`. Unknown screen IDs throw. Requires a Paseo app newer than 0.19.1; set [`requirements.app`](#requirements) or check `typeof openScreen === "function"` on older apps. |
+| Prop          | Type                                     | Meaning                                                                                                                                                                                                                                                    |
+| ------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workspaceId` | `string`                                 | Workspace containing the file tab.                                                                                                                                                                                                                         |
+| `params`      | `PluginFilePanelParams`                  | Read-only `path`, `lineStart?`, and `lineEnd?` from the opener.                                                                                                                                                                                            |
+| `revision`    | `number`                                 | Increments each time params are re-sent to this tab, even for the same line.                                                                                                                                                                               |
+| `file`        | `PluginFile`                             | File capability resolved from `params.path`, stable while the tab shows this file.                                                                                                                                                                         |
+| `tab`         | `PluginTab`                              | `setModified`, `setTitle`, opaque persisted `state`, and `setState`. See [Workspace panels](#workspace-panels).                                                                                                                                            |
+| `openScreen`  | `(input: PluginOpenScreenInput) => void` | Opens one of this plugin's screens on the panel's host: `{ screenId, params? }`. Unknown screen IDs throw. Requires an AgentLink app newer than 0.19.1; set [`requirements.app`](#requirements) or check `typeof openScreen === "function"` on older apps. |
 
-Paseo mounts your panel once it knows the file exists and its size, without reading it. The
-`file` object is stable, and its stat fields hold the latest version Paseo knows. Read them while
+AgentLink mounts your panel once it knows the file exists and its size, without reading it. The
+`file` object is stable, and its stat fields hold the latest version AgentLink knows. Read them while
 rendering; changing them does not re-render your panel. A `watch` listener, or a re-render from
 `useFileText`, `useFileBytes`, or `useFileUrl`, is how your panel learns they changed:
 
@@ -4282,7 +4285,7 @@ writes it back reports only `{ type: "changed" }`. A deleted file that comes bac
 A write rejects with `PluginFileConflictError` when the file changed on disk after the handle's
 last read or write. Pass `{ force: true }` to write anyway. A write rejects with
 `PluginFileDeletedError` when the file is gone, with or without `force`. The handle's own writes do not notify
-its watchers. Paseo owns the URL from `url()`: it stays valid until a URL for a newer version
+its watchers. AgentLink owns the URL from `url()`: it stays valid until a URL for a newer version
 resolves or the tab closes. Do not build daemon URLs from `file.path`; local URLs also work when
 the daemon is remote.
 
@@ -4298,12 +4301,12 @@ disk, and keeps the current value during a re-read:
 | `useFileUrl(file)`   | `{ status: "ready", url: string }`       |
 
 Each also returns `{ status: "loading" }` before the first read and `{ status: "error", error }`
-when a read fails. For a deleted file, `error` is a `PluginFileDeletedError`. Show `Loading` from `@getpaseo/plugin/client/ui` until
+when a read fails. For a deleted file, `error` is a `PluginFileDeletedError`. Show `Loading` from `@agentlink/plugin/client/ui` until
 your content is on screen; it fills the panel, so render it over content that is still laying out.
 
 ```tsx
-import { type PluginFilePanelProps, useFileUrl } from "@getpaseo/plugin/client";
-import { DocumentFrame, Loading } from "@getpaseo/plugin/client/ui";
+import { type PluginFilePanelProps, useFileUrl } from "@agentlink/plugin/client";
+import { DocumentFrame, Loading } from "@agentlink/plugin/client/ui";
 import { Text } from "react-native";
 
 export function PdfPanel({ file, theme }: PluginFilePanelProps) {
@@ -4330,8 +4333,8 @@ A panel that holds unsaved edits reads with `readText()` once, then handles `wat
 6. On `{ type: "deleted" }` or `PluginFileDeletedError`, tell the user the file is gone.
 
 Write pending edits before the component unmounts: opening the tab with another panel or closing
-the tab unmounts it. Paseo asks before closing a tab whose panel reports unsaved changes. The
-[Markdown panel](https://github.com/getpaseo/paseo/tree/main/plugin-examples/markdown-panel)
+the tab unmounts it. AgentLink asks before closing a tab whose panel reports unsaved changes. The
+[Markdown panel](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/markdown-panel)
 example implements these steps.
 
 ### Selection and Open with
@@ -4339,15 +4342,15 @@ example implements these steps.
 A plugin panel is a candidate for every file its selector matches, text or binary. The built-in
 panels require the host's file kind: Markdown, HTML, and **Source** open text files; Image opens
 images. The Markdown and HTML panels each have a Preview and a Source view of the file, switched
-in their toolbar. **Source**, Paseo's editor, is the built-in panel for text files that no other
+in their toolbar. **Source**, AgentLink's editor, is the built-in panel for text files that no other
 built-in panel claims; it is never offered beside another built-in panel. Candidates are ordered:
 the built-in panel that claims the file, then plugin panels in host catalog order, then Source
 when no other built-in claims the file.
 
 A remembered association selects its panel when that panel is available on the current host.
-Otherwise Paseo opens the first candidate. When a plugin panel is among several candidates and no
-association applies, Paseo asks once per tab open, over the panel it already opened. A file with
-one candidate never asks. With a Markdown plugin installed, the picker offers **Markdown — Paseo**
+Otherwise AgentLink opens the first candidate. When a plugin panel is among several candidates and no
+association applies, AgentLink asks once per tab open, over the panel it already opened. A file with
+one candidate never asks. With a Markdown plugin installed, the picker offers **Markdown — AgentLink**
 and **Rich Markdown — markdown-panel**. A plugin that claims a text extension no built-in panel
 claims competes with Source, so its first open asks; a plugin that alone claims a binary file
 opens without asking.
@@ -4365,7 +4368,7 @@ have no Source panel.
 
 ### DocumentFrame
 
-Import `DocumentFrame` from `@getpaseo/plugin/client/ui` to display a local file URL from
+Import `DocumentFrame` from `@agentlink/plugin/client/ui` to display a local file URL from
 `file.url()` or `useFileUrl`:
 
 | Prop     | Required | Meaning                                                                          |
@@ -4379,28 +4382,28 @@ with no scripts or same-origin access. Native uses a WebView with JavaScript, st
 navigation disabled. Where the platform cannot show the document inline, such as a PDF on Android,
 `DocumentFrame` shows a message naming the file type instead, so render it on every platform.
 
-Inline PDF rendering needs a daemon from Paseo 0.13.0 or later; older daemons report PDFs as
+Inline PDF rendering needs a daemon from AgentLink 0.13.0 or later; older daemons report PDFs as
 `application/octet-stream`.
 
 ### Version requirement and examples
 
-File panels, `DocumentFrame`, and `Loading` require Paseo 0.13.0 or later. Declare
-`"requirements": { "paseo": ">=0.13.0" }` in `paseo-plugin.json`. Both daemon and app check the
+File panels, `DocumentFrame`, and `Loading` require AgentLink 0.13.0 or later. Declare
+`"requirements": { "agentlink": ">=0.13.0" }` in `agentlink-plugin.json`. Both daemon and app check the
 [version requirement](#requirements); older apps skip the client bundle before evaluation.
-Writing with `writeBytes` needs a daemon from Paseo 0.13.0 or later.
+Writing with `writeBytes` needs a daemon from AgentLink 0.13.0 or later.
 
 Complete directory examples:
 
-- [PDF panel](https://github.com/getpaseo/paseo/tree/main/plugin-examples/pdf-panel): `useFileUrl` with `Loading` and `DocumentFrame`.
-- [Markdown panel](https://github.com/getpaseo/paseo/tree/main/plugin-examples/markdown-panel): a bundled CodeMirror editor that reads once, saves with `writeText`, and resolves conflicts, with read-only native text.
+- [PDF panel](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/pdf-panel): `useFileUrl` with `Loading` and `DocumentFrame`.
+- [Markdown panel](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/markdown-panel): a bundled CodeMirror editor that reads once, saves with `writeText`, and resolves conflicts, with read-only native text.
 
 ## HtmlFrame {#htmlframe}
 
-Import `HtmlFrame` from `@getpaseo/plugin/client/ui` to run agent-written or third-party HTML in an
+Import `HtmlFrame` from `@agentlink/plugin/client/ui` to run agent-written or third-party HTML in an
 isolated frame on every platform. It is for any surface, not only file panels.
 
 ```tsx
-import { HtmlFrame, type HtmlFrameHandle } from "@getpaseo/plugin/client/ui";
+import { HtmlFrame, type HtmlFrameHandle } from "@agentlink/plugin/client/ui";
 
 const ref = useRef<HtmlFrameHandle>(null);
 <HtmlFrame
@@ -4413,7 +4416,7 @@ const ref = useRef<HtmlFrameHandle>(null);
 
 | Prop                  | Meaning                                                                                                                                  |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `html`                | A document or a fragment. Paseo puts a doctype, the policy, a viewport and a bootstrap script before it.                                 |
+| `html`                | A document or a fragment. AgentLink puts a doctype, the policy, a viewport and a bootstrap script before it.                             |
 | `csp.resourceDomains` | Origins for scripts, styles, images, fonts and media: `https://host[:port][/path/]`, optional leading `*.`.                              |
 | `csp.connectDomains`  | Origins for fetch, XHR, WebSocket and EventSource: `https://…` or `wss://…`. Default none.                                               |
 | `autoHeight`          | `{ min, max }` in px (default `{ min: 80, max: 1400 }`), or `false` to use `height`. Use `fill` or a fixed `height` for `100vh` layouts. |
@@ -4431,7 +4434,7 @@ held until it has, but the page may register its listener later, so have the pag
 first.
 
 The page cannot use storage, cookies, popups, forms, downloads or navigation, and has no network
-beyond the `csp` origins. It sees `document.documentElement.dataset.paseoPlatform` set to `"ios"`,
+beyond the `csp` origins. It sees `document.documentElement.dataset.agentLinkPlatform` set to `"ios"`,
 `"android"` or `"web"`. Only `https` and `wss` origins are accepted; wildcard-only, scheme-only,
 `http`, IP-address and quoted entries are dropped and reported through `onError` (`type: "csp"`). A
 page that navigates itself cannot be stopped before the request on web: on web the frame is replaced
@@ -4441,7 +4444,7 @@ origin in `connectDomains`, so list only origins the user approved.
 
 **Version requirement:** Apps older than 0.20.0 do not export `HtmlFrame`
 (it is `undefined`). Check `if (HtmlFrame)` to fall back on older apps, or set
-`requirements.app` (or `requirements.paseo`) to `>=0.20.0` in `paseo-plugin.json`.
+`requirements.app` (or `requirements.agentlink`) to `>=0.20.0` in `agentlink-plugin.json`.
 
 ## Command Center items
 
@@ -4450,7 +4453,7 @@ Open the Command Center with **⌘K** on macOS or **Ctrl+K** on Windows and Linu
 Register an action and open a panel from the callback:
 
 ```tsx
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@agentlink/plugin";
 import { z } from "zod";
 
 const refreshReview = defineRpc({
@@ -4466,8 +4469,8 @@ client.addCommandCenterItem({
   icon: "Scan",
   keywords: ["inspect"],
   context: "agent",
-  async onSelect({ paseo, rpc, workspace, agent, workspaceLayout }) {
-    await paseo.workspaces.ref(workspace.id).setTitle(`Review ${agent.id}`);
+  async onSelect({ agentlink, rpc, workspace, agent, workspaceLayout }) {
+    await agentlink.workspaces.ref(workspace.id).setTitle(`Review ${agent.id}`);
     await rpc(refreshReview, { agentId: agent.id });
     workspaceLayout.open({ panelId: "review", params: { agentId: agent.id } });
   },
@@ -4490,17 +4493,17 @@ Global items appear on the installation's selected host. Workspace items appear 
 
 Every callback receives:
 
-| Field                  | Context             | Meaning                                                                                 |
-| ---------------------- | ------------------- | --------------------------------------------------------------------------------------- |
-| `context`              | All                 | Matching discriminator.                                                                 |
-| `paseo`                | All                 | Selected host's existing `PaseoApi`.                                                    |
-| `rpc(contract, input)` | All                 | Typed call to this installation's daemon-side plugin handler.                           |
-| `openScreen(input)`    | All                 | Opens one of this plugin's registered screens: `{ screenId, params? }`.                 |
-| `workspace`            | Workspace and agent | Synchronous workspace snapshot.                                                         |
-| `agent`                | Agent               | Synchronous matching agent snapshot.                                                    |
-| `workspaceLayout`      | Workspace and agent | The [panes and tabs](#workspace-layout) of `workspace`. Requires Paseo 0.19.0 or later. |
+| Field                  | Context             | Meaning                                                                                     |
+| ---------------------- | ------------------- | ------------------------------------------------------------------------------------------- |
+| `context`              | All                 | Matching discriminator.                                                                     |
+| `agentlink`            | All                 | Selected host's existing `AgentLinkApi`.                                                    |
+| `rpc(contract, input)` | All                 | Typed call to this installation's daemon-side plugin handler.                               |
+| `openScreen(input)`    | All                 | Opens one of this plugin's registered screens: `{ screenId, params? }`.                     |
+| `workspace`            | Workspace and agent | Synchronous workspace snapshot.                                                             |
+| `agent`                | Agent               | Synchronous matching agent snapshot.                                                        |
+| `workspaceLayout`      | Workspace and agent | The [panes and tabs](#workspace-layout) of `workspace`. Requires AgentLink 0.19.0 or later. |
 
-Unknown screen and panel IDs fail visibly. Use `paseo` for normal workspace, agent, provider, and daemon-config operations. Use `rpc` for plugin-specific filesystem, credential, vendor, or daemon-local work.
+Unknown screen and panel IDs fail visibly. Use `agentlink` for normal workspace, agent, provider, and daemon-config operations. Use `rpc` for plugin-specific filesystem, credential, vendor, or daemon-local work.
 
 **Deprecated until removal after 2027-05-01:** `openPanel(id, options?)`, on the command contexts and
 on `client`, continues to work. Open the panel through the [workspace layout](#workspace-layout) instead.
@@ -4510,7 +4513,7 @@ on `client`, continues to work. Open the panel through the [workspace layout](#w
 An action is something the user can do with keys or from the Command Center. Add it with
 `addAction`, give it keys with `addKeybinding`, and handle it in a mounted component with
 `useActionHandler`. Settings → Shortcuts lists the plugin's actions under the plugin's name, and
-the user can change their keys there. Requires a Paseo app newer than 0.19.2. Set
+the user can change their keys there. Requires an AgentLink app newer than 0.19.2. Set
 [`requirements.app`](#requirements) to `>0.19.2`.
 
 ```tsx
@@ -4518,8 +4521,8 @@ import {
   type PluginClientContext,
   useActionHandler,
   useActionScope,
-} from "@getpaseo/plugin/client";
-import { Shortcut } from "@getpaseo/plugin/client/ui";
+} from "@agentlink/plugin/client";
+import { Shortcut } from "@agentlink/plugin/client/ui";
 
 export default function contribute(client: PluginClientContext) {
   client.addAction({
@@ -4566,7 +4569,7 @@ function DecisionList({ decisions, active }: { decisions: string[]; active: bool
 }
 ```
 
-The [shortcuts example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/shortcuts)
+The [shortcuts example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/shortcuts)
 has a screen with two lists and a search field, a popover with its own list, and a panel that
 opens in two panes.
 
@@ -4582,8 +4585,8 @@ opens in two panes.
 | `context` | Yes      | `global`, `workspace`, or `agent`. It decides which command context `run` receives, as for [Command Center items](#command-center-items).         |
 | `run`     | No       | Runs when the user triggers the action and no mounted handler takes it. Without `run`, the action does something only while a handler is mounted. |
 
-A global action runs on one installation of the plugin. Paseo uses the installation on the active
-host. If that host does not have the plugin, Paseo uses the host where the user last used the
+A global action runs on one installation of the plugin. AgentLink uses the installation on the active
+host. If that host does not have the plugin, AgentLink uses the host where the user last used the
 plugin, then the first online host. A workspace or agent action runs only on the active host, and
 only when that host has an active workspace or a focused agent.
 
@@ -4607,7 +4610,7 @@ terminal, or while the Command Center is open. The key types its letter instead.
 
 ### Handle an action
 
-Import `useActionScope` and `useActionHandler` from `@getpaseo/plugin/client`.
+Import `useActionScope` and `useActionHandler` from `@agentlink/plugin/client`.
 
 `useActionScope(name, { active })` activates a scope while the component is mounted and `active`
 is `true`. `active` defaults to `true`. It returns a handle for `useActionHandler`.
@@ -4629,7 +4632,7 @@ Scopes and handlers in a screen, panel, or popover are active only while it is:
 - a popover while it is open.
 
 Sidebar items and views, settings screens, composer pills, and timeline items are not screens,
-panels, or popovers, and Paseo activates no scope for them. Handle actions in a screen, panel, or
+panels, or popovers, and AgentLink activates no scope for them. Handle actions in a screen, panel, or
 popover, or give the action a `run`.
 
 When several active handlers can take an action, the handler of the most recently activated scope
@@ -4646,8 +4649,8 @@ An action ID that the plugin did not add throws at render.
 
 ### Show the keys
 
-`<Shortcut action="decision.submit" />` from `@getpaseo/plugin/client/ui` draws the action's keys
-as Paseo draws its own shortcut badges. It shows the user's keys after they change them in
+`<Shortcut action="decision.submit" />` from `@agentlink/plugin/client/ui` draws the action's keys
+as AgentLink draws its own shortcut badges. It shows the user's keys after they change them in
 Settings. It renders nothing when the action has no keys, or when the device has no hardware
 keyboard.
 
@@ -4659,7 +4662,7 @@ An item with `action` has no `title`, `icon`, `context`, or `onSelect`.
 
 ## Slash commands
 
-Register a command that runs in the Paseo client when the user submits `/name args` from the
+Register a command that runs in the AgentLink client when the user submits `/name args` from the
 message composer. The text is never sent to the agent:
 
 ```ts
@@ -4684,8 +4687,8 @@ client.addSlashCommand({
 | `onSubmit`     | Yes      | Client callback for the matching context.      |
 
 `onSubmit` receives the matching Command Center callback context plus `args`. For `/review src`,
-`args` is `"src"`; Paseo trims only the remainder's leading and trailing whitespace and leaves
-parsing to the plugin. Paseo owns the autocomplete row, input clearing, and the error toast. It
+`args` is `"src"`; AgentLink trims only the remainder's leading and trailing whitespace and leaves
+parsing to the plugin. AgentLink owns the autocomplete row, input clearing, and the error toast. It
 does not wait for `onSubmit` or show a pending state; use a composer pill or panel for that.
 
 Precedence is built-in client commands, plugin commands, then provider commands. A lower-precedence
@@ -4697,7 +4700,7 @@ order wins a collision between plugins. Commands do not run while the composer h
 Register a matcher to make text in Markdown pressable, such as `INC-4821` in an agent's reply.
 It applies to the Markdown of the host the plugin is installed on: agent messages, plans and
 questions, Markdown file previews, the pull request panel, and your own
-[`<Markdown>`](#markdown). See the [Markdown matcher example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/markdown-matcher).
+[`<Markdown>`](#markdown). See the [Markdown matcher example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/markdown-matcher).
 
 ```ts
 client.addMarkdownMatcher({
@@ -4723,7 +4726,7 @@ client.addMarkdownMatcher({
 
 - A matcher reads prose only. It skips inline code, code blocks, links, images and math, and a
   match cannot cross formatting such as `ENG-**12**`.
-- Paseo's own links win, such as URLs, file paths and `#123` references.
+- AgentLink's own links win, such as URLs, file paths and `#123` references.
 - When two matchers match the same text, the plugin that sorts first by plugin ID wins, then the
   matcher registered first. Register the narrower pattern first.
 - The matched text alone decides which matcher owns a match, so lookarounds do not tell two
@@ -4760,7 +4763,7 @@ match is in.
 
 Check `context` before you read `workspace` or `agent`. To open a URL, call
 [`openExternalUrl`](#external-links-and-workspace-browsers) directly in `onPress`. If `onPress`
-throws or rejects, Paseo shows the error message in a toast.
+throws or rejects, AgentLink shows the error message in a toast.
 
 ### Matcher patterns
 
@@ -4789,7 +4792,7 @@ Apps released before Markdown matchers have no `addMarkdownMatcher`. Set
 
 ## Header buttons
 
-Try the [button example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/buttons) for
+Try the [button example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/buttons) for
 actions, menus, custom icons and content, and visibility updates in both the header and composer.
 It switches one header button between modes; additional actions use a named Tools menu.
 
@@ -4820,7 +4823,7 @@ review.remove();
 ```
 
 Omit `label` for an icon-only header button. Menus and popovers show a chevron on wide layouts.
-Paseo moves excess contributions into a shared overflow menu. On phones and narrow windows the
+AgentLink moves excess contributions into a shared overflow menu. On phones and narrow windows the
 header has no room for plugin buttons, so each one is a row of the workspace menu (`···`), with its
 icon and title; its menus and popovers open as pages of that sheet. Placement and overflow are host
 decisions.
@@ -4830,11 +4833,11 @@ decisions.
 `client.addComposerItem({ id, Component })` puts a component in the composer: the agent composer,
 the draft composer for a new agent, and the composer on the New workspace screen. `useComposer()`
 reads and changes what the composer configures, and `Toggle`, `Select` and `Action` from
-`@getpaseo/plugin/client/ui` draw the controls.
+`@agentlink/plugin/client/ui` draw the controls.
 
 ```tsx
-import { useComposer, type PluginClientContext } from "@getpaseo/plugin/client";
-import { Action, Select, Toggle } from "@getpaseo/plugin/client/ui";
+import { useComposer, type PluginClientContext } from "@agentlink/plugin/client";
+import { Action, Select, Toggle } from "@agentlink/plugin/client/ui";
 
 function ReviewFlag() {
   const composer = useComposer();
@@ -4875,7 +4878,7 @@ export default function contribute(client: PluginClientContext) {
 | `context`                                           | `"agent"` for a running agent, `"draft"` for a new agent in a workspace, `"new-workspace"` for the New workspace screen.                                                                                                                                                                                  |
 | `prompt`, `setPrompt(text)`, `insertText(text)`     | The prompt. `insertText` replaces the selection or inserts at the cursor.                                                                                                                                                                                                                                 |
 | `focus(options?)`                                   | Puts the cursor in this composer, ready to type, and resolves when it is there. `selection: { start, end }` places the cursor or selects text, as offsets into `prompt` clamped to its length; omit it to keep the cursor where it is. See [focus a composer](#focus-a-composer).                         |
-| `attachments`, `addAttachment`, `removeAttachment`  | Items from [your own attachment sources](#add-a-composer-attachment-source). Attachments from other plugins and Paseo's own are not listed.                                                                                                                                                               |
+| `attachments`, `addAttachment`, `removeAttachment`  | Items from [your own attachment sources](#add-a-composer-attachment-source). Attachments from other plugins and AgentLink's own are not listed.                                                                                                                                                           |
 | `agent.provider`, `model`, `mode`, `thinking`       | What the agent runs with, or what the draft will create.                                                                                                                                                                                                                                                  |
 | `agent.options`                                     | The provider options in effect, defaults included. In a draft: the options the agent will be created with, including your changes.                                                                                                                                                                        |
 | `agent.metadata`                                    | The agent's [metadata](#metadata). In New workspace, the first agent's.                                                                                                                                                                                                                                   |
@@ -4889,8 +4892,8 @@ host the promise rejects with "Update the host to use metadata."
 `Toggle` takes `value` and `onValueChange({ value })`. `Select` takes `value`, `options` (`{ value, label,
 description? }`) and `onValueChange({ value })`. `Action` takes `onPress(event)`. All three take `title`,
 `icon` (a [Lucide name, SVG or component](#icons)) and `disabled`. A callback may return a promise:
-the control stays disabled until it settles, and Paseo shows a rejection to the user as an error
-toast, the way it does for its own controls. Paseo owns where each control sits: inline in the
+the control stays disabled until it settles, and AgentLink shows a rejection to the user as an error
+toast, the way it does for its own controls. AgentLink owns where each control sits: inline in the
 toolbar when the composer has room, and a row in the composer's overflow sheet when it does not,
 which is always the case on a phone. A `Select` opens its list in place of the sheet row. A
 `Component` that renders something other than these controls draws it where its item is placed; in
@@ -4906,12 +4909,12 @@ controls render disabled, `setPrompt` and `insertText` throw, and the agent comm
 "The composer is locked while the agent is being created." `composer.agent.options` and
 `composer.agent.metadata` are frozen copies; change them through `setOptions` and `setMetadata`.
 
-Paseo measures what an item renders in the toolbar to decide what fits, so an item that renders
+AgentLink measures what an item renders in the toolbar to decide what fits, so an item that renders
 nothing takes no room and adds no overflow button. On wide composers the item stays mounted while
 it is in the overflow, and the overflow sheet mounts a second instance while it is open, so keep
 effects safe to run twice. On a phone an item mounts only while the overflow sheet is open.
 
-The [composer controls example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/composer-controls)
+The [composer controls example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/composer-controls)
 registers a `Select`, two `Toggle`s (one writes a provider option) and an `Action`, plus an
 Explorer panel and a Command Center item that reach a composer by reference.
 
@@ -4927,7 +4930,7 @@ await composer.focus();
 
 `await composer.focus({ selection: { start: 0, end: composer.prompt.length } })` selects the prompt.
 
-You do not need to know where the user is. On a running agent's composer, Paseo navigates to the
+You do not need to know where the user is. On a running agent's composer, AgentLink navigates to the
 agent's tab or workspace when it is not on screen, closes a phone's agent list or Explorer panel
 that covers it, and moves focus to the agent's pane, then focuses the input. When the input is
 already on screen and focused in its pane, `focus()` only puts the cursor there. Every composer also
@@ -4953,7 +4956,7 @@ name or for the focused one. Use `client.composers` in a callback that receives 
 [pill's `onPress`](#composer-pills):
 
 ```tsx
-import { useComposers, type PluginClientContext } from "@getpaseo/plugin/client";
+import { useComposers, type PluginClientContext } from "@agentlink/plugin/client";
 
 function InsertChecklist() {
   const [focused] = useComposers({ focused: true });
@@ -5016,12 +5019,12 @@ you reach from outside:
 
 `client.addNewWorkspaceItem({ id, Component })` puts a field on the New workspace screen, beside
 the project, host and branch pickers. `useNewWorkspace()` reads and changes what the screen will
-create, and `Combobox`, `Select`, `Toggle` and `Action` from `@getpaseo/plugin/client/ui` draw the
+create, and `Combobox`, `Select`, `Toggle` and `Action` from `@agentlink/plugin/client/ui` draw the
 fields. On desktop an item is a badge in the setup row; on a phone it is a full-width field.
 
 ```tsx
-import { useNewWorkspace, useRpc, type PluginClientContext } from "@getpaseo/plugin/client";
-import { Combobox } from "@getpaseo/plugin/client/ui";
+import { useNewWorkspace, useRpc, type PluginClientContext } from "@agentlink/plugin/client";
+import { Combobox } from "@agentlink/plugin/client/ui";
 import { searchIssuesRpc } from "../shared/issues";
 
 function IssueField() {
@@ -5050,18 +5053,18 @@ export default function contribute(client: PluginClientContext) {
 
 `useNewWorkspace()` returns the setup the item sits in:
 
-| Field or command            | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `host`, `project`           | The user's choices, `{ id, label }` and `{ id, name } \| null`. Read-only: an item cannot switch host or project.                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `isolation`, `setIsolation` | `"local"` or `"worktree"`. **Existing worktree** reads `"local"`, since the workspace is a local one at the worktree's directory, and `setIsolation` leaves it. A project that cannot make worktrees reads `"local"`, and `setIsolation("worktree")` rejects.                                                                                                                                                                                                                                                                         |
-| `baseRef`, `setBaseRef`     | What a new worktree starts from: `{ type: "branch", name }`, `{ type: "change-request", number }`, or `null` until the default is known. A branch's `name` is the exact ref creation uses, such as `refs/remotes/origin/main`, so `setBaseRef(newWorkspace.baseRef)` changes nothing. `setBaseRef` takes any ref the Base picker offers, or a bare branch name, which Paseo resolves as it does anywhere else. The new worktree branches off it, and the Branches list switches to Branch off. It rejects while no project is chosen. |
-| `branch`, `setBranch`       | The name of the branch a new worktree is created on. `null` lets Paseo pick one. It is kept while isolation is local or the base is a change request, and it names the new branch of any worktree that cuts one, from the default base or a chosen branch. It does not apply to a worktree that checks out an existing branch or change request.                                                                                                                                                                                      |
-| `metadata`, `setMetadata`   | The created workspace's [metadata](#metadata), not the first agent's. Top-level keys replace; `null` removes a key. Rejects on a host that does not support metadata with "Update the host to use metadata."                                                                                                                                                                                                                                                                                                                          |
+| Field or command            | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `host`, `project`           | The user's choices, `{ id, label }` and `{ id, name } \| null`. Read-only: an item cannot switch host or project.                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `isolation`, `setIsolation` | `"local"` or `"worktree"`. **Existing worktree** reads `"local"`, since the workspace is a local one at the worktree's directory, and `setIsolation` leaves it. A project that cannot make worktrees reads `"local"`, and `setIsolation("worktree")` rejects.                                                                                                                                                                                                                                                                             |
+| `baseRef`, `setBaseRef`     | What a new worktree starts from: `{ type: "branch", name }`, `{ type: "change-request", number }`, or `null` until the default is known. A branch's `name` is the exact ref creation uses, such as `refs/remotes/origin/main`, so `setBaseRef(newWorkspace.baseRef)` changes nothing. `setBaseRef` takes any ref the Base picker offers, or a bare branch name, which AgentLink resolves as it does anywhere else. The new worktree branches off it, and the Branches list switches to Branch off. It rejects while no project is chosen. |
+| `branch`, `setBranch`       | The name of the branch a new worktree is created on. `null` lets AgentLink pick one. It is kept while isolation is local or the base is a change request, and it names the new branch of any worktree that cuts one, from the default base or a chosen branch. It does not apply to a worktree that checks out an existing branch or change request.                                                                                                                                                                                      |
+| `metadata`, `setMetadata`   | The created workspace's [metadata](#metadata), not the first agent's. Top-level keys replace; `null` removes a key. Rejects on a host that does not support metadata with "Update the host to use metadata."                                                                                                                                                                                                                                                                                                                              |
 
 Commands follow the [composer item](#composer-items) rules: each one acts on the screen's state
 when it runs, so `await newWorkspace.setBranch(name)` followed by `newWorkspace.setMetadata(patch)`
 changes both, and its promise resolves once the change has taken effect. A command works from your component's first effect, including a mount effect. Payloads are JSON values.
-Your items are mounted for one project on one host. When the user changes either, Paseo remounts them and clears `branch` and `metadata`, so state and `Combobox` results for the previous project do not carry over; an item that sets up in a mount effect sets up again for the new project. A command called after its project or host has been left, such as the end of a lookup the user abandoned by switching, rejects with "The New workspace screen moved to another project or host; this item belongs to the previous one." and changes nothing; the items mounted for the new project are not affected.
+Your items are mounted for one project on one host. When the user changes either, AgentLink remounts them and clears `branch` and `metadata`, so state and `Combobox` results for the previous project do not carry over; an item that sets up in a mount effect sets up again for the new project. A command called after its project or host has been left, such as the end of a lookup the user abandoned by switching, rejects with "The New workspace screen moved to another project or host; this item belongs to the previous one." and changes nothing; the items mounted for the new project are not affected.
 `host`, `project`, `baseRef` and `metadata` are frozen. While the screen creates the workspace it is locked: your fields render
 disabled and every command rejects with "The New workspace screen is locked while the workspace is
 being created." A callback that returns a promise keeps the control disabled until it settles, and a
@@ -5075,13 +5078,13 @@ rejection reaches the user as an error toast.
 | `search`   | `({ query }) => Promise<Item[]>`. Called with `""` when the list opens and again, debounced, as the user types. Each `Item` is `{ id, label, description? }` plus any fields you add. |
 | `onSelect` | `({ item }) => void \| Promise<void>`. `item` is the object `search` returned.                                                                                                        |
 
-Paseo shows "Searching…" while a search runs, "Search failed" with the error message when it
+AgentLink shows "Searching…" while a search runs, "Search failed" with the error message when it
 rejects, and an empty state for no results. It keeps the previous results while a newer search runs
 and ignores a search that a newer one replaced, so `search` needs no cancellation of its own.
 `Combobox` takes the same `title`, `icon` and `disabled` as the other controls, and draws as a row
 with a list in the composer's overflow sheet too.
 
-The [New workspace issues example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/new-workspace-issues)
+The [New workspace issues example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/new-workspace-issues)
 searches a fixed issue list from a daemon handler and sets the branch and metadata from the choice.
 
 ## Composer pills
@@ -5102,9 +5105,9 @@ The track above the composer shows pills alongside Tasks and Subagents and keeps
 | `openScreen(input)`       | Opens one of this plugin's screens: `{ screenId, params? }`. Unknown screen IDs throw.            |
 | `openPopover(Content)`    | Opens `Content` anchored above the pressed pill on wide layouts and as a bottom sheet on compact. |
 
-`Content` receives `PluginComposerPillPopoverProps`: `PluginPopoverProps` (`theme`, `host`, `layout`, `navigation`, `close()`, and `openScreen(input)`) plus the pill's `workspaceId` and `agentId`. A component typed `ComponentType<PluginPopoverProps>` still works; type it `PluginComposerPillPopoverProps` to read the IDs. Older apps pass neither ID, so both are `undefined` there. Before you publish a plugin that reads them, raise the app minimum to `>=0.20.0`: `requirements.app` if the manifest has it, otherwise `requirements.paseo` (see [requirements](#requirements)). Opening a screen, agent, workspace, or browser closes the popover. Like all plugin popovers, `Content` receives a raw bounded canvas with no host scroll wrapper or outer padding: supply your own padding and use `ScrollView` from `@getpaseo/plugin/client/ui` for scrollable bodies so the same layout works in desktop popovers and mobile bottom sheets.
+`Content` receives `PluginComposerPillPopoverProps`: `PluginPopoverProps` (`theme`, `host`, `layout`, `navigation`, `close()`, and `openScreen(input)`) plus the pill's `workspaceId` and `agentId`. A component typed `ComponentType<PluginPopoverProps>` still works; type it `PluginComposerPillPopoverProps` to read the IDs. Older apps pass neither ID, so both are `undefined` there. Before you publish a plugin that reads them, raise the app minimum to `>=0.20.0`: `requirements.app` if the manifest has it, otherwise `requirements.agentlink` (see [requirements](#requirements)). Opening a screen, agent, workspace, or browser closes the popover. Like all plugin popovers, `Content` receives a raw bounded canvas with no host scroll wrapper or outer padding: supply your own padding and use `ScrollView` from `@agentlink/plugin/client/ui` for scrollable bodies so the same layout works in desktop popovers and mobile bottom sheets.
 
-Render `ComposerPill` from `@getpaseo/plugin/client/ui`, or return `null` when there is nothing to show (returning `null` leaves no gap in the track). An item that throws renders nothing; the rest of the track keeps working.
+Render `ComposerPill` from `@agentlink/plugin/client/ui`, or return `null` when there is nothing to show (returning `null` leaves no gap in the track). An item that throws renders nothing; the rest of the track keeps working.
 
 | Prop       | Meaning                                                                                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -5119,8 +5122,8 @@ import type {
   PluginClientContext,
   PluginComposerPillItemProps,
   PluginComposerPillPopoverProps,
-} from "@getpaseo/plugin/client";
-import { ComposerPill } from "@getpaseo/plugin/client/ui";
+} from "@agentlink/plugin/client";
+import { ComposerPill } from "@agentlink/plugin/client/ui";
 import { Text, View } from "react-native";
 
 function ReviewSummary({ theme, workspaceId, agentId }: PluginComposerPillPopoverProps) {
@@ -5207,12 +5210,12 @@ const pill = client.addComposerPill({
 ```
 
 For pills that follow the agent directory, use an explicit [owned list subscription](/docs/sdk/providers-and-events#follow-one-agents-status).
-The [local plugin example](https://github.com/getpaseo/paseo/blob/main/plugin-examples/local-plugin/client/main.tsx)
+The [local plugin example](https://github.com/ngnearSINE/AgentLink/blob/main/plugin-examples/local-plugin/client/main.tsx)
 replaces registrations on each snapshot and aborts the observation during entry cleanup, including pending bootstrap.
 
 ## Button descriptor
 
-These contracts are exported from `@getpaseo/plugin/client`.
+These contracts are exported from `@agentlink/plugin/client`.
 
 | Field      | Required | Meaning                                                                 |
 | ---------- | -------- | ----------------------------------------------------------------------- |
@@ -5230,8 +5233,8 @@ type PluginButtonBehavior =
   | { kind: "popover"; Content: React.ComponentType<PluginButtonContentProps> };
 ```
 
-An action runs on the client. Paseo marks the button busy until its promise settles, blocks repeated
-presses, and shows failures in a toast. A failed action can be retried. Use the client's `paseo` for
+An action runs on the client. AgentLink marks the button busy until its promise settles, blocks repeated
+presses, and shows failures in a toast. A failed action can be retried. Use the client's `agentlink` for
 ordinary operations and `rpc` for plugin-specific backend work.
 
 Menus and popovers open anchored surfaces on wide layouts and bottom sheets on compact layouts.
@@ -5265,7 +5268,7 @@ const behavior: PluginButtonBehavior = {
 
 An item requires `kind: "item"`, `id`, `title`, and `behavior`. Its optional `icon`, `visible`, and
 `disabled` follow the button rules. A separator contains only `kind: "separator"` and `id`.
-Paseo removes leading, trailing, and consecutive separators after filtering hidden items.
+AgentLink removes leading, trailing, and consecutive separators after filtering hidden items.
 
 Items can use all three behaviors. Nested menus open flyouts on wide layouts and pages with back
 navigation within the same compact sheet. Custom content pages open on selection, never hover.
@@ -5274,19 +5277,19 @@ Choosing an action closes the menu; opening another page keeps it open.
 ### Custom icons and popover content
 
 `PluginButtonIconProps` contains `theme`, `host`, `layout`, `size`, `color`, and the target context.
-Render a React Native icon or indicator within the supplied size. Paseo bounds the icon slot and
+Render a React Native icon or indicator within the supplied size. AgentLink bounds the icon slot and
 owns all pointer interaction. The icon component can use plugin hooks.
 
 `PluginButtonContentProps` contains `theme`, `host`, `layout`, `navigation`, the target context,
 and `close()`. Opening a target through `navigation` closes the popover. Older apps pass no
 `navigation`, so hide the actions that need it when it is absent.
-Paseo owns anchoring, bounds (`minWidth: 280`, `maxWidth: 420`, `maxHeight: 440` on desktop; 80% max
+AgentLink owns anchoring, bounds (`minWidth: 280`, `maxWidth: 420`, `maxHeight: 440` on desktop; 80% max
 sheet height with bottom safe-area clearance on compact layouts), and sheet presentation, and hands
 your component a raw bounded canvas with no host scroll wrapper or outer padding. Supply your own
-padding, and wrap scrollable bodies in `<ScrollView>` or `<FlatList>` from `@getpaseo/plugin/client/ui`
+padding, and wrap scrollable bodies in `<ScrollView>` or `<FlatList>` from `@agentlink/plugin/client/ui`
 (`Header` + `<ScrollView style={{ flex: 1 }}>` + `Footer` inside `<View style={{ flex: 1, minHeight: 0 }}>`)
 so one layout works identically in desktop popovers and mobile bottom sheets. Content can use
-`usePaseo`, `useRpc`, `useWorkspace`, `useAgent`, and the installation's React Query cache.
+`useAgentLink`, `useRpc`, `useWorkspace`, `useAgent`, and the installation's React Query cache.
 
 The target context is one of:
 
@@ -5312,44 +5315,44 @@ except when an already-open popover is updated with `kind: "popover"` and the sa
 component reference. Hiding preserves the registration, so showing it again restores its position.
 It does not cancel an action already in progress.
 
-`remove()` is idempotent. Updates after removal do nothing. Paseo removes outstanding buttons when
+`remove()` is idempotent. Updates after removal do nothing. AgentLink removes outstanding buttons when
 the plugin installation is disposed (see [Hosts and lifecycle](#hosts-and-lifecycle)). Return cleanup from the client entry for
 your subscriptions, timers, and other resources.
 
-## Use the Paseo SDK
+## Use the AgentLink SDK
 
-Use `usePaseo()` for ordinary Paseo operations from a surface. It borrows the selected host's existing connection; do not create another client.
+Use `useAgentLink()` for ordinary AgentLink operations from a surface. It borrows the selected host's existing connection; do not create another client.
 
-`usePaseo()` is your plugin's one Paseo client, the same `client.paseo` your setup receives, in
+`useAgentLink()` is your plugin's one AgentLink client, the same `client.agentlink` your setup receives, in
 every surface. Release what you subscribe to in your cleanup; when the plugin is disabled, reloaded,
-or removed, or its host goes away, Paseo disposes the client and ends every subscription still open.
+or removed, or its host goes away, AgentLink disposes the client and ends every subscription still open.
 
 ```tsx
-import { usePaseo } from "@getpaseo/plugin/client";
+import { useAgentLink } from "@agentlink/plugin/client";
 import { useEffect, useState } from "react";
 import { Text } from "react-native";
 
 function ProjectChanges() {
-  const paseo = usePaseo();
+  const agentlink = useAgentLink();
   const [changes, setChanges] = useState(0);
   useEffect(() => {
-    const observation = paseo.observeEvents(["project.update"]);
+    const observation = agentlink.observeEvents(["project.update"]);
     observation.subscribe({ snapshot() {}, update: () => setChanges((count) => count + 1) });
     return () => void observation.release();
-  }, [paseo]);
+  }, [agentlink]);
   return <Text>{changes} project changes</Text>;
 }
 ```
 
 ```tsx
-import { type PluginSurfaceProps, usePaseo } from "@getpaseo/plugin/client";
+import { type PluginSurfaceProps, useAgentLink } from "@agentlink/plugin/client";
 import { Pressable, Text } from "react-native";
 
 function PullRequestAction({ theme }: PluginSurfaceProps) {
-  const paseo = usePaseo();
+  const agentlink = useAgentLink();
 
   async function createReviewWorkspace() {
-    const workspace = await paseo.workspaces.create({
+    const workspace = await agentlink.workspaces.create({
       title: "Review PR 42",
       source: {
         kind: "worktree",
@@ -5372,19 +5375,19 @@ function PullRequestAction({ theme }: PluginSurfaceProps) {
 }
 ```
 
-The returned API covers projects, workspaces, agents, terminals, providers, and daemon config. See the [SDK API reference](/docs/reference/sdk) for its methods. Connection lifecycle methods are intentionally absent because Paseo owns the connection.
+The returned API covers projects, workspaces, agents, terminals, providers, and daemon config. See the [SDK API reference](/docs/reference/sdk) for its methods. Connection lifecycle methods are intentionally absent because AgentLink owns the connection.
 
 To run a helper the user shouldn't see, such as a classifier or summarizer, create it as a [background agent](/docs/sdk/agents-and-workspaces#run-a-helper-as-a-background-agent) in an existing workspace.
 
-To wake or message an agent without interrupting an active turn, call `paseo.agents.ref(agentId).send(message, { activeTurnBehavior: "queue" })`. Without `activeTurnBehavior`, non-agent callers such as plugins default to `"interrupt"`. Older hosts without non-agent queue support reject `{ activeTurnBehavior: "queue" }` with an update-host error even when the agent is idle.
+To wake or message an agent without interrupting an active turn, call `agentlink.agents.ref(agentId).send(message, { activeTurnBehavior: "queue" })`. Without `activeTurnBehavior`, non-agent callers such as plugins default to `"interrupt"`. Older hosts without non-agent queue support reject `{ activeTurnBehavior: "queue" }` with an update-host error even when the agent is idle.
 
 ### Discover hosts and target another host
 
-Use `useHosts()` to display configured hosts and `getPaseoClient(serverId)` in an action callback
+Use `useHosts()` to display configured hosts and `getAgentLinkClient(serverId)` in an action callback
 to run SDK operations on one of them:
 
 ```tsx
-import { getPaseoClient, useHosts, type PluginSurfaceProps } from "@getpaseo/plugin/client";
+import { getAgentLinkClient, useHosts, type PluginSurfaceProps } from "@agentlink/plugin/client";
 import { useMemo, useState, type ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -5395,7 +5398,7 @@ export function HostAgents({ theme }: Pick<PluginSurfaceProps, "theme">): ReactE
 
   async function listAgents(serverId: string): Promise<void> {
     try {
-      const { entries } = await getPaseoClient(serverId).agents.list();
+      const { entries } = await getAgentLinkClient(serverId).agents.list();
       setResult(`${entries.length} agents`);
     } catch (error) {
       setResult(error instanceof Error ? error.message : String(error));
@@ -5429,41 +5432,41 @@ labels, or statuses change.
 
 | Summary field | Type or values                                               | Meaning                                                      |
 | ------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
-| `serverId`    | `string`                                                     | ID to pass to `getPaseoClient`.                              |
+| `serverId`    | `string`                                                     | ID to pass to `getAgentLinkClient`.                          |
 | `label`       | `string`                                                     | Host's display name.                                         |
 | `status`      | `"idle"`, `"connecting"`, `"online"`, `"offline"`, `"error"` | Current app connection status. SDK calls require `"online"`. |
 
-`getPaseoClient(serverId: string): PaseoApi` borrows the host's authenticated app connection.
+`getAgentLinkClient(serverId: string): AgentLinkApi` borrows the host's authenticated app connection.
 Call it in client entry code or callbacks; it opens no socket and does not require the plugin
 on the target daemon. Acquire the API when performing an action to use the current connection.
 
 | Event or condition                                                                       | Result and caller action                                                                                                                                        |
 | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unknown host ID                                                                          | Throws `Unknown Paseo host: <id>`; never falls through to another host.                                                                                         |
-| Host is not online                                                                       | Throws `Paseo host is disconnected: <id>`, including calls through a retained API. Retry when online.                                                           |
+| Unknown host ID                                                                          | Throws `Unknown AgentLink host: <id>`; never falls through to another host.                                                                                     |
+| Host is not online                                                                       | Throws `AgentLink host is disconnected: <id>`, including calls through a retained API. Retry when online.                                                       |
 | Same connection reconnects                                                               | Retained APIs remain usable after reconnection; observations resume automatically.                                                                              |
-| Connection settings change or the app switches connections, including automatic failover | The old API is released. Call `getPaseoClient(serverId)` again and recreate subscriptions.                                                                      |
+| Connection settings change or the app switches connections, including automatic failover | The old API is released. Call `getAgentLinkClient(serverId)` again and recreate subscriptions.                                                                  |
 | Host is removed                                                                          | Its API is released; the removed ID is unknown.                                                                                                                 |
 | `client.dispose()`                                                                       | Releases that API and its observations. A later getter call returns a fresh API over the app connection. Disposing the old API again leaves the new API usable. |
 | Originating plugin unloads                                                               | All its borrowed APIs and observations are released, including those targeting other hosts. Retained handles cannot outlive the installation.                   |
-| Surface host selection changes                                                           | `usePaseo()` follows the selected host. An explicitly acquired API keeps its original target.                                                                   |
+| Surface host selection changes                                                           | `useAgentLink()` follows the selected host. An explicitly acquired API keeps its original target.                                                               |
 
 You can also release individual subscriptions through the normal SDK API.
 
 Plugins are trusted app code; cross-host access is intentional. Summaries contain no connection
 URLs or credentials, and borrowed APIs provide no connection lifecycle controls. See the
-[host agents example](https://github.com/getpaseo/paseo/tree/main/plugin-examples/hosts).
+[host agents example](https://github.com/ngnearSINE/AgentLink/tree/main/plugin-examples/hosts).
 
 ## Add plugin-specific backend behavior
 
-Use plugin RPC only for work that is not a normal Paseo operation: reading a vendor API, accessing daemon-local resources, or keeping credentials off the client.
+Use plugin RPC only for work that is not a normal AgentLink operation: reading a vendor API, accessing daemon-local resources, or keeping credentials off the client.
 
 Define one contract with Zod, handle it in the subprocess, and call it from the surface:
 
 `shared/greeting.ts`:
 
 ```ts
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@agentlink/plugin";
 import { z } from "zod";
 
 export const greeting = defineRpc({
@@ -5477,7 +5480,7 @@ export const greeting = defineRpc({
 `client/greeting.tsx`:
 
 ```tsx
-import { useRpc } from "@getpaseo/plugin/client";
+import { useRpc } from "@agentlink/plugin/client";
 import { greeting } from "../shared/greeting";
 
 export function GreetingButton() {
@@ -5490,7 +5493,7 @@ export function GreetingButton() {
 `server/greeting.ts`:
 
 ```ts
-import type { RpcInput } from "@getpaseo/plugin";
+import type { RpcInput } from "@agentlink/plugin";
 import { greeting } from "../shared/greeting";
 
 export function createGreeting({ name }: RpcInput<typeof greeting>) {
@@ -5501,7 +5504,7 @@ export function createGreeting({ name }: RpcInput<typeof greeting>) {
 `index.client.tsx`:
 
 ```ts
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@agentlink/plugin/client";
 import { GreetingButton } from "./client/greeting";
 
 export default function contribute(client: PluginClientContext) {
@@ -5513,7 +5516,7 @@ export default function contribute(client: PluginClientContext) {
 `index.server.ts`:
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { createGreeting } from "./server/greeting";
 import { greeting } from "./shared/greeting";
 
@@ -5527,13 +5530,13 @@ Inputs are parsed once in the plugin process; outputs are parsed once on the cli
 
 `defineRpc` and `defineSubscription` accept an optional `permissions` field (`DaemonPermission | readonly DaemonPermission[]`). Any listed permission grants access. Omitting `permissions` defaults to `["daemon.manage"]` (Owner-only): Collaborators still see the plugin UI (which requires only `daemon.read`), then get denied on every RPC or subscription unless you declare a permission they hold (such as `["workspace.read"]` or `["workspace.write"]`).
 
-Inside an RPC or subscription handler, `context` carries `{ paseo, account, origin }`:
+Inside an RPC or subscription handler, `context` carries `{ agentlink, account, origin }`:
 
-- `context.paseo` runs with the caller's live permissions (intersected with the session ceiling) and stamps the caller's account. Permission changes and revocations apply immediately, including mid-subscription. It stays valid only until the RPC returns or the subscription is released; later calls on it or any handle obtained from it fail with `Caller-scoped context.paseo cannot be used after its handler returned`.
+- `context.agentlink` runs with the caller's live permissions (intersected with the session ceiling) and stamps the caller's account. Permission changes and revocations apply immediately, including mid-subscription. It stays valid only until the RPC returns or the subscription is released; later calls on it or any handle obtained from it fail with `Caller-scoped context.agentlink cannot be used after its handler returned`.
 - `context.account` is the calling `PluginAccount` (`{ id, service, label, permissions, metadata }`).
 - `context.origin` is the `PluginCallOrigin` (`{ sessionId?, agentId?, scheduleId?, transport? }`).
 
-Use `context.paseo` for caller-triggered work. Reserve `server.paseo` on `PluginServerContext` for background timers, webhooks, or explicitly privileged work: it runs as the plugin's own `plugin:<id>` service account (`service: true`) with Owner permissions and never stamps human chat attribution.
+Use `context.agentlink` for caller-triggered work. Reserve `server.agentlink` on `PluginServerContext` for background timers, webhooks, or explicitly privileged work: it runs as the plugin's own `plugin:<id>` service account (`service: true`) with Owner permissions and never stamps human chat attribution.
 
 Backend code can use Node APIs and dependencies installed in the plugin directory. Follow the [SDK event contract](/docs/sdk/providers-and-events) for cleanup and timeline replacements.
 
@@ -5546,7 +5549,7 @@ Define the contract in `shared/`:
 
 ```ts
 // shared/diff.ts
-import { defineSubscription } from "@getpaseo/plugin";
+import { defineSubscription } from "@agentlink/plugin";
 import { z } from "zod";
 
 export const diffWatch = defineSubscription({
@@ -5557,7 +5560,7 @@ export const diffWatch = defineSubscription({
 });
 ```
 
-Handle it in `index.server.ts`. The handler receives `push` and an abort `signal` next to `paseo`, and can return a cleanup function:
+Handle it in `index.server.ts`. The handler receives `push` and an abort `signal` next to `agentlink`, and can return a cleanup function:
 
 ```ts
 server.handle(diffWatch, ({ cwd, from }, { push }) => {
@@ -5605,7 +5608,7 @@ disconnects, or the plugin stops. Pushes after the abort are dropped. `push` val
 against the contract and resolves once the event has left the plugin process; await it in a loop
 to pace a producer.
 
-Each subscriber runs its own handler. Paseo does not share one handler between clients and does
+Each subscriber runs its own handler. AgentLink does not share one handler between clients and does
 not replay missed events: after a reconnect or a plugin reload, mounted surfaces subscribe again and
 the handler starts from the beginning. Share an
 expensive watcher inside your plugin when several subscribers need it.
@@ -5700,7 +5703,7 @@ an RPC with a `Uint8Array` input; `plugin-examples/diff-watch` watches a working
 Subscriptions and binary RPC values need a host that advertises them. Against an older host,
 `useSubscription` reports `error` asking to update the host, `client.subscribe` rejects `ready`
 with the same message, and an RPC with a `Uint8Array` input or output fails. Raise your plugin's
-`requirements.paseo` to the release that ships subscriptions.
+`requirements.agentlink` to the release that ships subscriptions.
 
 ## Debug backend output
 
@@ -5711,9 +5714,9 @@ console.log("Refreshing issues");
 console.error("Issue refresh failed", error);
 ```
 
-Paseo adds `[paseo]` entries when the plugin starts loading, becomes ready, starts stopping, and has
+AgentLink adds `[agentlink]` entries when the plugin starts loading, becomes ready, starts stopping, and has
 stopped. It records compilation and load failures as stderr entries, including failures that happen
-before the plugin subprocess starts. Paseo also captures output emitted during initialization, RPC
+before the plugin subprocess starts. AgentLink also captures output emitted during initialization, RPC
 handlers, cleanup, and process failure. Protocol traffic uses a separate channel, so `console.log()`
 cannot corrupt plugin RPCs.
 
@@ -5721,19 +5724,19 @@ Open **Settings → Plugins → Logs** for the plugin, or inspect the same recen
 CLI:
 
 ```bash
-paseo plugin logs my-plugin
-paseo plugin logs my-plugin --json
-paseo --host <url> plugin logs my-plugin
+agentlink plugin logs my-plugin
+agentlink plugin logs my-plugin --json
+agentlink --host <url> plugin logs my-plugin
 ```
 
 The command returns a snapshot rather than following live output. Refresh the settings view or run
 the command again for newer entries. Each entry includes its timestamp, stdout or stderr stream,
 sequence, and message.
 
-Paseo retains up to 500 entries and 256 KiB per plugin in memory. Individual lines are capped at
+AgentLink retains up to 500 entries and 256 KiB per plugin in memory. Individual lines are capped at
 16 KiB. Reload, disable, compilation failure, initialization failure, and process failure retain the
 tail. Removing the plugin clears it, and a daemon restart starts a new tail. Structured copies are
-also written to the daemon log at `$PASEO_HOME/daemon.log`.
+also written to the daemon log at `$AGENTLINK_HOME/daemon.log`.
 
 Only daemon-side output is captured. Logs from client surfaces remain in the app runtime. Do not log
 credentials, access tokens, or other secrets: connected users can read the retained tail, and the
@@ -5746,7 +5749,7 @@ An attachment source searches external resources and returns a stable text snaps
 `shared/issues.ts`:
 
 ```ts
-import { defineAttachmentSource, defineRpc } from "@getpaseo/plugin";
+import { defineAttachmentSource, defineRpc } from "@agentlink/plugin";
 import { z } from "zod";
 
 export const searchIssues = defineRpc({
@@ -5781,7 +5784,7 @@ export const issues = defineAttachmentSource({
 `server/issues.ts`:
 
 ```ts
-import type { RpcInput } from "@getpaseo/plugin";
+import type { RpcInput } from "@agentlink/plugin";
 import { searchIssues } from "../shared/issues";
 
 export function search({ query }: RpcInput<typeof searchIssues>) {
@@ -5792,7 +5795,7 @@ export function search({ query }: RpcInput<typeof searchIssues>) {
 `index.client.tsx`:
 
 ```ts
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext } from "@agentlink/plugin/client";
 import { issues } from "./shared/issues";
 
 export default function contribute(client: PluginClientContext) {
@@ -5804,7 +5807,7 @@ export default function contribute(client: PluginClientContext) {
 `index.server.ts`:
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { search } from "./server/issues";
 import { searchIssues } from "./shared/issues";
 
@@ -5814,11 +5817,11 @@ export default function contribute(server: PluginServerContext) {
 }
 ```
 
-Paseo owns the composer menu, search picker, selected pill, draft state, and submission. The `text` value is the complete snapshot sent to the agent. `icon` is a Lucide name or `{ svg }`; see [Icons](#icons).
+AgentLink owns the composer menu, search picker, selected pill, draft state, and submission. The `text` value is the complete snapshot sent to the agent. `icon` is a Lucide name or `{ svg }`; see [Icons](#icons).
 
 ## Hosts and lifecycle
 
-Plugins are installed per daemon. When the same contribution exists on several connected hosts, Paseo shows one sidebar item and adds a host picker. The selected host supplies the bundle, Paseo API, RPC transport, and query cache. Calls never fall through to another host when the selected host is offline.
+Plugins are installed per daemon. When the same contribution exists on several connected hosts, AgentLink shows one sidebar item and adds a host picker. The selected host supplies the bundle, AgentLink API, RPC transport, and query cache. Calls never fall through to another host when the selected host is offline.
 
 Attachment sources remain scoped to each composer's host.
 
@@ -5839,7 +5842,7 @@ reports `failed` because the plugin is absent from the runtime catalog until its
 ## Plugin sources
 
 Paste one of these source identifiers into **Settings → Plugins**, or pass it to
-`paseo plugin install`. `paseo plugin add <source>` and `paseo plugin install <source>` are aliases.
+`agentlink plugin install`. `agentlink plugin add <source>` and `agentlink plugin install <source>` are aliases.
 The CLI resolves relative directory paths from your current working directory and expands `~`
 to your local home directory, preserving any `:plugin/path` suffix. With `--host`, use an absolute
 path that exists on the daemon host; plugin files are read there and are never uploaded by the CLI.
@@ -5849,10 +5852,10 @@ the daemon's home directory.
 | Source                     | Accepted form                                                              | Example                                       |
 | -------------------------- | -------------------------------------------------------------------------- | --------------------------------------------- |
 | Plugin registry            | `owner/slug` or `host/owner/slug`                                          | `acme/review`                                 |
-| Host directory             | Absolute or relative path on the daemon host                               | `/srv/paseo/plugins/review`                   |
-| GitHub repository          | `git:owner/repository` or `github:owner/repository`                        | `github:acme/paseo-review`                    |
+| Host directory             | Absolute or relative path on the daemon host                               | `/srv/agentlink/plugins/review`               |
+| GitHub repository          | `git:owner/repository` or `github:owner/repository`                        | `github:acme/agentlink-review`                |
 | Git repository             | `git:<URL or SCP source>`; the prefix is optional for URLs and SCP sources | `git:https://git.example.com/acme/review.git` |
-| npm package                | `npm:<name>[@<version, tag, or range>]`; `npm:` is optional                | `npm:@acme/paseo-review@^1.2.0`               |
+| npm package                | `npm:<name>[@<version, tag, or range>]`; `npm:` is optional                | `npm:@acme/agentlink-review@^1.2.0`           |
 | Plugin below a source root | Append `:relative/plugin/path` to a directory, Git, or npm source          | `github:acme/monorepo:plugins/review`         |
 
 Git URLs use `https://`, `http://`, `ssh://`, `git://`, or `file://`. SCP sources use
@@ -5867,7 +5870,7 @@ source for those locations. Use the `npm:` prefix for an unscoped package with b
 and subdirectory (`npm:review@1.2.0:nested`); without it, `user@host:path` is an SCP Git source.
 The package registry validates the selected version, tag, or range.
 
-Paseo resolves an identifier in this order:
+AgentLink resolves an identifier in this order:
 
 1. A bare `owner/slug` is a registry id; local directory sources are `.` or `..`, or start with `./`, `../`, `.\`, `..\`, `/`, `~`, a Windows drive (`C:\` or `C:/`), or a UNC (`\\server\share`) prefix.
 2. Otherwise, recognize `npm:`, `github:`, or `git:` before interpreting a subdirectory suffix.
@@ -5883,32 +5886,32 @@ Paseo resolves an identifier in this order:
    Reject anything else.
 
 The default registry is `https://plugins.paseo.sh`. Browse [published plugins](https://paseo.sh/plugins)
-and install with `paseo plugin add owner/slug`. Registry records own the revision and plugin path.
+and install with `agentlink plugin add owner/slug`. Registry records own the revision and plugin path.
 Use `git:owner/repository` for explicit GitHub shorthand or a full Git URL.
-Set `PASEO_PLUGIN_REGISTRY` to use a self-hosted default URL, including a path prefix.
+Set `AGENTLINK_PLUGIN_REGISTRY` to use a self-hosted default URL, including a path prefix.
 Private registry credentials use `pluginRegistries: { "host": { "authorization": "Bearer token" } }`
 in daemon config. Restart the daemon after changing these startup settings. Credentials go only
 to that registry, never to artifact hosts or redirects. Installed plugins retain their recorded
 source and registry URL when defaults change.
 
-Directory lookup happens on the daemon host. The app uses the `paseo-plugin.json` ID; the CLI
+Directory lookup happens on the daemon host. The app uses the `agentlink-plugin.json` ID; the CLI
 accepts `--id <runtime-id>` to override it. An existing installation ID is rejected without changing
 its enabled state or files.
 
 ```bash
-paseo plugin install /srv/paseo/plugins/review
-paseo plugin install github:acme/paseo-review
-paseo plugin install git:https://git.example.com:8443/acme/monorepo.git:plugins/review --ref main
-paseo plugin install git@git.example.com:acme/review.git
-paseo plugin install file:///srv/repos/monorepo:plugins/review
-paseo plugin install npm:paseo-review@1.2.0
-paseo plugin install npm:@acme/paseo-review@next
-paseo plugin install 'npm:@acme/paseo-review@>=1.2.0 <2.0.0' --id review-staging
-paseo plugin install npm:@acme/plugins@^1.2.0:plugins/review
+agentlink plugin install /srv/agentlink/plugins/review
+agentlink plugin install github:acme/agentlink-review
+agentlink plugin install git:https://git.example.com:8443/acme/monorepo.git:plugins/review --ref main
+agentlink plugin install git@git.example.com:acme/review.git
+agentlink plugin install file:///srv/repos/monorepo:plugins/review
+agentlink plugin install npm:agentlink-review@1.2.0
+agentlink plugin install npm:@acme/agentlink-review@next
+agentlink plugin install 'npm:@acme/agentlink-review@>=1.2.0 <2.0.0' --id review-staging
+agentlink plugin install npm:@acme/plugins@^1.2.0:plugins/review
 ```
 
 `--ref` applies only to Git and accepts a branch, tag, or commit for this installation. Without it,
-Paseo installs the remote's default HEAD. Installation selectors do not constrain later updates. The legacy
+AgentLink installs the remote's default HEAD. Installation selectors do not constrain later updates. The legacy
 `--path relative/plugin/path` option is equivalent to a subdirectory suffix, including for npm.
 
 ### npm installation and publishing
@@ -5934,28 +5937,28 @@ deletes its managed files; removing a directory plugin keeps your source directo
 ## CLI reference
 
 ```bash
-paseo plugin init /absolute/path/to/plugin
-paseo plugin init /absolute/path/to/plugin --server-only
-paseo plugin install /absolute/path/to/plugin
-paseo plugin install /absolute/path/to/plugin --id another-runtime-id
-paseo plugin add owner/slug
-paseo plugin add git:owner/repository
-paseo plugin add https://git.example.com/owner/repository.git --ref main
-paseo plugin add git:owner/monorepo:plugins/review
-paseo plugin ls [id]
-paseo plugin update <id>
-paseo plugin update --all --check
-paseo plugin update --all --yes
-paseo plugin update my-plugin --version 1.2.0
-paseo plugin update my-plugin --ref v2
-paseo plugin reload my-plugin
-paseo plugin logs my-plugin
-paseo plugin disable my-plugin
-paseo plugin enable my-plugin
-paseo plugin require my-plugin
-paseo plugin unrequire my-plugin
-paseo plugin unrequire my-plugin --offline
-paseo plugin remove my-plugin
+agentlink plugin init /absolute/path/to/plugin
+agentlink plugin init /absolute/path/to/plugin --server-only
+agentlink plugin install /absolute/path/to/plugin
+agentlink plugin install /absolute/path/to/plugin --id another-runtime-id
+agentlink plugin add owner/slug
+agentlink plugin add git:owner/repository
+agentlink plugin add https://git.example.com/owner/repository.git --ref main
+agentlink plugin add git:owner/monorepo:plugins/review
+agentlink plugin ls [id]
+agentlink plugin update <id>
+agentlink plugin update --all --check
+agentlink plugin update --all --yes
+agentlink plugin update my-plugin --version 1.2.0
+agentlink plugin update my-plugin --ref v2
+agentlink plugin reload my-plugin
+agentlink plugin logs my-plugin
+agentlink plugin disable my-plugin
+agentlink plugin enable my-plugin
+agentlink plugin require my-plugin
+agentlink plugin unrequire my-plugin
+agentlink plugin unrequire my-plugin --offline
+agentlink plugin remove my-plugin
 ```
 
 `ls` and Settings show source identity and the current installed revision without contacting the
@@ -5987,21 +5990,21 @@ Put `--host <url>` before a management command when the target is not the CLI's 
 never deletes a directory source; it deletes managed files for Git and npm sources. The install-time
 `--id` is the runtime ID and allows the same directory or repository to be installed more than once.
 
-> **Trust every plugin you add.** `paseo plugin add` and `paseo plugin install` mean “I trust this codebase.” Server code and preparation commands run unsandboxed with the daemon user's access on the daemon host; client contributions run inside Paseo. Dependencies and future updates are part of that decision. With the global `--host` option, commands run on the remote daemon host.
+> **Trust every plugin you add.** `agentlink plugin add` and `agentlink plugin install` mean “I trust this codebase.” Server code and preparation commands run unsandboxed with the daemon user's access on the daemon host; client contributions run inside AgentLink. Dependencies and future updates are part of that decision. With the global `--host` option, commands run on the remote daemon host.
 
 Most plugins should omit `build`. Use it only when the staged checkout must install a dependency
-that Paseo does not provide, generate source or assets, or perform another required preparation
+that AgentLink does not provide, generate source or assets, or perform another required preparation
 step:
 
 ```json
 {
   "id": "review",
-  "requirements": { "paseo": ">=0.8.0" },
+  "requirements": { "agentlink": ">=0.8.0" },
   "build": [["npm", "ci", "--omit=dev"]]
 }
 ```
 
-`build` is a list of non-empty argv arrays. Paseo runs each executable directly, without a shell,
+`build` is a list of non-empty argv arrays. AgentLink runs each executable directly, without a shell,
 from the staged plugin directory after resolving the exact commit and manifest. It never infers a
 package manager or commands from lockfiles. Install and update both run `build` before validation,
 compilation, activation, or replacement. A failing command reports its output, discards the
@@ -6013,20 +6016,20 @@ Settings; see [Plugin sources](#plugin-sources) for install syntax.
 
 The daemon-wide **Enable plugins** switch lives under **Settings → Plugins**. A configured plugin remains `disabled` until that switch and the plugin's own enabled state are both on.
 
-The switch is the root `pluginsEnabled` field in `config.json`. After changing it, run `paseo reload --json`. Enabling starts every configured plugin whose own `enabled` value is not `false`; disabling tears down all plugins. No daemon restart is required. Manual edits to plugin source entries are not reloaded; use the plugin lifecycle commands for those.
+The switch is the root `pluginsEnabled` field in `config.json`. After changing it, run `agentlink reload --json`. Enabling starts every configured plugin whose own `enabled` value is not `false`; disabling tears down all plugins. No daemon restart is required. Manual edits to plugin source entries are not reloaded; use the plugin lifecycle commands for those.
 
 ## Required plugins
 
 Mark an installed, running plugin as required when the daemon must not run without it, such as a
 launch-wrap sandbox plugin. Open the plugin's three-dot menu under **Settings → Plugins** and
-toggle **Required**, run `paseo plugin require <id>`, or add `"required": true` to its entry under
+toggle **Required**, run `agentlink plugin require <id>`, or add `"required": true` to its entry under
 `plugins` in `config.json`.
 
-To install and require a plugin in one step, run `paseo plugin install <source> --require`. A host
+To install and require a plugin in one step, run `agentlink plugin install <source> --require`. A host
 that cannot require plugins rejects the command before installing anything. If the plugin installs
 but cannot be marked required, for example because `pluginsEnabled` is not `true`, the command exits
 with code `1` and leaves the plugin installed. Fix the reported cause, then run
-`paseo plugin require <id>`.
+`agentlink plugin require <id>`.
 
 - **Startup**: The daemon refuses to start if `pluginsEnabled` is not `true` or if any enabled
   required plugin fails to compile, load, or initialize. Schedules wait for plugins to start before
@@ -6040,16 +6043,16 @@ with code `1` and leaves the plugin installed. Fix the reported cause, then run
   stops the plugin cleanly without stopping the daemon. Turning off `pluginsEnabled` is rejected
   while any enabled plugin is required.
 - **Offline recovery**: If a required plugin prevents the daemon from starting, fix the plugin or
-  run `paseo plugin unrequire <id> --offline` (or remove `"required": true` from `config.json`)
+  run `agentlink plugin unrequire <id> --offline` (or remove `"required": true` from `config.json`)
   before starting the daemon again.
 
 ## Load failures
 
-Use `paseo plugin ls` to read the current status and error.
+Use `agentlink plugin ls` to read the current status and error.
 
 | Symptom                                                               | Check                                                                                                                                              |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `This plugin was made for an older version of Paseo`                  | The directory has only an `index.ts` entry. Replace it with `index.client.tsx` and/or `index.server.ts`.                                           |
+| `This plugin was made for an older version of AgentLink`              | The directory has only an `index.ts` entry. Replace it with `index.client.tsx` and/or `index.server.ts`.                                           |
 | `Plugin entry points are missing`                                     | Neither `index.client.tsx` nor `index.server.ts` exists with that exact name.                                                                      |
 | `server-only module cannot be imported into the plugin client bundle` | Client code imports `server/`. Move the work behind an RPC and import its contract from `shared/`.                                                 |
 | `client-only module cannot be imported into the plugin server bundle` | Server code imports `client/`. Register that contribution from `index.client.tsx` instead.                                                         |
@@ -6057,6 +6060,6 @@ Use `paseo plugin ls` to read the current status and error.
 | Sidebar item is missing                                               | The plugin is `running`, the item is not hidden in Settings > Sidebar, its component does not throw, and the client is on the installation's host. |
 | Client module is unavailable                                          | Import only the host-provided client modules listed above.                                                                                         |
 | RPC rejects                                                           | Check both Zod schemas and the daemon-side handler error.                                                                                          |
-| Edited code does not appear                                           | Run `npm run typecheck`, then `paseo plugin reload <id>`.                                                                                          |
-| Reload fails                                                          | Read `paseo plugin ls` and `paseo plugin logs <id>`, fix the source error, then reload; Paseo does not restore the previous bundle.                |
-| Plugin exits unexpectedly                                             | Read `paseo plugin logs <id>` for retained initialization, cleanup, stderr, and final crash output.                                                |
+| Edited code does not appear                                           | Run `npm run typecheck`, then `agentlink plugin reload <id>`.                                                                                      |
+| Reload fails                                                          | Read `agentlink plugin ls` and `agentlink plugin logs <id>`, fix the source error, then reload; AgentLink does not restore the previous bundle.    |
+| Plugin exits unexpectedly                                             | Read `agentlink plugin logs <id>` for retained initialization, cleanup, stderr, and final crash output.                                            |

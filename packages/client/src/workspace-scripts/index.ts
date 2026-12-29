@@ -1,21 +1,21 @@
-import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
+import type { WorkspaceScriptPayload } from "@agentlink/protocol/messages";
 import type { DaemonClient } from "../daemon-client.js";
 import { requireHostFeature } from "../host-features/index.js";
-import { toRequestOptions, type PaseoRequestOptions } from "../request-options/index.js";
+import { toRequestOptions, type AgentLinkRequestOptions } from "../request-options/index.js";
 
-/** A script or service from the workspace's `paseo.json`, with its live state. */
-export type PaseoWorkspaceScript = WorkspaceScriptPayload;
+/** A script or service from the workspace's `agentlink.json`, with its live state. */
+export type AgentLinkWorkspaceScript = WorkspaceScriptPayload;
 
-export interface PaseoWorkspaceScriptsHandle {
-  list(options?: PaseoRequestOptions): Promise<PaseoWorkspaceScript[]>;
-  start(scriptName: string, options?: PaseoRequestOptions): Promise<PaseoWorkspaceScript>;
-  stop(scriptName: string, options?: PaseoRequestOptions): Promise<PaseoWorkspaceScript>;
+export interface AgentLinkWorkspaceScriptsHandle {
+  list(options?: AgentLinkRequestOptions): Promise<AgentLinkWorkspaceScript[]>;
+  start(scriptName: string, options?: AgentLinkRequestOptions): Promise<AgentLinkWorkspaceScript>;
+  stop(scriptName: string, options?: AgentLinkRequestOptions): Promise<AgentLinkWorkspaceScript>;
 }
 
 export function createWorkspaceScriptsHandle(input: {
   client: DaemonClient;
   workspaceId: string;
-}): PaseoWorkspaceScriptsHandle {
+}): AgentLinkWorkspaceScriptsHandle {
   const { client, workspaceId } = input;
   const requireScriptManagement = () => {
     // COMPAT(workspaceScriptManagement): added in v0.1.105, remove gate after 2027-01-10.
@@ -52,9 +52,9 @@ export function createWorkspaceScriptsHandle(input: {
 }
 
 function changedScript(result: {
-  script?: PaseoWorkspaceScript | null;
+  script?: AgentLinkWorkspaceScript | null;
   error: string | null;
-}): PaseoWorkspaceScript {
+}): AgentLinkWorkspaceScript {
   if (result.error || !result.script) {
     throw new Error(result.error ?? "The host did not return the script");
   }

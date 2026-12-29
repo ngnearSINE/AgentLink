@@ -5,8 +5,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { UnistylesRuntime } from "react-native-unistyles";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { PluginThemeContribution } from "@getpaseo/plugin";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { PluginThemeContribution } from "@agentlink/plugin";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { APP_SETTINGS_KEY, useAppSettings } from "@/hooks/use-settings";
 import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { pluginRegistry } from "@/plugins/registry";
@@ -67,7 +67,7 @@ function installThemePlugin(serverId: string, contribution: PluginThemeContribut
     [
       catalogFixture({
         id: "catppuccin",
-        requirements: { paseo: `>=${appPackage.version}` },
+        requirements: { agentlink: `>=${appPackage.version}` },
         clientBundle: themeBundle(contribution),
       }),
     ],

@@ -6,11 +6,11 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { userInfo } from "node:os";
 import { basename } from "node:path";
-import { stripLinuxDesktopRuntimeEnv } from "@getpaseo/server/process";
+import { stripLinuxDesktopRuntimeEnv } from "@agentlink/server/process";
 import defaultLog from "electron-log/main";
 
 const DEFAULT_RESOLVE_TIMEOUT_MS = 30_000;
-const TIMEOUT_ENV_KEY = "PASEO_SHELL_ENV_TIMEOUT_MS";
+const TIMEOUT_ENV_KEY = "AGENTLINK_SHELL_ENV_TIMEOUT_MS";
 const STDERR_LOG_LIMIT = 2000;
 const MAX_OUTPUT_LENGTH = 1024 * 1024;
 
@@ -28,7 +28,7 @@ export interface LoginShellEnv {
   /** Begins the read and returns at once. There is nothing to read on Windows. */
   start(): void;
   /**
-   * The environment to read `PATH`, `PASEO_HOME` and other user variables from, once the read has
+   * The environment to read `PATH`, `AGENTLINK_HOME` and other user variables from, once the read has
    * finished. It is the inherited environment when the read failed or was never started, and
    * rejects when the read was cancelled.
    */
@@ -516,9 +516,9 @@ async function resolveShellEnv({
   const { command, attempts } = shellEnvCommand({ shell, mark });
 
   const shellEnv = { ...deps.env };
-  delete shellEnv.PASEO_NODE_ENV;
-  delete shellEnv.PASEO_DESKTOP_MANAGED;
-  delete shellEnv.PASEO_SUPERVISED;
+  delete shellEnv.AGENTLINK_NODE_ENV;
+  delete shellEnv.AGENTLINK_DESKTOP_MANAGED;
+  delete shellEnv.AGENTLINK_SUPERVISED;
   stripLinuxDesktopRuntimeEnv(shellEnv, { platform: deps.platform });
 
   deps.logger.info("[login-shell-env] start", {
@@ -670,7 +670,7 @@ export function createLoginShellEnv(input: LoginShellEnvDependencies = {}): Logi
     },
     whenReady: () => ready,
     cancel() {
-      cancellation.abort(new Error("Paseo is quitting, so its login shell was stopped."));
+      cancellation.abort(new Error("AgentLink is quitting, so its login shell was stopped."));
     },
   };
 }

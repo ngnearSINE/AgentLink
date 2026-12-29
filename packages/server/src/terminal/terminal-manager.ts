@@ -10,14 +10,17 @@ import {
   type TerminalActivityTransition,
   type TerminalSession,
 } from "./terminal.js";
-import { createTerminalId } from "@getpaseo/protocol/terminal-id";
+import { createTerminalId } from "@agentlink/protocol/terminal-id";
 import { TerminalIdInUseError } from "./terminal-id-in-use-error.js";
 import { type CaptureTerminalLinesResult } from "./terminal-capture.js";
 import { resolve, sep } from "node:path";
 import { assertAbsolutePath, isSameOrDescendantPath } from "../server/path-utils.js";
-import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
-import type { TerminalActivity, TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
-import { deriveTerminalActivityStatusBucket } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalDefaultColors } from "@agentlink/protocol/messages";
+import type {
+  TerminalActivity,
+  TerminalActivityState,
+} from "@agentlink/protocol/terminal-activity";
+import { deriveTerminalActivityStatusBucket } from "@agentlink/protocol/terminal-activity";
 import type { DaemonCaller } from "../server/authorization/index.js";
 
 export interface TerminalListItem {
@@ -58,8 +61,8 @@ export type TerminalWorkspaceContributionChangedListener = (
 ) => void;
 
 /**
- * Who asked for a terminal: an agent's Paseo tool, a `paseo.json` script or service, or a
- * `paseo.json` worktree terminal; anything else is a client. `input` is the command Paseo types
+ * Who asked for a terminal: an agent's AgentLink tool, an `agentlink.json` script or service, or a
+ * `agentlink.json` worktree terminal; anything else is a client. `input` is the command AgentLink types
  * into the shell once it starts.
  */
 export interface TerminalOrigin {
@@ -70,7 +73,7 @@ export interface TerminalOrigin {
 
 export interface TerminalManager {
   /**
-   * Set when this host's terminals cannot be served at all (a worker from a newer Paseo holds
+   * Set when this host's terminals cannot be served at all (a worker from a newer AgentLink holds
    * them). Callers that answer terminal requests report it instead of an empty list.
    */
   getUnavailableError?(): Error | null;
@@ -90,7 +93,7 @@ export interface TerminalManager {
     rows?: number;
     cols?: number;
     baseEnv?: Record<string, string>;
-    paseoCliPath?: string | null;
+    agentLinkCliPath?: string | null;
   }): Promise<TerminalSession>;
   registerCwdEnv(options: { cwd: string; env: Record<string, string> }): void;
   getTerminal(id: string): TerminalSession | undefined;
@@ -357,7 +360,7 @@ export function createTerminalManager(): LocalTerminalManager {
       rows?: number;
       cols?: number;
       baseEnv?: Record<string, string>;
-      paseoCliPath?: string | null;
+      agentLinkCliPath?: string | null;
     }): Promise<LocalTerminalSession> {
       assertAbsolutePath(options.cwd);
 
@@ -384,7 +387,9 @@ export function createTerminalManager(): LocalTerminalManager {
             ...(options.cols !== undefined ? { cols: options.cols } : {}),
             ...(mergedEnv ? { env: mergedEnv } : {}),
             ...(options.baseEnv ? { baseEnv: options.baseEnv } : {}),
-            ...(options.paseoCliPath === undefined ? {} : { paseoCliPath: options.paseoCliPath }),
+            ...(options.agentLinkCliPath === undefined
+              ? {}
+              : { agentLinkCliPath: options.agentLinkCliPath }),
           }),
         );
       } catch (error) {

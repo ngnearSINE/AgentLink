@@ -1,4 +1,4 @@
-import type { AgentModelDefinition } from "@getpaseo/protocol/agent-types";
+import type { AgentModelDefinition } from "@agentlink/protocol/agent-types";
 import { describe, expect, it } from "vitest";
 import { findModelByReference, formatShortModelLabel } from "./model-catalog";
 

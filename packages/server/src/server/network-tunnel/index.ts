@@ -1,5 +1,5 @@
 import type pino from "pino";
-import { WS_CLOSE_DAEMON_AUTH_FAILED } from "@getpaseo/protocol/websocket-close-codes";
+import { WS_CLOSE_DAEMON_AUTH_FAILED } from "@agentlink/protocol/websocket-close-codes";
 import type { DaemonPermission } from "../authorization/index.js";
 import {
   bindAdmissionToCredential,

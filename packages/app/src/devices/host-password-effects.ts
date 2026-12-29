@@ -1,10 +1,10 @@
-import type { AccessPolicy } from "@getpaseo/protocol/access";
+import type { AccessPolicy } from "@agentlink/protocol/access";
 import {
   describeSignIn,
   findOpenRoutes,
   signInRulesOf,
   type SignInStatus,
-} from "@getpaseo/protocol/sign-in-status";
+} from "@agentlink/protocol/sign-in-status";
 import { buildAccessImpact, type AccessImpact } from "./access/access-impact";
 import { signsInAs } from "./access/this-device-sign-in";
 import type { LiveClients } from "./live-clients";

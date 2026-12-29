@@ -1,5 +1,5 @@
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
-import { LiveHeartbeatCollection } from "@getpaseo/protocol/sync/resources";
+import type { ScheduleSummary } from "@agentlink/protocol/schedule/types";
+import { LiveHeartbeatCollection } from "@agentlink/protocol/sync/resources";
 import { createMemoryCollectionBackend, type MemoryCollectionBackend } from "../sync/index.js";
 import type { ScheduleService } from "./service.js";
 

@@ -7,7 +7,7 @@
  */
 
 import assert from "node:assert";
-import { runPaseoCli, startTestDaemon } from "./helpers/test-daemon.ts";
+import { runAgentLinkCli, startTestDaemon } from "./helpers/test-daemon.ts";
 
 console.log("=== Stop Command Tests ===\n");
 
@@ -16,7 +16,7 @@ console.log("=== Stop Command Tests ===\n");
     console.log("Test 9: stop reports AGENT_NOT_FOUND for an unknown ID");
     const daemon = await startTestDaemon();
     try {
-      const result = await runPaseoCli(daemon, [
+      const result = await runAgentLinkCli(daemon, [
         "agent",
         "stop",
         "does-not-exist",
@@ -27,7 +27,7 @@ console.log("=== Stop Command Tests ===\n");
       assert.notStrictEqual(result.exitCode, 0, "stop should fail for an unknown ID");
       const { error } = JSON.parse(result.stderr);
       assert.strictEqual(error.code, "AGENT_NOT_FOUND", result.stderr);
-      assert.match(error.details, /paseo ls/);
+      assert.match(error.details, /agentlink ls/);
     } finally {
       await daemon.stop();
     }

@@ -11,11 +11,11 @@ import MoreVertical from "lucide-react-native/icons/ellipsis-vertical";
 import Plus from "lucide-react-native/icons/plus";
 import { ProjectIconView } from "@/components/project-icon-view";
 import type {
-  PaseoConfigRaw,
-  PaseoConfigRevision,
+  AgentLinkConfigRaw,
+  AgentLinkConfigRevision,
   ProjectConfigRpcError,
-} from "@getpaseo/protocol/messages";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@agentlink/protocol/messages";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -104,7 +104,7 @@ const METADATA_PROMPT_FIELDS: Record<MetadataPromptKey, MetadataPromptField> = {
   },
 };
 
-const WORKTREE_DOCS_URL = "https://paseo.sh/docs/worktrees";
+const WORKTREE_DOCS_URL = "https://agentlink.ngnear.dev/docs/worktrees";
 
 type ReadProjectConfigData = Awaited<ReturnType<DaemonClient["readProjectConfig"]>>;
 
@@ -357,8 +357,8 @@ function ProjectSettingsBody({
   // (e.g. invalid JSON written by another editor) surfaces the read error without discarding drafts.
   const retainedLoaded = useRetainedValue(liveLoaded, liveLoaded !== null);
   const activeLoaded = liveLoaded ?? (isFormDirty ? retainedLoaded : null);
-  const loadedConfig: PaseoConfigRaw | null = activeLoaded?.config ?? null;
-  const loadedRevision: PaseoConfigRevision | null = activeLoaded?.revision ?? null;
+  const loadedConfig: AgentLinkConfigRaw | null = activeLoaded?.config ?? null;
+  const loadedRevision: AgentLinkConfigRevision | null = activeLoaded?.revision ?? null;
   const hasUncommittedWorktreeSetupChanges =
     activeLoaded?.hasUncommittedWorktreeSetupChanges === true;
   const readError: ProjectConfigRpcError | null = data && !data.ok ? data.error : null;
@@ -488,8 +488,8 @@ function ProjectDangerZone({
 
 interface RenderContentInput {
   readQuery: UseQueryResult<ReadProjectConfigData>;
-  loadedConfig: PaseoConfigRaw | null;
-  loadedRevision: PaseoConfigRevision | null;
+  loadedConfig: AgentLinkConfigRaw | null;
+  loadedRevision: AgentLinkConfigRevision | null;
   hasUncommittedWorktreeSetupChanges: boolean;
   readError: ProjectConfigRpcError | null;
   selectedHost: ProjectHostEntry;
@@ -578,7 +578,7 @@ function renderContent({
   );
 }
 
-function revisionToKey(revision: PaseoConfigRevision | null): string {
+function revisionToKey(revision: AgentLinkConfigRevision | null): string {
   if (!revision) return "none";
   return `${revision.mtimeMs}-${revision.size}`;
 }
@@ -648,8 +648,8 @@ function errorToDetail(error: unknown): string | null {
 }
 
 interface ProjectConfigFormProps {
-  baseConfig: PaseoConfigRaw;
-  revision: PaseoConfigRevision | null;
+  baseConfig: AgentLinkConfigRaw;
+  revision: AgentLinkConfigRevision | null;
   hasUncommittedWorktreeSetupChanges: boolean;
   repoRoot: string;
   queryKey: readonly [string, string, string];
@@ -677,8 +677,8 @@ function ProjectConfigForm({
   // Held, not rebuilt: `configToDraft` gives scripts new ids on every call, and dirty drafts stay
   // paired with their original base config + revision across background reconnect refetches.
   const [baseState, setBaseState] = useState<{
-    config: PaseoConfigRaw;
-    revision: PaseoConfigRevision | null;
+    config: AgentLinkConfigRaw;
+    revision: AgentLinkConfigRevision | null;
     draft: ProjectConfigDraft;
     resetKey: number;
   }>(() => {
@@ -716,8 +716,8 @@ function ProjectConfigForm({
 
   const saveMutation = useMutation({
     mutationFn: async (input: {
-      config: PaseoConfigRaw;
-      expectedRevision: PaseoConfigRevision | null;
+      config: AgentLinkConfigRaw;
+      expectedRevision: AgentLinkConfigRevision | null;
     }) => {
       if (!client || isOffline) {
         throw new Error(t("workspace.terminal.hostDisconnected"));

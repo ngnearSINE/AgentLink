@@ -1,8 +1,8 @@
-import type { TerminalReplayEvent } from "@getpaseo/client";
+import type { TerminalReplayEvent } from "@agentlink/client";
 import {
   DEFAULT_TERMINAL_INPUT_MODE_STATE,
   type TerminalInputModeState,
-} from "@getpaseo/protocol/terminal-input-mode";
+} from "@agentlink/protocol/terminal-input-mode";
 import type {
   TerminalFindResult,
   TerminalReplayCommitResult,
@@ -12,7 +12,7 @@ import type {
   InputModeChange,
   SessionConfig,
   TerminalPalette,
-} from "../../../../paseo-ghostty-terminal/src";
+} from "../../../../agentlink-ghostty-terminal/src";
 import type { TerminalCharacterWidths } from "../character-widths";
 import { GhosttySearch, type GhosttySearchNative } from "./find";
 

@@ -1,4 +1,4 @@
-import { readDaemonInstance } from "@getpaseo/server/daemon-control";
+import { readDaemonInstance } from "@agentlink/server/daemon-control";
 import {
   applyRelaySettingsChange,
   assertRelayChangeUnlocked,
@@ -7,7 +7,7 @@ import {
   RelaySettingsError,
   type RelayLocks,
   type RelaySettingsChange,
-} from "@getpaseo/server/configuration";
+} from "@agentlink/server/configuration";
 import { connectToDaemon } from "../../utils/client.js";
 import type { DaemonTarget } from "../../utils/daemon-target.js";
 

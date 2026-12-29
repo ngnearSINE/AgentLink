@@ -9,7 +9,7 @@ import { ReplaceStep } from "@tiptap/pm/transform";
 
 export type EditKind = "typing" | "deleting" | "pasting" | "cutting" | "replacing";
 
-const EDIT_KIND_META = "paseoEditKind";
+const EDIT_KIND_META = "agentLinkEditKind";
 
 /** Names what a transaction does when its steps alone cannot tell. */
 export function markEdit(transaction: Transaction, kind: EditKind): Transaction {
@@ -37,7 +37,7 @@ interface EditGroupingStorage {
 }
 
 export const EditGrouping = Extension.create<object, EditGroupingStorage>({
-  name: "paseoEditGrouping",
+  name: "agentLinkEditGrouping",
 
   addStorage() {
     return { lastKind: null };

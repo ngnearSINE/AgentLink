@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { runNativeFixture } from "./native-fixture";
 
-const binary = process.env.PASEO_GPUI_TEST_BINARY;
+const binary = process.env.AGENTLINK_GPUI_TEST_BINARY;
 
 test.skipIf(!binary)(
   "the packaged binary registers @react-native-gpui/system and loads it via the GPUI seam",

@@ -4,7 +4,7 @@ import { AppRegistry } from "react-native";
 import { outputMute } from "../src/audio/output-mute";
 import { loadGpuiSystemOutputMuteModule } from "../src/audio/output-mute.gpui";
 
-AppRegistry.registerComponent("Paseo", () => () => null);
+AppRegistry.registerComponent("AgentLink", () => () => null);
 
 // Exercises the production GPUI loader directly (without the best-effort catch wrapper) so a
 // missing package, bad require path, or broken autolink registration fails loudly here.

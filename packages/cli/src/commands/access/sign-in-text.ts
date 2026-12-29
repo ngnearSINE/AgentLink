@@ -1,9 +1,9 @@
-import type { AccessPolicy } from "@getpaseo/protocol/access";
+import type { AccessPolicy } from "@agentlink/protocol/access";
 import {
   describeSignIn,
   signInRulesOf,
   type SignInStatus,
-} from "@getpaseo/protocol/sign-in-status";
+} from "@agentlink/protocol/sign-in-status";
 
 /** In the words of the app's Devices page (`devices.signIn.*`). */
 const SIGN_IN_TEXT: Record<SignInStatus, string> = {

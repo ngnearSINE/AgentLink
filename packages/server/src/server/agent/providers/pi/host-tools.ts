@@ -5,20 +5,20 @@ import type { Logger } from "pino";
 
 import {
   addModelVisibleStructuredContent,
-  serializePaseoToolInputParameters,
-  serializePaseoToolOutputSchema,
-} from "../../tools/paseo-tool-serialization.js";
-import { PaseoToolInputError, type PaseoToolCatalog } from "../../tools/types.js";
+  serializeAgentLinkToolInputParameters,
+  serializeAgentLinkToolOutputSchema,
+} from "../../tools/agentlink-tool-serialization.js";
+import { AgentLinkToolInputError, type AgentLinkToolCatalog } from "../../tools/types.js";
 
 const MAX_REQUEST_BYTES = 4 * 1024 * 1024;
-const DIRECT_PASEO_TOOL_NAMES = new Set(["speak"]);
+const DIRECT_AGENTLINK_TOOL_NAMES = new Set(["speak"]);
 
-export const PI_PASEO_TOOL_NAMESPACE = {
-  name: "paseo",
-  description: "Paseo agents, workspaces, terminals, schedules, browser, and host tools",
+export const PI_AGENTLINK_TOOL_NAMESPACE = {
+  name: "agentlink",
+  description: "AgentLink agents, workspaces, terminals, schedules, browser, and host tools",
 } as const;
 
-export interface PiSerializedPaseoTool {
+export interface PiSerializedAgentLinkTool {
   name: string;
   label: string;
   description: string;
@@ -27,14 +27,14 @@ export interface PiSerializedPaseoTool {
   exposure: "direct" | "deferred";
 }
 
-export interface PiPaseoToolExtensionConfig {
+export interface PiAgentLinkToolExtensionConfig {
   baseUrl: string;
   token: string;
   namespace: {
     name: string;
     description: string;
   };
-  tools: readonly PiSerializedPaseoTool[];
+  tools: readonly PiSerializedAgentLinkTool[];
 }
 
 class PiToolBridgeClientError extends Error {
@@ -55,28 +55,30 @@ function normalizePiToolParameters(schema: Record<string, unknown>): Record<stri
   };
 }
 
-export function serializePiPaseoTools(catalog: PaseoToolCatalog): PiSerializedPaseoTool[] {
+export function serializePiAgentLinkTools(
+  catalog: AgentLinkToolCatalog,
+): PiSerializedAgentLinkTool[] {
   return [...catalog.tools.values()].map((tool) => ({
     name: tool.name,
     label: tool.title ?? tool.name,
     description: tool.description,
-    parameters: normalizePiToolParameters(serializePaseoToolInputParameters(tool)),
+    parameters: normalizePiToolParameters(serializeAgentLinkToolInputParameters(tool)),
     // Empty JSON Schema `{}` renders as `Promise<unknown>` in Pi codemode so schema-less
     // tools resolve to `structuredContent` when present and fall back to text when absent.
-    outputSchema: serializePaseoToolOutputSchema(tool.inlineImageOutput ?? tool) ?? {},
-    exposure: DIRECT_PASEO_TOOL_NAMES.has(tool.name) ? "direct" : "deferred",
+    outputSchema: serializeAgentLinkToolOutputSchema(tool.inlineImageOutput ?? tool) ?? {},
+    exposure: DIRECT_AGENTLINK_TOOL_NAMES.has(tool.name) ? "direct" : "deferred",
   }));
 }
 
 /**
- * Per-session localhost HTTP bridge that executes Paseo's native tool catalog for one Pi process.
+ * Per-session localhost HTTP bridge that executes AgentLink's native tool catalog for one Pi process.
  * Bound to 127.0.0.1 on an ephemeral port with a per-session random bearer token.
  */
-export class PiPaseoToolBridge {
-  readonly extensionConfig: PiPaseoToolExtensionConfig;
+export class PiAgentLinkToolBridge {
+  readonly extensionConfig: PiAgentLinkToolExtensionConfig;
   readonly toolNames: ReadonlySet<string>;
 
-  private readonly catalog: PaseoToolCatalog;
+  private readonly catalog: AgentLinkToolCatalog;
   private readonly logger: Logger;
   private readonly token: string;
   private readonly server: Server;
@@ -86,8 +88,8 @@ export class PiPaseoToolBridge {
   private closePromise: Promise<void> | null = null;
 
   private constructor(input: {
-    catalog: PaseoToolCatalog;
-    tools: readonly PiSerializedPaseoTool[];
+    catalog: AgentLinkToolCatalog;
+    tools: readonly PiSerializedAgentLinkTool[];
     logger: Logger;
     token: string;
     server: Server;
@@ -102,20 +104,20 @@ export class PiPaseoToolBridge {
     this.extensionConfig = {
       baseUrl: input.baseUrl,
       token: input.token,
-      namespace: { ...PI_PASEO_TOOL_NAMESPACE },
+      namespace: { ...PI_AGENTLINK_TOOL_NAMESPACE },
       tools: input.tools,
     };
   }
 
   static async start(input: {
-    catalog: PaseoToolCatalog;
+    catalog: AgentLinkToolCatalog;
     logger: Logger;
-  }): Promise<PiPaseoToolBridge> {
+  }): Promise<PiAgentLinkToolBridge> {
     const { catalog, logger } = input;
     const childLogger = logger.child({ module: "agent", component: "pi-tool-bridge" });
     const token = randomBytes(32).toString("hex");
-    const tools = serializePiPaseoTools(catalog);
-    let bridge: PiPaseoToolBridge | null = null;
+    const tools = serializePiAgentLinkTools(catalog);
+    let bridge: PiAgentLinkToolBridge | null = null;
     const server = createServer((request, response) => {
       if (!bridge) {
         sendJson({ response, status: 503, body: { error: "Bridge is starting" } });
@@ -138,7 +140,7 @@ export class PiPaseoToolBridge {
       throw new Error("Pi tool bridge did not expose a TCP address");
     }
 
-    bridge = new PiPaseoToolBridge({
+    bridge = new PiAgentLinkToolBridge({
       catalog,
       tools,
       logger: childLogger,
@@ -214,7 +216,7 @@ export class PiPaseoToolBridge {
     if (!tool) {
       throw new PiToolBridgeClientError({
         status: 404,
-        message: `Paseo tool not found: ${toolName}`,
+        message: `AgentLink tool not found: ${toolName}`,
       });
     }
 
@@ -259,29 +261,31 @@ export class PiPaseoToolBridge {
   }
 }
 
-export async function startPiPaseoToolBridge(input: {
-  catalog: PaseoToolCatalog | undefined;
+export async function startPiAgentLinkToolBridge(input: {
+  catalog: AgentLinkToolCatalog | undefined;
   logger: Logger;
-}): Promise<PiPaseoToolBridge | null> {
+}): Promise<PiAgentLinkToolBridge | null> {
   if (!input.catalog || input.catalog.tools.size === 0) {
     return null;
   }
-  return await PiPaseoToolBridge.start({ catalog: input.catalog, logger: input.logger });
+  return await PiAgentLinkToolBridge.start({ catalog: input.catalog, logger: input.logger });
 }
 
 /**
- * Generates the JS body embedded into Pi's generated `paseo-integration.mjs` extension to register
- * Paseo tools natively via `pi.registerTool(...)` with zero-bloat deferred exposure and automatic
+ * Generates the JS body embedded into Pi's generated `agentlink-integration.mjs` extension to register
+ * AgentLink tools natively via `pi.registerTool(...)` with zero-bloat deferred exposure and automatic
  * discovery fallback (`tool_search` -> `codemode` -> direct activation).
  */
-export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionConfig): string {
+export function renderPiAgentLinkToolsExtensionBridge(
+  config: PiAgentLinkToolExtensionConfig,
+): string {
   const serializedConfig = JSON.stringify(config);
   return `
-  const paseoToolsConfig = ${serializedConfig};
-  const paseoDirectToolNames = [];
-  const paseoDeferredToolNames = [];
+  const agentLinkToolsConfig = ${serializedConfig};
+  const agentLinkDirectToolNames = [];
+  const agentLinkDeferredToolNames = [];
 
-  function formatPaseoBridgeError(payload, status) {
+  function formatAgentLinkBridgeError(payload, status) {
     const detail = Array.isArray(payload?.issues)
       ? payload.issues
           .map((issue) => {
@@ -294,11 +298,11 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
     const message =
       typeof payload?.error === "string" && payload.error.length > 0
         ? payload.error
-        : "Paseo tool bridge failed: " + status;
+        : "AgentLink tool bridge failed: " + status;
     return detail ? message + ": " + detail : message;
   }
 
-  function normalizePaseoToolContent(content, structuredContent, toolName, isError) {
+  function normalizeAgentLinkToolContent(content, structuredContent, toolName, isError) {
     const items = [];
     if (Array.isArray(content)) {
       for (const part of content) {
@@ -322,27 +326,27 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
       items.push({ type: "text", text: JSON.stringify(structuredContent) });
     }
     if (items.length === 0 && isError) {
-      items.push({ type: "text", text: "Paseo tool " + toolName + " returned an error" });
+      items.push({ type: "text", text: "AgentLink tool " + toolName + " returned an error" });
     }
     return items;
   }
 
-  function parsePaseoBridgeSuccessPayload(payload, toolName) {
+  function parseAgentLinkBridgeSuccessPayload(payload, toolName) {
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-      throw new Error("Malformed response from Paseo tool bridge for tool " + toolName);
+      throw new Error("Malformed response from AgentLink tool bridge for tool " + toolName);
     }
     if (!Array.isArray(payload.content)) {
-      throw new Error("Missing content array from Paseo tool bridge for tool " + toolName);
+      throw new Error("Missing content array from AgentLink tool bridge for tool " + toolName);
     }
     return payload;
   }
 
   if (typeof pi.registerTool === "function") {
-    for (const tool of paseoToolsConfig.tools) {
+    for (const tool of agentLinkToolsConfig.tools) {
       if (tool.exposure === "direct") {
-        paseoDirectToolNames.push(tool.name);
+        agentLinkDirectToolNames.push(tool.name);
       } else {
-        paseoDeferredToolNames.push(tool.name);
+        agentLinkDeferredToolNames.push(tool.name);
       }
       pi.registerTool({
         name: tool.name,
@@ -351,14 +355,14 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
         parameters: tool.parameters,
         outputSchema: tool.outputSchema,
         exposure: tool.exposure,
-        ...(tool.exposure === "deferred" ? { namespace: paseoToolsConfig.namespace } : {}),
+        ...(tool.exposure === "deferred" ? { namespace: agentLinkToolsConfig.namespace } : {}),
         async execute(_toolCallId, params, signal) {
           const response = await fetch(
-            paseoToolsConfig.baseUrl + "/tools/" + encodeURIComponent(tool.name),
+            agentLinkToolsConfig.baseUrl + "/tools/" + encodeURIComponent(tool.name),
             {
               method: "POST",
               headers: {
-                Authorization: "Bearer " + paseoToolsConfig.token,
+                Authorization: "Bearer " + agentLinkToolsConfig.token,
                 "Content-Type": "application/json",
               },
               body: JSON.stringify(params ?? {}),
@@ -367,17 +371,17 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
           );
           if (!response.ok) {
             const errorPayload = await response.json().catch(() => null);
-            throw new Error(formatPaseoBridgeError(errorPayload, response.status));
+            throw new Error(formatAgentLinkBridgeError(errorPayload, response.status));
           }
           let rawPayload;
           try {
             rawPayload = await response.json();
           } catch {
-            throw new Error("Invalid JSON response from Paseo tool bridge for tool " + tool.name);
+            throw new Error("Invalid JSON response from AgentLink tool bridge for tool " + tool.name);
           }
-          const payload = parsePaseoBridgeSuccessPayload(rawPayload, tool.name);
+          const payload = parseAgentLinkBridgeSuccessPayload(rawPayload, tool.name);
           const isError = payload.isError === true;
-          const content = normalizePaseoToolContent(
+          const content = normalizeAgentLinkToolContent(
             payload.content,
             payload.structuredContent,
             tool.name,
@@ -385,7 +389,7 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
           );
           return {
             content,
-            details: { server: "paseo", tool: tool.name },
+            details: { server: "agentlink", tool: tool.name },
             // Pi codemode's toScriptValue() checks tool.outputSchema && structuredContent !== undefined
             // before isError, so omit structuredContent on error results so failed calls reject cleanly.
             ...(!isError && payload.structuredContent !== undefined
@@ -398,7 +402,7 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
     }
   }
 
-  function ensurePaseoToolsReachable() {
+  function ensureAgentLinkToolsReachable() {
     if (
       typeof pi.getAllTools !== "function" ||
       typeof pi.getActiveTools !== "function" ||
@@ -408,12 +412,12 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
     }
     const active = pi.getActiveTools();
     const toActivate = [];
-    for (const name of paseoDirectToolNames) {
+    for (const name of agentLinkDirectToolNames) {
       if (!active.includes(name)) {
         toActivate.push(name);
       }
     }
-    if (paseoDeferredToolNames.length > 0) {
+    if (agentLinkDeferredToolNames.length > 0) {
       const allTools = pi.getAllTools();
       const hasReachingTool = (name) =>
         allTools.some((tool) => tool.name === name && typeof tool.reachesTools === "function");
@@ -426,7 +430,7 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
           toActivate.push("codemode");
         }
       } else {
-        for (const name of paseoDeferredToolNames) {
+        for (const name of agentLinkDeferredToolNames) {
           if (!active.includes(name)) {
             toActivate.push(name);
           }
@@ -439,10 +443,10 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
   }
 
   pi.on("session_start", async () => {
-    ensurePaseoToolsReachable();
+    ensureAgentLinkToolsReachable();
   });
 
-  if (paseoDeferredToolNames.length > 0) {
+  if (agentLinkDeferredToolNames.length > 0) {
     pi.on("before_agent_start", async (event) => {
       const sections = event.systemPromptOptions?.sections;
       if (!sections || typeof pi.getActiveTools !== "function") {
@@ -450,14 +454,14 @@ export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionCo
       }
       const active = pi.getActiveTools();
       if (active.includes("tool_search")) {
-        sections.paseo_tools =
-          "Paseo host tools (namespace \`" +
-          paseoToolsConfig.namespace.name +
+        sections.agentlink_tools =
+          "AgentLink host tools (namespace \`" +
+          agentLinkToolsConfig.namespace.name +
           "\`: " +
-          paseoToolsConfig.namespace.description +
+          agentLinkToolsConfig.namespace.description +
           ") are available on demand via \`tool_search\`.";
       } else {
-        delete sections.paseo_tools;
+        delete sections.agentlink_tools;
       }
       return undefined;
     });
@@ -513,7 +517,7 @@ function sendFailure(input: { response: ServerResponse; error: unknown }): void 
     sendJson({ response, status: error.status, body: { error: error.message } });
     return;
   }
-  if (error instanceof PaseoToolInputError) {
+  if (error instanceof AgentLinkToolInputError) {
     sendJson({
       response,
       status: error.status,

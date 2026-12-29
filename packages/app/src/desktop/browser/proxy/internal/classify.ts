@@ -1,5 +1,5 @@
-import { parseHostPort } from "@getpaseo/protocol/daemon-endpoints";
-import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
+import { parseHostPort } from "@agentlink/protocol/daemon-endpoints";
+import type { HostTransportSpec } from "@agentlink/protocol/host-target";
 import type {
   ActiveConnection,
   HostRuntimeConnectionStatus,

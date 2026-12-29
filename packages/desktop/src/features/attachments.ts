@@ -1,6 +1,6 @@
 import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { getPaseoHome } from "../paseo-home.js";
+import { getAgentLinkHome } from "../agentlink-home.js";
 
 const ATTACHMENTS_DIRNAME = "desktop-attachments";
 const ATTACHMENT_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
@@ -61,7 +61,7 @@ export interface DesktopAttachmentManager {
 }
 
 async function attachmentsDirPath(): Promise<string> {
-  return path.join(await getPaseoHome(), ATTACHMENTS_DIRNAME);
+  return path.join(await getAgentLinkHome(), ATTACHMENTS_DIRNAME);
 }
 
 async function ensureAttachmentsDir(): Promise<string> {
@@ -141,7 +141,7 @@ function parseReferencedIds(value: unknown): Set<string> {
 }
 
 /**
- * Owns `~/.paseo/desktop-attachments/` across all Electron renderer windows.
+ * Owns `~/.agentlink/desktop-attachments/` across all Electron renderer windows.
  * Each window reports only what lives in its own renderer memory; pruning deletes
  * a file only when every live window has reported and none reference or touched it.
  */

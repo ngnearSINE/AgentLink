@@ -7,7 +7,7 @@ import type {
   SessionOpenWireRequest,
 } from "../plugins/agent-tools.js";
 import { LaunchWrapUnsupportedError, ProviderOptionsValidationError } from "./provider-options.js";
-import type { AgentToolResult } from "@getpaseo/plugin/server";
+import type { AgentToolResult } from "@agentlink/plugin/server";
 import type { RuntimeCleanupCandidate } from "./idle-runtime-cleanup/index.js";
 import { AgentNotFoundError, ensureAgentLoaded } from "./agent-loading.js";
 import {
@@ -26,18 +26,18 @@ import {
   type DaemonCaller,
 } from "../authorization/index.js";
 import { applyRecordPatch } from "../record-patch.js";
-import { AGENT_IDENTITY_ENV } from "../paseo-env.js";
+import { AGENT_IDENTITY_ENV } from "../agentlink-env.js";
 import type {
   PluginSessionOpenCapabilities,
   PluginSessionOpenRequest,
-} from "@getpaseo/plugin/server";
+} from "@agentlink/plugin/server";
 import { randomUUID } from "node:crypto";
 import { basename, resolve } from "node:path";
 import { stat } from "node:fs/promises";
 import {
   AGENT_LIFECYCLE_STATUSES,
   type AgentLifecycleStatus,
-} from "@getpaseo/protocol/agent-lifecycle";
+} from "@agentlink/protocol/agent-lifecycle";
 import {
   getParentAgentIdFromLabels,
   hasOpenAgentTab,
@@ -45,9 +45,9 @@ import {
   isOpenAgentTabLabel,
   PARENT_AGENT_ID_LABEL,
   PARENT_SERVER_ID_LABEL,
-} from "@getpaseo/protocol/agent-labels";
+} from "@agentlink/protocol/agent-labels";
 import type { Logger } from "pino";
-import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
+import type { ProviderAgentLinkToolsPolicy } from "@agentlink/protocol/provider-config";
 import { z } from "zod";
 import type { TerminalManager } from "../../terminal/terminal-manager.js";
 
@@ -102,7 +102,7 @@ import type {
   ProviderOptions,
   UploadedImage,
   UserMessageAuthor,
-} from "@getpaseo/protocol/agent-types";
+} from "@agentlink/protocol/agent-types";
 import {
   dedupeSlashCommands,
   normalizeThinkingOptionId,
@@ -185,19 +185,19 @@ import { isStaleProviderSessionError } from "./stale-provider-session-error.js";
 import { DefaultProviderExecutableNotFoundError } from "./provider-launch-config.js";
 import { AgentMcpTokenRegistry } from "./mcp-token-registry.js";
 import {
-  hasInternalPaseoMcpServer,
-  PASEO_MCP_SERVER_NAME,
-  stripInternalPaseoMcpServer,
-  withRuntimePaseoMcpServer,
+  hasInternalAgentLinkMcpServer,
+  AGENTLINK_MCP_SERVER_NAME,
+  stripInternalAgentLinkMcpServer,
+  withRuntimeAgentLinkMcpServer,
 } from "./runtime-mcp-config.js";
 import { resolveCreateAgentTitles } from "./create-agent-title.js";
-import type { PaseoToolCatalogFactory } from "./tools/types.js";
+import type { AgentLinkToolCatalogFactory } from "./tools/types.js";
 import {
-  isPaseoToolPolicyEnabled,
+  isAgentLinkToolPolicyEnabled,
   offersAnyAgentToolInGroup,
   offersBuiltinTool,
-} from "./paseo-tool-policy.js";
-import { buildDefaultPaseoSystemPrompt, composeDaemonSystemPrompt } from "./system-prompt.js";
+} from "./agentlink-tool-policy.js";
+import { buildDefaultAgentLinkSystemPrompt, composeDaemonSystemPrompt } from "./system-prompt.js";
 import {
   resolveDaemonToolsFromConfigOptions,
   type ResolvedDaemonToolsConfig,
@@ -214,7 +214,7 @@ import {
   type DaemonBackgroundWorkInput,
   type DaemonBackgroundWorkKey,
 } from "./background-work/index.js";
-import { countedBackgroundWork } from "@getpaseo/protocol/agent-state-bucket";
+import { countedBackgroundWork } from "@agentlink/protocol/agent-state-bucket";
 import { withTimeout } from "../../utils/promise-timeout.js";
 import {
   buildSessionConfig,
@@ -406,7 +406,7 @@ async function resolveResumePurpose(
 
 interface PreparedSessionConfig {
   storedConfig: AgentSessionConfig;
-  paseoToolPolicy: ProviderPaseoToolsPolicy | undefined;
+  agentLinkToolPolicy: ProviderAgentLinkToolsPolicy | undefined;
 }
 
 interface NormalizeConfigOptions {
@@ -823,17 +823,19 @@ export interface AgentManagerOptions {
   mcpBaseUrl?: string;
   mcpTokenRegistry?: AgentMcpTokenRegistry;
   pluginSessions?: PluginSessionsRuntime;
-  paseoToolsEnabled?: boolean;
-  paseoToolCatalogFactory?: PaseoToolCatalogFactory;
+  agentLinkToolsEnabled?: boolean;
+  agentLinkToolCatalogFactory?: AgentLinkToolCatalogFactory;
   hasActiveVoiceTools?: (agentId: string) => boolean;
-  resolvePaseoToolPolicy?: (provider: AgentProvider) => ProviderPaseoToolsPolicy | undefined;
+  resolveAgentLinkToolPolicy?: (
+    provider: AgentProvider,
+  ) => ProviderAgentLinkToolsPolicy | undefined;
   /** Resolve project-resource trust by opaque workspace ID. Missing/error is untrusted. */
   resolveWorkspaceProjectResourceApproval?: (workspaceId: string, cwd: string) => Promise<boolean>;
   appendSystemPrompt?: string;
-  /** Whether interactive agents also get Paseo's built-in system prompt. */
+  /** Whether interactive agents also get AgentLink's built-in system prompt. */
   defaultSystemPromptEnabled?: boolean;
   /** The host's built-in tool switches, read at each launch. */
-  resolvePaseoToolsConfig?: () => ResolvedDaemonToolsConfig;
+  resolveAgentLinkToolsConfig?: () => ResolvedDaemonToolsConfig;
   agentStreamCoalesceWindowMs?: number;
   rescueTimeouts?: AgentManagerRescueTimeouts;
   beforeSteerUnavailableFallback?: (input: {
@@ -1084,7 +1086,7 @@ interface ManagedAgentBase {
    * User-defined labels for categorizing agents (e.g., { surface: "workspace" }).
    */
   labels: Record<string, string>;
-  /** Plugin-owned data. Paseo persists and forwards it and never reads a key. */
+  /** Plugin-owned data. AgentLink persists and forwards it and never reads a key. */
   metadata: AgentMetadata;
 }
 
@@ -1297,8 +1299,8 @@ function agentEntityData(source?: { labels?: Record<string, string>; metadata?: 
   return { labels: source?.labels ?? {}, metadata: source?.metadata ?? {} };
 }
 
-// PASEO_WORKSPACE_ID lets an agent rename or archive its own workspace; several workspaces can
-// share one cwd, so the agent can't work it out from PASEO_AGENT_CWD.
+// AGENTLINK_WORKSPACE_ID lets an agent rename or archive its own workspace; several workspaces can
+// share one cwd, so the agent can't work it out from AGENTLINK_AGENT_CWD.
 function agentIdentityEnv({
   agentId,
   cwd,
@@ -1531,7 +1533,7 @@ function buildSwitchTargetSessionConfig(
     persistedTitle: string | null;
   },
 ): AgentSessionConfig {
-  return stripInternalPaseoMcpServer({
+  return stripInternalAgentLinkMcpServer({
     provider: input.toProvider,
     cwd: source.cwd,
     ...(input.model ? { model: input.model } : {}),
@@ -1695,16 +1697,19 @@ export class AgentManager {
   private readonly mcpTokenRegistry: AgentMcpTokenRegistry;
   private readonly launchingAgents = new Set<string>();
   private readonly pluginSessions: PluginSessionsRuntime | undefined;
-  private paseoToolsEnabled = true;
-  private paseoToolCatalogFactory: PaseoToolCatalogFactory | null = null;
+  private agentLinkToolsEnabled = true;
+  private agentLinkToolCatalogFactory: AgentLinkToolCatalogFactory | null = null;
   private hasActiveVoiceTools: (agentId: string) => boolean = () => false;
-  private readonly paseoToolPolicies = new Map<string, ProviderPaseoToolsPolicy | undefined>();
-  private readonly resolvePaseoToolPolicy: (
+  private readonly agentLinkToolPolicies = new Map<
+    string,
+    ProviderAgentLinkToolsPolicy | undefined
+  >();
+  private readonly resolveAgentLinkToolPolicy: (
     provider: AgentProvider,
-  ) => ProviderPaseoToolsPolicy | undefined;
+  ) => ProviderAgentLinkToolsPolicy | undefined;
   private appendSystemPrompt: string;
   private defaultSystemPromptEnabled: boolean;
-  private readonly resolvePaseoToolsConfig: () => ResolvedDaemonToolsConfig;
+  private readonly resolveAgentLinkToolsConfig: () => ResolvedDaemonToolsConfig;
   private onAgentAttention?: AgentAttentionCallback;
   private onAgentArchived?: AgentArchivedCallback;
   private onAgentRemoved?: AgentRemovedCallback;
@@ -1730,13 +1735,13 @@ export class AgentManager {
     this.onWorkspaceStateMayHaveChanged = options?.onWorkspaceStateMayHaveChanged;
     this.mcpBaseUrl = options?.mcpBaseUrl ?? null;
     this.mcpTokenRegistry = options?.mcpTokenRegistry ?? new AgentMcpTokenRegistry();
-    this.configurePaseoTools(options);
-    this.resolvePaseoToolPolicy = options.resolvePaseoToolPolicy ?? (() => undefined);
+    this.configureAgentLinkTools(options);
+    this.resolveAgentLinkToolPolicy = options.resolveAgentLinkToolPolicy ?? (() => undefined);
     this.resolveWorkspaceProjectResourceApproval = options.resolveWorkspaceProjectResourceApproval;
     this.appendSystemPrompt = options.appendSystemPrompt ?? "";
     this.defaultSystemPromptEnabled = options.defaultSystemPromptEnabled === true;
-    this.resolvePaseoToolsConfig =
-      options.resolvePaseoToolsConfig ?? (() => resolveDaemonToolsFromConfigOptions({}));
+    this.resolveAgentLinkToolsConfig =
+      options.resolveAgentLinkToolsConfig ?? (() => resolveDaemonToolsFromConfigOptions({}));
     this.logger = options.logger.child({ module: "agent", component: "agent-manager" });
     this.rescueTimeouts = {
       reloadSessionCloseMs:
@@ -1763,9 +1768,9 @@ export class AgentManager {
     });
   }
 
-  private configurePaseoTools(options: AgentManagerOptions): void {
-    this.paseoToolsEnabled = options.paseoToolsEnabled ?? true;
-    this.paseoToolCatalogFactory = options.paseoToolCatalogFactory ?? null;
+  private configureAgentLinkTools(options: AgentManagerOptions): void {
+    this.agentLinkToolsEnabled = options.agentLinkToolsEnabled ?? true;
+    this.agentLinkToolCatalogFactory = options.agentLinkToolCatalogFactory ?? null;
     this.hasActiveVoiceTools = options.hasActiveVoiceTools ?? (() => false);
   }
 
@@ -1941,16 +1946,16 @@ export class AgentManager {
     this.acceptingAgentRegistrations = false;
   }
 
-  setPaseoToolsEnabled(enabled: boolean): void {
-    this.paseoToolsEnabled = enabled;
+  setAgentLinkToolsEnabled(enabled: boolean): void {
+    this.agentLinkToolsEnabled = enabled;
   }
 
-  isPaseoToolsEnabled(): boolean {
-    return this.paseoToolsEnabled;
+  isAgentLinkToolsEnabled(): boolean {
+    return this.agentLinkToolsEnabled;
   }
 
-  setPaseoToolCatalogFactory(factory: PaseoToolCatalogFactory | null): void {
-    this.paseoToolCatalogFactory = factory;
+  setAgentLinkToolCatalogFactory(factory: AgentLinkToolCatalogFactory | null): void {
+    this.agentLinkToolCatalogFactory = factory;
   }
 
   /**
@@ -2071,15 +2076,15 @@ export class AgentManager {
   }
 
   /**
-   * Paseo's own tool names for the agent, including the ones its provider disables. The catalog also lists the
+   * AgentLink's own tool names for the agent, including the ones its provider disables. The catalog also lists the
    * agent's plugin tools; the plugin session owner settles those names between plugins itself.
    */
   private async reservedAgentToolNames(agentId: string): Promise<ReadonlySet<string>> {
-    if (!this.paseoToolCatalogFactory) return new Set();
+    if (!this.agentLinkToolCatalogFactory) return new Set();
     const pluginToolNames = new Set(this.getPluginTools(agentId).map((tool) => tool.name));
-    const catalog = await this.paseoToolCatalogFactory({
+    const catalog = await this.agentLinkToolCatalogFactory({
       callerAgentId: agentId,
-      paseoToolPolicy: {},
+      agentLinkToolPolicy: {},
     });
     return new Set([...catalog.tools.keys()].filter((name) => !pluginToolNames.has(name)));
   }
@@ -2088,12 +2093,12 @@ export class AgentManager {
     this.pluginSessions?.closeSession(agentId);
   }
 
-  getPaseoToolPolicy(agentId: string): ProviderPaseoToolsPolicy | undefined {
-    return this.paseoToolPolicies.get(agentId);
+  getAgentLinkToolPolicy(agentId: string): ProviderAgentLinkToolsPolicy | undefined {
+    return this.agentLinkToolPolicies.get(agentId);
   }
 
   private syncAgentMcpTokenAfterLaunch(agentId: string, launchConfig: AgentSessionConfig): void {
-    if (!hasInternalPaseoMcpServer(launchConfig)) {
+    if (!hasInternalAgentLinkMcpServer(launchConfig)) {
       this.mcpTokenRegistry.revoke(agentId);
     }
   }
@@ -3088,19 +3093,19 @@ export class AgentManager {
     config = await this.withInheritedToolPolicy(config, options.labels);
     if (origin.kind === "reopened") this.discardRuntimeState(resolvedAgentId);
     else await this.deleteAgentState(resolvedAgentId);
-    const { storedConfig, paseoToolPolicy } = await this.prepareSessionConfig(config, {
+    const { storedConfig, agentLinkToolPolicy } = await this.prepareSessionConfig(config, {
       env: options?.env,
     });
     this.requireEnabledProvider(storedConfig.provider);
     const client = await this.requireAvailableClient({
       provider: storedConfig.provider,
     });
-    this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
+    this.agentLinkToolPolicies.set(resolvedAgentId, agentLinkToolPolicy);
     const { launchContext, toolSupport } = await this.buildLaunchContext(
       resolvedAgentId,
       client,
       storedConfig,
-      paseoToolPolicy,
+      agentLinkToolPolicy,
       options?.env,
       {
         reason: "create",
@@ -3302,7 +3307,7 @@ export class AgentManager {
 
     const launchEnv = record?.launchEnv;
     const workspaceId = resolveResumeWorkspaceId({ options, record });
-    const { storedConfig, paseoToolPolicy } = await this.prepareSessionConfig(mergedConfig, {
+    const { storedConfig, agentLinkToolPolicy } = await this.prepareSessionConfig(mergedConfig, {
       purpose,
       env: launchEnv,
       resolveDefaultModel: !authoritativeConfig,
@@ -3311,12 +3316,12 @@ export class AgentManager {
     await this.requireProviderAvailableForSession(handle.provider, {
       recheckIfUnavailable: true,
     });
-    this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
+    this.agentLinkToolPolicies.set(resolvedAgentId, agentLinkToolPolicy);
     const { launchContext, toolSupport } = await this.buildLaunchContext(
       resolvedAgentId,
       client,
       storedConfig,
-      paseoToolPolicy,
+      agentLinkToolPolicy,
       launchEnv,
       {
         reason: "resume",
@@ -3393,7 +3398,7 @@ export class AgentManager {
       throw new Error(`Provider '${input.provider}' does not support importing sessions`);
     }
 
-    const { storedConfig, paseoToolPolicy } = await this.prepareSessionConfig(
+    const { storedConfig, agentLinkToolPolicy } = await this.prepareSessionConfig(
       {
         provider: input.provider,
         cwd: input.cwd,
@@ -3402,13 +3407,13 @@ export class AgentManager {
     );
     let handedToRegistration = false;
     let unregisteredSession: AgentSession | undefined;
-    this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
+    this.agentLinkToolPolicies.set(resolvedAgentId, agentLinkToolPolicy);
     try {
       const { launchContext, toolSupport } = await this.buildLaunchContext(
         resolvedAgentId,
         client,
         storedConfig,
-        paseoToolPolicy,
+        agentLinkToolPolicy,
         undefined,
         {
           reason: "import",
@@ -3435,7 +3440,7 @@ export class AgentManager {
       unregisteredSession = imported.session;
       const runtimeInfo = await imported.session.getRuntimeInfo();
       const importedConfig = await this.normalizeConfig(
-        stripInternalPaseoMcpServer({
+        stripInternalAgentLinkMcpServer({
           ...imported.config,
           model: runtimeInfo.model ?? imported.config.model,
         }),
@@ -3478,7 +3483,7 @@ export class AgentManager {
     agentId: string,
     options: { importedHistory: boolean },
   ): Promise<void> {
-    this.paseoToolPolicies.delete(agentId);
+    this.agentLinkToolPolicies.delete(agentId);
     if (options.importedHistory) {
       await this.timeline.delete({ agentId }).catch((err) => {
         this.logger.warn({ err, agentId }, "Failed to clean up aborted import history");
@@ -3819,9 +3824,9 @@ export class AgentManager {
     const existingLive = await this.ensureSourceAgentReadyForSwitch(agentId, scope, storedRecord);
     const source = await this.extractSwitchSourceContext(agentId, existingLive, storedRecord);
     const targetConfig = buildSwitchTargetSessionConfig(input, source);
-    const hadPreviousPaseoToolPolicy = this.paseoToolPolicies.has(agentId);
-    const previousPaseoToolPolicy = this.paseoToolPolicies.get(agentId);
-    const { storedConfig, paseoToolPolicy } = await this.prepareSessionConfig(targetConfig, {
+    const hadPreviousAgentLinkToolPolicy = this.agentLinkToolPolicies.has(agentId);
+    const previousAgentLinkToolPolicy = this.agentLinkToolPolicies.get(agentId);
+    const { storedConfig, agentLinkToolPolicy } = await this.prepareSessionConfig(targetConfig, {
       env: source.launchEnv,
     });
 
@@ -3833,12 +3838,12 @@ export class AgentManager {
     let reserved = false;
 
     try {
-      this.paseoToolPolicies.set(agentId, paseoToolPolicy);
+      this.agentLinkToolPolicies.set(agentId, agentLinkToolPolicy);
       const { launchContext, toolSupport } = await this.buildLaunchContext(
         agentId,
         targetClient,
         storedConfig,
-        paseoToolPolicy,
+        agentLinkToolPolicy,
         source.launchEnv,
         {
           reason: "create",
@@ -3955,8 +3960,8 @@ export class AgentManager {
         await this.cleanupFailedProviderSwitch({
           agentId,
           closedExisting,
-          hadPreviousPaseoToolPolicy,
-          previousPaseoToolPolicy,
+          hadPreviousAgentLinkToolPolicy,
+          previousAgentLinkToolPolicy,
           targetSession,
         });
       }
@@ -3966,8 +3971,8 @@ export class AgentManager {
   private async cleanupFailedProviderSwitch(params: {
     agentId: string;
     closedExisting: boolean;
-    hadPreviousPaseoToolPolicy: boolean;
-    previousPaseoToolPolicy: ProviderPaseoToolsPolicy | undefined;
+    hadPreviousAgentLinkToolPolicy: boolean;
+    previousAgentLinkToolPolicy: ProviderAgentLinkToolsPolicy | undefined;
     targetSession: AgentSession | undefined;
   }): Promise<void> {
     // The closed agent drops its plugin record; a launch that never closed it leaves the rollback to launchAgent.
@@ -3977,8 +3982,8 @@ export class AgentManager {
     }
     this.restoreToolPolicyOnSwitchFailure(
       params.agentId,
-      params.hadPreviousPaseoToolPolicy,
-      params.previousPaseoToolPolicy,
+      params.hadPreviousAgentLinkToolPolicy,
+      params.previousAgentLinkToolPolicy,
     );
     if (params.targetSession) {
       await this.closeUnregisteredSession(params.targetSession);
@@ -3988,12 +3993,12 @@ export class AgentManager {
   private restoreToolPolicyOnSwitchFailure(
     agentId: string,
     hadPrevious: boolean,
-    previous: ProviderPaseoToolsPolicy | undefined,
+    previous: ProviderAgentLinkToolsPolicy | undefined,
   ): void {
     if (hadPrevious) {
-      this.paseoToolPolicies.set(agentId, previous);
+      this.agentLinkToolPolicies.set(agentId, previous);
     } else {
-      this.paseoToolPolicies.delete(agentId);
+      this.agentLinkToolPolicies.delete(agentId);
     }
   }
 
@@ -4058,16 +4063,16 @@ export class AgentManager {
       ...overrides,
       provider,
     } as AgentSessionConfig;
-    const { storedConfig, paseoToolPolicy } = await this.prepareSessionConfig(refreshConfig, {
+    const { storedConfig, agentLinkToolPolicy } = await this.prepareSessionConfig(refreshConfig, {
       env: existing.launchEnv,
     });
-    const hadPreviousPaseoToolPolicy = this.paseoToolPolicies.has(agentId);
-    const previousPaseoToolPolicy = this.paseoToolPolicies.get(agentId);
+    const hadPreviousAgentLinkToolPolicy = this.agentLinkToolPolicies.has(agentId);
+    const previousAgentLinkToolPolicy = this.agentLinkToolPolicies.get(agentId);
     const { launchContext, toolSupport } = await this.buildLaunchContext(
       agentId,
       client,
       storedConfig,
-      paseoToolPolicy,
+      agentLinkToolPolicy,
       existing.launchEnv,
       {
         reason: "refresh",
@@ -4103,7 +4108,7 @@ export class AgentManager {
       await this.persistSnapshot(closedExisting);
       this.assertAcceptingAgentRegistrations();
 
-      this.paseoToolPolicies.set(agentId, paseoToolPolicy);
+      this.agentLinkToolPolicies.set(agentId, agentLinkToolPolicy);
       const launchedOptions = this.launchOptionsFor({ client, own: storedConfig.providerOptions });
       session = handle
         ? await client.resumeSession(handle, providerLaunchConfig, launchContext)
@@ -4156,10 +4161,10 @@ export class AgentManager {
           this.detachPluginTools(agentId);
           this.mcpTokenRegistry.revoke(agentId);
         }
-        if (hadPreviousPaseoToolPolicy) {
-          this.paseoToolPolicies.set(agentId, previousPaseoToolPolicy);
+        if (hadPreviousAgentLinkToolPolicy) {
+          this.agentLinkToolPolicies.set(agentId, previousAgentLinkToolPolicy);
         } else {
-          this.paseoToolPolicies.delete(agentId);
+          this.agentLinkToolPolicies.delete(agentId);
         }
         if (session) {
           await this.closeUnregisteredSession(session);
@@ -4237,7 +4242,7 @@ export class AgentManager {
       launchContext,
       toolSupport,
     );
-    const mcpServers = stripInternalPaseoMcpServer(providerLaunchConfig).mcpServers ?? {};
+    const mcpServers = stripInternalAgentLinkMcpServer(providerLaunchConfig).mcpServers ?? {};
     if (
       Object.keys(mcpServers).length > 0 &&
       existing.session.capabilities.supportsMcpServers !== true
@@ -4670,7 +4675,7 @@ export class AgentManager {
     await this.closeAgentRuntime(agentId, undefined, { caller: options?.caller });
     await this.syncNativeArchiveState(stored, "archive");
     // The history and provider children stay: an archived chat reads them without its provider.
-    this.paseoToolPolicies.delete(agentId);
+    this.agentLinkToolPolicies.delete(agentId);
 
     await this.cascadeArchiveChildren(archivedRecord, options?.caller);
     this.runs.discardAgentHistory(agentId);
@@ -5558,7 +5563,7 @@ export class AgentManager {
 
     await this.syncNativeArchiveState(record, "archive");
 
-    this.paseoToolPolicies.delete(agentId);
+    this.agentLinkToolPolicies.delete(agentId);
     this.detachPluginTools(agentId);
     this.mcpTokenRegistry.revoke(agentId);
     if (!nextRecord.internal) this.dispatchStoredAgentUpdated(nextRecord);
@@ -7600,7 +7605,7 @@ export class AgentManager {
     return ids;
   }
 
-  /** The provider's id for the rewound prompt. Paseo-submitted prompts need its acknowledgement. */
+  /** The provider's id for the rewound prompt. AgentLink-submitted prompts need its acknowledgement. */
   private async resolveRewindTarget(agentId: string, messageId: string): Promise<string> {
     const submittedRow = await this.timeline.findSubmittedPrompt({ agentId }, messageId);
     if (submittedRow?.item.type !== "user_message" || submittedRow.item.messageId !== messageId) {
@@ -8087,7 +8092,7 @@ export class AgentManager {
     launchContext: AgentLaunchContext,
   ): Promise<void> {
     if (
-      Object.keys(stripInternalPaseoMcpServer(launchConfig).mcpServers ?? {}).length === 0 ||
+      Object.keys(stripInternalAgentLinkMcpServer(launchConfig).mcpServers ?? {}).length === 0 ||
       session.capabilities.supportsMcpServers === true
     ) {
       return;
@@ -8111,15 +8116,15 @@ export class AgentManager {
     if (!options?.requireVoiceSpeak) {
       return;
     }
-    const hasNativeSpeak = launchContext.paseoTools?.tools.has("speak") === true;
+    const hasNativeSpeak = launchContext.agentLinkTools?.tools.has("speak") === true;
     const hasMcpSpeak =
-      Boolean(launchConfig.mcpServers?.[PASEO_MCP_SERVER_NAME]) &&
+      Boolean(launchConfig.mcpServers?.[AGENTLINK_MCP_SERVER_NAME]) &&
       supportsHttpMcpServers(session.capabilities);
     if (hasNativeSpeak || hasMcpSpeak) {
       return;
     }
     throw new Error(
-      `Voice mode is unavailable for provider '${launchConfig.provider}': the session does not expose Paseo's 'speak' tool (requires native Paseo tool support or HTTP MCP server support).`,
+      `Voice mode is unavailable for provider '${launchConfig.provider}': the session does not expose AgentLink's 'speak' tool (requires native AgentLink tool support or HTTP MCP server support).`,
     );
   }
 
@@ -8363,7 +8368,7 @@ export class AgentManager {
       agent.turnCallers.clear();
       agent.permissionCallers.clear();
     }
-    this.paseoToolPolicies.delete(agentId);
+    this.agentLinkToolPolicies.delete(agentId);
     this.detachPluginTools(agentId);
     this.mcpTokenRegistry.revoke(agentId);
     this.clearProviderBackgroundWork(agentId);
@@ -9807,7 +9812,7 @@ export class AgentManager {
     });
   }
 
-  /** Returns whether the echo belongs to a prompt Paseo submitted, which it records only once. */
+  /** Returns whether the echo belongs to a prompt AgentLink submitted, which it records only once. */
   private async reconcileSubmittedPromptEcho(
     agent: ActiveManagedAgent,
     item: Extract<AgentTimelineItem, { type: "user_message" }>,
@@ -10208,7 +10213,10 @@ export class AgentManager {
 
   private validateToolPolicyServers(config: AgentSessionConfig): void {
     // The daemon adds its own server at launch, so a request never carries it.
-    const serverNames = new Set([PASEO_MCP_SERVER_NAME, ...Object.keys(config.mcpServers ?? {})]);
+    const serverNames = new Set([
+      AGENTLINK_MCP_SERVER_NAME,
+      ...Object.keys(config.mcpServers ?? {}),
+    ]);
     for (const grant of preapprovedMcpTools(config.toolPolicy)) {
       if (!serverNames.has(grant.server)) {
         throw new Error(
@@ -10272,50 +10280,50 @@ export class AgentManager {
     config: AgentSessionConfig,
     options: NormalizeConfigOptions = {},
   ): Promise<PreparedSessionConfig> {
-    const storedConfig = await this.normalizeConfig(stripInternalPaseoMcpServer(config), {
+    const storedConfig = await this.normalizeConfig(stripInternalAgentLinkMcpServer(config), {
       env: options.env,
       purpose: options.purpose,
       resolveDefaultModel: options.resolveDefaultModel,
     });
-    const paseoToolPolicy = this.paseoToolsEnabled
-      ? this.resolvePaseoToolPolicy(storedConfig.provider)
+    const agentLinkToolPolicy = this.agentLinkToolsEnabled
+      ? this.resolveAgentLinkToolPolicy(storedConfig.provider)
       : { enabled: false };
-    return { storedConfig, paseoToolPolicy };
+    return { storedConfig, agentLinkToolPolicy };
   }
 
-  private isGeneralPaseoToolsEnabled(
-    paseoToolPolicy: ProviderPaseoToolsPolicy | undefined,
+  private isGeneralAgentLinkToolsEnabled(
+    agentLinkToolPolicy: ProviderAgentLinkToolsPolicy | undefined,
   ): boolean {
-    return this.paseoToolsEnabled && isPaseoToolPolicyEnabled(paseoToolPolicy);
+    return this.agentLinkToolsEnabled && isAgentLinkToolPolicyEnabled(agentLinkToolPolicy);
   }
 
   private resolveSessionToolSupport(options: {
     clientCapabilities: AgentCapabilityFlags;
-    paseoToolPolicy: ProviderPaseoToolsPolicy | undefined;
+    agentLinkToolPolicy: ProviderAgentLinkToolsPolicy | undefined;
     voiceActive: boolean;
     purpose: PluginSessionOpenRequest["purpose"];
     internal?: boolean;
-    hasCustomPaseoMcpServer?: boolean;
+    hasCustomAgentLinkMcpServer?: boolean;
   }): SessionToolSupport {
     const {
       clientCapabilities,
-      paseoToolPolicy,
+      agentLinkToolPolicy,
       voiceActive,
       purpose,
       internal,
-      hasCustomPaseoMcpServer,
+      hasCustomAgentLinkMcpServer,
     } = options;
     const isInteractive = purpose === "interactive";
     const isInternal = internal === true;
-    const generalEnabled = this.isGeneralPaseoToolsEnabled(paseoToolPolicy);
-    const supportsNativeTools = clientCapabilities.supportsNativePaseoTools === true;
-    const deliversViaNative = supportsNativeTools && this.paseoToolCatalogFactory !== null;
+    const generalEnabled = this.isGeneralAgentLinkToolsEnabled(agentLinkToolPolicy);
+    const supportsNativeTools = clientCapabilities.supportsNativeAgentLinkTools === true;
+    const deliversViaNative = supportsNativeTools && this.agentLinkToolCatalogFactory !== null;
     const deliversViaHttpMcp =
       supportsHttpMcpServers(clientCapabilities) && this.mcpBaseUrl !== null;
-    const wantsPaseoTools =
-      !isInternal && hasCustomPaseoMcpServer !== true && (generalEnabled || voiceActive);
-    let delivery: PaseoToolsDelivery = "none";
-    if (wantsPaseoTools) {
+    const wantsAgentLinkTools =
+      !isInternal && hasCustomAgentLinkMcpServer !== true && (generalEnabled || voiceActive);
+    let delivery: AgentLinkToolsDelivery = "none";
+    if (wantsAgentLinkTools) {
       if (deliversViaNative) {
         delivery = "native";
       } else if (this.mcpBaseUrl !== null) {
@@ -10325,7 +10333,10 @@ export class AgentManager {
     const tools =
       isInteractive && !isInternal && generalEnabled && (deliversViaNative || deliversViaHttpMcp);
     const receivesCatalog = tools && delivery !== "none";
-    const catalog = { toolsConfig: this.resolvePaseoToolsConfig(), policy: paseoToolPolicy };
+    const catalog = {
+      toolsConfig: this.resolveAgentLinkToolsConfig(),
+      policy: agentLinkToolPolicy,
+    };
     return {
       isInteractive,
       isInternal,
@@ -10340,7 +10351,7 @@ export class AgentManager {
       },
       capabilities: {
         tools,
-        disabledTools: Object.freeze([...(paseoToolPolicy?.disabledTools ?? [])]),
+        disabledTools: Object.freeze([...(agentLinkToolPolicy?.disabledTools ?? [])]),
         appendSystemPrompt:
           isInteractive && clientCapabilities.supportsAppendSystemPrompt !== false,
         mcpServers: isInteractive && clientCapabilities.supportsMcpServers === true,
@@ -10356,7 +10367,7 @@ export class AgentManager {
     if (!toolSupport.isInteractive || toolSupport.isInternal) return undefined;
     return composeDaemonSystemPrompt({
       defaultPrompt: this.defaultSystemPromptEnabled
-        ? buildDefaultPaseoSystemPrompt(toolSupport.promptTools)
+        ? buildDefaultAgentLinkSystemPrompt(toolSupport.promptTools)
         : undefined,
       userAppendSystemPrompt: this.appendSystemPrompt,
     });
@@ -10366,7 +10377,7 @@ export class AgentManager {
     agentId: string,
     client: AgentClient,
     storedConfig: AgentSessionConfig,
-    paseoToolPolicy: ProviderPaseoToolsPolicy | undefined,
+    agentLinkToolPolicy: ProviderAgentLinkToolsPolicy | undefined,
     env?: Record<string, string>,
     opening?: {
       reason: PluginSessionOpenRequest["reason"];
@@ -10394,11 +10405,11 @@ export class AgentManager {
     const clientCapabilities = this.resolveClientCapabilities(client, effectiveOptions);
     const toolSupport = this.resolveSessionToolSupport({
       clientCapabilities,
-      paseoToolPolicy,
+      agentLinkToolPolicy,
       voiceActive: this.hasActiveVoiceTools(agentId),
       purpose,
       internal: opening?.internal,
-      hasCustomPaseoMcpServer: Boolean(storedConfig.mcpServers?.[PASEO_MCP_SERVER_NAME]),
+      hasCustomAgentLinkMcpServer: Boolean(storedConfig.mcpServers?.[AGENTLINK_MCP_SERVER_NAME]),
     });
     if (this.pluginSessions) {
       const request: SessionOpenWireRequest = {
@@ -10438,10 +10449,10 @@ export class AgentManager {
         ...agentIdentityEnv({ agentId, cwd, opening }),
       },
     };
-    await this.attachLaunchPaseoTools({
+    await this.attachLaunchAgentLinkTools({
       context: launchContext,
       agentId,
-      paseoToolPolicy,
+      agentLinkToolPolicy,
       toolSupport,
     });
     await this.attachProjectResourceApproval(launchContext, cwd, opening);
@@ -10469,26 +10480,26 @@ export class AgentManager {
     }
   }
 
-  private async attachLaunchPaseoTools(options: {
+  private async attachLaunchAgentLinkTools(options: {
     context: AgentLaunchContext;
     agentId: string;
-    paseoToolPolicy: ProviderPaseoToolsPolicy | undefined;
+    agentLinkToolPolicy: ProviderAgentLinkToolsPolicy | undefined;
     toolSupport: SessionToolSupport;
   }): Promise<void> {
-    const { context, agentId, paseoToolPolicy, toolSupport } = options;
+    const { context, agentId, agentLinkToolPolicy, toolSupport } = options;
     const { voiceActive, generalEnabled, delivery } = toolSupport;
     const useNativeTools = delivery === "native";
     if (
-      this.paseoToolCatalogFactory &&
+      this.agentLinkToolCatalogFactory &&
       (useNativeTools || this.getPluginTools(agentId).length > 0)
     ) {
-      // Building the catalog checks the plugin tools against Paseo's own names.
-      const catalog = await this.paseoToolCatalogFactory({
+      // Building the catalog checks the plugin tools against AgentLink's own names.
+      const catalog = await this.agentLinkToolCatalogFactory({
         callerAgentId: agentId,
-        paseoToolPolicy,
+        agentLinkToolPolicy,
         ...(useNativeTools && voiceActive && !generalEnabled ? { voiceOnly: true } : {}),
       });
-      if (useNativeTools) context.paseoTools = catalog;
+      if (useNativeTools) context.agentLinkTools = catalog;
     }
   }
 
@@ -10498,14 +10509,14 @@ export class AgentManager {
     toolSupport: SessionToolSupport,
   ): AgentSessionConfig {
     const savedServerNames = new Set(
-      Object.keys(stripInternalPaseoMcpServer(storedConfig).mcpServers ?? {}),
+      Object.keys(stripInternalAgentLinkMcpServer(storedConfig).mcpServers ?? {}),
     );
     for (const name of Object.keys(launchContext.mcpServers ?? {})) {
       const owner = launchContext.mcpServerOwners?.[name];
-      if (name === PASEO_MCP_SERVER_NAME || savedServerNames.has(name)) {
+      if (name === AGENTLINK_MCP_SERVER_NAME || savedServerNames.has(name)) {
         const existingOwner = savedServerNames.has(name)
           ? "agent saved configuration"
-          : "Paseo internal MCP server";
+          : "AgentLink internal MCP server";
         throw new Error(`MCP server '${name}' from plugin ${owner} collides with ${existingOwner}`);
       }
     }
@@ -10524,13 +10535,13 @@ export class AgentManager {
         : launchConfig;
     if (toolSupport.delivery === "http" && this.mcpBaseUrl && launchContext.agentId) {
       const mcpAuthToken = this.mcpTokenRegistry.issue(launchContext.agentId);
-      return withRuntimePaseoMcpServer({
+      return withRuntimeAgentLinkMcpServer({
         config: merged,
         mcpBaseUrl: this.mcpBaseUrl,
         mcpAuthToken,
       });
     }
-    return stripInternalPaseoMcpServer(merged);
+    return stripInternalAgentLinkMcpServer(merged);
   }
 
   private async requireAvailableClient(options: { provider: AgentProvider }): Promise<AgentClient> {
@@ -10709,14 +10720,14 @@ export function commandMayHaveChangedExternalState(command: string): boolean {
   );
 }
 
-type PaseoToolsDelivery = "native" | "http" | "none";
+type AgentLinkToolsDelivery = "native" | "http" | "none";
 
 interface SessionToolSupport {
   isInteractive: boolean;
   isInternal: boolean;
   generalEnabled: boolean;
   voiceActive: boolean;
-  delivery: PaseoToolsDelivery;
+  delivery: AgentLinkToolsDelivery;
   /** Which tool sentences the default system prompt may include for this agent. */
   promptTools: { orchestration: boolean; browser: boolean };
   capabilities: PluginSessionOpenCapabilities;

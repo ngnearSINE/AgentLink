@@ -39,7 +39,7 @@ async function sendLine(page: Page, line: string): Promise<void> {
 }
 
 async function scrollTerminalToLine(page: Page, line: number): Promise<void> {
-  await page.evaluate((target) => window.__paseoTerminal!.scrollToLine(target), line);
+  await page.evaluate((target) => window.__agentLinkTerminal!.scrollToLine(target), line);
 }
 
 async function wheelTerminalUp(page: Page): Promise<void> {
@@ -83,7 +83,7 @@ async function findInTerminal(page: Page, text: string): Promise<void> {
 async function selectAndCopyLine(page: Page, line: string): Promise<void> {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.evaluate((text) => {
-    const terminal = window.__paseoTerminal!;
+    const terminal = window.__agentLinkTerminal!;
     const buffer = terminal.buffer.active;
     for (let row = 0; row < buffer.length; row += 1) {
       if (buffer.getLine(row)?.translateToString(true) !== text) continue;

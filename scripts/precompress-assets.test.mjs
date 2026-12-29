@@ -71,6 +71,9 @@ test("parseBrotliQualityEnv accepts unset or 0..11 and rejects invalid values", 
   assert.equal(parseBrotliQualityEnv(""), undefined);
   assert.equal(parseBrotliQualityEnv("1"), 1);
   assert.equal(parseBrotliQualityEnv("11"), 11);
-  assert.throws(() => parseBrotliQualityEnv("12"), /Invalid PASEO_PRECOMPRESS_BROTLI_QUALITY/);
-  assert.throws(() => parseBrotliQualityEnv("fast"), /Invalid PASEO_PRECOMPRESS_BROTLI_QUALITY/);
+  assert.throws(() => parseBrotliQualityEnv("12"), /Invalid AGENTLINK_PRECOMPRESS_BROTLI_QUALITY/);
+  assert.throws(
+    () => parseBrotliQualityEnv("fast"),
+    /Invalid AGENTLINK_PRECOMPRESS_BROTLI_QUALITY/,
+  );
 });

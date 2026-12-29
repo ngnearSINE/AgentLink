@@ -2,14 +2,14 @@ import { ChevronsUpDown, Layers } from "lucide-react";
 import type { ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { Menu, MenuLink } from "~/components/menu";
-import { PaseoHubMark } from "~/components/paseo-brand";
+import { AgentLinkHubMark } from "~/components/agentlink-brand";
 import { type DocsProductId, getDocsProducts } from "~/docs";
 import { useLocale, useLocalizePath } from "~/i18n";
 
-// Paseo (core) has a neutral icon so the Paseo logo appears once on the page.
+// AgentLink (core) has a neutral icon so the AgentLink logo appears once on the page.
 const PRODUCT_ICONS: Record<DocsProductId, ComponentType<{ className?: string }>> = {
   core: Layers,
-  hub: PaseoHubMark,
+  hub: AgentLinkHubMark,
 };
 
 function ProductTile({ id, large }: { id: DocsProductId; large?: boolean }) {

@@ -1,4 +1,4 @@
-import { parseDuration } from "@getpaseo/protocol/duration";
+import { parseDuration } from "@agentlink/protocol/duration";
 import { z } from "zod";
 import type { Logger } from "pino";
 
@@ -11,7 +11,7 @@ import type { AgentManager, ManagedAgent, WaitForAgentResult } from "./agent-man
 import { curateAgentActivity } from "./activity-curator.js";
 import type { AgentStorage, StoredAgentRecord } from "./agent-storage.js";
 import { serializeAgentSnapshot } from "../messages.js";
-import { parseProviderModel } from "@getpaseo/protocol/provider-model";
+import { parseProviderModel } from "@agentlink/protocol/provider-model";
 
 export const CreateAgentSettingsInputSchema = z
   .object({

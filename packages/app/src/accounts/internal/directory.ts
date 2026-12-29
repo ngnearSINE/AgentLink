@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import type { AccessAccountsSnapshot } from "@getpaseo/client";
-import type { AccessAccountSummary } from "@getpaseo/protocol/access";
+import type { AccessAccountsSnapshot } from "@agentlink/client";
+import type { AccessAccountSummary } from "@agentlink/protocol/access";
 import type { AccountsReplica } from "@/accounts/replica";
 import { useHostFeature } from "@/runtime/host-features";
 import {

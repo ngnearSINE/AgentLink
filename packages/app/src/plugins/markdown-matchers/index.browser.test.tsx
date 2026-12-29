@@ -9,7 +9,7 @@ import { UnistylesRuntime } from "react-native-unistyles";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { paintTestColors } from "../../../test-stubs/react-native-unistyles";
-import type { PluginMarkdownMatcherPressContext } from "@getpaseo/plugin/client";
+import type { PluginMarkdownMatcherPressContext } from "@agentlink/plugin/client";
 import { AgentStreamView } from "@/agent-stream/view";
 import { AssistantFileLinkResolverProvider } from "@/assistant-file-links";
 import { HostMarkdownMatchersContext } from "@/components/markdown/host-matchers";
@@ -127,7 +127,7 @@ function install(serverId: string, ids: string[] = ["tracker"]): void {
     pluginRegistry.installCatalog(
       serverId,
       ids.map((id) =>
-        catalogFixture({ id, requirements: { paseo: ">=0.8.0" }, clientBundle: BUNDLE }),
+        catalogFixture({ id, requirements: { agentlink: ">=0.8.0" }, clientBundle: BUNDLE }),
       ),
       { audio: { play: async () => 0 } },
     );
@@ -553,7 +553,7 @@ describe("plugin Markdown matchers in a renderer", () => {
     act(() => restore());
   });
 
-  it("keeps Paseo's own links, in their look, when a pattern matches inside one", async () => {
+  it("keeps AgentLink's own links, in their look, when a pattern matches inside one", async () => {
     vi.spyOn(window, "open").mockImplementation(() => null);
     const url = "https://[::1]/INC-100";
     renderOnHost(`See [docs](https://example.com) and ${url} today.`);

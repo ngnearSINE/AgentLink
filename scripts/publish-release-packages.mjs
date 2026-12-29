@@ -10,13 +10,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 
 export const PUBLISH_WORKSPACES = [
-  "@getpaseo/highlight",
-  "@getpaseo/relay",
-  "@getpaseo/protocol",
-  "@getpaseo/client",
-  "@getpaseo/plugin",
-  "@getpaseo/server",
-  "@getpaseo/cli",
+  "@agentlink/highlight",
+  "@agentlink/relay",
+  "@agentlink/protocol",
+  "@agentlink/client",
+  "@agentlink/plugin",
+  "@agentlink/server",
+  "@agentlink/cli",
 ];
 
 const PUBLISH_ATTEMPTS = 4;
@@ -294,7 +294,7 @@ function validateCanary(suffix, target) {
   ) {
     throw new Error("Invalid canary suffix.");
   }
-  if (target !== "all" && target !== "@getpaseo/highlight") {
+  if (target !== "all" && target !== "@agentlink/highlight") {
     throw new Error("Invalid canary package target.");
   }
 }
@@ -344,7 +344,7 @@ async function publishCanary(options, version, { dryRun, otp }, deps) {
 
 /**
  * Nightlies publish every workspace under the `nightly` dist-tag only, so
- * `npm install -g @getpaseo/cli` keeps resolving Stable.
+ * `npm install -g @agentlink/cli` keeps resolving Stable.
  */
 async function publishNightly(version, { dryRun, otp, tag, beta }, deps) {
   if (beta || tag) {

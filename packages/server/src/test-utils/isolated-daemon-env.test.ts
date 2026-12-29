@@ -36,7 +36,7 @@ describe("isolated test daemon env", () => {
     const resolvedHome = path.resolve(homedir());
 
     expect(resolvedHome.startsWith(`${resolvedTmp}${path.sep}`)).toBe(true);
-    expect(path.basename(resolvedHome)).toMatch(/^paseo-server-test-home-/);
+    expect(path.basename(resolvedHome)).toMatch(/^agentlink-server-test-home-/);
     expect(process.env.HOME).toBe(process.env.USERPROFILE);
     for (const key of Object.keys(REPRESENTATIVE_PROTECTED_ENV_VARS)) {
       expect(process.env[key]).toBeUndefined();

@@ -34,7 +34,7 @@ function run(command, args, options) {
 
 async function exportBrowserWebApp() {
   console.log("Exporting browser web app...");
-  await run("npm", ["run", "build:web", "--workspace=@getpaseo/app"], {
+  await run("npm", ["run", "build:web", "--workspace=@agentlink/app"], {
     cwd: REPO_ROOT,
   });
 }

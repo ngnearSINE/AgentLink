@@ -1,5 +1,5 @@
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
-import type { ProviderInstanceSettingsSnapshot } from "@getpaseo/protocol/provider-config";
+import type { MutableDaemonConfig } from "@agentlink/protocol/messages";
+import type { ProviderInstanceSettingsSnapshot } from "@agentlink/protocol/provider-config";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { daemonConfigQueryKey } from "@/data/daemon-config";

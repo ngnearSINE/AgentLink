@@ -28,15 +28,15 @@ async function withRecordingServer(
   }
 }
 
-describe("paseo hooks (deprecated compat no-op)", () => {
+describe("agentlink hooks (deprecated compat no-op)", () => {
   it("exits 0 silently with zero HTTP requests even when legacy hook env vars are set", async () => {
     await withRecordingServer(async ({ url, requests }) => {
       const result = await execFileAsync(process.execPath, [CLI_ENTRY, "hooks", "claude", "Stop"], {
         env: {
           ...process.env,
-          PASEO_TERMINAL_ID: "terminal-1",
-          PASEO_ACTIVITY_TOKEN: "token-1",
-          PASEO_TERMINAL_ACTIVITY_URL: url,
+          AGENTLINK_TERMINAL_ID: "terminal-1",
+          AGENTLINK_ACTIVITY_TOKEN: "token-1",
+          AGENTLINK_TERMINAL_ACTIVITY_URL: url,
         },
       });
       expect(result.stdout).toBe("");
@@ -50,9 +50,9 @@ describe("paseo hooks (deprecated compat no-op)", () => {
       const result = await execFileAsync(process.execPath, [CLI_ENTRY, "hooks"], {
         env: {
           ...process.env,
-          PASEO_TERMINAL_ID: "terminal-1",
-          PASEO_ACTIVITY_TOKEN: "token-1",
-          PASEO_TERMINAL_ACTIVITY_URL: url,
+          AGENTLINK_TERMINAL_ID: "terminal-1",
+          AGENTLINK_ACTIVITY_TOKEN: "token-1",
+          AGENTLINK_TERMINAL_ACTIVITY_URL: url,
         },
       });
       expect(result.stdout).toBe("");

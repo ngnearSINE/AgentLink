@@ -31,15 +31,18 @@ function parsePort(value, name) {
 }
 
 export function resolveDevRuntime(env = process.env) {
-  const remoteDebuggingPort = env.PASEO_ELECTRON_REMOTE_DEBUGGING_PORT
-    ? parsePort(env.PASEO_ELECTRON_REMOTE_DEBUGGING_PORT, "PASEO_ELECTRON_REMOTE_DEBUGGING_PORT")
+  const remoteDebuggingPort = env.AGENTLINK_ELECTRON_REMOTE_DEBUGGING_PORT
+    ? parsePort(
+        env.AGENTLINK_ELECTRON_REMOTE_DEBUGGING_PORT,
+        "AGENTLINK_ELECTRON_REMOTE_DEBUGGING_PORT",
+      )
     : 0;
   return {
-    electronFlags: buildElectronFlags(env.PASEO_ELECTRON_FLAGS, remoteDebuggingPort),
+    electronFlags: buildElectronFlags(env.AGENTLINK_ELECTRON_FLAGS, remoteDebuggingPort),
     userDataDir: resolveDevUserDataDir({
-      devRoot: env.PASEO_DEV_ROOT,
-      inheritedUserDataDir: env.PASEO_ELECTRON_USER_DATA_DIR,
-      fallbackRoot: env.PASEO_DEV_RUNTIME_FALLBACK_ROOT,
+      devRoot: env.AGENTLINK_DEV_ROOT,
+      inheritedUserDataDir: env.AGENTLINK_ELECTRON_USER_DATA_DIR,
+      fallbackRoot: env.AGENTLINK_DEV_RUNTIME_FALLBACK_ROOT,
     }),
   };
 }

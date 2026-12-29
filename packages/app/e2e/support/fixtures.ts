@@ -16,7 +16,7 @@ import {
 import { connectSeedClient, type SeedDaemonClient } from "./helpers/seed-client";
 import { createWithWorkspace, type WithWorkspace } from "./helpers/with-workspace";
 
-const EXTRA_HOSTS_KEY = "@paseo:e2e-extra-hosts";
+const EXTRA_HOSTS_KEY = "@agentlink:e2e-extra-hosts";
 
 interface TrackedProjectPickerFixture extends ProjectPickerFixture {
   rememberProjectId: (projectId: string) => void;
@@ -43,18 +43,18 @@ const daemonTest = metroTest.extend<
     e2eDaemonConfig: Record<string, unknown> | undefined;
     e2eDaemonEnvironment: Record<string, string>;
     e2eForkProviders: string[];
-    e2eInjectPaseoTools: boolean;
+    e2eInjectAgentLinkTools: boolean;
     e2eWorker: void;
     e2eWorkerClient: SeedDaemonClient;
   }
 >({
   e2eForkProviders: [[], { scope: "worker", option: true }],
-  e2eInjectPaseoTools: [false, { scope: "worker", option: true }],
+  e2eInjectAgentLinkTools: [false, { scope: "worker", option: true }],
   e2eDaemonConfig: [undefined, { scope: "worker", option: true }],
   e2eDaemonEnvironment: [{}, { scope: "worker", option: true }],
   e2eWorker: [
     async (
-      { e2eDaemonConfig, e2eDaemonEnvironment, e2eForkProviders, e2eInjectPaseoTools },
+      { e2eDaemonConfig, e2eDaemonEnvironment, e2eForkProviders, e2eInjectAgentLinkTools },
       provide,
       workerInfo,
     ) => {
@@ -62,7 +62,7 @@ const daemonTest = metroTest.extend<
         daemonConfig: e2eDaemonConfig,
         environment: e2eDaemonEnvironment,
         forkProviders: e2eForkProviders,
-        injectPaseoTools: e2eInjectPaseoTools,
+        injectAgentLinkTools: e2eInjectAgentLinkTools,
         isolateHome: workerInfo.project.name !== "real-provider",
       });
       try {
@@ -111,7 +111,7 @@ const daemonTest = metroTest.extend<
   ],
 });
 
-async function installPaseoBrowserSetup(
+async function installAgentLinkBrowserSetup(
   page: Page,
   testInfo: TestInfo,
   options: {
@@ -130,7 +130,7 @@ async function installPaseoBrowserSetup(
   }
 
   // Hard guardrail: never allow tests to hit the developer's default daemon.
-  // This blocks both HTTP and WS attempts to :6767 (before any navigation).
+  // This blocks both HTTP and WS attempts to :6797 (before any navigation).
   await blockDeveloperDaemon(page);
 
   await hideDeveloperToasts(page);
@@ -165,7 +165,7 @@ async function installPaseoBrowserSetup(
         // `addInitScript` runs on every navigation (including reloads). Some tests intentionally
         // override storage and reload; they can opt out of seeding for the *next* navigation by
         // setting this flag before the reload.
-        const disableOnceKey = "@paseo:e2e-disable-default-seed-once";
+        const disableOnceKey = "@agentlink:e2e-disable-default-seed-once";
         const disableValue = localStorage.getItem(disableOnceKey);
         if (disableValue) {
           localStorage.removeItem(disableOnceKey);
@@ -174,25 +174,25 @@ async function installPaseoBrowserSetup(
           }
         }
 
-        localStorage.setItem("@paseo:e2e", "1");
-        localStorage.setItem("@paseo:e2e-seed-nonce", nonce);
+        localStorage.setItem("@agentlink:e2e", "1");
+        localStorage.setItem("@agentlink:e2e-seed-nonce", nonce);
 
         const rawExtraHosts = localStorage.getItem(extraHostsKey);
         const extraHosts = rawExtraHosts ? JSON.parse(rawExtraHosts) : [];
 
         // Hard-reset anything that could point to a developer's real daemon.
-        localStorage.setItem("@paseo:daemon-registry", JSON.stringify([daemon, ...extraHosts]));
-        localStorage.removeItem("@paseo:settings");
-        localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(preferences));
+        localStorage.setItem("@agentlink:daemon-registry", JSON.stringify([daemon, ...extraHosts]));
+        localStorage.removeItem("@agentlink:settings");
+        localStorage.setItem("@agentlink:create-agent-preferences", JSON.stringify(preferences));
         // New installs collapse finished turns; specs assert on the rows inside them, so they
         // start from the full chat unless they seed their own settings.
-        if (!localStorage.getItem("@paseo:app-settings")) {
-          localStorage.setItem("@paseo:app-settings", JSON.stringify({ chatDisplay: "full" }));
+        if (!localStorage.getItem("@agentlink:app-settings")) {
+          localStorage.setItem("@agentlink:app-settings", JSON.stringify({ chatDisplay: "full" }));
         }
         // The shared daemon often has no projects, which would open first-run setup over the app.
-        if (onboardingCompleted && !localStorage.getItem("@paseo:onboarding")) {
+        if (onboardingCompleted && !localStorage.getItem("@agentlink:onboarding")) {
           localStorage.setItem(
-            "@paseo:onboarding",
+            "@agentlink:onboarding",
             JSON.stringify({ completedAt: new Date(0).toISOString() }),
           );
         }
@@ -222,7 +222,7 @@ const test = daemonTest.extend<{
   e2eOnboardingCompleted: boolean;
   /** Seed the worker daemon and default app storage; fresh-install specs can opt out without changing worker fixtures. */
   e2eSeedDefaultHost: boolean;
-  paseoE2ESetup: void;
+  agentLinkE2ESetup: void;
   outdatedDaemon: OutdatedDaemon;
   desktopManagedOutdatedDaemon: OutdatedDaemon;
   relayConfigOutdatedDaemon: OutdatedDaemon;
@@ -233,9 +233,9 @@ const test = daemonTest.extend<{
 }>({
   e2eOnboardingCompleted: [true, { option: true }],
   e2eSeedDefaultHost: [true, { option: true }],
-  paseoE2ESetup: [
+  agentLinkE2ESetup: [
     async ({ page, e2eOnboardingCompleted, e2eSeedDefaultHost }, provide, testInfo) => {
-      await installPaseoBrowserSetup(
+      await installAgentLinkBrowserSetup(
         page,
         testInfo,
         {
@@ -364,7 +364,7 @@ const devBundleTest = test.extend<object, { devMetroOrigin: string }>({
   e2eDaemonEnvironment: [
     async ({ devMetroOrigin }, provide) => {
       await provide(
-        process.env.E2E_WEB_DIST_DIR?.trim() ? { PASEO_CORS_ORIGINS: devMetroOrigin } : {},
+        process.env.E2E_WEB_DIST_DIR?.trim() ? { AGENTLINK_CORS_ORIGINS: devMetroOrigin } : {},
       );
     },
     { scope: "worker" },
@@ -380,7 +380,7 @@ const isolatedHostTest = metroTest.extend<{
   e2eSeedDefaultHost: boolean;
   e2eIsolatedHostEnvironment: Record<string, string | undefined>;
   isolatedHost: IsolatedHostDaemon;
-  paseoE2ESetup: void;
+  agentLinkE2ESetup: void;
 }>({
   e2eOnboardingCompleted: [true, { option: true }],
   e2eSeedDefaultHost: [true, { option: true }],
@@ -388,14 +388,14 @@ const isolatedHostTest = metroTest.extend<{
   isolatedHost: async ({ e2eIsolatedHostEnvironment }, provide) => {
     const previousPort = process.env.E2E_DAEMON_PORT;
     const previousServerId = process.env.E2E_SERVER_ID;
-    const previousHome = process.env.E2E_PASEO_HOME;
+    const previousHome = process.env.E2E_AGENTLINK_HOME;
     const previousDaemonHome = process.env.E2E_DAEMON_HOME;
     const daemon = await startIsolatedHostDaemon(`srv_isolated_${randomUUID()}`, {
       environment: e2eIsolatedHostEnvironment,
     });
     process.env.E2E_DAEMON_PORT = String(daemon.port);
     process.env.E2E_SERVER_ID = daemon.serverId;
-    process.env.E2E_PASEO_HOME = daemon.paseoHome;
+    process.env.E2E_AGENTLINK_HOME = daemon.agentLinkHome;
     process.env.E2E_DAEMON_HOME = daemon.home;
     try {
       await provide(daemon);
@@ -404,20 +404,20 @@ const isolatedHostTest = metroTest.extend<{
       else process.env.E2E_DAEMON_PORT = previousPort;
       if (previousServerId === undefined) delete process.env.E2E_SERVER_ID;
       else process.env.E2E_SERVER_ID = previousServerId;
-      if (previousHome === undefined) delete process.env.E2E_PASEO_HOME;
-      else process.env.E2E_PASEO_HOME = previousHome;
+      if (previousHome === undefined) delete process.env.E2E_AGENTLINK_HOME;
+      else process.env.E2E_AGENTLINK_HOME = previousHome;
       if (previousDaemonHome === undefined) delete process.env.E2E_DAEMON_HOME;
       else process.env.E2E_DAEMON_HOME = previousDaemonHome;
       await daemon.close();
     }
   },
-  paseoE2ESetup: [
+  agentLinkE2ESetup: [
     async (
       { page, isolatedHost, e2eOnboardingCompleted, e2eSeedDefaultHost },
       provide,
       testInfo,
     ) => {
-      await installPaseoBrowserSetup(
+      await installAgentLinkBrowserSetup(
         page,
         testInfo,
         {

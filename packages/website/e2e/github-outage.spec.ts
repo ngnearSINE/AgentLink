@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 import { startWebsiteDuringGitHubOutage } from "./github-outage";
 
-const LATEST_RELEASE = "https://github.com/getpaseo/paseo/releases/latest";
+const LATEST_RELEASE = "https://github.com/ngnearSINE/AgentLink/releases/latest";
 
 function downloadLink(page: Page, name: string) {
   return page.getByRole("main").getByRole("link", { name, exact: true });

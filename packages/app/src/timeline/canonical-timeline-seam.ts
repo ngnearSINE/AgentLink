@@ -5,7 +5,7 @@ import {
   type ProjectedRow,
 } from "@/timeline/projected-rows";
 import type { StreamItem } from "@/types/stream";
-import { continuesAssistantReply } from "@getpaseo/protocol/timeline-turn";
+import { continuesAssistantReply } from "@agentlink/protocol/timeline-turn";
 
 // COMPAT(canonicalTimelineSeam): added in v0.22.5, remove after 2027-06-26 once every
 // supported host answers with whole rows.

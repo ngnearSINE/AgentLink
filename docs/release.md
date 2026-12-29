@@ -29,7 +29,7 @@ npm dist-tags are independent pointers:
 | Promotion                                                | The beta tag being promoted                              | None by default              |
 | Stable hotfix                                            | The latest appropriate stable tag                        | Approved commits from `main` |
 
-1. Fetch `origin` with tags, create a Paseo worktree on `release/vX.Y.Z` (or `release/vX.Y.Z-beta.N`), and cherry-pick approved commits in `main` order with `git cherry-pick -x`.
+1. Fetch `origin` with tags, create an AgentLink worktree on `release/vX.Y.Z` (or `release/vX.Y.Z-beta.N`), and cherry-pick approved commits in `main` order with `git cherry-pick -x`.
 2. When starting from an older tag, verify `.github/workflows/npm-release.yml` exists (`git cat-file -e HEAD:.github/workflows/npm-release.yml`); cherry-pick release tooling from `main` if missing.
 3. Commit approved `CHANGELOG.md`, `CHANGELOG.zh-CN.md`, and any requested ACP catalog update (`npm run acp:version-drift:update`), run `format`/`lint`/`typecheck`, then run `npm run release:prep:<mode>` (updates `package-lock.json` and `nix/npm-deps.hash` check runs in `CI`).
 4. Push `release/*` before tagging so `npm run release:push` does not trigger a second branch CI run.
@@ -45,13 +45,13 @@ npm dist-tags are independent pointers:
 - **Unchanged days:** Skips publishing when the newest Nightly already matches `main`'s commit. If `pendingPlatforms.ios` is set, a quiet-day run still calls App Store Connect (`check_only=true`) to backfill approved builds.
 - **Tag isolation:** Version is next Stable patch plus `-nightly.YYYYMMDD.N`. Every `v*` release workflow excludes `!v*-nightly.*`, so Nightly tags never start production workflows.
 - **Atomic Electron promotion:** Draft promotes to a published prerelease only when macOS, Windows, and Linux and their `nightly*.yml` manifests are all present. Failures in GPUI, Android, iOS, or npm never block Electron publication.
-- **Android Nightly:** Uses `nightly-apk` (`sh.paseo.nightly`, secret `GOOGLE_SERVICES_FILE_NIGHTLY`), side-by-side with Stable `sh.paseo`.
-- **iOS Nightly:** `packages/app/.eas/workflows/nightly-ios.yml` uses `nightly-ios` (`sh.paseo`), pinned marketing version `0.999.0` (reserved minor `999`, blocked from App Store review), and build `YYYYMMDDNN`, distributing to `Paseo Beta`.
+- **Android Nightly:** Uses `nightly-apk` (`dev.ngnear.agentlink.nightly`, secret `GOOGLE_SERVICES_FILE_NIGHTLY`), side-by-side with Stable `dev.ngnear.agentlink`.
+- **iOS Nightly:** `packages/app/.eas/workflows/nightly-ios.yml` uses `nightly-ios` (`dev.ngnear.agentlink`), pinned marketing version `0.999.0` (reserved minor `999`, blocked from App Store review), and build `YYYYMMDDNN`, distributing to `AgentLink Beta`.
   - If a retry targets a build already uploaded as `PROCESSING` or `VALID`, `distribute_existing_nightly_build` distributes it instead of rebuilding (`ITMS-90189`). Commits predating that helper still run the old preflight.
   - Builds queued for Beta App Review sit under `pendingPlatforms.ios` and count as zero exposure until approved.
   - If a `0.999.0` build sticks in `WAITING_FOR_REVIEW`, dispatch `nightly-ios.yml` with `replace_pending_review=true`.
 - **Retry and provenance:** Dispatch with `retry_version` to finish missing platforms (reuses artifacts for 7 days; otherwise rebuilds while `main` stays on that commit). Each build fails if its commit does not match the Nightly commit.
-- **Linux AppImage and pruning:** Linux keeps the unversioned `Paseo-x86_64.AppImage` so `electron-updater` preserves shortcuts and symlinks. `scripts/nightly-publish.mjs` prunes Nightly releases beyond the newest **5** to leave at least 5 of the 10 slots in GitHub's `releases.atom` feed open.
+- **Linux AppImage and pruning:** Linux keeps the unversioned `AgentLink-x86_64.AppImage` so `electron-updater` preserves shortcuts and symlinks. `scripts/nightly-publish.mjs` prunes Nightly releases beyond the newest **5** to leave at least 5 of the 10 slots in GitHub's `releases.atom` feed open.
 - **GPUI Native (experimental):** `gpui-macos` and `gpui-linux` upload into the same `v<version>` prerelease; failures never block Electron.
 
 For the morning Stable decision, inspect `nightly.json` on the newest published Nightly for `platforms.<platform>.availableAt` (treat ~2-3 days on affected platforms as useful evidence; `pendingPlatforms.ios` counts as zero).
@@ -120,7 +120,7 @@ Committed exports live under `assets/store-screenshots/output/` (see [its README
 
 ## Fixing a failed release build
 
-- **Docker-only retries:** Never push or force-push a `v*` tag (it rebuilds desktop, APK, and EAS). Dispatch `docker.yml` manually from a ref whose `package.json` matches `paseo_version`; see [docker/README.md](../docker/README.md#building-locally-and-publishing).
+- **Docker-only retries:** Never push or force-push a `v*` tag (it rebuilds desktop, APK, and EAS). Dispatch `docker.yml` manually from a ref whose `package.json` matches `agentlink_version`; see [docker/README.md](../docker/README.md#building-locally-and-publishing).
 - **Non-Docker retries:** Force-move the target retry tag onto the fixed commit: `desktop-vX.Y.Z`, `desktop-macos-vX.Y.Z`, `desktop-linux-vX.Y.Z`, `desktop-windows-vX.Y.Z`, or `android-vX.Y.Z`.
 - **NPM Release failures:** Fix the cause and rerun on the same tag. Do not move the `v*` tag; `scripts/publish-release-packages.mjs` skips already-visible versions.
 - **Manual draft publish:** Editing `--draft=false` directly bypasses updater-manifest guarantees; use only when the release is intentionally unavailable to desktop updaters.
@@ -165,7 +165,7 @@ Create a release heartbeat via `create_heartbeat` immediately after `npm run rel
 - [ ] Every PR and linked issue in the range read; strict `## X.Y.Z - YYYY-MM-DD` entry and `CHANGELOG.zh-CN.md` committed; `format`, `lint`, and `typecheck` green on clean tree
 - [ ] `npm run release:prep:patch` / `:minor` / `:promote` committed on `release/vX.Y.Z`; branch passed `CI` and `Desktop Packages`; unmerged reconcile PR opened; pre-release dependency checks passed
 - [ ] After go-ahead, `npm run release:push` pushed `vX.Y.Z`; reconcile PR (with F-Droid changelogs) checked against tag and merged; heartbeat created
-- [ ] All seven `@getpaseo/*` npm packages show `latest` at the new stable (`beta` stays untouched; npm Beta publication is retired)
+- [ ] All seven `@agentlink/*` npm packages show `latest` at the new stable (`beta` stays untouched; npm Beta publication is retired)
 - [ ] `Desktop Release`, `Android APK Release`, `Docker` (versioned and `latest`), `Release Notes Sync`, `Deploy App`, and `Deploy Website` are green
 - [ ] GitHub Release is published with changelog body, macOS/Linux/Windows/APK assets, `latest-mac.yml` (with current `minimumSystemVersion`), `latest-linux.yml`, and `latest.yml`
 - [ ] EAS `Release Mobile` is green (`build_ios`, `distribute_ios`, `submit_ios_for_review` checked for `IOS_REVIEW_SKIPPED`, `build_android`, `submit_android`, `upload_android_screenshots`)

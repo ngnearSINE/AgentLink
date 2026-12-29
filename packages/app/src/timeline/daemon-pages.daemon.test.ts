@@ -3,8 +3,8 @@
  * rows and whose live updates name the row they change.
  */
 import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { AgentTimelineItem } from "@agentlink/protocol/agent-types";
 import {
   createSetAgentInitializing,
   fetchWithAgentInitialization,

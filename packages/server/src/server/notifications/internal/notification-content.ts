@@ -1,4 +1,4 @@
-import type { NotificationKind } from "@getpaseo/protocol/notification-preferences";
+import type { NotificationKind } from "@agentlink/protocol/notification-preferences";
 import {
   isPushEligibleAttentionReason,
   type AttentionFocusTarget,

@@ -1,0 +1,5 @@
+{
+  "platforms": ["android", "ios"],
+  "android": { "modules": ["dev.ngnear.agentlink.switchcover.AgentLinkSwitchCoverModule"] },
+  "ios": { "modules": ["AgentLinkSwitchCoverModule"] }
+}

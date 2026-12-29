@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { CheckoutWorktree } from "@getpaseo/protocol/messages";
+import type { CheckoutWorktree } from "@agentlink/protocol/messages";
 import { useHostQuery } from "@/data/host-query";
 
 /** An existing worktree, as the Worktree picker lists it. */

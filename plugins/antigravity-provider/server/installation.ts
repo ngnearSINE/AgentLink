@@ -1,9 +1,9 @@
-import { spawnProcess } from "@getpaseo/plugin/server";
+import { spawnProcess } from "@agentlink/plugin/server";
 import type {
   ProviderInstallation,
   ProviderUpdateCheck,
   ProviderUpdateResult,
-} from "@getpaseo/plugin/server/provider";
+} from "@agentlink/plugin/server/provider";
 import { z } from "zod";
 import {
   invalidateAgyVersionCache,

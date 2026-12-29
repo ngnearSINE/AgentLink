@@ -40,9 +40,9 @@ const pluginDetail: PluginDetail = {
   repository: { url: "https://github.com/acme/flow" },
   artifact: {
     kind: "npm",
-    package: "paseo-flow",
+    package: "agentlink-flow",
     version: "1.0.0",
-    resolved: "https://registry.npmjs.org/paseo-flow.tgz",
+    resolved: "https://registry.npmjs.org/agentlink-flow.tgz",
     integrity: "sha512-YWJj",
   },
   media: [],

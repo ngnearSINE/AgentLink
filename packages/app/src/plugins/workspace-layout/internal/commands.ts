@@ -3,7 +3,7 @@ import type {
   PluginOpenTabOptions,
   PluginTabLocation,
   PluginTabPlacement,
-} from "@getpaseo/plugin/client";
+} from "@agentlink/plugin/client";
 import { revealWorkspaceExplorerEntry } from "@/file-explorer/workspace-tree";
 import { getPanelManifest, panelResourceKey } from "@/panels/panel-manifest";
 import {

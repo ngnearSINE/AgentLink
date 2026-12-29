@@ -10,7 +10,7 @@ import ImportIcon from "lucide-react-native/icons/import";
 import RotateCcw from "lucide-react-native/icons/rotate-ccw";
 import Settings from "lucide-react-native/icons/settings";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+import type { TerminalProfile } from "@agentlink/protocol/messages";
 import { useSheetPresence } from "@/components/ui/isolated-bottom-sheet-modal";
 import {
   DropdownMenu,
@@ -41,7 +41,7 @@ import type { WorkspaceRef } from "@/workspace/ref";
 import {
   getTerminalProfileIcon,
   resolveTerminalProfiles,
-} from "@getpaseo/protocol/terminal-profiles";
+} from "@agentlink/protocol/terminal-profiles";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import type { Theme } from "@/styles/theme";
 import {
@@ -471,7 +471,7 @@ export function WorkspaceHeaderMenuMobileContent({
   const scriptsMenu = useWorkspaceScriptsMenuPages(scripts);
   const pluginMenu = usePluginWorkspaceMenu(serverId, workspaceId);
   const archivedAgents = useArchivedAgentsMenu(workspace);
-  const reopenShortcutKeys = useShortcutKeys("paseo.workspace.tab.reopen-closed");
+  const reopenShortcutKeys = useShortcutKeys("agentlink.workspace.tab.reopen-closed");
   const reopenShortcut = useMemo(
     () => (reopenShortcutKeys ? <Shortcut chord={reopenShortcutKeys} /> : undefined),
     [reopenShortcutKeys],

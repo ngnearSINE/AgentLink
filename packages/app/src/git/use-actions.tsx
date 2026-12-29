@@ -27,7 +27,7 @@ import {
   type SyncRemotes,
 } from "@/git/policy";
 import { deriveMergeCapability } from "@/git/merge-capability";
-import type { CheckoutPrMergeMethod } from "@getpaseo/protocol/messages";
+import type { CheckoutPrMergeMethod } from "@agentlink/protocol/messages";
 import { openForgeUrl } from "@/git/open-forge-url";
 import { useToast } from "@/contexts/toast-context";
 import { useSessionStore } from "@/stores/session-store";
@@ -97,7 +97,7 @@ type CheckoutFacts = Pick<
   | "hasPullRemote"
   | "hasPushRemote"
   | "upstream"
-  | "isPaseoOwnedWorktree"
+  | "isAgentLinkOwnedWorktree"
   | "isOnBaseBranch"
   | "canMergeLocally"
   | "hasUncommittedChanges"
@@ -139,7 +139,7 @@ function readCheckoutFacts(gitStatus: CheckoutStatusPayload | null): CheckoutFac
     ...(gitStatus ? readSyncRemotes(gitStatus) : NO_SYNC_REMOTES),
     ...(gitStatus ? readBaseBranchRelation(gitStatus) : NOT_ON_A_BASE),
     upstream: gitStatus ? readUpstreamState(gitStatus) : "unknown",
-    isPaseoOwnedWorktree: gitStatus?.isPaseoOwnedWorktree ?? false,
+    isAgentLinkOwnedWorktree: gitStatus?.isAgentLinkOwnedWorktree ?? false,
     hasUncommittedChanges: Boolean(gitStatus?.isDirty),
     hasConflicts: gitStatus?.hasConflicts === true,
     fetchState: gitStatus?.fetchState ?? null,
@@ -196,7 +196,7 @@ export function useGitActions({ serverId, cwd }: UseGitActionsInput): UseGitActi
     if (!gitStatus?.repoRoot) {
       return null;
     }
-    return `@paseo:changes-ship-default:${gitStatus.repoRoot}`;
+    return `@agentlink:changes-ship-default:${gitStatus.repoRoot}`;
   }, [gitStatus?.repoRoot]);
 
   useEffect(() => {

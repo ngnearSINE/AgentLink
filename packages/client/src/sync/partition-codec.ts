@@ -1,4 +1,4 @@
-import type { SyncResponseMeta } from "@getpaseo/protocol/sync/descriptor";
+import type { SyncResponseMeta } from "@agentlink/protocol/sync/descriptor";
 import type { SyncReducer } from "./reducer.js";
 import type { PersistedSyncState } from "./registry.js";
 

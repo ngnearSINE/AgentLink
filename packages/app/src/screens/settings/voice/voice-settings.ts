@@ -4,12 +4,12 @@ import {
   classifyOpenAiBaseUrl,
   getDefaultOpenAiSttModel,
   hasOpenAiBaseUrlOriginChanged,
-} from "@getpaseo/protocol/speech/openai-endpoint";
+} from "@agentlink/protocol/speech/openai-endpoint";
 import type {
   LocalSpeechModel,
   SpeechSettings,
   SpeechSettingsPatch,
-} from "@getpaseo/protocol/speech/rpc-schemas";
+} from "@agentlink/protocol/speech/rpc-schemas";
 
 // What the Voice page needs to know about speech providers and models, kept free of React
 // so the option lists and model states are testable on their own.

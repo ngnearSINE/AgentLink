@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { connectReconnectingHost } from "@/test/reconnecting-host";
@@ -12,7 +12,7 @@ type AccessStatus = Awaited<ReturnType<DaemonClient["getAccessStatus"]>>;
 
 describe("useInviteEndpoints", () => {
   it("keeps the ways to reach the host and the signed-in account while it is away", async () => {
-    const host = { listen: "192.168.1.4:6767" };
+    const host = { listen: "192.168.1.4:6797" };
     const connection = await connectReconnectingHost({
       serverId: "invite-endpoints",
       answers: {
@@ -31,17 +31,17 @@ describe("useInviteEndpoints", () => {
     });
     const { result, renders } = connection.render(() => useInviteEndpoints("invite-endpoints"));
     const addresses = () => result.current.endpoints?.directEndpoints.map((e) => e.hostPort);
-    await waitFor(() => expect(addresses()).toEqual(["192.168.1.4:6767"]));
+    await waitFor(() => expect(addresses()).toEqual(["192.168.1.4:6797"]));
     await waitFor(() => expect(result.current.currentAccountId).toBe("account-a"));
     const rendersBeforeDisconnect = renders.length;
 
     await connection.disconnect();
-    expect(addresses()).toEqual(["192.168.1.4:6767"]);
+    expect(addresses()).toEqual(["192.168.1.4:6797"]);
     expect(result.current.currentAccountId).toBe("account-a");
 
-    host.listen = "192.168.1.9:6767";
+    host.listen = "192.168.1.9:6797";
     await connection.reconnect();
-    await waitFor(() => expect(addresses()).toEqual(["192.168.1.9:6767"]));
+    await waitFor(() => expect(addresses()).toEqual(["192.168.1.9:6797"]));
 
     for (const render of renders.slice(rendersBeforeDisconnect)) {
       expect(render.endpoints).not.toBeNull();
@@ -55,7 +55,7 @@ describe("useInviteEndpoints", () => {
       serverId: "invite-endpoints-error",
       answers: {
         getDaemonStatus: async () =>
-          ({ requestId: "status", listen: "192.168.1.4:6767" }) as DaemonStatus,
+          ({ requestId: "status", listen: "192.168.1.4:6797" }) as DaemonStatus,
         getAccessStatus: async () => {
           if (shouldFail) throw new Error("Access status unavailable");
           return {

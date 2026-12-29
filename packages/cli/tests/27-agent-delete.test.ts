@@ -7,7 +7,7 @@
  */
 
 import assert from "node:assert";
-import { createTempDirs, runPaseoCli, startTestDaemon } from "./helpers/test-daemon.ts";
+import { createTempDirs, runAgentLinkCli, startTestDaemon } from "./helpers/test-daemon.ts";
 import { mkdir, rm, writeFile } from "fs/promises";
 import { join } from "path";
 
@@ -18,7 +18,7 @@ console.log("=== Delete Command Tests ===\n");
     console.log("Test 9: delete reports AGENT_NOT_FOUND for an unknown ID");
     const daemon = await startTestDaemon();
     try {
-      const result = await runPaseoCli(daemon, [
+      const result = await runAgentLinkCli(daemon, [
         "agent",
         "delete",
         "does-not-exist",
@@ -29,7 +29,7 @@ console.log("=== Delete Command Tests ===\n");
       assert.notStrictEqual(result.exitCode, 0, "delete should fail for an unknown ID");
       const { error } = JSON.parse(result.stderr);
       assert.strictEqual(error.code, "AGENT_NOT_FOUND", result.stderr);
-      assert.match(error.details, /paseo ls/);
+      assert.match(error.details, /agentlink ls/);
     } finally {
       await daemon.stop();
     }
@@ -50,7 +50,7 @@ console.log("=== Delete Command Tests ===\n");
       [otherId, dirs.workDir + "-other", "Other project"],
     ] as const) {
       await writeFile(
-        join(dirs.paseoHome, "agents", `${id}.json`),
+        join(dirs.agentLinkHome, "agents", `${id}.json`),
         JSON.stringify(
           {
             id,
@@ -71,7 +71,7 @@ console.log("=== Delete Command Tests ===\n");
     const host = `127.0.0.1:${daemon.port}`;
     try {
       for (const command of ["inspect", "delete"]) {
-        const result = await runPaseoCli(daemon, [
+        const result = await runAgentLinkCli(daemon, [
           "agent",
           command,
           missingId,
@@ -93,7 +93,7 @@ console.log("=== Delete Command Tests ===\n");
         [missingId, "--cwd", dirs.workDir],
       ]) {
         for (const command of ["delete", "stop"]) {
-          const result = await runPaseoCli(daemon, [command, ...args, "--json"]);
+          const result = await runAgentLinkCli(daemon, [command, ...args, "--json"]);
           assert.strictEqual(result.exitCode, 1, result.stdout);
           assert.strictEqual(
             JSON.parse(result.stderr).error.code,
@@ -103,11 +103,11 @@ console.log("=== Delete Command Tests ===\n");
         }
       }
 
-      const deleted = await runPaseoCli(daemon, ["delete", "--cwd", dirs.workDir, "--json"]);
+      const deleted = await runAgentLinkCli(daemon, ["delete", "--cwd", dirs.workDir, "--json"]);
       assert.strictEqual(deleted.exitCode, 0, deleted.stderr);
       assert.deepStrictEqual(JSON.parse(deleted.stdout).agentIds, [titledId]);
 
-      const other = await runPaseoCli(daemon, [
+      const other = await runAgentLinkCli(daemon, [
         "agent",
         "inspect",
         otherId,

@@ -1,0 +1,6 @@
+{
+  "id": "markdown-panel",
+  "requirements": {
+    "agentlink": ">=0.13.0"
+  }
+}

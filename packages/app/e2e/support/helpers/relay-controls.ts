@@ -1,5 +1,5 @@
-import { createHostClient } from "@getpaseo/client/node";
-import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+import { createHostClient } from "@agentlink/client/node";
+import { parseConnectionOfferFromUrl } from "@agentlink/protocol/connection-offer";
 import { expect, type Page } from "@playwright/test";
 import { buildNewWorkspaceRoute } from "@/utils/host-routes";
 import { openSettings } from "./app";
@@ -146,7 +146,7 @@ export async function expectPairingLinkUses(
 
 /** A phone that opened the host's pairing link, connected through its relay. */
 export async function connectPhoneOverRelay(daemon: IsolatedHostDaemon, name: string) {
-  const link = new URL(await pairingLinkFor(daemon), "https://app.paseo.sh");
+  const link = new URL(await pairingLinkFor(daemon), "https://agentlink.ngnear.dev");
   const phone = createHostClient(link.href, {
     clientId: `cid_e2e_relay_${name}`,
     clientType: "mobile",

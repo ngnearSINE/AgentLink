@@ -6,7 +6,7 @@ import {
   type BrowserAutomationCommandName,
   type BrowserAutomationExecuteRequest,
   type BrowserAutomationExecuteResponse,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@agentlink/protocol/browser-automation/rpc-schemas";
 import {
   browserToolsFailure,
   type BrowserHostTarget,

@@ -324,7 +324,7 @@ interface TokenBehaviorStorage {
 }
 
 export const TokenBehavior = Extension.create<TokenBehaviorOptions, TokenBehaviorStorage>({
-  name: "paseoTokenBehavior",
+  name: "agentLinkTokenBehavior",
   // Ahead of the engine's own Backspace and Delete, which leave a pill to the browser.
   priority: 1000,
 
@@ -357,7 +357,7 @@ export const TokenBehavior = Extension.create<TokenBehaviorOptions, TokenBehavio
     };
     return [
       new Plugin({
-        key: new PluginKey("paseoTokens"),
+        key: new PluginKey("agentLinkTokens"),
         appendTransaction: (transactions, _oldState, state) => {
           // While a selection is cleared for a composition its neighbours may join into a token
           // that was never typed, so pills are read again only once the composition ends.

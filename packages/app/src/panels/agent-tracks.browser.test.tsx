@@ -1,4 +1,4 @@
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@agentlink/protocol/agent-labels";
 import React, { act, useLayoutEffect, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -299,7 +299,7 @@ describe("AgentTracks", () => {
         [
           catalogFixture({
             id: "pill-plugin",
-            requirements: { paseo: ">=0.8.0" },
+            requirements: { agentlink: ">=0.8.0" },
             clientBundle: `(function() {
               return { default: function(client) {
                 client.addComposerPillItem({

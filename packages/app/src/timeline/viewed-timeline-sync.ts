@@ -17,7 +17,7 @@ import {
 } from "@/stores/session-store";
 import { useCreateFlowStore } from "@/stores/create-flow-store";
 import { isDaemonConnectionLostError } from "@/utils/daemon-connection-error";
-import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload, SessionOutboundMessage } from "@agentlink/protocol/messages";
 import {
   getSendingClientMessageIds,
   hasActiveMessageSubmission,
@@ -800,8 +800,8 @@ function isImmediateCommitStreamEvent(event: AgentStreamReducerEvent["event"]): 
   if (event.item.type === "user_message" || event.item.type === "provider_switch") return true;
   if (event.item.type === "tool_call") {
     return (
-      event.item.callId.startsWith("paseo-agent-message:") ||
-      event.item.callId.startsWith("paseo-change-request:")
+      event.item.callId.startsWith("agentlink-agent-message:") ||
+      event.item.callId.startsWith("agentlink-change-request:")
     );
   }
   return false;

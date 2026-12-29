@@ -1,10 +1,10 @@
-import { formatSyncPartitionKey } from "@getpaseo/client";
+import { formatSyncPartitionKey } from "@agentlink/client";
 import {
   AgentQueueCollection,
   ArchivedAgentHead,
   ArchivedWorkspaceHead,
   LiveHeartbeatCollection,
-} from "@getpaseo/protocol/sync/resources";
+} from "@agentlink/protocol/sync/resources";
 import { IDBKeyRange as FakeIDBKeyRange, indexedDB as fakeIndexedDb } from "fake-indexeddb";
 import { afterEach, describe, expect, it } from "vitest";
 import {

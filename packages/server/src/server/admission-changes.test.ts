@@ -32,7 +32,7 @@ const AUTH_REQUIRED = `refused auth_required [device_auth, invite], ${SIGN_IN_NE
 const PASSWORD_REFUSED = `refused password_required [password], ${PASSWORD_NEEDED}`;
 const NEW_PASSWORD = "rotated-password";
 const REMOVAL_REFUSED =
-  "Host password not removed: this device signs in with the host password alone. Removing it, even on the host machine, would lock this device out. If your Paseo app is out of date, update it, reconnect, then remove the host password.";
+  "Host password not removed: this device signs in with the host password alone. Removing it, even on the host machine, would lock this device out. If your AgentLink app is out of date, update it, reconnect, then remove the host password.";
 
 const hosts = createAdmissionHosts();
 
@@ -778,7 +778,7 @@ describe("removing the password", () => {
 
   test.each([
     ["a wrong current password", "config.json", "not-the-password", "incorrect_password"],
-    ["a password set by the environment", "PASEO_PASSWORD", PASSWORD, "managed_by_env"],
+    ["a password set by the environment", "AGENTLINK_PASSWORD", PASSWORD, "managed_by_env"],
   ] as const)("signs nobody in when it refuses %s", async (_, source, current, code) => {
     const host = await hosts.start("off", source);
     const key = createDeviceKey();
@@ -930,7 +930,7 @@ describe("access control changes", () => {
     });
   });
 
-  test.each(["config.json", "PASEO_PASSWORD"] as const)(
+  test.each(["config.json", "AGENTLINK_PASSWORD"] as const)(
     "turning it off on a host with a password from %s signs nobody out, and the password stays",
     async (source) => {
       const host = await hosts.start("everywhere", source);
@@ -961,7 +961,7 @@ describe("access control changes", () => {
   test.each(["direct", "relay"] as const)(
     "a remote client with only the password can turn it on, %s",
     async (route) => {
-      const host = await hosts.start("off", "PASEO_PASSWORD");
+      const host = await hosts.start("off", "AGENTLINK_PASSWORD");
       const caller = await host.connect(route, { password: PASSWORD });
 
       const response = await caller.request({

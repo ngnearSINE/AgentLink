@@ -1,11 +1,11 @@
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { ProviderSnapshotEntry } from "@agentlink/protocol/agent-types";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import type {
   GetProvidersSnapshotResponseMessage,
   ProviderInstallation,
   ProviderInstallationUpdate,
   ProviderInstallationUpdateCheck,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import {
   QueryClientProvider,
   skipToken,

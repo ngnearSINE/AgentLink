@@ -13,7 +13,7 @@ export interface LocalPairingOffer {
 }
 
 export async function generateLocalPairingOffer(args: {
-  paseoHome: string;
+  agentLinkHome: string;
   relayEnabled?: boolean;
   relayEndpoint?: string;
   relayPublicEndpoint?: string;
@@ -40,9 +40,9 @@ export async function generateLocalPairingOffer(args: {
     useTls: args.relayUseTls,
     publicUseTls: args.relayPublicUseTls,
   });
-  const appBaseUrl = args.appBaseUrl ?? "https://app.paseo.sh";
-  const serverId = getOrCreateServerId(args.paseoHome, { logger: args.logger });
-  const daemonKeyPair = await loadOrCreateDaemonKeyPair(args.paseoHome, args.logger);
+  const appBaseUrl = args.appBaseUrl ?? "https://agentlink.ngnear.dev";
+  const serverId = getOrCreateServerId(args.agentLinkHome, { logger: args.logger });
+  const daemonKeyPair = await loadOrCreateDaemonKeyPair(args.agentLinkHome, args.logger);
   const offer = await createConnectionOfferV2({
     serverId,
     daemonPublicKeyB64: daemonKeyPair.publicKeyB64,

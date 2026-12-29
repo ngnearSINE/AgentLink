@@ -2,7 +2,7 @@ import type {
   CheckoutPrStatusResponse,
   CheckoutStatusResponse,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import { isGitHubPullRequestStatusFacts } from "../../services/github-facts.js";
 import type {
   WorkspaceGitLocalSnapshot,
@@ -55,7 +55,7 @@ export function buildCheckoutStatusPayloadFromSnapshot({
       behindOfOrigin: null,
       hasRemote: false,
       remoteUrl: null,
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
       error: null,
       requestId,
     };
@@ -65,7 +65,7 @@ export function buildCheckoutStatusPayloadFromSnapshot({
     throw new Error("Workspace git snapshot is missing required checkout status fields");
   }
 
-  if (snapshot.git.isPaseoOwnedWorktree) {
+  if (snapshot.git.isAgentLinkOwnedWorktree) {
     if (snapshot.git.mainRepoRoot === null || snapshot.git.baseRef === null) {
       throw new Error("Workspace git snapshot is missing required worktree status fields");
     }
@@ -95,7 +95,7 @@ export function buildCheckoutStatusPayloadFromSnapshot({
       firstPushRemote: snapshot.git.firstPushRemote,
       remoteUrl: snapshot.git.remoteUrl,
       ...(snapshot.forgeWeb ? { forgeWeb: snapshot.forgeWeb } : {}),
-      isPaseoOwnedWorktree: true,
+      isAgentLinkOwnedWorktree: true,
       error: null,
       requestId,
     };
@@ -126,7 +126,7 @@ export function buildCheckoutStatusPayloadFromSnapshot({
     firstPushRemote: snapshot.git.firstPushRemote,
     remoteUrl: snapshot.git.remoteUrl,
     ...(snapshot.forgeWeb ? { forgeWeb: snapshot.forgeWeb } : {}),
-    isPaseoOwnedWorktree: false,
+    isAgentLinkOwnedWorktree: false,
     error: null,
     requestId,
   };

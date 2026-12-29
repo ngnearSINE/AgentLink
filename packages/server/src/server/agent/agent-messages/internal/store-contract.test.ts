@@ -32,14 +32,14 @@ afterEach(async () => {
 });
 
 async function createTempHome(): Promise<string> {
-  const home = await mkdtemp(join(tmpdir(), "paseo-agent-queue-store-"));
+  const home = await mkdtemp(join(tmpdir(), "agentlink-agent-queue-store-"));
   temporaryHomes.push(home);
   return home;
 }
 
 function openQueueDatabase(home: string): DaemonDatabase {
   const database = openDaemonDatabase({
-    path: join(home, "paseo.db"),
+    path: join(home, "agentlink.db"),
     modules: [agentMessageQueueSchema],
     logger: createTestLogger(),
   });
@@ -718,7 +718,7 @@ describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
       migrations: agentMessageQueueSchema.migrations.slice(0, 1),
     };
     const legacy = openDaemonDatabase({
-      path: join(home, "paseo.db"),
+      path: join(home, "agentlink.db"),
       modules: [beforeAuthors],
       logger: createTestLogger(),
     });
@@ -771,7 +771,10 @@ describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
       makeInput({
         id: "m1",
         text: largeText,
-        source: { kind: "change-request-update", url: "https://github.com/getpaseo/paseo/pull/1" },
+        source: {
+          kind: "change-request-update",
+          url: "https://github.com/ngnearSINE/AgentLink/pull/1",
+        },
         sessionMode: "plan",
         fingerprint: "fp-1",
       }),
@@ -839,7 +842,7 @@ describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
   test("registers agent_message_queues schema alongside timelineSchema and leaves empty recipients untouched", async () => {
     const home = await createTempHome();
     const database = openDaemonDatabase({
-      path: join(home, "paseo.db"),
+      path: join(home, "agentlink.db"),
       modules: [timelineSchema, agentMessageQueueSchema],
       logger: createTestLogger(),
     });

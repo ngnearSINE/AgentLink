@@ -1,4 +1,4 @@
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload } from "@agentlink/protocol/messages";
 import type { AgentStreamEvent } from "../agent-sdk-types.js";
 import { createHostObservationResolver, createToolHosts } from "../host-operations/index.js";
 import { projectTestStoredAgent } from "./agent-projector.js";

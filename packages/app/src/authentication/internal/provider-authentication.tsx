@@ -5,15 +5,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import Copy from "lucide-react-native/icons/copy";
 import { openRecoveryStore } from "./recovery";
 import { openAuthenticationUrl, copyAuthenticationValue } from "./actions";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import {
   parseAuthAttemptState,
   readAuthStep,
   type AuthAction,
   type AuthAttempt,
   type AuthSource,
-} from "@getpaseo/protocol/authentication";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+} from "@agentlink/protocol/authentication";
+import type { ProviderSnapshotEntry } from "@agentlink/protocol/agent-types";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { Field, FormTextInput } from "@/components/ui/form-field";
@@ -93,7 +93,7 @@ function Account({
   useEffect(() => {
     const key = getOrCreateClientId().then(
       (id) =>
-        `@paseo:authentication-attempt:${JSON.stringify(
+        `@agentlink:authentication-attempt:${JSON.stringify(
           accountScope
             ? [serverId, id, link.sourceId, accountScope]
             : [serverId, id, link.sourceId],
@@ -358,7 +358,9 @@ function Step({ model, attempt, size, disabled }: ViewProps & { attempt: AuthAtt
   return (
     <>
       <Text style={styles.text}>{attempt.step?.message}</Text>
-      {needsUpdate ? <Text style={styles.muted}>Update Paseo to continue this sign-in</Text> : null}
+      {needsUpdate ? (
+        <Text style={styles.muted}>Update AgentLink to continue this sign-in</Text>
+      ) : null}
       {actions.map((action, index) => (
         <StepAction
           key={actionKey(action, index)}

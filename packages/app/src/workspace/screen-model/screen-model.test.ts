@@ -27,7 +27,7 @@ import {
   type TerminalCreationRequest,
   type WorkspaceScreenModel,
 } from "@/workspace/screen-model";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+import type { TerminalProfile } from "@agentlink/protocol/messages";
 import { DEFAULT_OPEN_IN_SIDE_PANE_PREFERENCES } from "@/hooks/use-settings/storage";
 
 function createMemoryStorage() {

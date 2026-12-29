@@ -1,4 +1,4 @@
-import type { ServerInfoStatusPayload } from "@getpaseo/protocol/messages";
+import type { ServerInfoStatusPayload } from "@agentlink/protocol/messages";
 import type { Page } from "@playwright/test";
 import { wsRoutePatternForPort } from "./daemon-port";
 

@@ -8,23 +8,23 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { WebSocket } from "ws";
-import { DaemonClient, type WebSocketLike } from "@getpaseo/client/internal/daemon-client";
-import { readDaemonInstance } from "@getpaseo/server/daemon-control";
-import { runLocalPaseo } from "./helpers/local-cli.ts";
+import { DaemonClient, type WebSocketLike } from "@agentlink/client/internal/daemon-client";
+import { readDaemonInstance } from "@agentlink/server/daemon-control";
+import { runLocalAgentLink } from "./helpers/local-cli.ts";
 
-const paseoHome = await mkdtemp(join(tmpdir(), "paseo-sigint-supervisor-"));
-const cwd = join(paseoHome, "workspace");
-const eventsPath = join(paseoHome, "acp-events.jsonl");
+const agentLinkHome = await mkdtemp(join(tmpdir(), "agentlink-sigint-supervisor-"));
+const cwd = join(agentLinkHome, "workspace");
+const eventsPath = join(agentLinkHome, "acp-events.jsonl");
 const resumePrompt = "Continue the interrupted test.";
 const watchDependencies = process.argv.includes("--dev-watch");
 const env = {
-  PASEO_HOME: paseoHome,
-  PASEO_NODE_INSPECT: "0",
-  PASEO_RELAY_ENABLED: "false",
-  PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
-  PASEO_DICTATION_ENABLED: "0",
-  PASEO_VOICE_MODE_ENABLED: "0",
-  PASEO_LOG_FORMAT: "json",
+  AGENTLINK_HOME: agentLinkHome,
+  AGENTLINK_NODE_INSPECT: "0",
+  AGENTLINK_RELAY_ENABLED: "false",
+  AGENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
+  AGENTLINK_DICTATION_ENABLED: "0",
+  AGENTLINK_VOICE_MODE_ENABLED: "0",
+  AGENTLINK_LOG_FORMAT: "json",
 };
 
 type AcpEvent =
@@ -63,14 +63,14 @@ async function startSupervisor() {
       cwd: join(import.meta.dirname, watchDependencies ? "../../.." : ".."),
       env: {
         ...Object.fromEntries(
-          Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+          Object.entries(process.env).filter(([key]) => !key.startsWith("AGENTLINK_")),
         ),
-        HOME: paseoHome,
-        USERPROFILE: paseoHome,
+        HOME: agentLinkHome,
+        USERPROFILE: agentLinkHome,
         ...env,
         // The daemon binds a free port itself and publishes it in its PID record. A port the
         // test reserved and released could be taken by another test before the daemon binds it.
-        PASEO_LISTEN: "127.0.0.1:0",
+        AGENTLINK_LISTEN: "127.0.0.1:0",
         CI: "true",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -112,7 +112,7 @@ async function startSupervisor() {
     // The previous supervisor released its PID record, so a listen address is this one's.
     const host = await Promise.race([
       waitFor(
-        async () => (await readDaemonInstance(paseoHome))?.listen ?? undefined,
+        async () => (await readDaemonInstance(agentLinkHome))?.listen ?? undefined,
         "supervisor did not publish its owned endpoint",
         120_000,
       ),
@@ -161,9 +161,9 @@ async function interruptForeground(daemon: Awaited<ReturnType<typeof startSuperv
     assert.deepEqual(exit, [0, null], daemon.output());
   }
   await waitFor(async () => {
-    if (!(await readDaemonInstance(paseoHome))) return true;
+    if (!(await readDaemonInstance(agentLinkHome))) return true;
   }, "supervisor did not release its PID lock");
-  const log = await readFile(join(paseoHome, "daemon.log"), "utf8");
+  const log = await readFile(join(agentLinkHome, "daemon.log"), "utf8");
   assert(!log.includes("Forcing shutdown - HTTP server didn't close in time"), log.slice(-4000));
   return log;
 }
@@ -173,7 +173,7 @@ try {
   await mkdir(cwd);
   const provider = join(import.meta.dirname, "helpers", "supervisor-acp.cjs");
   await writeFile(
-    join(paseoHome, "config.json"),
+    join(agentLinkHome, "config.json"),
     JSON.stringify({
       version: 1,
       agents: {
@@ -293,8 +293,8 @@ try {
   throw error;
 } finally {
   await daemon?.client.close();
-  if (await readDaemonInstance(paseoHome)) {
-    await runLocalPaseo(["daemon", "stop", "--home", paseoHome, "--force"], env);
+  if (await readDaemonInstance(agentLinkHome)) {
+    await runLocalAgentLink(["daemon", "stop", "--home", agentLinkHome, "--force"], env);
   }
-  await rm(paseoHome, { recursive: true, force: true });
+  await rm(agentLinkHome, { recursive: true, force: true });
 }

@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { createAnimatedComponent } from "react-native-reanimated";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@agentlink/protocol/messages";
 import { buildDiffDocumentModel } from "./model";
 import { createTestDiffModelInput } from "./testing";
 import type { DiffDocumentModel, DiffScrollState } from "./types";

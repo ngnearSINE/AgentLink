@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { ProjectIconSource } from "@getpaseo/protocol/messages";
+import type { ProjectIconSource } from "@agentlink/protocol/messages";
 import {
   createPersistedProjectRecord,
   type PersistedProjectRecord,
@@ -54,9 +54,11 @@ function deferred<T>() {
 }
 
 /** A project whose root holds no discoverable icon, over an in-memory registry. */
-async function createProjectFixture(storeOptions: Omit<ProjectIconStoreOptions, "paseoHome"> = {}) {
-  const rootPath = await tempDir("paseo-project-root-");
-  const paseoHome = await tempDir("paseo-home-");
+async function createProjectFixture(
+  storeOptions: Omit<ProjectIconStoreOptions, "agentLinkHome"> = {},
+) {
+  const rootPath = await tempDir("agentlink-project-root-");
+  const agentLinkHome = await tempDir("agentlink-home-");
   let record = createPersistedProjectRecord({
     projectId: "project-a",
     rootPath,
@@ -72,11 +74,11 @@ async function createProjectFixture(storeOptions: Omit<ProjectIconStoreOptions, 
       return record;
     },
   } as unknown as ProjectRegistry;
-  const store = new ProjectIconStore({ paseoHome, ...storeOptions });
+  const store = new ProjectIconStore({ agentLinkHome, ...storeOptions });
   const reader = new ProjectIconReader(store);
 
   return {
-    paseoHome,
+    agentLinkHome,
     rootPath,
     store,
     reader,
@@ -152,7 +154,7 @@ describe("ProjectIconStore and ProjectIconReader", () => {
 
     let storedBytes: Buffer | null = null;
     const restarted = new ProjectIconStore({
-      paseoHome: target.paseoHome,
+      agentLinkHome: target.agentLinkHome,
       readCustomIconFile: async (path) => {
         storedBytes = await readFile(path);
         return storedBytes;
@@ -220,7 +222,7 @@ describe("ProjectIconStore and ProjectIconReader", () => {
     // A fresh store reads the persisted custom icon once, then serves warm hits with 0 reads.
     let freshStoreReads = 0;
     const freshStore = new ProjectIconStore({
-      paseoHome: target.paseoHome,
+      agentLinkHome: target.agentLinkHome,
       readCustomIconFile: async (filePath) => {
         freshStoreReads += 1;
         return readFile(filePath);
@@ -285,9 +287,9 @@ describe("ProjectIconStore and ProjectIconReader", () => {
     let scansB = 0;
     const gateA = deferred<void>();
     let blockNextA = false;
-    const paseoHome = await tempDir("paseo-home-ttl-");
-    const rootA = await tempDir("paseo-root-ttl-a-");
-    const rootB = await tempDir("paseo-root-ttl-b-");
+    const agentLinkHome = await tempDir("agentlink-home-ttl-");
+    const rootA = await tempDir("agentlink-root-ttl-a-");
+    const rootB = await tempDir("agentlink-root-ttl-b-");
     await mkdir(join(rootA, "public"));
     await mkdir(join(rootB, "public"));
     await writeFile(join(rootA, "public", "favicon.png"), PNG_1X1);
@@ -311,7 +313,7 @@ describe("ProjectIconStore and ProjectIconReader", () => {
     });
 
     const store = new ProjectIconStore({
-      paseoHome,
+      agentLinkHome,
       automaticIconTtlMs: 60_000,
       now: () => nowMs,
       loadAutomaticIcon: async (rootPath, options) => {
@@ -480,7 +482,7 @@ describe("ProjectIconStore and ProjectIconReader", () => {
     // 1. Transient read failure (EIO) returns no-icon without poisoning cache; next call recovers.
     let transientReads = 0;
     const transientStore = new ProjectIconStore({
-      paseoHome: target.paseoHome,
+      agentLinkHome: target.agentLinkHome,
       readCustomIconFile: async (filePath) => {
         transientReads += 1;
         if (transientReads === 1) {
@@ -504,7 +506,7 @@ describe("ProjectIconStore and ProjectIconReader", () => {
     // 2. Permanent ENOENT is cached until customIconRevision changes.
     let enoentReads = 0;
     const missingStore = new ProjectIconStore({
-      paseoHome: target.paseoHome,
+      agentLinkHome: target.agentLinkHome,
       readCustomIconFile: async () => {
         enoentReads += 1;
         throw Object.assign(new Error("ENOENT: missing"), { code: "ENOENT" });
@@ -523,7 +525,7 @@ describe("ProjectIconStore and ProjectIconReader", () => {
     // 3. Corrupt custom bytes (validation error) are cached until customIconRevision changes.
     let corruptReads = 0;
     const corruptStore = new ProjectIconStore({
-      paseoHome: target.paseoHome,
+      agentLinkHome: target.agentLinkHome,
       readCustomIconFile: async () => {
         corruptReads += 1;
         return Buffer.from("not-an-image");
@@ -568,7 +570,7 @@ describe("ProjectIconStore and ProjectIconReader", () => {
     expect(first.icon).toEqual(PNG_1X1_ICON);
 
     // Changing rootPath bypasses the automatic cache immediately without waiting for TTL.
-    const nextRoot = await tempDir("paseo-project-root-moved-");
+    const nextRoot = await tempDir("agentlink-project-root-moved-");
     await mkdir(join(nextRoot, "public"));
     await writeFile(join(nextRoot, "public", "favicon.png"), PNG_1X1_ALT);
     const moved = { ...target.record(), rootPath: nextRoot };
@@ -584,7 +586,7 @@ describe("ProjectIconStore and ProjectIconReader", () => {
       icon: PNG_1X1_ICON,
     });
     // Overwrite disk with new bytes under a new revision (simulating external state update).
-    const otherStore = new ProjectIconStore({ paseoHome: target.paseoHome });
+    const otherStore = new ProjectIconStore({ agentLinkHome: target.agentLinkHome });
     const updatedExternal = await otherStore.setCustomIcon({
       projectId: stored.projectId,
       source: { type: "upload", data: PNG_1X1_ALT.toString("base64") },
@@ -652,11 +654,11 @@ describe("ProjectIconStore and ProjectIconReader", () => {
     await expect(target.read()).resolves.toBeNull();
   });
 
-  it("isolates cache and in-flight saves across two ProjectIconStore instances with distinct paseoHomes and identical projectId", async () => {
-    const rootA = await tempDir("paseo-root-iso-a-");
-    const rootB = await tempDir("paseo-root-iso-b-");
-    const homeA = await tempDir("paseo-home-iso-a-");
-    const homeB = await tempDir("paseo-home-iso-b-");
+  it("isolates cache and in-flight saves across two ProjectIconStore instances with distinct agentLinkHomes and identical projectId", async () => {
+    const rootA = await tempDir("agentlink-root-iso-a-");
+    const rootB = await tempDir("agentlink-root-iso-b-");
+    const homeA = await tempDir("agentlink-home-iso-a-");
+    const homeB = await tempDir("agentlink-home-iso-b-");
 
     let recordA = createPersistedProjectRecord({
       projectId: "shared-project-id",
@@ -700,8 +702,8 @@ describe("ProjectIconStore and ProjectIconReader", () => {
       },
     } as unknown as ProjectRegistry;
 
-    const storeA = new ProjectIconStore({ paseoHome: homeA });
-    const storeB = new ProjectIconStore({ paseoHome: homeB });
+    const storeA = new ProjectIconStore({ agentLinkHome: homeA });
+    const storeB = new ProjectIconStore({ agentLinkHome: homeB });
 
     // Start a slow save on storeA; storeB's save for the identical projectId must not wait on storeA.
     const saveAPromise = storeA.setCustomIcon({
@@ -732,15 +734,15 @@ describe("ProjectIconStore and ProjectIconReader", () => {
 
   it("skips symlinked icon candidates pointing into daemon state in snapshots", async () => {
     const target = await createProjectFixture();
-    await writeFile(join(target.paseoHome, "local-credential"), "secret-credential");
-    await writeFile(join(target.paseoHome, "daemon-keypair.json"), '{"secretKey":"k"}');
+    await writeFile(join(target.agentLinkHome, "local-credential"), "secret-credential");
+    await writeFile(join(target.agentLinkHome, "daemon-keypair.json"), '{"secretKey":"k"}');
 
     for (const [name, secretFile] of [
       ["favicon.svg", "local-credential"],
       ["favicon.ico", "daemon-keypair.json"],
       ["icon.png", "local-credential"],
     ]) {
-      await symlink(join(target.paseoHome, secretFile), join(target.rootPath, name));
+      await symlink(join(target.agentLinkHome, secretFile), join(target.rootPath, name));
     }
 
     await expect(target.snapshot()).resolves.toEqual({
@@ -763,10 +765,10 @@ describe("ProjectIconStore and ProjectIconReader", () => {
 
   it("returns no automatic icon when the project root is inside daemon state", async () => {
     const target = await createProjectFixture();
-    await writeFile(join(target.paseoHome, "favicon.svg"), "<svg></svg>");
+    await writeFile(join(target.agentLinkHome, "favicon.svg"), "<svg></svg>");
     const daemonProject = createPersistedProjectRecord({
       projectId: "project-daemon",
-      rootPath: target.paseoHome,
+      rootPath: target.agentLinkHome,
       kind: "git",
       displayName: "daemon",
       createdAt: "2026-07-22T12:00:00.000Z",
@@ -780,15 +782,15 @@ describe("ProjectIconStore and ProjectIconReader", () => {
   });
 
   it("isolates daemon-state icon access between owner and scoped readers and drops pins on clear()", async () => {
-    const paseoHome = await tempDir("paseo-home-clear-");
-    const rootPath = await tempDir("paseo-project-clear-");
-    const daemonDir = join(paseoHome, "non-secret-dir");
+    const agentLinkHome = await tempDir("agentlink-home-clear-");
+    const rootPath = await tempDir("agentlink-project-clear-");
+    const daemonDir = join(agentLinkHome, "non-secret-dir");
     await mkdir(daemonDir, { recursive: true });
     await writeFile(join(daemonDir, "favicon.png"), PNG_1X1);
     await symlink(join(daemonDir, "favicon.png"), join(rootPath, "favicon.png"));
 
     let canAccessDaemonState = true;
-    const store = new ProjectIconStore({ paseoHome });
+    const store = new ProjectIconStore({ agentLinkHome });
     const ownerReader = new ProjectIconReader(store, {
       canAccessDaemonState: () => canAccessDaemonState,
     });

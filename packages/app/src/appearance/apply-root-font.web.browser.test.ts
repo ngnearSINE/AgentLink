@@ -3,8 +3,8 @@ import { applyRootUiFont } from "./apply-root-font.web";
 
 describe("applyRootUiFont", () => {
   afterEach(() => {
-    document.getElementById("paseo-ui-font")?.remove();
-    document.documentElement.style.removeProperty("--paseo-ui-font");
+    document.getElementById("agentlink-ui-font")?.remove();
+    document.documentElement.style.removeProperty("--agentlink-ui-font");
     document.body.replaceChildren();
   });
 

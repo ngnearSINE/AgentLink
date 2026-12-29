@@ -1,12 +1,12 @@
 /**
  * @vitest-environment jsdom
  */
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import {
   encodeConnectionOffer,
   parseConnectionOfferFromUrl,
-} from "@getpaseo/protocol/connection-offer";
-import type { ServerInfoStatusPayload } from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/connection-offer";
+import type { ServerInfoStatusPayload } from "@agentlink/protocol/messages";
 import { act, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { accessStatusQueryKey } from "@/data/access-status";
@@ -48,7 +48,7 @@ function pairingUrlOn(relayEndpoint: string): string {
     daemonPublicKeyB64: "aaaa",
     relay: { endpoint: relayEndpoint },
   });
-  return `https://app.paseo.sh/#offer=${offer}`;
+  return `https://agentlink.ngnear.dev/#offer=${offer}`;
 }
 
 /** The invite form open on a host this test can take away and bring back. */
@@ -90,7 +90,7 @@ async function openFormOnHost(input: {
 
 describe("useInviteForm", () => {
   it("makes no invite after a reconnect until the host has said how to reach it", async () => {
-    const host = { listen: "192.168.1.4:6767", answering: Promise.resolve() };
+    const host = { listen: "192.168.1.4:6797", answering: Promise.resolve() };
     const { connection, result, createAccessInvitation } = await openFormOnHost({
       answers: {
         getDaemonStatus: async () => {
@@ -105,7 +105,7 @@ describe("useInviteForm", () => {
     expect(result.current.state.connections).toEqual(["direct"]);
     expect(result.current.state.canSubmit).toBe(false);
 
-    host.listen = "192.168.1.9:6767";
+    host.listen = "192.168.1.9:6797";
     const status = heldReply();
     host.answering = status.answering;
     await connection.reconnect();
@@ -118,7 +118,7 @@ describe("useInviteForm", () => {
     await act(() => result.current.model.submit());
     expect(result.current.state).toMatchObject({
       step: "share",
-      link: expect.stringContaining("192.168.1.9:6767"),
+      link: expect.stringContaining("192.168.1.9:6797"),
     });
   });
 
@@ -128,7 +128,7 @@ describe("useInviteForm", () => {
       flow: CONNECT_SELF,
       answers: {
         getDaemonStatus: async () =>
-          ({ requestId: "status", listen: "192.168.1.4:6767" }) as DaemonStatus,
+          ({ requestId: "status", listen: "192.168.1.4:6797" }) as DaemonStatus,
         getAccessStatus: async () => {
           await host.answering;
           return { requestId: "access", currentAccount: { id: host.accountId } } as AccessStatus;
@@ -161,7 +161,7 @@ describe("useInviteForm", () => {
     const { result } = await openFormOnHost({
       answers: {
         getDaemonStatus: async () =>
-          ({ requestId: "status", listen: "192.168.1.4:6767" }) as DaemonStatus,
+          ({ requestId: "status", listen: "192.168.1.4:6797" }) as DaemonStatus,
         getAccessStatus: async () => {
           await host.answering;
           return { requestId: "access", currentAccount: { id: "account-a" } } as AccessStatus;
@@ -229,7 +229,7 @@ describe("useInviteForm", () => {
       serverId: "invite-form-account-error",
       answers: {
         getDaemonStatus: async () =>
-          ({ requestId: "status", listen: "192.168.1.4:6767" }) as DaemonStatus,
+          ({ requestId: "status", listen: "192.168.1.4:6797" }) as DaemonStatus,
         getAccessStatus: async () => {
           if (shouldFail) throw new Error("Account lookup failed");
           return {
@@ -270,7 +270,7 @@ describe("useInviteForm", () => {
       flow: INVITE_SOMEONE,
       answers: {
         getDaemonStatus: async () =>
-          ({ requestId: "status", listen: "192.168.1.4:6767" }) as DaemonStatus,
+          ({ requestId: "status", listen: "192.168.1.4:6797" }) as DaemonStatus,
         getAccessStatus: async () => {
           if (failAccess) throw new Error("Access status failed after reconnect");
           return { requestId: "access", currentAccount: { id: "account-a" } } as AccessStatus;
@@ -320,7 +320,7 @@ describe("useInviteForm", () => {
       serverId: "invite-form-target-account-no-status",
       answers: {
         getDaemonStatus: async () =>
-          ({ requestId: "status", listen: "192.168.1.4:6767" }) as DaemonStatus,
+          ({ requestId: "status", listen: "192.168.1.4:6797" }) as DaemonStatus,
         getAccessStatus: async () => {
           throw new Error("Access status unavailable");
         },

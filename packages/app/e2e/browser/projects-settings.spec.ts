@@ -3,14 +3,14 @@ import path from "node:path";
 import { expect, test as base, type Page } from "../support/fixtures";
 import { connectSeedClient, seedWorkspace } from "../support/helpers/seed-client";
 import {
-  blockPaseoConfigWrites,
-  bumpPaseoConfigOnDisk,
+  blockAgentLinkConfigWrites,
+  bumpAgentLinkConfigOnDisk,
   chooseProjectIconImage,
   clickReloadProjectSettings,
   clickRetryProjectSettingsSave,
   clickSaveProjectSettings,
-  commitPaseoConfig,
-  corruptPaseoConfig,
+  commitAgentLinkConfig,
+  corruptAgentLinkConfig,
   editWorktreeSetup,
   expectEmptyScriptList,
   expectProjectHostContextHidden,
@@ -39,10 +39,10 @@ import {
   openProjectSettings,
   openProjects,
   removeProjectScript,
-  restorePaseoConfig,
+  restoreAgentLinkConfig,
   returnToProjectsList,
   saveProjectEdits,
-  unblockPaseoConfigWrites,
+  unblockAgentLinkConfigWrites,
 } from "../support/helpers/project-settings";
 import { expectPencilTouchTarget } from "../support/helpers/title-pencil";
 import { gotoAppShell } from "../support/helpers/app";
@@ -75,7 +75,7 @@ interface ProjectsSettingsFixtures {
   gitlabRemoteProject: ProjectsSettingsProject;
 }
 
-const initialPaseoConfig = {
+const initialAgentLinkConfig = {
   worktree: {
     setup: ["echo initial setup"],
     teardown: "echo cleanup",
@@ -96,7 +96,7 @@ const test = base.extend<ProjectsSettingsFixtures>({
   editableProject: async ({ page: _page }, provide) => {
     const workspace = await seedWorkspace({
       repoPrefix: "projects-settings-",
-      repo: { paseoConfig: initialPaseoConfig },
+      repo: { agentLinkConfig: initialAgentLinkConfig },
     });
 
     await provide({
@@ -113,7 +113,7 @@ const test = base.extend<ProjectsSettingsFixtures>({
     const workspace = await seedWorkspace({
       repoPrefix: "projects-settings-gitlab-",
       repo: {
-        paseoConfig: initialPaseoConfig,
+        agentLinkConfig: initialAgentLinkConfig,
         originUrl: "https://gitlab.com/acme/app.git",
       },
     });
@@ -141,18 +141,18 @@ async function expectProjectConfigSaved(project: ProjectsSettingsProject): Promi
     .toMatchObject({
       worktree: {
         setup: updatedSetup,
-        teardown: initialPaseoConfig.worktree.teardown,
-        customWorktreeField: initialPaseoConfig.worktree.customWorktreeField,
+        teardown: initialAgentLinkConfig.worktree.teardown,
+        customWorktreeField: initialAgentLinkConfig.worktree.customWorktreeField,
       },
       scripts: {
         dev: {
-          command: initialPaseoConfig.scripts.dev.command,
-          type: initialPaseoConfig.scripts.dev.type,
-          port: initialPaseoConfig.scripts.dev.port,
-          customScriptField: initialPaseoConfig.scripts.dev.customScriptField,
+          command: initialAgentLinkConfig.scripts.dev.command,
+          type: initialAgentLinkConfig.scripts.dev.type,
+          port: initialAgentLinkConfig.scripts.dev.port,
+          customScriptField: initialAgentLinkConfig.scripts.dev.customScriptField,
         },
       },
-      customTopLevelField: initialPaseoConfig.customTopLevelField,
+      customTopLevelField: initialAgentLinkConfig.customTopLevelField,
     });
 
   const savedConfig = await readProjectConfigFile(project);
@@ -160,7 +160,7 @@ async function expectProjectConfigSaved(project: ProjectsSettingsProject): Promi
 }
 
 async function readProjectConfigFile(project: ProjectsSettingsProject): Promise<string> {
-  return readFile(path.join(project.path, "paseo.json"), "utf8");
+  return readFile(path.join(project.path, "agentlink.json"), "utf8");
 }
 
 async function addProjectFromSidebar(page: Page, projectPath: string): Promise<string> {
@@ -235,7 +235,7 @@ test.describe("Projects settings", () => {
     await expectProjectConfigSaved(editableProject);
     await expectUncommittedSetupWarning(page);
 
-    commitPaseoConfig(editableProject.path);
+    commitAgentLinkConfig(editableProject.path);
     await returnToProjectsList(page);
     await openProjectSettings(page, editableProject.name);
     await expectNoUncommittedSetupWarning(page);
@@ -357,7 +357,7 @@ test.describe("Projects settings — compact navigation", () => {
     await expect(page.getByTestId("settings-sidebar")).toBeVisible();
   });
 
-  test("remove project deletes the project from Paseo and returns to Projects", async ({
+  test("remove project deletes the project from AgentLink and returns to Projects", async ({
     page,
     editableProject,
   }) => {
@@ -390,7 +390,7 @@ test.describe("Projects settings — error UX", () => {
     await openProjectSettings(page, editableProject.name);
 
     // Bump the file on disk so the daemon detects a revision mismatch on save.
-    await bumpPaseoConfigOnDisk(editableProject.path);
+    await bumpAgentLinkConfigOnDisk(editableProject.path);
 
     await clickSaveProjectSettings(page);
 
@@ -403,11 +403,11 @@ test.describe("Projects settings — error UX", () => {
     await expectProjectSettingsFormVisible(page);
   });
 
-  test("invalid paseo.json shows read-error callout, reload after fix shows form", async ({
+  test("invalid agentlink.json shows read-error callout, reload after fix shows form", async ({
     page,
     editableProject,
   }) => {
-    await corruptPaseoConfig(editableProject.path);
+    await corruptAgentLinkConfig(editableProject.path);
 
     await openProjects(page);
     await navigateToProjectSettings(page, editableProject.name);
@@ -416,7 +416,7 @@ test.describe("Projects settings — error UX", () => {
     await expectProjectSettingsFormHidden(page);
 
     // Restore a valid config so the reload succeeds.
-    await restorePaseoConfig(editableProject.path, initialPaseoConfig);
+    await restoreAgentLinkConfig(editableProject.path, initialAgentLinkConfig);
 
     await clickReloadProjectSettings(page);
 
@@ -431,7 +431,7 @@ test.describe("Projects settings — error UX", () => {
     await openProjects(page);
     await openProjectSettings(page, editableProject.name);
 
-    await blockPaseoConfigWrites(editableProject.path);
+    await blockAgentLinkConfigWrites(editableProject.path);
 
     await clickSaveProjectSettings(page);
 
@@ -441,7 +441,7 @@ test.describe("Projects settings — error UX", () => {
     await clickRetryProjectSettingsSave(page);
     await expectProjectSettingsError(page, "write_failed");
 
-    await unblockPaseoConfigWrites(editableProject.path);
+    await unblockAgentLinkConfigWrites(editableProject.path);
     await clickReloadProjectSettings(page);
     await expectNoProjectSettingsError(page, "write_failed");
     await expectProjectSettingsFormVisible(page);

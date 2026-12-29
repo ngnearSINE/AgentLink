@@ -5,7 +5,7 @@ import {
   maybePersistDictationDebugAudio,
   type DictationDebugChunkWriter,
 } from "../agent/dictation-debug.js";
-import { isPaseoDictationDebugEnabled } from "../agent/recordings-debug.js";
+import { isAgentLinkDictationDebugEnabled } from "../agent/recordings-debug.js";
 import { Pcm16MonoResampler } from "../agent/pcm16-resampler.js";
 import type {
   SpeechToTextProvider,
@@ -25,7 +25,7 @@ const DICTATION_FINAL_TIMEOUT_PER_PENDING_SEGMENT_MS = 15 * 1000;
 const DICTATION_FINAL_TIMEOUT_PER_PENDING_AUDIO_SECOND_MS = 1500;
 const DICTATION_FINAL_TIMEOUT_PER_MISSING_SEQ_MS = 250;
 const DICTATION_SILENCE_PEAK_THRESHOLD = Number.parseInt(
-  process.env.PASEO_DICTATION_SILENCE_PEAK_THRESHOLD ?? String(DEFAULT_SILENCE_PEAK_THRESHOLD),
+  process.env.AGENTLINK_DICTATION_SILENCE_PEAK_THRESHOLD ?? String(DEFAULT_SILENCE_PEAK_THRESHOLD),
   10,
 );
 
@@ -187,7 +187,7 @@ export class DictationStreamManager {
     this.finalHardCeilingMs = params.finalHardCeilingMs ?? DEFAULT_DICTATION_FINAL_HARD_CEILING_MS;
     this.autoCommitSecondsOverride =
       params.autoCommitSeconds ??
-      parseNonNegativeNumber(process.env.PASEO_DICTATION_AUTO_COMMIT_SECONDS);
+      parseNonNegativeNumber(process.env.AGENTLINK_DICTATION_AUTO_COMMIT_SECONDS);
   }
 
   get hasDemand(): boolean {
@@ -415,7 +415,7 @@ export class DictationStreamManager {
         resampled = state.resampler ? state.resampler.processChunk(pcm16) : pcm16;
         if (resampled.length > 0) {
           state.stt.appendPcm16(resampled);
-          if (isPaseoDictationDebugEnabled()) {
+          if (isAgentLinkDictationDebugEnabled()) {
             state.debugAudioChunks.push(resampled);
           }
           state.bytesSinceCommit += resampled.length;
@@ -584,7 +584,7 @@ export class DictationStreamManager {
   }
 
   private async maybePersistDictationStreamAudio(dictationId: string): Promise<string | null> {
-    if (!isPaseoDictationDebugEnabled()) {
+    if (!isAgentLinkDictationDebugEnabled()) {
       return null;
     }
 

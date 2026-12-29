@@ -1,6 +1,6 @@
 import { useAddHost } from "@/hosts/add-host";
-import type { CreateWorkspaceRequestOptions } from "@getpaseo/client/internal/daemon-client";
-import type { AgentSnapshotPayload, CreationSnapshot } from "@getpaseo/protocol/messages";
+import type { CreateWorkspaceRequestOptions } from "@agentlink/client/internal/daemon-client";
+import type { AgentSnapshotPayload, CreationSnapshot } from "@agentlink/protocol/messages";
 import { prepareImageAttachmentsForSend } from "@/attachments/service";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -33,8 +33,8 @@ import { useCheckoutPrStatusQuery } from "@/git/use-pr-status-query";
 import { useCheckoutStatusQuery } from "@/git/use-status-query";
 import { ensureCheckoutStatus } from "@/git/checkout-status-cache";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
-import { resolveTerminalProfiles } from "@getpaseo/protocol/terminal-profiles";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+import { resolveTerminalProfiles } from "@agentlink/protocol/terminal-profiles";
+import type { TerminalProfile } from "@agentlink/protocol/messages";
 import {
   parseLaunchTarget,
   resolveLaunchTarget,
@@ -94,9 +94,9 @@ import type { ComposerAttachment } from "@/attachments/types";
 import { useDraftWorkspaceAttachmentScopeKey } from "@/attachments/workspace-attachments-store";
 import type { MessagePayload } from "@/composer/types";
 import type { UserComposerAttachment } from "@/attachments/types";
-import type { AgentAttachment, ForgeSearchItem } from "@getpaseo/protocol/messages";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
+import type { AgentAttachment, ForgeSearchItem } from "@agentlink/protocol/messages";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { AgentProvider } from "@agentlink/protocol/agent-types";
 import type { WorkspaceDraftTabSetup, WorkspaceTabTarget } from "@/workspace-tabs/model";
 import { isEmptyWorkspaceSubmission, runCreateEmptyWorkspace } from "./new-workspace-empty";
 import {
@@ -217,7 +217,10 @@ function noopChangeAttachments() {}
 function noopClearDraft() {}
 const getTerminalDraftRevision = () => 0;
 
-const PROJECT_PICK_ACTIONS = ["paseo.workspace.project.pick", "paseo.workspace.new"] as const;
+const PROJECT_PICK_ACTIONS = [
+  "agentlink.workspace.project.pick",
+  "agentlink.workspace.new",
+] as const;
 
 interface WorkspaceIsolationState {
   isolation: "local" | "worktree";
@@ -1262,7 +1265,7 @@ export function NewWorkspaceScreen({
   // On this screen, both project-pick and new-workspace open the chooser. The
   // screen's scope takes them ahead of global new-workspace navigation, which
   // would drop the draft.
-  const actionScope = useActionScope("paseo.new-workspace", { active: isScreenFocused });
+  const actionScope = useActionScope("agentlink.new-workspace", { active: isScreenFocused });
   useActionHandler(PROJECT_PICK_ACTIONS, openProjectPicker, {
     scope: actionScope,
     enabled: isStillOnCreateScreen,

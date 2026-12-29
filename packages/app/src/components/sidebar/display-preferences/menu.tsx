@@ -59,7 +59,7 @@ import {
   type SidebarGroupMode,
   type SidebarLabelFilter,
 } from "@/stores/sidebar-view-store";
-import { workspaceLabelKey, type WorkspaceLabelColor } from "@getpaseo/protocol/workspace-labels";
+import { workspaceLabelKey, type WorkspaceLabelColor } from "@agentlink/protocol/workspace-labels";
 import type { WorkspaceTitleSource } from "@/hooks/use-settings";
 import {
   offeredSidebarSorts,
@@ -710,7 +710,7 @@ function OptionList<Value extends string>({
 }
 
 /**
- * Three groups: Paseo's own row items, plugin badge items, then the one thing the slot to the
+ * Three groups: AgentLink's own row items, plugin badge items, then the one thing the slot to the
  * right of the title holds. Picking the trailing choice already showing empties the slot and
  * gives the width back to the title.
  *

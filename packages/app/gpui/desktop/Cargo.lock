@@ -5136,7 +5136,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "paseo-ghostty-vt"
+name = "agentlink-ghostty-vt"
 version = "0.1.0"
 dependencies = [
  "bindgen",
@@ -5909,7 +5909,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "react-native-gpui-paseo-gpui"
+name = "react-native-gpui-agentlink-gpui"
 version = "0.1.0"
 dependencies = [
  "gpui",
@@ -6176,7 +6176,7 @@ version = "0.1.0"
 dependencies = [
  "async-channel",
  "gpui",
- "paseo-ghostty-vt",
+ "agentlink-ghostty-vt",
  "react-native-gpui",
  "rn-gpui-module",
  "rn-gpui-module-build",

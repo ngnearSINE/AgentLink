@@ -1,5 +1,5 @@
-import type { AgentAddress } from "@getpaseo/protocol/addresses";
-import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
+import type { AgentAddress } from "@agentlink/protocol/addresses";
+import { getParentAddressFromLabels } from "@agentlink/protocol/agent-labels";
 import type { Agent } from "@/stores/session-store";
 import { normalizeWorkspaceOpaqueId } from "@/utils/workspace-identity";
 

@@ -11,17 +11,17 @@ const LEGACY_OPENCODE_V1 = [
   '  idle: "session.status.idle",',
   "};",
   "",
-  "function paseoEventFor(event) {",
+  "function agentLinkEventFor(event) {",
   '  if (event?.type === "permission.asked") return "permission.asked";',
   '  if (event?.type === "permission.replied") return "permission.replied";',
   '  if (event?.type !== "session.status") return null;',
   "  return STATUS_EVENTS[event?.properties?.status?.type] ?? null;",
   "}",
   "",
-  "function runPaseoHook(event) {",
-  "  if (!process.env.PASEO_TERMINAL_ID) return;",
+  "function runAgentLinkHook(event) {",
+  "  if (!process.env.AGENTLINK_TERMINAL_ID) return;",
   "  try {",
-  '    const child = Bun.spawn(["paseo", "hooks", "opencode", event], {',
+  '    const child = Bun.spawn(["agentlink", "hooks", "opencode", event], {',
   '      stdin: "ignore",',
   '      stdout: "ignore",',
   '      stderr: "ignore",',
@@ -32,8 +32,8 @@ const LEGACY_OPENCODE_V1 = [
   "",
   "export default async () => ({",
   "  event: async ({ event }) => {",
-  "    const paseoEvent = paseoEventFor(event);",
-  "    if (paseoEvent) runPaseoHook(paseoEvent);",
+  "    const agentLinkEvent = agentLinkEventFor(event);",
+  "    if (agentLinkEvent) runAgentLinkHook(agentLinkEvent);",
   "  },",
   "});",
   "",
@@ -55,7 +55,7 @@ const LEGACY_OPENCODE_V2 = [
   '  "permission.replied": "permission.replied",',
   "};",
   "",
-  "function paseoEventForV1(event) {",
+  "function agentLinkEventForV1(event) {",
   "  const type = event.type;",
   '  if (type === "permission.asked") return "permission.asked";',
   '  if (type === "permission.replied") return "permission.replied";',
@@ -65,11 +65,11 @@ const LEGACY_OPENCODE_V2 = [
   "",
   "let pendingHook = Promise.resolve();",
   "",
-  "function runPaseoHook(event) {",
-  "  if (!process.env.PASEO_TERMINAL_ID) return;",
+  "function runAgentLinkHook(event) {",
+  "  if (!process.env.AGENTLINK_TERMINAL_ID) return;",
   "  pendingHook = pendingHook.then(async () => {",
   "    try {",
-  '      const child = Bun.spawn(["paseo", "hooks", "opencode", event], {',
+  '      const child = Bun.spawn(["agentlink", "hooks", "opencode", event], {',
   '        stdin: "ignore",',
   '        stdout: "ignore",',
   '        stderr: "ignore",',
@@ -81,12 +81,12 @@ const LEGACY_OPENCODE_V2 = [
   "}",
   "",
   "export default {",
-  '  id: "paseo-terminal-activity",',
+  '  id: "agentlink-terminal-activity",',
   "  server() {",
   "    return {",
   "      event: async ({ event }) => {",
-  "        const paseoEvent = paseoEventForV1(event);",
-  "        if (paseoEvent) await runPaseoHook(paseoEvent);",
+  "        const agentLinkEvent = agentLinkEventForV1(event);",
+  "        if (agentLinkEvent) await runAgentLinkHook(agentLinkEvent);",
   "      },",
   "    };",
   "  },",
@@ -94,8 +94,8 @@ const LEGACY_OPENCODE_V2 = [
   "    const controller = new AbortController();",
   "    void (async () => {",
   "      for await (const event of ctx.event.subscribe({ signal: controller.signal })) {",
-  "        const paseoEvent = V2_EVENTS[event.type];",
-  "        if (paseoEvent) await runPaseoHook(paseoEvent);",
+  "        const agentLinkEvent = V2_EVENTS[event.type];",
+  "        if (agentLinkEvent) await runAgentLinkHook(agentLinkEvent);",
   "      }",
   "    })().catch(() => {});",
   "    return () => controller.abort();",
@@ -114,8 +114,8 @@ function readJson(filePath: string): unknown {
 }
 
 describe("cleanupLegacyTerminalAgentHooks", () => {
-  it("strips Paseo hooks from Claude and Codex while preserving user hooks and unrelated settings", async () => {
-    const homeDir = await createTempDir("paseo-cleanup-home-");
+  it("strips AgentLink hooks from Claude and Codex while preserving user hooks and unrelated settings", async () => {
+    const homeDir = await createTempDir("agentlink-cleanup-home-");
     const claudePath = path.join(homeDir, ".claude", "settings.json");
     const codexPath = path.join(homeDir, ".codex", "hooks.json");
 
@@ -130,7 +130,7 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
               {
                 type: "command",
                 command:
-                  'if [ -n "$PASEO_TERMINAL_ID" ]; then "${PASEO_HOOK_CLI:-paseo}" hooks claude UserPromptSubmit; fi',
+                  'if [ -n "$AGENTLINK_TERMINAL_ID" ]; then "${AGENTLINK_HOOK_CLI:-agentlink}" hooks claude UserPromptSubmit; fi',
                 timeout: 10,
               },
             ],
@@ -143,7 +143,7 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
               {
                 type: "command",
                 command:
-                  '[ -n "$PASEO_TERMINAL_ID" ] && "${PASEO_HOOK_CLI:-paseo}" hooks claude Stop',
+                  '[ -n "$AGENTLINK_TERMINAL_ID" ] && "${AGENTLINK_HOOK_CLI:-agentlink}" hooks claude Stop',
                 timeout: 10,
               },
             ],
@@ -168,9 +168,9 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
               {
                 type: "command",
                 command:
-                  'if [ -n "$PASEO_TERMINAL_ID" ]; then "${PASEO_HOOK_CLI:-paseo}" hooks codex Stop; fi',
+                  'if [ -n "$AGENTLINK_TERMINAL_ID" ]; then "${AGENTLINK_HOOK_CLI:-agentlink}" hooks codex Stop; fi',
                 commandWindows:
-                  'if defined PASEO_TERMINAL_ID (if defined PASEO_HOOK_CLI ("%PASEO_HOOK_CLI%" hooks codex Stop) else (paseo hooks codex Stop)) else (exit /b 0)',
+                  'if defined AGENTLINK_TERMINAL_ID (if defined AGENTLINK_HOOK_CLI ("%AGENTLINK_HOOK_CLI%" hooks codex Stop) else (agentlink hooks codex Stop)) else (exit /b 0)',
                 timeout: 10,
               },
             ],
@@ -187,7 +187,7 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
               {
                 type: "command",
                 command_windows:
-                  'if defined PASEO_TERMINAL_ID (if defined PASEO_HOOK_CLI ("%PASEO_HOOK_CLI%" hooks codex PermissionRequest) else (paseo hooks codex PermissionRequest))',
+                  'if defined AGENTLINK_TERMINAL_ID (if defined AGENTLINK_HOOK_CLI ("%AGENTLINK_HOOK_CLI%" hooks codex PermissionRequest) else (agentlink hooks codex PermissionRequest))',
               },
             ],
           },
@@ -227,8 +227,8 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
     });
   });
 
-  it("preserves user hooks whose commands only resemble Paseo hook strings", async () => {
-    const homeDir = await createTempDir("paseo-cleanup-nearmatch-");
+  it("preserves user hooks whose commands only resemble AgentLink hook strings", async () => {
+    const homeDir = await createTempDir("agentlink-cleanup-nearmatch-");
     const claudePath = path.join(homeDir, ".claude", "settings.json");
     const codexPath = path.join(homeDir, ".codex", "hooks.json");
 
@@ -242,7 +242,7 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
               {
                 type: "command",
                 command:
-                  'echo before && if [ -n "$PASEO_TERMINAL_ID" ]; then "${PASEO_HOOK_CLI:-paseo}" hooks claude Stop; fi',
+                  'echo before && if [ -n "$AGENTLINK_TERMINAL_ID" ]; then "${AGENTLINK_HOOK_CLI:-agentlink}" hooks claude Stop; fi',
               },
             ],
           },
@@ -259,7 +259,7 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
               {
                 type: "command",
                 command:
-                  'if [ -n "$PASEO_TERMINAL_ID" ]; then "${PASEO_HOOK_CLI:-paseo}" hooks codex Stop; fi',
+                  'if [ -n "$AGENTLINK_TERMINAL_ID" ]; then "${AGENTLINK_HOOK_CLI:-agentlink}" hooks codex Stop; fi',
                 commandWindows: "notify-me.exe",
               },
             ],
@@ -271,7 +271,7 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
                 type: "command",
                 command: "echo custom-posix",
                 commandWindows:
-                  'if defined PASEO_TERMINAL_ID (if defined PASEO_HOOK_CLI ("%PASEO_HOOK_CLI%" hooks codex Stop) else (paseo hooks codex Stop)) else (exit /b 0)',
+                  'if defined AGENTLINK_TERMINAL_ID (if defined AGENTLINK_HOOK_CLI ("%AGENTLINK_HOOK_CLI%" hooks codex Stop) else (agentlink hooks codex Stop)) else (exit /b 0)',
               },
             ],
           },
@@ -289,8 +289,8 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
     expect(readFileSync(codexPath, "utf8")).toBe(originalCodexRaw);
   });
 
-  it("removes the hooks object when Paseo entries were the only hooks present", async () => {
-    const homeDir = await createTempDir("paseo-cleanup-empty-");
+  it("removes the hooks object when AgentLink entries were the only hooks present", async () => {
+    const homeDir = await createTempDir("agentlink-cleanup-empty-");
     const claudePath = path.join(homeDir, ".claude", "settings.json");
 
     writeJson(claudePath, {
@@ -303,7 +303,7 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
               {
                 type: "command",
                 command:
-                  'if [ -n "$PASEO_TERMINAL_ID" ]; then "${PASEO_HOOK_CLI:-paseo}" hooks claude Stop; fi',
+                  'if [ -n "$AGENTLINK_TERMINAL_ID" ]; then "${AGENTLINK_HOOK_CLI:-agentlink}" hooks claude Stop; fi',
               },
             ],
           },
@@ -316,14 +316,14 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
     expect(readJson(claudePath)).toEqual({ theme: "dark" });
   });
 
-  it("removes both historical Paseo OpenCode plugin templates while leaving custom plugins intact", async () => {
-    const homeDir = await createTempDir("paseo-cleanup-opencode-");
+  it("removes both historical AgentLink OpenCode plugin templates while leaving custom plugins intact", async () => {
+    const homeDir = await createTempDir("agentlink-cleanup-opencode-");
     const pluginPath = path.join(
       homeDir,
       ".config",
       "opencode",
       "plugins",
-      "paseo-terminal-activity.js",
+      "agentlink-terminal-activity.js",
     );
     mkdirSync(path.dirname(pluginPath), { recursive: true });
 
@@ -335,23 +335,23 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
     await cleanupLegacyTerminalAgentHooks({ homeDir, env: {} });
     expect(existsSync(pluginPath)).toBe(false);
 
-    const customMentioningPaseo =
-      '// Inspired by paseo hooks opencode\n// Bun.spawn(["paseo", "hooks", "opencode", event])\nexport default { id: "custom-user-plugin" };\n';
-    writeFileSync(pluginPath, customMentioningPaseo, "utf8");
+    const customMentioningAgentLink =
+      '// Inspired by agentlink hooks opencode\n// Bun.spawn(["agentlink", "hooks", "opencode", event])\nexport default { id: "custom-user-plugin" };\n';
+    writeFileSync(pluginPath, customMentioningAgentLink, "utf8");
     await cleanupLegacyTerminalAgentHooks({ homeDir, env: {} });
-    expect(readFileSync(pluginPath, "utf8")).toBe(customMentioningPaseo);
+    expect(readFileSync(pluginPath, "utf8")).toBe(customMentioningAgentLink);
   });
 
   it("respects CLAUDE_CONFIG_DIR, CODEX_HOME, OPENCODE_CONFIG_DIR, and XDG_CONFIG_HOME overrides", async () => {
-    const homeDir = await createTempDir("paseo-cleanup-overrides-home-");
-    const claudeDir = await createTempDir("paseo-cleanup-claude-");
-    const codexDir = await createTempDir("paseo-cleanup-codex-");
-    const opencodeDir = await createTempDir("paseo-cleanup-opencode-");
-    const xdgConfigHome = await createTempDir("paseo-cleanup-xdg-");
+    const homeDir = await createTempDir("agentlink-cleanup-overrides-home-");
+    const claudeDir = await createTempDir("agentlink-cleanup-claude-");
+    const codexDir = await createTempDir("agentlink-cleanup-codex-");
+    const opencodeDir = await createTempDir("agentlink-cleanup-opencode-");
+    const xdgConfigHome = await createTempDir("agentlink-cleanup-xdg-");
 
     const claudePath = path.join(claudeDir, "settings.json");
     const codexPath = path.join(codexDir, "hooks.json");
-    const opencodePath = path.join(opencodeDir, "plugins", "paseo-terminal-activity.js");
+    const opencodePath = path.join(opencodeDir, "plugins", "agentlink-terminal-activity.js");
     writeJson(claudePath, {
       theme: "light",
       hooks: {
@@ -361,7 +361,7 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
             hooks: [
               {
                 command:
-                  'if [ -n "$PASEO_TERMINAL_ID" ]; then "${PASEO_HOOK_CLI:-paseo}" hooks claude Stop; fi',
+                  'if [ -n "$AGENTLINK_TERMINAL_ID" ]; then "${AGENTLINK_HOOK_CLI:-agentlink}" hooks claude Stop; fi',
               },
             ],
           },
@@ -377,7 +377,7 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
             hooks: [
               {
                 command:
-                  'if [ -n "$PASEO_TERMINAL_ID" ]; then "${PASEO_HOOK_CLI:-paseo}" hooks codex Stop; fi',
+                  'if [ -n "$AGENTLINK_TERMINAL_ID" ]; then "${AGENTLINK_HOOK_CLI:-agentlink}" hooks codex Stop; fi',
               },
             ],
           },
@@ -404,7 +404,7 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
       xdgConfigHome,
       "opencode",
       "plugins",
-      "paseo-terminal-activity.js",
+      "agentlink-terminal-activity.js",
     );
     mkdirSync(path.dirname(xdgPluginPath), { recursive: true });
     writeFileSync(xdgPluginPath, LEGACY_OPENCODE_V1, "utf8");
@@ -416,8 +416,8 @@ describe("cleanupLegacyTerminalAgentHooks", () => {
     expect(existsSync(xdgPluginPath)).toBe(false);
   });
 
-  it("handles missing files, files without Paseo hooks, and malformed JSON without throwing", async () => {
-    const homeDir = await createTempDir("paseo-cleanup-malformed-");
+  it("handles missing files, files without AgentLink hooks, and malformed JSON without throwing", async () => {
+    const homeDir = await createTempDir("agentlink-cleanup-malformed-");
     const claudePath = path.join(homeDir, ".claude", "settings.json");
     const codexPath = path.join(homeDir, ".codex", "hooks.json");
     mkdirSync(path.dirname(claudePath), { recursive: true });

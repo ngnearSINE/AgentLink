@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { act, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { connectReconnectingHost, createHeldRead } from "@/test/reconnecting-host";
@@ -16,8 +16,8 @@ function relayOff(lock: { lockedBy?: "launch"; lockedBySource?: string }): Daemo
     requestId: "status",
     relay: {
       enabled: false,
-      endpoint: "relay.paseo.sh:443",
-      publicEndpoint: "relay.paseo.sh:443",
+      endpoint: "agentlink.ngnear.dev:443",
+      publicEndpoint: "agentlink.ngnear.dev:443",
       useTls: true,
       publicUseTls: true,
       state: "off",
@@ -50,9 +50,9 @@ describe("useRelayPairing", () => {
     await status.started;
     expect(result.current.offer.status).toBe("loading");
 
-    status.resolve(relayOff({ lockedBy: "launch", lockedBySource: "PASEO_RELAY_ENABLED" }));
+    status.resolve(relayOff({ lockedBy: "launch", lockedBySource: "AGENTLINK_RELAY_ENABLED" }));
     await waitFor(() => expect(result.current.offer.status).toBe("ready"));
-    expect(result.current.enableRelay.lock).toEqual({ source: "PASEO_RELAY_ENABLED" });
+    expect(result.current.enableRelay.lock).toEqual({ source: "AGENTLINK_RELAY_ENABLED" });
     // No render on the way there offered a button the host would refuse.
     const offeredEnabling = renders.some(
       (render) => render.offer.status === "ready" && render.canConfigureRelay,
@@ -64,7 +64,7 @@ describe("useRelayPairing", () => {
     let reachable = false;
     const host = await hostWithRelayOff("relay-lock-unread", async () => {
       if (!reachable) throw new Error("Status unavailable");
-      return relayOff({ lockedBy: "launch", lockedBySource: "PASEO_RELAY_ENABLED" });
+      return relayOff({ lockedBy: "launch", lockedBySource: "AGENTLINK_RELAY_ENABLED" });
     });
     const { result, renders } = host.render(() => useRelayPairing("relay-lock-unread"));
     await waitFor(() => expect(result.current.offer.status).toBe("error"), { timeout: 3_000 });
@@ -72,7 +72,7 @@ describe("useRelayPairing", () => {
     reachable = true;
     act(() => result.current.retry());
     await waitFor(() => expect(result.current.offer.status).toBe("ready"));
-    expect(result.current.enableRelay.lock).toEqual({ source: "PASEO_RELAY_ENABLED" });
+    expect(result.current.enableRelay.lock).toEqual({ source: "AGENTLINK_RELAY_ENABLED" });
     const offeredEnabling = renders.some(
       (render) => render.offer.status === "ready" && render.canConfigureRelay,
     );

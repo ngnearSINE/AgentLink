@@ -1,8 +1,8 @@
-import type { PaseoTerminal } from "@getpaseo/client";
-import { formatShortTerminalId } from "@getpaseo/protocol/terminal-id";
+import type { AgentLinkTerminal } from "@agentlink/client";
+import { formatShortTerminalId } from "@agentlink/protocol/terminal-id";
 import type { OutputSchema } from "../../output/index.js";
 
-export type TerminalRow = PaseoTerminal;
+export type TerminalRow = AgentLinkTerminal;
 
 export interface TerminalKillRow {
   terminalId: string;

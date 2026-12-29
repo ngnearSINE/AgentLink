@@ -44,7 +44,7 @@ async function parseCommandLine(argv: string[]) {
     throw reachedAction;
   });
 
-  await expect(cli.parseAsync(["node", "paseo", ...argv])).rejects.toBe(reachedAction);
+  await expect(cli.parseAsync(["node", "agentlink", ...argv])).rejects.toBe(reachedAction);
   return parsed;
 }
 
@@ -174,18 +174,18 @@ describe("canonical CLI surface", () => {
       args: ["test-worktree"],
       options: { host: "localhost:1" },
     },
-  ])("parses `paseo $line`", async ({ line, command, args, options }) => {
+  ])("parses `agentlink $line`", async ({ line, command, args, options }) => {
     expect(await parseCommandLine(line.split(" "))).toMatchObject({ command, args, options });
   });
 
   it.each(["wait", "agent archive", "worktree archive"])(
-    "rejects `paseo %s` without its required argument",
+    "rejects `agentlink %s` without its required argument",
     async (line) => {
       const argv = line.split(" ");
       const cli = await createCliForArgv(argv);
       applySafeOverrides(cli);
 
-      await expect(cli.parseAsync(["node", "paseo", ...argv])).rejects.toMatchObject({
+      await expect(cli.parseAsync(["node", "agentlink", ...argv])).rejects.toMatchObject({
         code: "commander.missingArgument",
       });
     },
@@ -372,22 +372,22 @@ describe("canonical CLI surface", () => {
         const command = args.at(-1) as { optsWithGlobals(): Record<string, unknown> };
         dispatchedOpts = command.optsWithGlobals();
       });
-      await cli.parseAsync(["node", "paseo", ...argv]);
+      await cli.parseAsync(["node", "agentlink", ...argv]);
       return dispatchedOpts;
     };
 
     expect(
-      await parseStatusOpts(["daemon", "--home", "/tmp/paseo-a", "status", "--json"]),
-    ).toMatchObject({ home: "/tmp/paseo-a", json: true });
+      await parseStatusOpts(["daemon", "--home", "/tmp/agentlink-a", "status", "--json"]),
+    ).toMatchObject({ home: "/tmp/agentlink-a", json: true });
     expect(
-      await parseStatusOpts(["daemon", "--home=/tmp/paseo-b", "status", "--json"]),
-    ).toMatchObject({ home: "/tmp/paseo-b", json: true });
+      await parseStatusOpts(["daemon", "--home=/tmp/agentlink-b", "status", "--json"]),
+    ).toMatchObject({ home: "/tmp/agentlink-b", json: true });
     expect(
-      await parseStatusOpts(["daemon", "-o", "json", "status", "--home", "/tmp/paseo-c"]),
-    ).toMatchObject({ home: "/tmp/paseo-c", format: "json" });
+      await parseStatusOpts(["daemon", "-o", "json", "status", "--home", "/tmp/agentlink-c"]),
+    ).toMatchObject({ home: "/tmp/agentlink-c", format: "json" });
     expect(
-      await parseStatusOpts(["daemon", "--home", "/tmp/paseo-d", "-o", "json", "--", "status"]),
-    ).toMatchObject({ home: "/tmp/paseo-d", format: "json" });
+      await parseStatusOpts(["daemon", "--home", "/tmp/agentlink-d", "-o", "json", "--", "status"]),
+    ).toMatchObject({ home: "/tmp/agentlink-d", format: "json" });
     expect(await parseStatusOpts(["--home", "--", "daemon", "status", "--json"])).toMatchObject({
       home: "--",
       json: true,
@@ -396,11 +396,11 @@ describe("canonical CLI surface", () => {
       { home: "--help", json: true },
     );
     expect(
-      await parseStatusOpts(["daemon", "-qo", "json", "status", "--home", "/tmp/paseo-e"]),
-    ).toMatchObject({ home: "/tmp/paseo-e", quiet: true, format: "json" });
+      await parseStatusOpts(["daemon", "-qo", "json", "status", "--home", "/tmp/agentlink-e"]),
+    ).toMatchObject({ home: "/tmp/agentlink-e", quiet: true, format: "json" });
     expect(
-      await parseStatusOpts(["-qo", "json", "daemon", "status", "--home", "/tmp/paseo-f"]),
-    ).toMatchObject({ home: "/tmp/paseo-f", quiet: true, format: "json" });
+      await parseStatusOpts(["-qo", "json", "daemon", "status", "--home", "/tmp/agentlink-f"]),
+    ).toMatchObject({ home: "/tmp/agentlink-f", quiet: true, format: "json" });
   });
 
   it("renders identical help for daemon help options, trailing --help, and daemon -- help subcommands", async () => {
@@ -411,7 +411,7 @@ describe("canonical CLI surface", () => {
         writeErr: (chunk) => output.push(chunk),
       });
       try {
-        await cli.parseAsync(["node", "paseo", ...argv]);
+        await cli.parseAsync(["node", "agentlink", ...argv]);
       } catch (error) {
         const code = (error as { code?: string } | null)?.code;
         if (code !== "commander.helpDisplayed" && code !== "commander.help") {
@@ -425,7 +425,7 @@ describe("canonical CLI surface", () => {
       [["daemon", "help", "status"], "--json"],
       [["daemon", "help", "--json", "status"], "--json"],
       [["daemon", "--", "help", "status"], "--json"],
-      [["daemon", "--home", "/tmp/paseo", "status", "--help"], "--json"],
+      [["daemon", "--home", "/tmp/agentlink", "status", "--help"], "--json"],
       [["daemon", "--home", "x", "config", "set", "--help"], "--string"],
     ] as const) {
       const lazyHelp = await captureHelp(await createCliForArgv([...argv]), [...argv]);
@@ -436,10 +436,10 @@ describe("canonical CLI surface", () => {
   });
 
   it("does not dispatch actions after a leading -- and rejects excess flags after daemon --", async () => {
-    const defaultHome = mkdtempSync(join(tmpdir(), "paseo-cli-default-home-"));
-    const selectedHome = mkdtempSync(join(tmpdir(), "paseo-cli-selected-home-"));
-    const originalPaseoHome = process.env.PASEO_HOME;
-    process.env.PASEO_HOME = defaultHome;
+    const defaultHome = mkdtempSync(join(tmpdir(), "agentlink-cli-default-home-"));
+    const selectedHome = mkdtempSync(join(tmpdir(), "agentlink-cli-selected-home-"));
+    const originalAgentLinkHome = process.env.AGENTLINK_HOME;
+    process.env.AGENTLINK_HOME = defaultHome;
 
     try {
       for (const argv of [
@@ -458,7 +458,7 @@ describe("canonical CLI surface", () => {
         const cli = await createCliForArgv(argv);
         applySafeOverrides(cli);
         try {
-          await cli.parseAsync(["node", "paseo", ...argv]);
+          await cli.parseAsync(["node", "agentlink", ...argv]);
         } catch (error) {
           const code = (error as { code?: string } | null)?.code;
           if (code !== "commander.helpDisplayed" && code !== "commander.help") {
@@ -492,15 +492,15 @@ describe("canonical CLI surface", () => {
       ]) {
         const cli = await createCliForArgv(argv);
         applySafeOverrides(cli);
-        await expect(cli.parseAsync(["node", "paseo", ...argv])).rejects.toThrow(
+        await expect(cli.parseAsync(["node", "agentlink", ...argv])).rejects.toThrow(
           /too many arguments/i,
         );
       }
     } finally {
-      if (originalPaseoHome === undefined) {
-        delete process.env.PASEO_HOME;
+      if (originalAgentLinkHome === undefined) {
+        delete process.env.AGENTLINK_HOME;
       } else {
-        process.env.PASEO_HOME = originalPaseoHome;
+        process.env.AGENTLINK_HOME = originalAgentLinkHome;
       }
       rmSync(defaultHome, { recursive: true, force: true });
       rmSync(selectedHome, { recursive: true, force: true });

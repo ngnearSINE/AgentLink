@@ -36,9 +36,9 @@ import {
 
 const scriptPath = fileURLToPath(new URL("./nightly-release.mjs", import.meta.url));
 
-/** A throwaway repository shaped like getpaseo/paseo: squash merges on main, Stable on release branches. */
+/** A throwaway repository shaped like ngnearSINE/AgentLink: squash merges on main, Stable on release branches. */
 function createRepository() {
-  const directory = mkdtempSync(path.join(tmpdir(), "paseo-nightly-"));
+  const directory = mkdtempSync(path.join(tmpdir(), "agentlink-nightly-"));
   const git = createGit(directory);
   git(["init", "--quiet", "--initial-branch=main"]);
   git(["config", "user.email", "nightly@example.com"]);
@@ -169,9 +169,9 @@ test("one release cycle: versions, notes since Nightly and Stable, and a cherry-
     ]);
     assert.match(
       renderNightlyNotes(recordAll(wednesday.state, wednesday.version, 16), {
-        repository: "getpaseo/paseo",
+        repository: "ngnearSINE/AgentLink",
       }),
-      /Move workspaces into a collapsible sidebar \(\[#201\]\(https:\/\/github\.com\/getpaseo\/paseo\/pull\/201\)\)/,
+      /Move workspaces into a collapsible sidebar \(\[#201\]\(https:\/\/github\.com\/agentlink\/agentlink\/pull\/201\)\)/,
     );
   } finally {
     repository.cleanup();
@@ -182,13 +182,15 @@ test("notes render the same text for the same record", () => {
   const { repository, tuesday } = runReleaseCycle();
   try {
     const state = recordAll(tuesday.state, tuesday.version, 15);
-    const first = renderNightlyNotes(state, { repository: "getpaseo/paseo" });
-    const second = renderNightlyNotes(structuredClone(state), { repository: "getpaseo/paseo" });
+    const first = renderNightlyNotes(state, { repository: "ngnearSINE/AgentLink" });
+    const second = renderNightlyNotes(structuredClone(state), {
+      repository: "ngnearSINE/AgentLink",
+    });
     assert.equal(first, second);
     const sidebar =
-      "- Move workspaces into a collapsible sidebar ([#201](https://github.com/getpaseo/paseo/pull/201))";
+      "- Move workspaces into a collapsible sidebar ([#201](https://github.com/ngnearSINE/AgentLink/pull/201))";
     const reconnect =
-      "- Reconnect after the laptop wakes from sleep ([#202](https://github.com/getpaseo/paseo/pull/202))";
+      "- Reconnect after the laptop wakes from sleep ([#202](https://github.com/ngnearSINE/AgentLink/pull/202))";
     assert.equal(
       first.slice(first.indexOf("## Changes")),
       [
@@ -296,7 +298,7 @@ test("a Nightly that published nowhere is not a baseline and does not block the 
     // Monday's run records its plan, then every platform fails.
     const monday = plan(repository, emptyNightlyState(), { stable: "0.21.2", day: 14 });
     assert.equal(
-      renderNightlyNotes(monday.state, { repository: "getpaseo/paseo" }),
+      renderNightlyNotes(monday.state, { repository: "ngnearSINE/AgentLink" }),
       "No Nightly has been published yet.",
     );
 
@@ -309,7 +311,7 @@ test("a Nightly that published nowhere is not a baseline and does not block the 
     assert.equal(tuesdayEntry.notes.sinceNightly, null);
 
     const tuesdayState = recordAll(tuesday.state, tuesday.version, 15);
-    const notes = renderNightlyNotes(tuesdayState, { repository: "getpaseo/paseo" });
+    const notes = renderNightlyNotes(tuesdayState, { repository: "ngnearSINE/AgentLink" });
     assert.equal(notes.split("<details>").length - 1, 1, "the lone list is collapsed");
     assert.match(notes, /All changes since Stable 0\.21\.2 \(1 pull request\)/);
     assert.match(notes, /- Move workspaces into a collapsible sidebar \(\[#201\]/);
@@ -334,7 +336,7 @@ test("notes include off-GitHub download links without platform status tables or 
   const { repository, tuesday } = runReleaseCycle();
   try {
     const notes = renderNightlyNotes(recordAll(tuesday.state, tuesday.version, 15), {
-      repository: "getpaseo/paseo",
+      repository: "ngnearSINE/AgentLink",
     });
     assert.ok(
       notes.startsWith("Nightly builds are built directly from `main` and may be unstable.\n"),
@@ -344,9 +346,9 @@ test("notes include off-GitHub download links without platform status tables or 
       notes,
       /- \*\*iOS:\*\* \[TestFlight\]\(https:\/\/testflight\.apple\.com\/join\/Y5HpSQjJ\)/,
     );
-    assert.match(notes, /- \*\*CLI:\*\* `npm install -g @getpaseo\/cli@nightly`/);
+    assert.match(notes, /- \*\*CLI:\*\* `npm install -g @agentlink\/cli@nightly`/);
     assert.doesNotMatch(notes, /\| Platform \| Status \| Available since \|/);
-    assert.doesNotMatch(notes, /paseo\.sh\/download/);
+    assert.doesNotMatch(notes, /agentlink\.ngnear\.dev\/download/);
     assert.doesNotMatch(notes, /Source code archives below are not this Nightly/);
   } finally {
     repository.cleanup();
@@ -425,7 +427,7 @@ test("selectLatestStateRelease picks the newest Nightly release holding nightly.
       tag_name: "v0.21.5-nightly.20261215.1",
       draft: true,
       prerelease: true,
-      html_url: "https://github.com/getpaseo/paseo/releases/tag/untagged-abc123",
+      html_url: "https://github.com/ngnearSINE/AgentLink/releases/tag/untagged-abc123",
       assets: [{ name: "nightly.json" }],
     },
     {
@@ -433,7 +435,7 @@ test("selectLatestStateRelease picks the newest Nightly release holding nightly.
       tag_name: "v0.21.5-nightly.20261215.2",
       draft: true,
       prerelease: true,
-      html_url: "https://github.com/getpaseo/paseo/releases/tag/untagged-empty",
+      html_url: "https://github.com/ngnearSINE/AgentLink/releases/tag/untagged-empty",
       assets: [],
     },
   ];
@@ -485,7 +487,7 @@ test("the command line plans, retries and renders from nightly.json with v<versi
         "--state",
         statePath,
         "--repository",
-        "getpaseo/paseo",
+        "ngnearSINE/AgentLink",
         "--version",
         "0.21.3-nightly.20261214.1",
       ]),
@@ -503,7 +505,7 @@ test("the command line plans, retries and renders from nightly.json with v<versi
       run(["plan", "--state", statePath, "--source", source, "--stable-tag", "v0.21.2"]),
       `action=skip\nreason=main is still at ${source.slice(0, 12)}, published as 0.21.3-nightly.20261214.1.\ntarget_version=0.21.3-nightly.20261214.1\n`,
     );
-    const notes = run(["notes", "--state", statePath, "--repository", "getpaseo/paseo"]);
+    const notes = run(["notes", "--state", statePath, "--repository", "ngnearSINE/AgentLink"]);
     assert.match(notes, /All changes since Stable 0\.21\.2/);
     assert.match(notes, /- Move workspaces into a collapsible sidebar \(\[#201\]/);
     assert.equal(JSON.parse(readFileSync(statePath, "utf8")).nightlies.length, 1);
@@ -571,7 +573,7 @@ test("reusable desktop lookup ignores an early failed retry and finds an older r
 });
 
 test("plan without --source resolves origin main head instead of the runner's older checkout", () => {
-  const sim = mkdtempSync(path.join(tmpdir(), "paseo-nightly-main-head-"));
+  const sim = mkdtempSync(path.join(tmpdir(), "agentlink-nightly-main-head-"));
   const git = (cwd, ...args) =>
     execFileSync(
       "git",
@@ -696,7 +698,7 @@ test("pendingPlatforms.ios counts as zero exposure until backfilled or approved"
     // Zero exposure everywhere: not published, no platformHead, no firstAvailability, still eligible on retry.
     assert.equal(platformHead(pendingState, "ios"), null);
     assert.equal(
-      renderNightlyNotes(pendingState, { repository: "getpaseo/paseo" }),
+      renderNightlyNotes(pendingState, { repository: "ngnearSINE/AgentLink" }),
       "No Nightly has been published yet.",
     );
     assert.ok(retryNightly(pendingState, planned.version).platforms.includes("ios"));
@@ -720,7 +722,7 @@ test("pendingPlatforms.ios counts as zero exposure until backfilled or approved"
     });
     assert.equal(entry.pendingPlatforms, undefined);
     assert.equal(platformHead(backfilled.state, "ios").version, planned.version);
-    const notes = renderNightlyNotes(backfilled.state, { repository: "getpaseo/paseo" });
+    const notes = renderNightlyNotes(backfilled.state, { repository: "ngnearSINE/AgentLink" });
     assert.match(notes, /TestFlight/);
     assert.doesNotMatch(notes, /Pending review/);
   } finally {
@@ -1082,9 +1084,11 @@ test("notes include the GPUI preview section only when GPUI builds are attached"
       "linux",
       "npm",
     ]);
-    const notesWithoutGpui = renderNightlyNotes(withoutGpui, { repository: "getpaseo/paseo" });
+    const notesWithoutGpui = renderNightlyNotes(withoutGpui, {
+      repository: "ngnearSINE/AgentLink",
+    });
     assert.doesNotMatch(notesWithoutGpui, /Experimental native desktop preview \(GPUI\)/);
-    assert.doesNotMatch(notesWithoutGpui, /Paseo-GPUI-NATIVE-EXPERIMENTAL/);
+    assert.doesNotMatch(notesWithoutGpui, /AgentLink-GPUI-NATIVE-EXPERIMENTAL/);
 
     const macosOnly = recordAll(tuesday.state, tuesday.version, 15, [
       "macos",
@@ -1093,7 +1097,7 @@ test("notes include the GPUI preview section only when GPUI builds are attached"
       "npm",
       "gpui-macos",
     ]);
-    const notesMacosOnly = renderNightlyNotes(macosOnly, { repository: "getpaseo/paseo" });
+    const notesMacosOnly = renderNightlyNotes(macosOnly, { repository: "ngnearSINE/AgentLink" });
     assert.match(notesMacosOnly, /testers on macOS 15\+ \(Apple Silicon\)\./);
     assert.doesNotMatch(notesMacosOnly, /Linux x64 \(Vulkan\)/);
 
@@ -1106,7 +1110,7 @@ test("notes include the GPUI preview section only when GPUI builds are attached"
       "gpui-linux",
     ]);
     const snapshotBefore = serializeNightlyState(withGpui);
-    const notes = renderNightlyNotes(withGpui, { repository: "getpaseo/paseo" });
+    const notes = renderNightlyNotes(withGpui, { repository: "ngnearSINE/AgentLink" });
 
     assert.equal(serializeNightlyState(withGpui), snapshotBefore);
     const downloadsHeading = notes.indexOf("## Downloads");
@@ -1118,12 +1122,12 @@ test("notes include the GPUI preview section only when GPUI builds are attached"
     assert.ok(changesHeading > gpuiHeading);
     assert.match(
       notes,
-      /The `Paseo-GPUI-NATIVE-EXPERIMENTAL` files in \*\*Assets\*\* are an early native preview for testers on macOS 15\+ \(Apple Silicon\) and Linux x64 \(Vulkan\)\./,
+      /The `AgentLink-GPUI-NATIVE-EXPERIMENTAL` files in \*\*Assets\*\* are an early native preview for testers on macOS 15\+ \(Apple Silicon\) and Linux x64 \(Vulkan\)\./,
     );
 
     // Re-rendering never duplicates the preview section.
     const rerendered = renderNightlyNotes(parseNightlyState(snapshotBefore), {
-      repository: "getpaseo/paseo",
+      repository: "ngnearSINE/AgentLink",
     });
     assert.equal(rerendered, notes);
     assert.equal(rerendered.split("### Experimental native desktop preview (GPUI)").length - 1, 1);
@@ -1163,7 +1167,7 @@ test("notes omit iOS review status even when the first-ever iOS Nightly submissi
       },
     ).state;
 
-    const notes = renderNightlyNotes(withPendingIos, { repository: "getpaseo/paseo" });
+    const notes = renderNightlyNotes(withPendingIos, { repository: "ngnearSINE/AgentLink" });
     assert.doesNotMatch(notes, /Pending review/);
     assert.match(notes, /TestFlight/);
   } finally {
@@ -1223,7 +1227,7 @@ test("reconcileDraftReleases clears publishedAt on drafts and retryNightly rejec
 });
 
 test("find-release and find-state-release CLIs locate drafts and published releases cleanly", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-nightly-cli-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "agentlink-nightly-cli-"));
   const releasesFile = path.join(dir, "releases.json");
   try {
     const releases = [
@@ -1232,7 +1236,7 @@ test("find-release and find-state-release CLIs locate drafts and published relea
         tag_name: "v0.21.5-nightly.20261215.1",
         draft: true,
         prerelease: true,
-        html_url: "https://github.com/getpaseo/paseo/releases/tag/untagged-abc123",
+        html_url: "https://github.com/ngnearSINE/AgentLink/releases/tag/untagged-abc123",
         assets: [{ name: "nightly.json" }],
       },
       {
@@ -1240,7 +1244,7 @@ test("find-release and find-state-release CLIs locate drafts and published relea
         tag_name: "v0.21.5-nightly.20261214.1",
         draft: false,
         prerelease: true,
-        html_url: "https://github.com/getpaseo/paseo/releases/tag/v0.21.5-nightly.20261214.1",
+        html_url: "https://github.com/ngnearSINE/AgentLink/releases/tag/v0.21.5-nightly.20261214.1",
         assets: [{ name: "nightly.json" }],
       },
     ];

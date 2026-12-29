@@ -1,8 +1,8 @@
 import { z } from "zod";
-import type { PluginThemeContribution } from "@getpaseo/plugin";
-import type { PluginMessage, PluginText } from "@getpaseo/plugin/client";
-import { isPluginMessage } from "@getpaseo/plugin/client/host";
-import { HexColorSchema } from "@getpaseo/protocol/messages";
+import type { PluginThemeContribution } from "@agentlink/plugin";
+import type { PluginMessage, PluginText } from "@agentlink/plugin/client";
+import { isPluginMessage } from "@agentlink/plugin/client/host";
+import { HexColorSchema } from "@agentlink/protocol/messages";
 import {
   buildDarkSemanticColors,
   buildDarkTheme,

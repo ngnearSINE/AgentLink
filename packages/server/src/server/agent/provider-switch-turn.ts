@@ -1,4 +1,4 @@
-import type { QueuedProviderSwitch } from "@getpaseo/protocol/messages";
+import type { QueuedProviderSwitch } from "@agentlink/protocol/messages";
 import { AgentAlreadyOnProviderError, type AgentManager } from "./agent-manager.js";
 import {
   AgentTurnBusyError,

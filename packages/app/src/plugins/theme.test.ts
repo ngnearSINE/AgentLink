@@ -1,6 +1,6 @@
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
+import { PluginTranslationRuntime } from "@agentlink/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
-import type { PluginThemeContribution } from "@getpaseo/plugin";
+import type { PluginThemeContribution } from "@agentlink/plugin";
 import { describe, expect, it, vi } from "vitest";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { contrastRatio } from "@/utils/color";
@@ -58,7 +58,7 @@ function installed(serverId: string, themes: PluginThemeContribution[]): Install
     locale: "en",
     i18n: new PluginTranslationRuntime({ getLocale: () => "en", subscribe: () => () => {} }),
     queryClient: new QueryClient(),
-    paseo: {} as InstalledPlugin["paseo"],
+    agentlink: {} as InstalledPlugin["agentlink"],
     invoke: async () => undefined,
     subscribe: () => {
       throw new Error("Subscriptions are not used here");

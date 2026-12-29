@@ -1,6 +1,6 @@
 // Writes to a field of one provider's config that the host replaces whole, such as `env`.
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@agentlink/protocol/messages";
 import {
   MutationObserver,
   useMutation,

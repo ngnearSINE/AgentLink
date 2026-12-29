@@ -1,4 +1,4 @@
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { AgentTimelineItem } from "@agentlink/protocol/agent-types";
 
 /** One thing the daemon does during a turn, in the order it does it. */
 export type DaemonEvent =
@@ -90,7 +90,7 @@ function agentMessage(turnId: string, text: string): DaemonEvent {
     turnId,
     item: {
       type: "tool_call",
-      callId: `paseo-agent-message:${text}`,
+      callId: `agentlink-agent-message:${text}`,
       name: "agent_message",
       status: "completed",
       detail: { type: "plain_text", text },

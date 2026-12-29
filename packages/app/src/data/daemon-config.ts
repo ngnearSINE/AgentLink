@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@agentlink/protocol/messages";
 
 export function daemonConfigQueryKey(serverId: string | null) {
   return ["daemon-config", serverId] as const;

@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
-import type { TunnelProviderInfo } from "@getpaseo/protocol/tunnels";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { TunnelProviderInfo } from "@agentlink/protocol/tunnels";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { useHostQuery } from "@/data/host-query";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
 import { useHostRuntimeSnapshot } from "@/runtime/host-runtime";

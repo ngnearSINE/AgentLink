@@ -15,7 +15,7 @@ import {
 import { join } from "path";
 import { win32 } from "node:path";
 import pino from "pino";
-import { base64EncryptedWireByteLength, maxSecuredPlaintextByteLength } from "@getpaseo/relay";
+import { base64EncryptedWireByteLength, maxSecuredPlaintextByteLength } from "@agentlink/relay";
 import {
   __resetCheckoutShortstatCacheForTests,
   __resetPullRequestStatusCacheForTests,
@@ -46,7 +46,7 @@ import {
   resolveBranchCheckout,
   parseWorktreeList,
   renameCurrentBranch,
-  isPaseoWorktreePath,
+  isAgentLinkWorktreePath,
   isDescendantPath,
   warmCheckoutShortstatInBackground,
 } from "./checkout-git.js";
@@ -72,7 +72,7 @@ interface LegacyCreateWorktreeTestOptions {
   baseBranch: string;
   worktreeSlug: string;
 
-  paseoHome?: string;
+  agentLinkHome?: string;
 }
 
 function createLegacyWorktreeForTest(
@@ -91,13 +91,13 @@ function createLegacyWorktreeForTest(
       branchName: options.branchName,
     },
 
-    paseoHome: options.paseoHome,
+    agentLinkHome: options.agentLinkHome,
   });
 }
 import {
-  getPaseoWorktreeMetadataPath,
-  readPaseoWorktreeMetadata,
-  writePaseoWorktreeMetadata,
+  getAgentLinkWorktreeMetadataPath,
+  readAgentLinkWorktreeMetadata,
+  writeAgentLinkWorktreeMetadata,
 } from "./worktree-metadata.js";
 import {
   addBareGitConfig,
@@ -209,7 +209,7 @@ function createGitHubServiceForStatus(
     getPullRequest: async () => ({
       number: 1,
       title: "PR",
-      url: "https://github.com/getpaseo/paseo/pull/1",
+      url: "https://github.com/ngnearSINE/AgentLink/pull/1",
       state: "OPEN",
       body: null,
       baseRefName: "main",
@@ -232,7 +232,7 @@ function createGitHubServiceForStatus(
       return status;
     },
     createPullRequest: async () => ({
-      url: "https://github.com/getpaseo/paseo/pull/1",
+      url: "https://github.com/ngnearSINE/AgentLink/pull/1",
       number: 1,
     }),
     mergePullRequest: async () => ({ success: true }),
@@ -243,7 +243,7 @@ function createGitHubServiceForStatus(
 
 function createPullRequestStatus(overrides?: Partial<CurrentPullRequestStatus>) {
   return {
-    url: "https://github.com/getpaseo/paseo/pull/123",
+    url: "https://github.com/ngnearSINE/AgentLink/pull/123",
     title: "Ship feature",
     state: "open",
     baseRefName: "main",
@@ -289,9 +289,9 @@ function createGitHubServiceRecordingPullRequestTargets(
 
 async function readPullRequestLookupTargetFromFacts(
   repoDir: string,
-  paseoHome: string,
+  agentLinkHome: string,
 ): Promise<RequestedPullRequestTarget | null> {
-  const facts = await getCheckoutSnapshotFacts(repoDir, { paseoHome });
+  const facts = await getCheckoutSnapshotFacts(repoDir, { agentLinkHome });
   if (!facts.isGit) {
     throw new Error("Expected git checkout facts");
   }
@@ -371,13 +371,13 @@ function commitRemoteOnlyBranch(repoDir: string, remoteDir: string): void {
 describe("checkout git utilities", () => {
   let tempDir: string;
   let repoDir: string;
-  let paseoHome: string;
+  let agentLinkHome: string;
 
   beforeEach(() => {
     const setup = initRepo();
     tempDir = setup.tempDir;
     repoDir = setup.repoDir;
-    paseoHome = join(tempDir, "paseo-home");
+    agentLinkHome = join(tempDir, "agentlink-home");
     __resetCheckoutShortstatCacheForTests();
     __resetPullRequestStatusCacheForTests();
   });
@@ -389,7 +389,7 @@ describe("checkout git utilities", () => {
 
   it("rejects changing the base of a local checkout without creating metadata", async () => {
     await expect(setCheckoutBaseBranch({ cwd: repoDir, baseRef: "main" })).rejects.toThrow();
-    expect(existsSync(await getPaseoWorktreeMetadataPath(repoDir))).toBe(false);
+    expect(existsSync(await getAgentLinkWorktreeMetadataPath(repoDir))).toBe(false);
   });
 
   it("changing a managed worktree base preserves its runtime and PR identity", async () => {
@@ -398,22 +398,22 @@ describe("checkout git utilities", () => {
       branchName: "feature/base",
       baseBranch: "main",
       worktreeSlug: "base",
-      paseoHome,
+      agentLinkHome,
       runSetup: false,
     });
-    const original = await readPaseoWorktreeMetadata(worktree.worktreePath);
+    const original = await readAgentLinkWorktreeMetadata(worktree.worktreePath);
     createBranch(repoDir, "release");
     await setCheckoutBaseBranch({
       cwd: worktree.worktreePath,
       baseRef: "release",
-      context: { paseoHome },
+      context: { agentLinkHome },
     });
-    expect(await readPaseoWorktreeMetadata(worktree.worktreePath)).toEqual({
+    expect(await readAgentLinkWorktreeMetadata(worktree.worktreePath)).toEqual({
       ...original,
       baseRefName: "release",
       baseRef: "refs/heads/release",
     });
-    expect(await getCheckoutSnapshotFacts(worktree.worktreePath, { paseoHome })).toMatchObject({
+    expect(await getCheckoutSnapshotFacts(worktree.worktreePath, { agentLinkHome })).toMatchObject({
       storedBaseRef: "refs/heads/release",
     });
   });
@@ -425,20 +425,20 @@ describe("checkout git utilities", () => {
       branchName: "feature/change-base",
       baseBranch: "refs/heads/main",
       worktreeSlug: "change-base",
-      paseoHome,
+      agentLinkHome,
       runSetup: false,
     });
-    const context = { paseoHome };
+    const context = { agentLinkHome };
     await expect(
       setCheckoutBaseBranch({ cwd: worktree.worktreePath, baseRef: "main", context }),
     ).resolves.toBe("refs/remotes/origin/main");
-    expect(await readPaseoWorktreeMetadata(worktree.worktreePath)).toMatchObject({
+    expect(await readAgentLinkWorktreeMetadata(worktree.worktreePath)).toMatchObject({
       baseRef: "refs/remotes/origin/main",
     });
     await expect(
       setCheckoutBaseBranch({ cwd: worktree.worktreePath, baseRef: "refs/heads/main", context }),
     ).resolves.toBe("refs/heads/main");
-    expect(await readPaseoWorktreeMetadata(worktree.worktreePath)).toMatchObject({
+    expect(await readAgentLinkWorktreeMetadata(worktree.worktreePath)).toMatchObject({
       baseRef: "refs/heads/main",
     });
   });
@@ -502,10 +502,10 @@ describe("checkout git utilities", () => {
       branchName: "feature/team-pr",
       baseBranch: "team/company/main",
       worktreeSlug: "team-pr",
-      paseoHome,
+      agentLinkHome,
       runSetup: false,
     });
-    expect(await readPaseoWorktreeMetadata(worktree.worktreePath)).toMatchObject({
+    expect(await readAgentLinkWorktreeMetadata(worktree.worktreePath)).toMatchObject({
       baseRef: "refs/remotes/team/company/main",
     });
     commitFile(worktree.worktreePath, "change.txt", "feature work\n", "feature");
@@ -513,11 +513,11 @@ describe("checkout git utilities", () => {
     const adapter = createGitHubServiceForStatus(null);
     adapter.createPullRequest = async ({ base }) => {
       targets.push(base);
-      return { url: "https://github.com/getpaseo/paseo/pull/2", number: 2 };
+      return { url: "https://github.com/ngnearSINE/AgentLink/pull/2", number: 2 };
     };
 
     await createPullRequest(worktree.worktreePath, { title: "Add thing", body: "desc" }, adapter, {
-      paseoHome,
+      agentLinkHome,
     });
 
     expect(targets).toEqual(["main"]);
@@ -912,7 +912,7 @@ describe("checkout git utilities", () => {
     setupRemoteTrackingMain(repoDir, tempDir);
 
     startGitCommandMetrics();
-    const facts = await getCheckoutSnapshotFacts(repoDir, { paseoHome });
+    const facts = await getCheckoutSnapshotFacts(repoDir, { agentLinkHome });
     const metrics = stopGitCommandMetrics();
     const configCommands = metrics.commands.filter((command) => command.args[0] === "config");
 
@@ -932,7 +932,7 @@ describe("checkout git utilities", () => {
     execFileSync("git", ["config", "branch.main.merge", "refs/heads/main"], { cwd: repoDir });
 
     startGitCommandMetrics();
-    const facts = await getCheckoutSnapshotFacts(repoDir, { paseoHome });
+    const facts = await getCheckoutSnapshotFacts(repoDir, { agentLinkHome });
     const metrics = stopGitCommandMetrics();
     const configCommands = metrics.commands.filter((command) => command.args[0] === "config");
 
@@ -953,30 +953,34 @@ describe("checkout git utilities", () => {
     writeFileSync(join(repoDir, "feature.txt"), "feature\nchanged\n");
     const github = createGitHubServiceForStatus(createPullRequestStatus());
 
-    const facts = await getCheckoutSnapshotFacts(repoDir, { paseoHome });
-    const status = await getCheckoutStatus(repoDir, { paseoHome, facts });
-    const shortstat = await getCheckoutShortstat(repoDir, { paseoHome, facts }, { force: true });
+    const facts = await getCheckoutSnapshotFacts(repoDir, { agentLinkHome });
+    const status = await getCheckoutStatus(repoDir, { agentLinkHome, facts });
+    const shortstat = await getCheckoutShortstat(
+      repoDir,
+      { agentLinkHome, facts },
+      { force: true },
+    );
     const prStatus = await getPullRequestStatus(
       repoDir,
       github,
       { force: true, reason: "snapshot-equivalence" },
-      { paseoHome, facts },
+      { agentLinkHome, facts },
     );
 
     __resetCheckoutShortstatCacheForTests();
     __resetPullRequestStatusCacheForTests();
     startGitCommandMetrics();
-    const statusWithFacts = await getCheckoutStatus(repoDir, { paseoHome, facts });
+    const statusWithFacts = await getCheckoutStatus(repoDir, { agentLinkHome, facts });
     const shortstatWithFacts = await getCheckoutShortstat(
       repoDir,
-      { paseoHome, facts },
+      { agentLinkHome, facts },
       { force: true },
     );
     const prStatusWithFacts = await getPullRequestStatus(
       repoDir,
       github,
       { force: true, reason: "snapshot-equivalence-with-facts" },
-      { paseoHome, facts },
+      { agentLinkHome, facts },
     );
     const metrics = stopGitCommandMetrics();
     const commands = metrics.commands.map((command) => command.args.join(" "));
@@ -1081,7 +1085,7 @@ const x = 1;
     }
     expect(status.currentBranch).toBe("main");
     expect(realpathSync.native(status.repoRoot)).toBe(realpathSync.native(repoDir));
-    expect(status.isPaseoOwnedWorktree).toBe(false);
+    expect(status.isAgentLinkOwnedWorktree).toBe(false);
     expect(status.mainRepoRoot ?? null).toBeNull();
   });
 
@@ -1393,7 +1397,7 @@ const x = 1;
     });
   });
 
-  it("still publishes a never-pushed Paseo worktree branch to origin in a fork setup", async () => {
+  it("still publishes a never-pushed AgentLink worktree branch to origin in a fork setup", async () => {
     const { remoteDir } = setupRemoteTrackingMain(repoDir, tempDir);
     const forkDir = join(tempDir, "fork.git");
     createEmptyRemote(forkDir);
@@ -1406,13 +1410,13 @@ const x = 1;
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "worktree-feature",
-      paseoHome,
+      agentLinkHome,
     });
     const worktreeDir = worktree.worktreePath;
     commitFile(worktreeDir, "feature.txt", "feature\n", "feature commit");
 
-    const status = await getCheckoutStatus(worktreeDir, { paseoHome });
-    await pushCurrentBranch(worktreeDir, undefined, { paseoHome });
+    const status = await getCheckoutStatus(worktreeDir, { agentLinkHome });
+    await pushCurrentBranch(worktreeDir, undefined, { agentLinkHome });
 
     expect(status).toMatchObject({ upstreamState: "none", pushRemote: "origin" });
 
@@ -1513,7 +1517,7 @@ const x = 1;
       execFileSync("git", ["branch", "-D", "main"], { cwd: repoDir });
       commitFile(repoDir, "feature.txt", "feature\n", "feature");
 
-      expect(await getCheckoutStatus(repoDir, { paseoHome })).toMatchObject({
+      expect(await getCheckoutStatus(repoDir, { agentLinkHome })).toMatchObject({
         baseRef: "main",
         aheadBehind: { ahead: 1, behind: 0 },
       });
@@ -1590,7 +1594,7 @@ const x = 1;
       });
     });
 
-    // Git's default refuses this push. In a checkout that has origin Paseo has always made it,
+    // Git's default refuses this push. In a checkout that has origin AgentLink has always made it,
     // which is how a PR checkout reaches the contributor's branch. It is not extended to
     // checkouts without origin, where the upstream is often a shared base branch.
     it("does not push a branch to a differently named upstream branch", async () => {
@@ -1671,9 +1675,9 @@ const x = 1;
       expect(branchesOf(forkDir)).toBe("");
     });
 
-    // Paseo writes this configuration for a PR checkout, so that its push reaches the
+    // AgentLink writes this configuration for a PR checkout, so that its push reaches the
     // contributor's branch.
-    it("pushes a Paseo worktree to the push refspec Paseo configured for it", async () => {
+    it("pushes an AgentLink worktree to the push refspec AgentLink configured for it", async () => {
       setupRemoteTrackingMain(repoDir, tempDir, "upstream");
       const prRemoteDir = join(tempDir, "pr-remote.git");
       createEmptyRemote(prRemoteDir);
@@ -1682,21 +1686,21 @@ const x = 1;
         cwd: repoDir,
         baseBranch: "main",
         worktreeSlug: "contributor-feature",
-        paseoHome,
+        agentLinkHome,
       });
       const worktreeDir = worktree.worktreePath;
       // A linked worktree shares the main checkout's config.
-      addGitRemote(repoDir, "paseo-pr-7", prRemoteDir);
+      addGitRemote(repoDir, "agentlink-pr-7", prRemoteDir);
       addGitConfig(repoDir, {
-        "branch.contributor/feature.pushRemote": "paseo-pr-7",
-        "remote.paseo-pr-7.push": "HEAD:refs/heads/feature",
+        "branch.contributor/feature.pushRemote": "agentlink-pr-7",
+        "remote.agentlink-pr-7.push": "HEAD:refs/heads/feature",
       });
       commitFile(worktreeDir, "feature.txt", "feature\n", "feature commit");
 
-      const status = await getCheckoutStatus(worktreeDir, { paseoHome });
-      await pushCurrentBranch(worktreeDir, undefined, { paseoHome });
+      const status = await getCheckoutStatus(worktreeDir, { agentLinkHome });
+      await pushCurrentBranch(worktreeDir, undefined, { agentLinkHome });
 
-      expect(status).toMatchObject({ hasRemote: false, pushRemote: "paseo-pr-7" });
+      expect(status).toMatchObject({ hasRemote: false, pushRemote: "agentlink-pr-7" });
       expect(headOf(prRemoteDir, "refs/heads/feature")).toBe(headOf(worktreeDir));
     });
   });
@@ -1742,10 +1746,10 @@ const x = 1;
     createEmptyRemote(prRemoteDir);
     checkoutNewBranch(repoDir, "aaronzhongg/open-button-targets-active-file");
     commitFile(repoDir, "feature.txt", "feature\n", "feature commit");
-    addGitRemote(repoDir, "paseo-pr-1285", prRemoteDir);
-    setRef(repoDir, "refs/remotes/paseo-pr-1285/open-button-targets-active-file");
+    addGitRemote(repoDir, "agentlink-pr-1285", prRemoteDir);
+    setRef(repoDir, "refs/remotes/agentlink-pr-1285/open-button-targets-active-file");
     setUpstream(repoDir, "aaronzhongg/open-button-targets-active-file", {
-      remote: "paseo-pr-1285",
+      remote: "agentlink-pr-1285",
       branch: "open-button-targets-active-file",
     });
 
@@ -1764,20 +1768,20 @@ const x = 1;
     createEmptyRemote(prRemoteDir);
     checkoutNewBranch(repoDir, "aaronzhongg/open-button-targets-active-file");
     commitFile(repoDir, "feature.txt", "feature\n", "feature commit");
-    addGitRemote(repoDir, "paseo-pr-1285", prRemoteDir);
+    addGitRemote(repoDir, "agentlink-pr-1285", prRemoteDir);
     execFileSync(
       "git",
-      ["push", "paseo-pr-1285", "HEAD:refs/heads/open-button-targets-active-file"],
+      ["push", "agentlink-pr-1285", "HEAD:refs/heads/open-button-targets-active-file"],
       { cwd: repoDir },
     );
     setUpstream(repoDir, "aaronzhongg/open-button-targets-active-file", {
-      remote: "paseo-pr-1285",
+      remote: "agentlink-pr-1285",
       branch: "open-button-targets-active-file",
     });
     commitUpstream({
       remoteDir: prRemoteDir,
       fetchedInto: repoDir,
-      remote: "paseo-pr-1285",
+      remote: "agentlink-pr-1285",
       branch: "open-button-targets-active-file",
       files: { "remote.txt": "remote\n" },
       message: "remote update",
@@ -1834,23 +1838,23 @@ const x = 1;
     });
   });
 
-  it("re-publishes a Paseo worktree branch whose remote copy was deleted and pruned", async () => {
+  it("re-publishes an AgentLink worktree branch whose remote copy was deleted and pruned", async () => {
     const { remoteDir } = setupRemoteTrackingMain(repoDir, tempDir);
     const worktree = await createLegacyWorktreeForTest({
       branchName: "merged-feature",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "merged-feature",
-      paseoHome,
+      agentLinkHome,
     });
     const worktreeDir = worktree.worktreePath;
     commitFile(worktreeDir, "feature.txt", "feature\n", "feature commit");
     // The upstream is configured but its remote-tracking ref is gone, as after a prune.
     setUpstream(repoDir, "merged-feature");
 
-    const gone = await getCheckoutStatus(worktreeDir, { paseoHome });
+    const gone = await getCheckoutStatus(worktreeDir, { agentLinkHome });
     expect(gone).toMatchObject({
-      isPaseoOwnedWorktree: true,
+      isAgentLinkOwnedWorktree: true,
       aheadBehind: { ahead: 1, behind: 0 },
       aheadOfOrigin: null,
       upstreamState: "gone",
@@ -1870,7 +1874,7 @@ const x = 1;
       .toString()
       .trim();
     expect(remoteHead).toBe(localHead);
-    const republished = await getCheckoutStatus(worktreeDir, { paseoHome });
+    const republished = await getCheckoutStatus(worktreeDir, { agentLinkHome });
     expect(republished).toMatchObject({
       upstreamRef: "refs/remotes/origin/merged-feature",
       upstreamState: "tracked",
@@ -1879,7 +1883,7 @@ const x = 1;
     });
   });
 
-  it("does not report full history as unpushed for fresh no-track Paseo worktrees", async () => {
+  it("does not report full history as unpushed for fresh no-track AgentLink worktrees", async () => {
     setupRemoteTrackingMain(repoDir, tempDir);
     commitFile(repoDir, "second.txt", "second\n", "second commit");
     setRef(repoDir, "refs/remotes/origin/main");
@@ -1889,13 +1893,13 @@ const x = 1;
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "fresh-feature",
-      paseoHome,
+      agentLinkHome,
     });
 
-    const status = await getCheckoutStatus(worktree.worktreePath, { paseoHome });
+    const status = await getCheckoutStatus(worktree.worktreePath, { agentLinkHome });
     expect(status).toMatchObject({
       isGit: true,
-      isPaseoOwnedWorktree: true,
+      isAgentLinkOwnedWorktree: true,
       baseRef: "main",
       aheadBehind: { ahead: 0, behind: 0 },
       aheadOfOrigin: null,
@@ -1912,15 +1916,15 @@ const x = 1;
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "fresh-feature",
-      paseoHome,
+      agentLinkHome,
     });
     commitFile(worktree.worktreePath, "feature.txt", "feature\n", "feature commit");
 
-    const status = await getCheckoutStatus(worktree.worktreePath, { paseoHome });
+    const status = await getCheckoutStatus(worktree.worktreePath, { agentLinkHome });
     expect(status).toMatchObject({
       isGit: true,
       hasRemote: true,
-      isPaseoOwnedWorktree: true,
+      isAgentLinkOwnedWorktree: true,
       baseRef: "main",
       aheadBehind: { ahead: 1, behind: 0 },
       aheadOfOrigin: null,
@@ -2598,17 +2602,17 @@ const x = 1;
     expect(diff.diff).toContain("# untracked-large.txt: diff too large omitted");
   });
 
-  it("resolves the Git common directory once when reading Paseo worktree facts", async () => {
+  it("resolves the Git common directory once when reading AgentLink worktree facts", async () => {
     const result = await createLegacyWorktreeForTest({
       branchName: "main",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "common-dir",
-      paseoHome,
+      agentLinkHome,
     });
 
     startGitCommandMetrics();
-    const facts = await getCheckoutSnapshotFacts(result.worktreePath, { paseoHome });
+    const facts = await getCheckoutSnapshotFacts(result.worktreePath, { agentLinkHome });
     const metrics = stopGitCommandMetrics();
     const topologyCommands = metrics.commands.filter(
       (command) =>
@@ -2623,31 +2627,35 @@ const x = 1;
     expect(separateCommonDirCommands).toHaveLength(0);
   });
 
-  it("handles status/diff/commit in a .paseo worktree", async () => {
+  it("handles status/diff/commit in a .agentlink worktree", async () => {
     const result = await createLegacyWorktreeForTest({
       branchName: "main",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "alpha",
-      paseoHome,
+      agentLinkHome,
     });
 
     writeFileSync(join(result.worktreePath, "file.txt"), "worktree change\n");
 
-    const status = await getCheckoutStatus(result.worktreePath, { paseoHome });
+    const status = await getCheckoutStatus(result.worktreePath, { agentLinkHome });
     expect(status.isGit).toBe(true);
     expect(realpathSync.native(status.repoRoot)).toBe(realpathSync.native(result.worktreePath));
     expect(status.isDirty).toBe(true);
-    expect(status.isPaseoOwnedWorktree).toBe(true);
+    expect(status.isAgentLinkOwnedWorktree).toBe(true);
     expect(realpathSync.native(status.mainRepoRoot ?? "")).toBe(realpathSync.native(repoDir));
 
-    const diff = await getCheckoutDiff(result.worktreePath, { mode: "uncommitted" }, { paseoHome });
+    const diff = await getCheckoutDiff(
+      result.worktreePath,
+      { mode: "uncommitted" },
+      { agentLinkHome },
+    );
     expect(diff.diff).toContain("-hello");
     expect(diff.diff).toContain("+worktree change");
 
     await commitAll(result.worktreePath, "worktree update");
 
-    const cleanStatus = await getCheckoutStatus(result.worktreePath, { paseoHome });
+    const cleanStatus = await getCheckoutStatus(result.worktreePath, { agentLinkHome });
     expect(cleanStatus.isDirty).toBe(false);
     const message = execFileSync("git", ["log", "-1", "--pretty=%B"], {
       cwd: result.worktreePath,
@@ -2657,22 +2665,22 @@ const x = 1;
     expect(message).toBe("worktree update");
   });
 
-  it("returns checkout root metadata for .paseo worktrees", async () => {
+  it("returns checkout root metadata for .agentlink worktrees", async () => {
     const result = await createLegacyWorktreeForTest({
       branchName: "main",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "lite-alpha",
-      paseoHome,
+      agentLinkHome,
     });
 
-    const status = await getCheckoutStatus(result.worktreePath, { paseoHome });
+    const status = await getCheckoutStatus(result.worktreePath, { agentLinkHome });
     expect(status.isGit).toBe(true);
     if (!status.isGit) {
       return;
     }
     expect(realpathSync.native(status.repoRoot)).toBe(realpathSync.native(result.worktreePath));
-    expect(status.isPaseoOwnedWorktree).toBe(true);
+    expect(status.isAgentLinkOwnedWorktree).toBe(true);
     expect(realpathSync.native(status.mainRepoRoot ?? "")).toBe(realpathSync.native(repoDir));
   });
 
@@ -2690,12 +2698,12 @@ const x = 1;
       cwd: mainCheckoutDir,
       baseBranch: "main",
       worktreeSlug: "feature-worktree",
-      paseoHome,
+      agentLinkHome,
     });
 
-    const status = await getCheckoutStatus(worktree.worktreePath, { paseoHome });
+    const status = await getCheckoutStatus(worktree.worktreePath, { agentLinkHome });
     expect(status.isGit).toBe(true);
-    expect(status.isPaseoOwnedWorktree).toBe(true);
+    expect(status.isAgentLinkOwnedWorktree).toBe(true);
     expect(realpathSync.native(status.mainRepoRoot ?? "")).toBe(
       realpathSync.native(mainCheckoutDir),
     );
@@ -2707,10 +2715,10 @@ const x = 1;
       cwd: repoDir,
     });
 
-    const status = await getCheckoutStatus(worktreeDir, { paseoHome });
+    const status = await getCheckoutStatus(worktreeDir, { agentLinkHome });
     expect(status.isGit).toBe(true);
     expect(realpathSync.native(status.repoRoot)).toBe(realpathSync.native(worktreeDir));
-    expect(status.isPaseoOwnedWorktree).toBe(false);
+    expect(status.isAgentLinkOwnedWorktree).toBe(false);
     expect(realpathSync.native(status.mainRepoRoot ?? "")).toBe(realpathSync.native(repoDir));
     expect(status.currentBranch).toBe("feature/plain");
   });
@@ -2747,7 +2755,7 @@ const x = 1;
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "merge",
-      paseoHome,
+      agentLinkHome,
     });
 
     writeFileSync(join(worktree.worktreePath, "merge.txt"), "feature\n");
@@ -2760,7 +2768,7 @@ const x = 1;
       .toString()
       .trim();
 
-    await mergeToBase(worktree.worktreePath, { baseRef: "main" }, { paseoHome });
+    await mergeToBase(worktree.worktreePath, { baseRef: "main" }, { agentLinkHome });
 
     const baseContainsFeature = execFileSync(
       "git",
@@ -2772,7 +2780,7 @@ const x = 1;
     );
     expect(baseContainsFeature).toBeDefined();
 
-    const statusAfterMerge = await getCheckoutStatus(worktree.worktreePath, { paseoHome });
+    const statusAfterMerge = await getCheckoutStatus(worktree.worktreePath, { agentLinkHome });
     expect(statusAfterMerge.isGit).toBe(true);
     if (statusAfterMerge.isGit) {
       expect(statusAfterMerge.aheadBehind?.ahead ?? 0).toBe(0);
@@ -2803,7 +2811,7 @@ const x = 1;
       cwd: repoDir,
       baseBranch: "develop",
       worktreeSlug: "feature-worktree",
-      paseoHome,
+      agentLinkHome,
     });
 
     writeFileSync(join(featureWorktree.worktreePath, "feature.txt"), "feature\n");
@@ -2812,7 +2820,7 @@ const x = 1;
       cwd: featureWorktree.worktreePath,
     });
 
-    const mutatedCwd = await mergeToBase(featureWorktree.worktreePath, {}, { paseoHome });
+    const mutatedCwd = await mergeToBase(featureWorktree.worktreePath, {}, { agentLinkHome });
 
     expect(realpathSync.native(mutatedCwd)).toBe(realpathSync.native(baseWorktreePath));
     expect(mutatedCwd).not.toBe(featureWorktree.worktreePath);
@@ -3145,11 +3153,11 @@ const x = 1;
     createRemoteWithInitialCommit(originDir);
     createRemoteWithInitialCommit(prRemoteDir);
     addGitRemote(repoDir, "origin", originDir);
-    addGitRemote(repoDir, "paseo-pr-526", prRemoteDir);
+    addGitRemote(repoDir, "agentlink-pr-526", prRemoteDir);
     checkoutNewBranch(repoDir, "therainisme/main");
-    setRef(repoDir, "refs/remotes/paseo-pr-526/main");
+    setRef(repoDir, "refs/remotes/agentlink-pr-526/main");
 
-    setUpstream(repoDir, "therainisme/main", { remote: "paseo-pr-526", branch: "main" });
+    setUpstream(repoDir, "therainisme/main", { remote: "agentlink-pr-526", branch: "main" });
     writeFileSync(join(repoDir, "fork-pr.txt"), "fork pr edit\n");
     execFileSync("git", ["add", "fork-pr.txt"], { cwd: repoDir });
     execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "fork pr edit"], {
@@ -3177,7 +3185,7 @@ const x = 1;
       .toString()
       .trim();
     expect(prRemoteMain).toBe(localHead);
-    expect(upstream).toBe("paseo-pr-526/main");
+    expect(upstream).toBe("agentlink-pr-526/main");
   });
 
   it("pushes the current branch to its configured push remote", async () => {
@@ -3186,11 +3194,11 @@ const x = 1;
     createRemoteWithInitialCommit(originDir);
     createRemoteWithInitialCommit(prRemoteDir);
     addGitRemote(repoDir, "origin", originDir);
-    addGitRemote(repoDir, "paseo-pr-526", prRemoteDir);
+    addGitRemote(repoDir, "agentlink-pr-526", prRemoteDir);
     checkoutNewBranch(repoDir, "therainisme/main");
     addGitConfig(repoDir, {
-      "branch.therainisme/main.pushRemote": "paseo-pr-526",
-      "remote.paseo-pr-526.push": "HEAD:refs/heads/main",
+      "branch.therainisme/main.pushRemote": "agentlink-pr-526",
+      "remote.agentlink-pr-526.push": "HEAD:refs/heads/main",
     });
     writeFileSync(join(repoDir, "fork-pr.txt"), "fork pr edit\n");
     execFileSync("git", ["add", "fork-pr.txt"], { cwd: repoDir });
@@ -3219,7 +3227,7 @@ const x = 1;
     );
     const trackedPrRemoteHead = execFileSync(
       "git",
-      ["rev-parse", "refs/remotes/paseo-pr-526/main"],
+      ["rev-parse", "refs/remotes/agentlink-pr-526/main"],
       {
         cwd: repoDir,
       },
@@ -3229,7 +3237,7 @@ const x = 1;
     const afterPushStatus = await getCheckoutStatus(repoDir);
     expect(upstreamBeforePush).toBeNull();
     expect(prRemoteMain).toBe(localHead);
-    expect(getBranchUpstream(repoDir)).toBe("paseo-pr-526/main");
+    expect(getBranchUpstream(repoDir)).toBe("agentlink-pr-526/main");
     expect(trackedPrRemoteHead).toBe(localHead);
     expect(afterPushStatus).toMatchObject({ aheadOfOrigin: 0, behindOfOrigin: 0 });
     expect(originBranch.status).toBe(1);
@@ -3244,10 +3252,10 @@ const x = 1;
     setRef(repoDir, "refs/remotes/origin/feature");
     setUpstream(repoDir, "feature");
 
-    addGitRemote(repoDir, "paseo-pr-1790", originDir);
+    addGitRemote(repoDir, "agentlink-pr-1790", originDir);
     addGitConfig(repoDir, {
-      "branch.feature.pushRemote": "paseo-pr-1790",
-      "remote.paseo-pr-1790.push": "HEAD:refs/heads/feature",
+      "branch.feature.pushRemote": "agentlink-pr-1790",
+      "remote.agentlink-pr-1790.push": "HEAD:refs/heads/feature",
     });
     writeFileSync(join(repoDir, "feature.txt"), "feature edit\n");
     execFileSync("git", ["add", "feature.txt"], { cwd: repoDir });
@@ -3523,7 +3531,7 @@ const x = 1;
   });
 
   it("disables GitHub features when gh is unavailable", async () => {
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
 
     const github = createGitHubServiceForStatus(null);
     github.getCurrentPullRequestStatus = async () => {
@@ -3536,7 +3544,7 @@ const x = 1;
 
   it("returns merged PR status when no open PR exists for the current branch", async () => {
     checkoutNewBranch(repoDir, "feature");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
 
     const status = await getPullRequestStatus(
       repoDir,
@@ -3558,7 +3566,7 @@ const x = 1;
 
   it("propagates S1 PR metadata and check display fields through checkout PR status", async () => {
     checkoutNewBranch(repoDir, "feature");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
 
     const status = await getPullRequestStatus(
       repoDir,
@@ -3570,7 +3578,7 @@ const x = 1;
             {
               name: "server-tests",
               status: "success",
-              url: "https://github.com/getpaseo/paseo/actions/runs/123",
+              url: "https://github.com/ngnearSINE/AgentLink/actions/runs/123",
               workflow: "Server CI",
               duration: "2m 14s",
             },
@@ -3584,7 +3592,7 @@ const x = 1;
       authState: "authenticated",
       status: {
         number: 123,
-        url: "https://github.com/getpaseo/paseo/pull/123",
+        url: "https://github.com/ngnearSINE/AgentLink/pull/123",
         title: "Ship feature",
         state: "open",
         baseRefName: "main",
@@ -3595,7 +3603,7 @@ const x = 1;
           {
             name: "server-tests",
             status: "success",
-            url: "https://github.com/getpaseo/paseo/actions/runs/123",
+            url: "https://github.com/ngnearSINE/AgentLink/actions/runs/123",
             workflow: "Server CI",
             duration: "2m 14s",
           },
@@ -3608,10 +3616,10 @@ const x = 1;
 
   it("uses an origin tracked head when the local branch name differs", async () => {
     checkoutNewBranch(repoDir, "tender-parrot");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
     setUpstream(repoDir, "tender-parrot", { branch: "refactor/workspace-scripts" });
 
-    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, paseoHome);
+    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, agentLinkHome);
 
     expect(lookupTarget).toMatchObject({ headRef: "refactor/workspace-scripts" });
     expect(lookupTarget?.headSha).toMatch(/^[0-9a-f]{40}$/);
@@ -3619,10 +3627,10 @@ const x = 1;
 
   it("keeps the local branch lookup when origin tracking uses the same head name", async () => {
     checkoutNewBranch(repoDir, "feature");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
     setUpstream(repoDir, "feature");
 
-    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, paseoHome);
+    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, agentLinkHome);
 
     expect(lookupTarget).toMatchObject({ headRef: "feature" });
     expect(lookupTarget?.headSha).toMatch(/^[0-9a-f]{40}$/);
@@ -3639,12 +3647,12 @@ const x = 1;
       createBranch(repoDir, "contributor/old-change");
       createBranch(repoDir, "new-change");
       setUpstream(repoDir, "new-change");
-      const workspaceDir = join(paseoHome, "worktrees", "repo", "pr-worktree");
-      mkdirSync(join(paseoHome, "worktrees", "repo"), { recursive: true });
+      const workspaceDir = join(agentLinkHome, "worktrees", "repo", "pr-worktree");
+      mkdirSync(join(agentLinkHome, "worktrees", "repo"), { recursive: true });
       execFileSync("git", ["worktree", "add", workspaceDir, "contributor/old-change"], {
         cwd: repoDir,
       });
-      await writePaseoWorktreeMetadata(workspaceDir, {
+      await writeAgentLinkWorktreeMetadata(workspaceDir, {
         baseRefName: "main",
         changeRequestLookupTarget: {
           headRef: "old-change",
@@ -3656,7 +3664,7 @@ const x = 1;
 
       execFileSync("git", ["checkout", "new-change"], { cwd: workspaceDir });
       const requestedTargets: RequestedPullRequestTarget[] = [];
-      const facts = await getCheckoutSnapshotFacts(workspaceDir, { paseoHome });
+      const facts = await getCheckoutSnapshotFacts(workspaceDir, { agentLinkHome });
       const result = await getPullRequestStatus(
         workspaceDir,
         createGitHubServiceRecordingPullRequestTargets({
@@ -3664,7 +3672,7 @@ const x = 1;
           statusOverrides: { state, isMerged },
         }),
         { force: true, reason: "current-checkout-pr" },
-        { paseoHome, facts },
+        { agentLinkHome, facts },
       );
 
       expect(requestedTargets).toEqual([expect.objectContaining({ headRef: "new-change" })]);
@@ -3679,10 +3687,10 @@ const x = 1;
   it("shows the PR after an agent renames the branch directly with git", async () => {
     addGitRemote(repoDir, "origin", "https://github.com/acme/repo.git");
     createBranch(repoDir, "placeholder");
-    const workspaceDir = join(paseoHome, "worktrees", "repo", "renamed-by-agent");
-    mkdirSync(join(paseoHome, "worktrees", "repo"), { recursive: true });
+    const workspaceDir = join(agentLinkHome, "worktrees", "repo", "renamed-by-agent");
+    mkdirSync(join(agentLinkHome, "worktrees", "repo"), { recursive: true });
     execFileSync("git", ["worktree", "add", workspaceDir, "placeholder"], { cwd: repoDir });
-    await writePaseoWorktreeMetadata(workspaceDir, {
+    await writeAgentLinkWorktreeMetadata(workspaceDir, {
       baseRefName: "main",
       changeRequestLookupTarget: {
         headRef: "placeholder",
@@ -3692,12 +3700,12 @@ const x = 1;
 
     execFileSync("git", ["branch", "-m", "agent-chosen-name"], { cwd: workspaceDir });
     const requestedTargets: RequestedPullRequestTarget[] = [];
-    const facts = await getCheckoutSnapshotFacts(workspaceDir, { paseoHome });
+    const facts = await getCheckoutSnapshotFacts(workspaceDir, { agentLinkHome });
     const result = await getPullRequestStatus(
       workspaceDir,
       createGitHubServiceRecordingPullRequestTargets({ requestedTargets }),
       { force: true, reason: "agent-renamed-branch-pr" },
-      { paseoHome, facts },
+      { agentLinkHome, facts },
     );
 
     expect(requestedTargets).toEqual([expect.objectContaining({ headRef: "agent-chosen-name" })]);
@@ -3711,16 +3719,16 @@ const x = 1;
   it("adds the tracked fork owner to a branch hint recorded before the first push", async () => {
     addGitRemote(repoDir, "origin", "https://github.com/acme/repo.git");
     addGitRemote(repoDir, "fork", "https://github.com/contributor/repo.git");
-    const workspaceDir = join(paseoHome, "worktrees", "repo", "first-push");
-    mkdirSync(join(paseoHome, "worktrees", "repo"), { recursive: true });
+    const workspaceDir = join(agentLinkHome, "worktrees", "repo", "first-push");
+    mkdirSync(join(agentLinkHome, "worktrees", "repo"), { recursive: true });
     execFileSync("git", ["worktree", "add", "-b", "feature", workspaceDir], { cwd: repoDir });
-    await writePaseoWorktreeMetadata(workspaceDir, {
+    await writeAgentLinkWorktreeMetadata(workspaceDir, {
       baseRefName: "main",
       changeRequestLookupTarget: { headRef: "feature", localBranchName: "feature" },
     });
     setUpstream(repoDir, "feature", { remote: "fork" });
 
-    expect(await readPullRequestLookupTargetFromFacts(workspaceDir, paseoHome)).toMatchObject({
+    expect(await readPullRequestLookupTargetFromFacts(workspaceDir, agentLinkHome)).toMatchObject({
       headRef: "feature",
       headRepositoryOwner: "contributor",
     });
@@ -3730,10 +3738,10 @@ const x = 1;
     createBranch(repoDir, "feature/pinned");
     addGitRemote(repoDir, "origin", "https://github.com/acme/repo.git");
     addGitRemote(repoDir, "fork", "https://github.com/other/repo.git");
-    const workspaceDir = join(paseoHome, "worktrees", "repo", "pinned-worktree");
-    mkdirSync(join(paseoHome, "worktrees", "repo"), { recursive: true });
+    const workspaceDir = join(agentLinkHome, "worktrees", "repo", "pinned-worktree");
+    mkdirSync(join(agentLinkHome, "worktrees", "repo"), { recursive: true });
     execFileSync("git", ["worktree", "add", workspaceDir, "feature/pinned"], { cwd: repoDir });
-    await writePaseoWorktreeMetadata(workspaceDir, {
+    await writeAgentLinkWorktreeMetadata(workspaceDir, {
       baseRefName: "main",
       changeRequestLookupTarget: {
         headRef: "feature/pinned",
@@ -3745,32 +3753,32 @@ const x = 1;
       "remote.fork.push": "HEAD:refs/heads/unrelated",
     });
 
-    expect(await readPullRequestLookupTargetFromFacts(workspaceDir, paseoHome)).toMatchObject({
+    expect(await readPullRequestLookupTargetFromFacts(workspaceDir, agentLinkHome)).toMatchObject({
       headRef: "feature/pinned",
     });
   });
 
   it("uses the checked-out branch when a managed worktree has no metadata", async () => {
     createBranch(repoDir, "feature/unpinned");
-    const workspaceDir = join(paseoHome, "worktrees", "repo", "unpinned-worktree");
-    mkdirSync(join(paseoHome, "worktrees", "repo"), { recursive: true });
+    const workspaceDir = join(agentLinkHome, "worktrees", "repo", "unpinned-worktree");
+    mkdirSync(join(agentLinkHome, "worktrees", "repo"), { recursive: true });
     execFileSync("git", ["worktree", "add", workspaceDir, "feature/unpinned"], {
       cwd: repoDir,
     });
 
-    expect(await readPullRequestLookupTargetFromFacts(workspaceDir, paseoHome)).toMatchObject({
+    expect(await readPullRequestLookupTargetFromFacts(workspaceDir, agentLinkHome)).toMatchObject({
       headRef: "feature/unpinned",
     });
   });
 
   it("uses the checked-out branch instead of ambiguous legacy PR metadata", async () => {
     createBranch(repoDir, "contributor/old-change-1");
-    const workspaceDir = join(paseoHome, "worktrees", "repo", "legacy-pr-worktree");
-    mkdirSync(join(paseoHome, "worktrees", "repo"), { recursive: true });
+    const workspaceDir = join(agentLinkHome, "worktrees", "repo", "legacy-pr-worktree");
+    mkdirSync(join(agentLinkHome, "worktrees", "repo"), { recursive: true });
     execFileSync("git", ["worktree", "add", workspaceDir, "contributor/old-change-1"], {
       cwd: repoDir,
     });
-    await writePaseoWorktreeMetadata(workspaceDir, {
+    await writeAgentLinkWorktreeMetadata(workspaceDir, {
       baseRefName: "main",
       changeRequestLookupTarget: {
         headRef: "old-change",
@@ -3779,7 +3787,7 @@ const x = 1;
       },
     });
 
-    const lookupTarget = await readPullRequestLookupTargetFromFacts(workspaceDir, paseoHome);
+    const lookupTarget = await readPullRequestLookupTargetFromFacts(workspaceDir, agentLinkHome);
 
     expect(lookupTarget).toMatchObject({ headRef: "contributor/old-change-1" });
   });
@@ -3787,12 +3795,12 @@ const x = 1;
   it("does not apply a legacy fork hint to an ownerless branch with the same head", async () => {
     createBranch(repoDir, "contributor/old-change");
     createBranch(repoDir, "old-change");
-    const workspaceDir = join(paseoHome, "worktrees", "repo", "legacy-fork-worktree");
-    mkdirSync(join(paseoHome, "worktrees", "repo"), { recursive: true });
+    const workspaceDir = join(agentLinkHome, "worktrees", "repo", "legacy-fork-worktree");
+    mkdirSync(join(agentLinkHome, "worktrees", "repo"), { recursive: true });
     execFileSync("git", ["worktree", "add", workspaceDir, "contributor/old-change"], {
       cwd: repoDir,
     });
-    await writePaseoWorktreeMetadata(workspaceDir, {
+    await writeAgentLinkWorktreeMetadata(workspaceDir, {
       baseRefName: "main",
       changeRequestLookupTarget: {
         headRef: "old-change",
@@ -3803,12 +3811,12 @@ const x = 1;
     const requestedTargets: RequestedPullRequestTarget[] = [];
     const forge = createGitHubServiceRecordingPullRequestTargets({ requestedTargets });
 
-    const forkFacts = await getCheckoutSnapshotFacts(workspaceDir, { paseoHome });
+    const forkFacts = await getCheckoutSnapshotFacts(workspaceDir, { agentLinkHome });
     await getPullRequestStatus(
       workspaceDir,
       forge,
       { force: true, reason: "legacy-fork-branch" },
-      { paseoHome, facts: forkFacts },
+      { agentLinkHome, facts: forkFacts },
     );
     expect(requestedTargets.at(-1)).toMatchObject({
       headRef: "old-change",
@@ -3816,12 +3824,12 @@ const x = 1;
     });
 
     execFileSync("git", ["checkout", "old-change"], { cwd: workspaceDir });
-    const ownerlessFacts = await getCheckoutSnapshotFacts(workspaceDir, { paseoHome });
+    const ownerlessFacts = await getCheckoutSnapshotFacts(workspaceDir, { agentLinkHome });
     await getPullRequestStatus(
       workspaceDir,
       forge,
       { force: true, reason: "ownerless-same-head" },
-      { paseoHome, facts: ownerlessFacts },
+      { agentLinkHome, facts: ownerlessFacts },
     );
 
     expect(requestedTargets).toEqual([
@@ -3842,12 +3850,12 @@ const x = 1;
       remote: "enterprise-fork",
       branch: "old-change",
     });
-    const workspaceDir = join(paseoHome, "worktrees", "repo", "legacy-enterprise-worktree");
-    mkdirSync(join(paseoHome, "worktrees", "repo"), { recursive: true });
+    const workspaceDir = join(agentLinkHome, "worktrees", "repo", "legacy-enterprise-worktree");
+    mkdirSync(join(agentLinkHome, "worktrees", "repo"), { recursive: true });
     execFileSync("git", ["worktree", "add", workspaceDir, "mixedowner/old-change"], {
       cwd: repoDir,
     });
-    await writePaseoWorktreeMetadata(workspaceDir, {
+    await writeAgentLinkWorktreeMetadata(workspaceDir, {
       baseRefName: "main",
       changeRequestLookupTarget: {
         headRef: "old-change",
@@ -3858,12 +3866,12 @@ const x = 1;
     const requestedTargets: RequestedPullRequestTarget[] = [];
     const forge = createGitHubServiceRecordingPullRequestTargets({ requestedTargets });
 
-    const facts = await getCheckoutSnapshotFacts(workspaceDir, { paseoHome });
+    const facts = await getCheckoutSnapshotFacts(workspaceDir, { agentLinkHome });
     await getPullRequestStatus(
       workspaceDir,
       forge,
       { force: true, reason: "legacy-enterprise-owner" },
-      { paseoHome, facts },
+      { agentLinkHome, facts },
     );
 
     expect(requestedTargets).toEqual([
@@ -3874,12 +3882,12 @@ const x = 1;
     execFileSync("git", ["config", "branch.mixedowner/old-change.remote", "replacement-fork"], {
       cwd: repoDir,
     });
-    const repointedFacts = await getCheckoutSnapshotFacts(workspaceDir, { paseoHome });
+    const repointedFacts = await getCheckoutSnapshotFacts(workspaceDir, { agentLinkHome });
     await getPullRequestStatus(
       workspaceDir,
       forge,
       { force: true, reason: "repointed-enterprise-owner" },
-      { paseoHome, facts: repointedFacts },
+      { agentLinkHome, facts: repointedFacts },
     );
 
     expect(requestedTargets.at(-1)).toMatchObject({
@@ -3890,12 +3898,12 @@ const x = 1;
 
   it("keeps a ref-only change request across rename and follows a later branch switch", async () => {
     createBranch(repoDir, "feature/gitlab-mr");
-    const workspaceDir = join(paseoHome, "worktrees", "repo", "gitlab-mr-worktree");
-    mkdirSync(join(paseoHome, "worktrees", "repo"), { recursive: true });
+    const workspaceDir = join(agentLinkHome, "worktrees", "repo", "gitlab-mr-worktree");
+    mkdirSync(join(agentLinkHome, "worktrees", "repo"), { recursive: true });
     execFileSync("git", ["worktree", "add", workspaceDir, "feature/gitlab-mr"], {
       cwd: repoDir,
     });
-    await writePaseoWorktreeMetadata(workspaceDir, {
+    await writeAgentLinkWorktreeMetadata(workspaceDir, {
       baseRefName: "main",
       changeRequestLookupTarget: {
         headRef: "feature/gitlab-mr",
@@ -3910,28 +3918,28 @@ const x = 1;
 
     await renameCurrentBranch(workspaceCwd, "feature/renamed");
     expect(
-      (await readPaseoWorktreeMetadata(workspaceDir))?.changeRequestLookupTarget,
+      (await readAgentLinkWorktreeMetadata(workspaceDir))?.changeRequestLookupTarget,
     ).toMatchObject({
       localBranchName: "feature/renamed",
     });
-    const renamedFacts = await getCheckoutSnapshotFacts(workspaceDir, { paseoHome });
+    const renamedFacts = await getCheckoutSnapshotFacts(workspaceDir, { agentLinkHome });
     const renamedStatus = await getPullRequestStatus(
       workspaceDir,
       forge,
       { force: true, reason: "renamed-change-request" },
-      { paseoHome, facts: renamedFacts },
+      { agentLinkHome, facts: renamedFacts },
     );
 
     expect(requestedTargets).toEqual([expect.objectContaining({ headRef: "feature/gitlab-mr" })]);
     expect(renamedStatus.status?.headRefName).toBe("feature/gitlab-mr");
 
     execFileSync("git", ["checkout", "-b", "other-branch"], { cwd: workspaceDir });
-    const switchedFacts = await getCheckoutSnapshotFacts(workspaceDir, { paseoHome });
+    const switchedFacts = await getCheckoutSnapshotFacts(workspaceDir, { agentLinkHome });
     await getPullRequestStatus(
       workspaceDir,
       forge,
       { force: true, reason: "switched-after-rename" },
-      { paseoHome, facts: switchedFacts },
+      { agentLinkHome, facts: switchedFacts },
     );
 
     expect(requestedTargets).toEqual([
@@ -3942,12 +3950,12 @@ const x = 1;
 
   it("moves a managed branch identity pin when its branch is renamed", async () => {
     createBranch(repoDir, "feature/placeholder");
-    const workspaceDir = join(paseoHome, "worktrees", "repo", "renamed-worktree");
-    mkdirSync(join(paseoHome, "worktrees", "repo"), { recursive: true });
+    const workspaceDir = join(agentLinkHome, "worktrees", "repo", "renamed-worktree");
+    mkdirSync(join(agentLinkHome, "worktrees", "repo"), { recursive: true });
     execFileSync("git", ["worktree", "add", workspaceDir, "feature/placeholder"], {
       cwd: repoDir,
     });
-    await writePaseoWorktreeMetadata(workspaceDir, {
+    await writeAgentLinkWorktreeMetadata(workspaceDir, {
       baseRefName: "main",
       changeRequestLookupTarget: {
         headRef: "feature/placeholder",
@@ -3957,23 +3965,23 @@ const x = 1;
 
     await renameCurrentBranch(workspaceDir, "feature/generated");
 
-    expect((await readPaseoWorktreeMetadata(workspaceDir))?.changeRequestLookupTarget).toEqual({
+    expect((await readAgentLinkWorktreeMetadata(workspaceDir))?.changeRequestLookupTarget).toEqual({
       headRef: "feature/generated",
       localBranchName: "feature/generated",
     });
-    const facts = await getCheckoutSnapshotFacts(workspaceDir, { paseoHome });
+    const facts = await getCheckoutSnapshotFacts(workspaceDir, { agentLinkHome });
     expect(facts.isGit && facts.pullRequestLookupTarget).toMatchObject({
       headRef: "feature/generated",
     });
   });
 
   it("keeps fork identity when the local and tracked branch names match", async () => {
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
-    addGitRemote(repoDir, "contributor", "git@github.com:contributor/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
+    addGitRemote(repoDir, "contributor", "git@github.com:contributor/agentlink.git");
     checkoutNewBranch(repoDir, "topic");
     setUpstream(repoDir, "topic", { remote: "contributor" });
 
-    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, paseoHome);
+    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, agentLinkHome);
 
     expect(lookupTarget).toMatchObject({
       headRef: "topic",
@@ -3982,11 +3990,11 @@ const x = 1;
   });
 
   it.each([
-    "git@github.com:contributor/paseo.git",
-    "https://github.com/contributor/paseo.git",
-    "ssh://git@github.com/contributor/paseo.git",
+    "git@github.com:contributor/agentlink.git",
+    "https://github.com/contributor/agentlink.git",
+    "ssh://git@github.com/contributor/agentlink.git",
   ])("preserves fork PR identity with branch.remote=%s", async (branchRemote) => {
-    addGitRemote(repoDir, "origin", "git@github.com:getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "git@github.com:ngnearSINE/AgentLink.git");
     checkoutNewBranch(repoDir, "topic");
     setUpstream(repoDir, "topic", { remote: branchRemote });
     addGitConfig(repoDir, {
@@ -3997,7 +4005,7 @@ const x = 1;
       encoding: "utf8",
     }).trim();
 
-    expect(await readPullRequestLookupTargetFromFacts(repoDir, paseoHome)).toEqual({
+    expect(await readPullRequestLookupTargetFromFacts(repoDir, agentLinkHome)).toEqual({
       headRef: "topic",
       headRepositoryOwner: "contributor",
       headSha,
@@ -4006,14 +4014,14 @@ const x = 1;
 
   it("does not attach an owner when the tracked remote is the same GitHub repository", async () => {
     checkoutNewBranch(repoDir, "local-feature");
-    addGitRemote(repoDir, "origin", "git@github.com:getpaseo/paseo.git");
-    addGitRemote(repoDir, "upstream", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "git@github.com:ngnearSINE/AgentLink.git");
+    addGitRemote(repoDir, "upstream", "https://github.com/ngnearSINE/AgentLink.git");
     setUpstream(repoDir, "local-feature", {
       remote: "upstream",
       branch: "refactor/workspace-scripts",
     });
 
-    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, paseoHome);
+    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, agentLinkHome);
 
     expect(lookupTarget).toMatchObject({ headRef: "refactor/workspace-scripts" });
     expect(lookupTarget?.headSha).toMatch(/^[0-9a-f]{40}$/);
@@ -4022,10 +4030,10 @@ const x = 1;
   it("keeps the fork owner when same-repo comparison is indeterminate", async () => {
     checkoutNewBranch(repoDir, "chethanuk/main");
     addGitRemote(repoDir, "origin", "not-a-github-remote");
-    addGitRemote(repoDir, "paseo-pr-345", "git@github.com:chethanuk/paseo.git");
-    setUpstream(repoDir, "chethanuk/main", { remote: "paseo-pr-345", branch: "main" });
+    addGitRemote(repoDir, "agentlink-pr-345", "git@github.com:chethanuk/agentlink.git");
+    setUpstream(repoDir, "chethanuk/main", { remote: "agentlink-pr-345", branch: "main" });
 
-    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, paseoHome);
+    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, agentLinkHome);
 
     expect(lookupTarget).toMatchObject({ headRef: "main", headRepositoryOwner: "chethanuk" });
     expect(lookupTarget?.headSha).toMatch(/^[0-9a-f]{40}$/);
@@ -4033,21 +4041,21 @@ const x = 1;
 
   it("uses the configured push remote for fork PR lookup when upstream is absent", async () => {
     checkoutNewBranch(repoDir, "chethanuk/main");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
-    addGitRemote(repoDir, "paseo-pr-345", "git@github.com:chethanuk/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
+    addGitRemote(repoDir, "agentlink-pr-345", "git@github.com:chethanuk/agentlink.git");
     addGitConfig(repoDir, {
-      "branch.chethanuk/main.pushRemote": "paseo-pr-345",
-      "remote.paseo-pr-345.push": "HEAD:refs/heads/main",
+      "branch.chethanuk/main.pushRemote": "agentlink-pr-345",
+      "remote.agentlink-pr-345.push": "HEAD:refs/heads/main",
     });
     const requestedTargets: RequestedPullRequestTarget[] = [];
     const github = createGitHubServiceRecordingPullRequestTargets({ requestedTargets });
 
-    const factsTarget = await readPullRequestLookupTargetFromFacts(repoDir, paseoHome);
+    const factsTarget = await readPullRequestLookupTargetFromFacts(repoDir, agentLinkHome);
     await getPullRequestStatus(
       repoDir,
       github,
       { force: true, reason: "push-remote-pr-lookup" },
-      { paseoHome },
+      { agentLinkHome },
     );
 
     expect(getBranchUpstream(repoDir)).toBeNull();
@@ -4060,10 +4068,10 @@ const x = 1;
 
   it("keeps the local branch lookup when same-repo tracking points at the base branch", async () => {
     checkoutNewBranch(repoDir, "tender-parrot");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
     setUpstream(repoDir, "tender-parrot", { branch: "main" });
 
-    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, paseoHome);
+    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, agentLinkHome);
 
     expect(lookupTarget).toMatchObject({ headRef: "tender-parrot" });
     expect(lookupTarget?.headSha).toMatch(/^[0-9a-f]{40}$/);
@@ -4071,11 +4079,11 @@ const x = 1;
 
   it("keeps the local branch lookup when a fork tracks the upstream base branch", async () => {
     checkoutNewBranch(repoDir, "local-feature");
-    addGitRemote(repoDir, "origin", "git@github.com:contributor/paseo.git");
-    addGitRemote(repoDir, "upstream", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "git@github.com:contributor/agentlink.git");
+    addGitRemote(repoDir, "upstream", "https://github.com/ngnearSINE/AgentLink.git");
     setUpstream(repoDir, "local-feature", { remote: "upstream", branch: "main" });
 
-    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, paseoHome);
+    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, agentLinkHome);
 
     expect(lookupTarget).toMatchObject({ headRef: "local-feature" });
     expect(lookupTarget).not.toHaveProperty("headRepositoryOwner");
@@ -4087,7 +4095,7 @@ const x = 1;
     addGitRemote(repoDir, "enterprise-alias", "git@github.acme.internal:acme/repo.git");
     setUpstream(repoDir, "local-feature", { remote: "enterprise-alias", branch: "main" });
 
-    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, paseoHome);
+    const lookupTarget = await readPullRequestLookupTargetFromFacts(repoDir, agentLinkHome);
 
     expect(lookupTarget).toMatchObject({ headRef: "local-feature" });
     expect(lookupTarget).not.toHaveProperty("headRepositoryOwner");
@@ -4095,9 +4103,9 @@ const x = 1;
 
   it("derives the same origin tracked head for on-demand PR status reads", async () => {
     checkoutNewBranch(repoDir, "tender-parrot");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
     setUpstream(repoDir, "tender-parrot", { branch: "refactor/workspace-scripts" });
-    const factsTarget = await readPullRequestLookupTargetFromFacts(repoDir, paseoHome);
+    const factsTarget = await readPullRequestLookupTargetFromFacts(repoDir, agentLinkHome);
     const requestedTargets: RequestedPullRequestTarget[] = [];
     const github = createGitHubServiceRecordingPullRequestTargets({ requestedTargets });
 
@@ -4105,7 +4113,7 @@ const x = 1;
       repoDir,
       github,
       { force: true, reason: "tracked-head-parity" },
-      { paseoHome },
+      { agentLinkHome },
     );
 
     expect(requestedTargets).toEqual([{ ...factsTarget, currentBranch: "tender-parrot" }]);
@@ -4113,16 +4121,16 @@ const x = 1;
 
   it("uses the tracked fork branch for PR worktree status lookup", async () => {
     checkoutNewBranch(repoDir, "chethanuk/main");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
-    addGitRemote(repoDir, "paseo-pr-345", "git@github.com:chethanuk/paseo.git");
-    setUpstream(repoDir, "chethanuk/main", { remote: "paseo-pr-345", branch: "main" });
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
+    addGitRemote(repoDir, "agentlink-pr-345", "git@github.com:chethanuk/agentlink.git");
+    setUpstream(repoDir, "chethanuk/main", { remote: "agentlink-pr-345", branch: "main" });
 
     const requestedTargets: RequestedPullRequestTarget[] = [];
     const github = createGitHubServiceRecordingPullRequestTargets({
       requestedTargets,
       statusOverrides: {
         number: 345,
-        url: "https://github.com/getpaseo/paseo/pull/345",
+        url: "https://github.com/ngnearSINE/AgentLink/pull/345",
       },
     });
 
@@ -4141,13 +4149,13 @@ const x = 1;
 
   it("returns closed-unmerged PR status without marking it as merged", async () => {
     checkoutNewBranch(repoDir, "feature");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
 
     const status = await getPullRequestStatus(
       repoDir,
       createGitHubServiceForStatus(
         createPullRequestStatus({
-          url: "https://github.com/getpaseo/paseo/pull/999",
+          url: "https://github.com/ngnearSINE/AgentLink/pull/999",
           title: "Closed without merge",
           state: "closed",
         }),
@@ -4178,7 +4186,7 @@ const x = 1;
 
   it("caches PR status results for duplicate lookups", async () => {
     checkoutNewBranch(repoDir, "feature");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
 
     let callCount = 0;
     const github = createGitHubServiceForStatus(createPullRequestStatus(), {
@@ -4195,14 +4203,14 @@ const x = 1;
 
   it("does not reuse a PR status cache entry after HEAD changes on the same branch", async () => {
     checkoutNewBranch(repoDir, "feature");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
 
     const requestedShas: string[] = [];
     const github = createGitHubServiceForStatus(null);
     github.getCurrentPullRequestStatus = async (options) => {
       if (options.headSha) requestedShas.push(options.headSha);
       return createPullRequestStatus({
-        url: `https://github.com/getpaseo/paseo/pull/${requestedShas.length}`,
+        url: `https://github.com/ngnearSINE/AgentLink/pull/${requestedShas.length}`,
       });
     };
 
@@ -4220,7 +4228,7 @@ const x = 1;
 
   it("passes forced PR status reads through to the GitHub service", async () => {
     checkoutNewBranch(repoDir, "feature");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
 
     const requested: Array<{ force?: boolean; reason?: string }> = [];
     const github = createGitHubServiceForStatus(null);
@@ -4242,7 +4250,7 @@ const x = 1;
 
   it("expires cached PR status after the TTL", async () => {
     checkoutNewBranch(repoDir, "feature");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
 
     __setPullRequestStatusCacheTtlForTests(50);
     try {
@@ -4255,7 +4263,7 @@ const x = 1;
       github.getCurrentPullRequestStatus = async () => {
         callCount += 1;
         return createPullRequestStatus({
-          url: `https://github.com/getpaseo/paseo/pull/${callCount}`,
+          url: `https://github.com/ngnearSINE/AgentLink/pull/${callCount}`,
         });
       };
       const first = await getPullRequestStatus(repoDir, github);
@@ -4271,7 +4279,7 @@ const x = 1;
 
   it("keeps stale PR status when a refresh hits a transient GitHub error", async () => {
     checkoutNewBranch(repoDir, "feature");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
 
     __setPullRequestStatusCacheTtlForTests(50);
     try {
@@ -4281,7 +4289,7 @@ const x = 1;
         callCount += 1;
         if (callCount === 1) {
           return createPullRequestStatus({
-            url: "https://github.com/getpaseo/paseo/pull/123",
+            url: "https://github.com/ngnearSINE/AgentLink/pull/123",
           });
         }
         throw new GitHubCommandError({
@@ -4340,12 +4348,12 @@ const x = 1;
 
   it("does not use stale PR status fallback for forced GitHub errors", async () => {
     checkoutNewBranch(repoDir, "feature");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
 
     const github = createGitHubServiceForStatus(null);
     github.getCurrentPullRequestStatus = async () =>
       createPullRequestStatus({
-        url: "https://github.com/getpaseo/paseo/pull/123",
+        url: "https://github.com/ngnearSINE/AgentLink/pull/123",
       });
 
     const fresh = await getPullRequestStatus(repoDir, github);
@@ -4371,7 +4379,7 @@ const x = 1;
 
   it("clears stale PR status after a successful no-PR refresh", async () => {
     checkoutNewBranch(repoDir, "feature");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
 
     __setPullRequestStatusCacheTtlForTests(50);
     try {
@@ -4381,7 +4389,7 @@ const x = 1;
         callCount += 1;
         if (callCount === 1) {
           return createPullRequestStatus({
-            url: "https://github.com/getpaseo/paseo/pull/123",
+            url: "https://github.com/ngnearSINE/AgentLink/pull/123",
           });
         }
         return null;
@@ -4437,7 +4445,7 @@ const x = 1;
 
   it("dedupes concurrent PR status lookups for the same cwd", async () => {
     checkoutNewBranch(repoDir, "feature");
-    addGitRemote(repoDir, "origin", "https://github.com/getpaseo/paseo.git");
+    addGitRemote(repoDir, "origin", "https://github.com/ngnearSINE/AgentLink.git");
 
     let callCount = 0;
     const github = createGitHubServiceForStatus(createPullRequestStatus(), {
@@ -4500,7 +4508,7 @@ const x = 1;
     );
   });
 
-  it("uses stored baseRefName for Paseo worktrees (no heuristics)", async () => {
+  it("uses stored baseRefName for AgentLink worktrees (no heuristics)", async () => {
     // Create a non-default base branch with a unique commit.
     checkoutNewBranch(repoDir, "develop");
     writeFileSync(join(repoDir, "file.txt"), "develop\n");
@@ -4516,7 +4524,7 @@ const x = 1;
       cwd: repoDir,
       baseBranch: "develop",
       worktreeSlug: "feature",
-      paseoHome,
+      agentLinkHome,
     });
 
     writeFileSync(join(worktree.worktreePath, "feature.txt"), "feature\n");
@@ -4525,12 +4533,16 @@ const x = 1;
       cwd: worktree.worktreePath,
     });
 
-    const status = await getCheckoutStatus(worktree.worktreePath, { paseoHome });
+    const status = await getCheckoutStatus(worktree.worktreePath, { agentLinkHome });
     expect(status.isGit).toBe(true);
     expect(status.baseRef).toBe("develop");
     expect(status.aheadBehind?.ahead).toBe(1);
 
-    const baseDiff = await getCheckoutDiff(worktree.worktreePath, { mode: "base" }, { paseoHome });
+    const baseDiff = await getCheckoutDiff(
+      worktree.worktreePath,
+      { mode: "base" },
+      { agentLinkHome },
+    );
     expect(baseDiff.diff).toContain("feature.txt");
     expect(baseDiff.diff).not.toContain("file.txt");
   });
@@ -4541,21 +4553,21 @@ const x = 1;
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "mismatch-feature",
-      paseoHome,
+      agentLinkHome,
     });
 
     await expect(
-      getCheckoutDiff(worktree.worktreePath, { mode: "base", baseRef: "other" }, { paseoHome }),
+      getCheckoutDiff(worktree.worktreePath, { mode: "base", baseRef: "other" }, { agentLinkHome }),
     ).rejects.toThrow("Base ref mismatch: stored refs/heads/main, requested other");
   });
 
-  it("excludes dirty working tree changes from Paseo worktree base diffs", async () => {
+  it("excludes dirty working tree changes from AgentLink worktree base diffs", async () => {
     const worktree = await createLegacyWorktreeForTest({
       branchName: "feature",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "dirty-feature",
-      paseoHome,
+      agentLinkHome,
     });
 
     writeFileSync(join(worktree.worktreePath, "feature.txt"), "feature\n");
@@ -4570,7 +4582,7 @@ const x = 1;
     const baseDiff = await getCheckoutDiff(
       worktree.worktreePath,
       { mode: "base", includeStructured: true },
-      { paseoHome },
+      { agentLinkHome },
     );
 
     expect(baseDiff.diff).toContain("feature.txt");
@@ -4600,14 +4612,14 @@ const x = 1;
     checkoutNewBranch(repoDir, "feature");
     commitFile(repoDir, "feature.txt", "feature\n", "feature");
 
-    expect(await getCheckoutStatus(repoDir, { paseoHome })).toMatchObject({
+    expect(await getCheckoutStatus(repoDir, { agentLinkHome })).toMatchObject({
       baseRef: "trunk",
       aheadBehind: { ahead: 1, behind: 0 },
     });
 
     execFileSync("git", ["checkout", "trunk"], { cwd: repoDir });
     __resetCheckoutShortstatCacheForTests();
-    expect(await getCheckoutStatus(repoDir, { paseoHome })).toMatchObject({
+    expect(await getCheckoutStatus(repoDir, { agentLinkHome })).toMatchObject({
       baseRef: "trunk",
       aheadBehind: null,
     });
@@ -4620,14 +4632,14 @@ const x = 1;
       setupRemoteTrackingMain(repoDir, tempDir);
       checkoutNewBranch(repoDir, "feature");
 
-      expect(await getCheckoutStatus(repoDir, { paseoHome })).toMatchObject({
+      expect(await getCheckoutStatus(repoDir, { agentLinkHome })).toMatchObject({
         currentBranch: "feature",
         defaultBaseRef: "refs/remotes/origin/main",
         baseRefBranch: { branch: "main", remote: null, isCurrent: false },
       });
 
       execFileSync("git", ["checkout", "main"], { cwd: repoDir });
-      expect(await getCheckoutStatus(repoDir, { paseoHome })).toMatchObject({
+      expect(await getCheckoutStatus(repoDir, { agentLinkHome })).toMatchObject({
         defaultBaseRef: "refs/remotes/origin/main",
         baseRefBranch: { branch: "main", remote: null, isCurrent: true },
       });
@@ -4640,23 +4652,23 @@ const x = 1;
         cwd: repoDir,
         worktreeSlug: "on-main",
         source: { kind: "checkout-branch", branchName: "main" },
-        paseoHome,
+        agentLinkHome,
       });
       const feature = await createLegacyWorktreeForTest({
         cwd: repoDir,
         branchName: "feature",
         baseBranch: "main",
         worktreeSlug: "feature",
-        paseoHome,
+        agentLinkHome,
       });
 
-      expect(await getCheckoutStatus(onMain.worktreePath, { paseoHome })).toMatchObject({
+      expect(await getCheckoutStatus(onMain.worktreePath, { agentLinkHome })).toMatchObject({
         currentBranch: "main",
         baseRefExact: "refs/remotes/origin/main",
         defaultBaseRef: "refs/remotes/origin/main",
         baseRefBranch: { branch: "main", remote: "origin", isCurrent: true },
       });
-      expect(await getCheckoutStatus(feature.worktreePath, { paseoHome })).toMatchObject({
+      expect(await getCheckoutStatus(feature.worktreePath, { agentLinkHome })).toMatchObject({
         currentBranch: "feature",
         baseRefExact: "refs/remotes/origin/main",
         baseRefBranch: { branch: "main", remote: "origin", isCurrent: false },
@@ -4671,10 +4683,10 @@ const x = 1;
         cwd: repoDir,
         worktreeSlug: "untracked-main",
         source: { kind: "checkout-branch", branchName: "main" },
-        paseoHome,
+        agentLinkHome,
       });
 
-      expect(await getCheckoutStatus(onMain.worktreePath, { paseoHome })).toMatchObject({
+      expect(await getCheckoutStatus(onMain.worktreePath, { agentLinkHome })).toMatchObject({
         currentBranch: "main",
         baseRefExact: "refs/remotes/origin/main",
         baseRefBranch: { branch: "main", remote: "origin", isCurrent: false },
@@ -4701,7 +4713,7 @@ const x = 1;
     it("compares a fork's checkout against the upstream its default branch tracks", async () => {
       setupForkOnFeatureBranch();
 
-      expect(await getCheckoutStatus(repoDir, { paseoHome })).toMatchObject({
+      expect(await getCheckoutStatus(repoDir, { agentLinkHome })).toMatchObject({
         defaultBaseRef: "refs/remotes/upstream/main",
         comparisonBaseRef: "refs/remotes/upstream/main",
         aheadBehind: { ahead: 1, behind: 1 },
@@ -4712,9 +4724,9 @@ const x = 1;
         cwd: repoDir,
         worktreeSlug: "fork-main",
         source: { kind: "checkout-branch", branchName: "main" },
-        paseoHome,
+        agentLinkHome,
       });
-      expect(await getCheckoutStatus(onMain.worktreePath, { paseoHome })).toMatchObject({
+      expect(await getCheckoutStatus(onMain.worktreePath, { agentLinkHome })).toMatchObject({
         baseRefExact: "refs/remotes/upstream/main",
         baseRefBranch: { branch: "main", remote: "upstream", isCurrent: true },
       });
@@ -4726,7 +4738,7 @@ const x = 1;
       await mergeFromBase(repoDir, { baseRef: "main", requireCleanTarget: true });
 
       expect(existsSync(join(repoDir, "upstream.txt"))).toBe(true);
-      expect(await getCheckoutStatus(repoDir, { paseoHome })).toMatchObject({
+      expect(await getCheckoutStatus(repoDir, { agentLinkHome })).toMatchObject({
         aheadBehind: { ahead: 2, behind: 0 },
       });
     });
@@ -4737,7 +4749,7 @@ const x = 1;
       execFileSync("git", ["remote", "set-head", "upstream", "main"], { cwd: repoDir });
       execFileSync("git", ["branch", "--set-upstream-to=origin/main", "main"], { cwd: repoDir });
 
-      expect(await getCheckoutStatus(repoDir, { paseoHome })).toMatchObject({
+      expect(await getCheckoutStatus(repoDir, { agentLinkHome })).toMatchObject({
         baseRef: "main",
         defaultBaseRef: "refs/remotes/upstream/main",
         comparisonBaseRef: "refs/remotes/upstream/main",
@@ -4759,17 +4771,19 @@ const x = 1;
       execFileSync("git", ["checkout", "main"], { cwd: repoDir });
       execFileSync("git", ["merge", "--ff-only", "upstream/main"], { cwd: repoDir });
 
-      expect(await getCheckoutStatus(repoDir, { paseoHome })).toMatchObject({
+      expect(await getCheckoutStatus(repoDir, { agentLinkHome })).toMatchObject({
         defaultBaseRef: "refs/remotes/upstream/main",
         comparisonBaseRef: "refs/remotes/upstream/main",
       });
       expect((await getCheckoutDiff(repoDir, { mode: "base" })).diff).not.toContain("upstream.txt");
-      const facts = await getCheckoutSnapshotFacts(repoDir, { paseoHome });
-      expect(await getCheckoutShortstat(repoDir, { paseoHome, facts }, { force: true })).toBeNull();
+      const facts = await getCheckoutSnapshotFacts(repoDir, { agentLinkHome });
+      expect(
+        await getCheckoutShortstat(repoDir, { agentLinkHome, facts }, { force: true }),
+      ).toBeNull();
 
       execFileSync("git", ["checkout", "--detach"], { cwd: repoDir });
 
-      expect(await getCheckoutStatus(repoDir, { paseoHome })).toMatchObject({
+      expect(await getCheckoutStatus(repoDir, { agentLinkHome })).toMatchObject({
         defaultBaseRef: "refs/remotes/upstream/main",
         comparisonBaseRef: "refs/remotes/upstream/main",
       });
@@ -4802,13 +4816,13 @@ const x = 1;
     });
     execFileSync("git", ["checkout", "main"], { cwd: repoDir });
 
-    // Create a Paseo worktree configured to use develop as base.
+    // Create an AgentLink worktree configured to use develop as base.
     const worktree = await createLegacyWorktreeForTest({
       branchName: "feature",
       cwd: repoDir,
       baseBranch: "develop",
       worktreeSlug: "merge-to-develop",
-      paseoHome,
+      agentLinkHome,
     });
 
     writeFileSync(join(worktree.worktreePath, "feature.txt"), "feature\n");
@@ -4821,7 +4835,7 @@ const x = 1;
       .trim();
 
     // No baseRef passed: should merge into the configured base (develop), not default/main.
-    await mergeToBase(worktree.worktreePath, {}, { paseoHome });
+    await mergeToBase(worktree.worktreePath, {}, { agentLinkHome });
 
     execFileSync("git", ["merge-base", "--is-ancestor", featureCommit, "develop"], {
       cwd: repoDir,
@@ -4841,7 +4855,7 @@ const x = 1;
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "missing-metadata",
-      paseoHome,
+      agentLinkHome,
     });
 
     writeFileSync(join(worktree.worktreePath, "feature.txt"), "feature\n");
@@ -4850,33 +4864,37 @@ const x = 1;
       cwd: worktree.worktreePath,
     });
 
-    const metadataPath = await getPaseoWorktreeMetadataPath(worktree.worktreePath);
+    const metadataPath = await getAgentLinkWorktreeMetadataPath(worktree.worktreePath);
     rmSync(metadataPath, { force: true });
 
-    const baseDiff = await getCheckoutDiff(worktree.worktreePath, { mode: "base" }, { paseoHome });
+    const baseDiff = await getCheckoutDiff(
+      worktree.worktreePath,
+      { mode: "base" },
+      { agentLinkHome },
+    );
     expect(baseDiff.diff).toContain("feature.txt");
 
-    const shortstat = await getCheckoutShortstat(worktree.worktreePath, { paseoHome });
+    const shortstat = await getCheckoutShortstat(worktree.worktreePath, { agentLinkHome });
     expect(shortstat).toEqual({ additions: 1, deletions: 0 });
   });
 
-  it("falls back to plain git checkout status when Paseo worktree metadata is missing", async () => {
+  it("falls back to plain git checkout status when AgentLink worktree metadata is missing", async () => {
     const worktree = await createLegacyWorktreeForTest({
       branchName: "feature",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "missing-metadata-status-fallback",
-      paseoHome,
+      agentLinkHome,
     });
 
-    const metadataPath = await getPaseoWorktreeMetadataPath(worktree.worktreePath);
+    const metadataPath = await getAgentLinkWorktreeMetadataPath(worktree.worktreePath);
     rmSync(metadataPath, { force: true });
 
-    const status = await getCheckoutStatus(worktree.worktreePath, { paseoHome });
+    const status = await getCheckoutStatus(worktree.worktreePath, { agentLinkHome });
     expect(status.isGit).toBe(true);
     expect(status.currentBranch).toBe("feature");
     expect(realpathSync.native(status.repoRoot)).toBe(realpathSync.native(worktree.worktreePath));
-    expect(status.isPaseoOwnedWorktree).toBe(true);
+    expect(status.isAgentLinkOwnedWorktree).toBe(true);
     expect(realpathSync.native(status.mainRepoRoot ?? "")).toBe(realpathSync.native(repoDir));
     expect(status.baseRef).toBe("main");
   });
@@ -4887,7 +4905,7 @@ const x = 1;
         "worktree /home/user/repo",
         "branch refs/heads/main",
         "",
-        "worktree /home/user/.paseo/worktrees/feature",
+        "worktree /home/user/.agentlink/worktrees/feature",
         "branch refs/heads/feature",
         "",
       ].join("\n");
@@ -4896,7 +4914,7 @@ const x = 1;
       expect(entries).toHaveLength(2);
       expect(entries[0]).toEqual({ path: "/home/user/repo", branchRef: "refs/heads/main" });
       expect(entries[1]).toEqual({
-        path: "/home/user/.paseo/worktrees/feature",
+        path: "/home/user/.agentlink/worktrees/feature",
         branchRef: "refs/heads/feature",
       });
     });
@@ -4909,32 +4927,33 @@ const x = 1;
     });
   });
 
-  describe("isPaseoWorktreePath", () => {
-    it("matches Unix .paseo/worktrees/ paths", () => {
-      expect(isPaseoWorktreePath("/home/user/.paseo/worktrees/feature")).toBe(true);
+  describe("isAgentLinkWorktreePath", () => {
+    it("matches Unix .agentlink/worktrees/ paths", () => {
+      expect(isAgentLinkWorktreePath("/home/user/.agentlink/worktrees/feature")).toBe(true);
     });
 
-    it("matches Windows .paseo\\worktrees\\ paths", () => {
-      expect(isPaseoWorktreePath("C:\\Users\\dev\\.paseo\\worktrees\\feature")).toBe(true);
+    it("matches Windows .agentlink\\worktrees\\ paths", () => {
+      expect(isAgentLinkWorktreePath("C:\\Users\\dev\\.agentlink\\worktrees\\feature")).toBe(true);
     });
 
-    it("matches worktrees under a custom PASEO_HOME", () => {
-      const customPaseoHome = process.platform === "win32" ? "C:\\paseo" : "/var/lib/paseo";
+    it("matches worktrees under a custom AGENTLINK_HOME", () => {
+      const customAgentLinkHome =
+        process.platform === "win32" ? "C:\\agentlink" : "/var/lib/agentlink";
       const worktreePath =
         process.platform === "win32"
-          ? win32.join(customPaseoHome, "worktrees", "project", "feature")
-          : `${customPaseoHome}/worktrees/project/feature`;
+          ? win32.join(customAgentLinkHome, "worktrees", "project", "feature")
+          : `${customAgentLinkHome}/worktrees/project/feature`;
 
       expect(
-        isPaseoWorktreePath(worktreePath, {
-          paseoHome: customPaseoHome,
+        isAgentLinkWorktreePath(worktreePath, {
+          agentLinkHome: customAgentLinkHome,
         }),
       ).toBe(true);
     });
 
-    it("rejects paths without .paseo/worktrees segment", () => {
-      expect(isPaseoWorktreePath("/home/user/repo")).toBe(false);
-      expect(isPaseoWorktreePath("C:\\Users\\dev\\repo")).toBe(false);
+    it("rejects paths without .agentlink/worktrees segment", () => {
+      expect(isAgentLinkWorktreePath("/home/user/repo")).toBe(false);
+      expect(isAgentLinkWorktreePath("C:\\Users\\dev\\repo")).toBe(false);
     });
   });
 

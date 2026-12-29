@@ -1,4 +1,4 @@
-// Paseo's Android tests for patches/react-native-svg+*.patch. They join the library's own test
+// AgentLink's Android tests for patches/react-native-svg+*.patch. They join the library's own test
 // source sets, so they can reach its package-private classes. Run from packages/app/android:
 // ./gradlew --init-script ../native-tests/react-native-svg/tests.gradle :react-native-svg:testReleaseUnitTest
 def testRoot = initscript.sourceFile.parentFile

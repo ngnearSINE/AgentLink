@@ -25,7 +25,7 @@ const TAB_STOP = 4;
 const LINE_ENDING = /\r\n|\n|\r/;
 
 /** Draws nothing, and ends the list before it so that the next one keeps its own numbers. */
-const LIST_BREAK = "[paseo:list-end]: <#>";
+const LIST_BREAK = "[agentlink:list-end]: <#>";
 
 function expandTabs(line: string): string {
   let expanded = "";

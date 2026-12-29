@@ -18,7 +18,7 @@ export function createTestIdleAgent(input: TestIdleAgentInput): Agent {
     id: input.id,
     provider: "claude",
     status: "idle",
-    cwd: input.cwd ?? "/repo/paseo",
+    cwd: input.cwd ?? "/repo/agentlink",
     workspaceId: input.workspaceId,
     title: input.title,
     model: input.model ?? null,

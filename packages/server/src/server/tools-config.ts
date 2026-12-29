@@ -1,5 +1,5 @@
-import type { MutableDaemonConfig, MutableDaemonToolGroups } from "@getpaseo/protocol/messages";
-import { DEFAULT_DAEMON_TOOL_GROUPS, type BuiltInToolGroup } from "@getpaseo/protocol/tool-groups";
+import type { MutableDaemonConfig, MutableDaemonToolGroups } from "@agentlink/protocol/messages";
+import { DEFAULT_DAEMON_TOOL_GROUPS, type BuiltInToolGroup } from "@agentlink/protocol/tool-groups";
 
 export type ResolvedDaemonToolGroups = Record<BuiltInToolGroup, boolean>;
 

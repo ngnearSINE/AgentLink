@@ -5,7 +5,7 @@
 import { once } from "node:events";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { AgentTimelineItem } from "@agentlink/protocol/agent-types";
 import {
   daemonProcessAppendedSchema,
   daemonProcessReadySchema,

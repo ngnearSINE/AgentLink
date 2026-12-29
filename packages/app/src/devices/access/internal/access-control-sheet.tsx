@@ -20,7 +20,7 @@ const ONLINE_DOT = <StatusDot tone="online" />;
 const OFFLINE_DOT = <StatusDot tone="offline" />;
 
 /** The first release that can open an invite. */
-const INVITE_PASEO_VERSION = "0.23";
+const INVITE_AGENTLINK_VERSION = "0.23";
 
 const CHANGES = {
   turn_on: {
@@ -105,7 +105,7 @@ export function AccessControlSheet({
             label={t("devices.signIn.afterChange")}
             hint={
               copy.asksForInvites
-                ? t("devices.accessControl.inviteVersion", { version: INVITE_PASEO_VERSION })
+                ? t("devices.accessControl.inviteVersion", { version: INVITE_AGENTLINK_VERSION })
                 : undefined
             }
             testID={`${copy.testID}-after-change`}

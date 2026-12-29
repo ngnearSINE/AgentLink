@@ -37,19 +37,19 @@ export async function runBuiltCli(args: string[]): Promise<string> {
 export interface IsolatedHostDaemon {
   serverId: string;
   port: number;
-  paseoHome: string;
+  agentLinkHome: string;
   home: string;
   getPid(): number | undefined;
   restart(): Promise<void>;
   close(): Promise<void>;
 }
 
-/** Who can get into this host, as `paseo access ls` reports it. */
+/** Who can get into this host, as `agentlink access ls` reports it. */
 export async function readAccessList(daemon: IsolatedHostDaemon): Promise<{
   accounts: { label: string; devices: { id: string }[] }[];
   invitations: { id: string; target: string }[];
 }> {
-  return JSON.parse(await runBuiltCli(["access", "ls", "--home", daemon.paseoHome, "--json"]));
+  return JSON.parse(await runBuiltCli(["access", "ls", "--home", daemon.agentLinkHome, "--json"]));
 }
 
 export interface IsolatedHostDaemonOptions {
@@ -60,10 +60,10 @@ export interface IsolatedHostDaemonOptions {
   isolateHome?: boolean;
   mutableRelay?: {
     enabled: boolean;
-    /** Null leaves the relay Paseo hosts, for a test that keeps Relay off until it picks another. */
+    /** Null leaves the relay AgentLink hosts, for a test that keeps Relay off until it picks another. */
     endpoint?: string | null;
   };
-  paseoHome?: string;
+  agentLinkHome?: string;
   preserveHome?: boolean;
   publishedVersion?: string;
 }
@@ -86,7 +86,7 @@ async function getAvailablePort(): Promise<number> {
 export async function getAvailableHostDaemonPort(): Promise<number> {
   const primaryPort = Number(process.env.E2E_DAEMON_PORT ?? 0);
   let port = await getAvailablePort();
-  while (port === 6767 || port === 6768 || port === primaryPort) port = await getAvailablePort();
+  while (port === 6797 || port === 6798 || port === primaryPort) port = await getAvailablePort();
   return port;
 }
 
@@ -100,7 +100,7 @@ export async function getAvailableHostDaemonPort(): Promise<number> {
 async function waitForServer(
   port: number,
   child: ChildProcess,
-  identity: { serverId: string; paseoHome: string },
+  identity: { serverId: string; agentLinkHome: string },
   published: boolean,
 ): Promise<void> {
   const deadline = Date.now() + 90_000;
@@ -116,9 +116,9 @@ async function waitForServer(
       // Published fixtures predate owner IPC and expose passwordless TCP.
       let request: RequestInit = {};
       if (!published) {
-        const endpoint = readOwnerEndpointFromHome(identity.paseoHome);
+        const endpoint = readOwnerEndpointFromHome(identity.agentLinkHome);
         if (!endpoint) {
-          throw new Error("Waiting for ownerEndpoint in paseo.pid");
+          throw new Error("Waiting for ownerEndpoint in agentlink.pid");
         }
         request = ownerRequest(endpoint);
       }
@@ -191,19 +191,19 @@ export async function startIsolatedHostDaemon(
   const metroPort = process.env.E2E_METRO_PORT;
   if (!metroPort) throw new Error("E2E_METRO_PORT is required to start an isolated host daemon");
 
-  const paseoHome =
-    options.paseoHome ?? (await mkdtemp(path.join(tmpdir(), "paseo-e2e-secondary-host-")));
+  const agentLinkHome =
+    options.agentLinkHome ?? (await mkdtemp(path.join(tmpdir(), "agentlink-e2e-secondary-host-")));
   const isolateHome = options.isolateHome !== false;
   const callerSuppliedHome = options.environment?.HOME?.trim() || undefined;
   const ownedHome =
     isolateHome && !callerSuppliedHome
-      ? await mkdtemp(path.join(tmpdir(), "paseo-e2e-daemon-home-"))
+      ? await mkdtemp(path.join(tmpdir(), "agentlink-e2e-daemon-home-"))
       : null;
   const home = ownedHome ?? callerSuppliedHome ?? homedir();
   let publishedPackageRoot: string | null = null;
   const cleanupOwnedDirectories = async (): Promise<void> => {
     if (!options.preserveHome) {
-      await rm(paseoHome, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      await rm(agentLinkHome, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     }
     if (ownedHome && !options.preserveHome) {
       await rm(ownedHome, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
@@ -213,7 +213,7 @@ export async function startIsolatedHostDaemon(
     }
   };
   if (options.publishedVersion) {
-    publishedPackageRoot = await mkdtemp(path.join(tmpdir(), "paseo-e2e-published-server-"));
+    publishedPackageRoot = await mkdtemp(path.join(tmpdir(), "agentlink-e2e-published-server-"));
     await writeFile(
       path.join(publishedPackageRoot, "package.json"),
       `${JSON.stringify({ private: true })}\n`,
@@ -234,7 +234,7 @@ export async function startIsolatedHostDaemon(
           "--no-audit",
           "--no-fund",
           "--no-package-lock",
-          `@getpaseo/server@${options.publishedVersion}`,
+          `@agentlink/server@${options.publishedVersion}`,
         ],
         { cwd: publishedPackageRoot, stdio: "ignore" },
       );
@@ -252,17 +252,17 @@ export async function startIsolatedHostDaemon(
     : options.config;
   if (config) {
     await writeFile(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       `${JSON.stringify({ version: 1, ...config })}\n`,
     );
   }
   const serverDir = publishedPackageRoot
-    ? path.join(publishedPackageRoot, "node_modules", "@getpaseo", "server")
+    ? path.join(publishedPackageRoot, "node_modules", "@agentlink", "server")
     : path.resolve(__dirname, "../../../../server");
   let child: ChildProcess | null = null;
   const stopDaemon = async (): Promise<void> => {
     // The CLI owns graceful shutdown, forced cleanup and detached terminal reaping.
-    await runBuiltCli(["daemon", "stop", "--home", paseoHome, "--force"]);
+    await runBuiltCli(["daemon", "stop", "--home", agentLinkHome, "--force"]);
     await killProcessTree(child);
   };
   const spawnDaemon = async (): Promise<ChildProcess> => {
@@ -273,14 +273,14 @@ export async function startIsolatedHostDaemon(
       env: {
         ...daemonBaseEnv,
         ...options.environment,
-        PASEO_HOME: paseoHome,
-        PASEO_SERVER_ID: serverId,
-        PASEO_LISTEN: `127.0.0.1:${port}`,
-        PASEO_CORS_ORIGINS: options.environment?.PASEO_CORS_ORIGINS
-          ? `http://localhost:${metroPort},${options.environment.PASEO_CORS_ORIGINS}`
+        AGENTLINK_HOME: agentLinkHome,
+        AGENTLINK_SERVER_ID: serverId,
+        AGENTLINK_LISTEN: `127.0.0.1:${port}`,
+        AGENTLINK_CORS_ORIGINS: options.environment?.AGENTLINK_CORS_ORIGINS
+          ? `http://localhost:${metroPort},${options.environment.AGENTLINK_CORS_ORIGINS}`
           : `http://localhost:${metroPort}`,
-        PASEO_RELAY_ENABLED: options.mutableRelay ? undefined : "0",
-        PASEO_NODE_ENV: "development",
+        AGENTLINK_RELAY_ENABLED: options.mutableRelay ? undefined : "0",
+        AGENTLINK_NODE_ENV: "development",
         NODE_ENV: "development",
       },
       stdio: ["ignore", "ignore", "pipe"],
@@ -302,7 +302,12 @@ export async function startIsolatedHostDaemon(
     });
 
     try {
-      await waitForServer(port, spawned, { serverId, paseoHome }, Boolean(publishedPackageRoot));
+      await waitForServer(
+        port,
+        spawned,
+        { serverId, agentLinkHome },
+        Boolean(publishedPackageRoot),
+      );
       return spawned;
     } catch (error) {
       throw new Error(
@@ -341,7 +346,7 @@ export async function startIsolatedHostDaemon(
   return {
     serverId,
     port,
-    paseoHome,
+    agentLinkHome,
     home,
     getPid: () => child?.pid,
     restart: async () => {

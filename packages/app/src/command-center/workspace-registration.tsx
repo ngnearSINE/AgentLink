@@ -51,7 +51,7 @@ import {
   workspaceLabels,
   type WorkspaceLabelHostSnapshot,
 } from "@/workspace-labels";
-import type { WorkspaceLabelDefinition } from "@getpaseo/protocol/workspace-labels";
+import type { WorkspaceLabelDefinition } from "@agentlink/protocol/workspace-labels";
 import { getLabelCommandCenterIcon } from "@/workspace-labels/command-center-icon";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
 import { getCommandCenterIcon } from "./icon";
@@ -217,7 +217,7 @@ function useWorkspaceFileSearchAction(
   });
 }
 
-/** The workspace's Git actions, listed here and attached to their `paseo.git.*` ids. */
+/** The workspace's Git actions, listed here and attached to their `agentlink.git.*` ids. */
 function useWorkspaceGitCommands({
   serverId,
   workspaceId,
@@ -303,7 +303,10 @@ export function useWorkspaceCommandCenterActions(): void {
     (actionId: string) => displayKeysFor(bindings, actionId, getDisplayPlatform()) ?? undefined,
     [bindings],
   );
-  const searchFilesKeys = useMemo(() => shortcutKeys("paseo.command-center.files"), [shortcutKeys]);
+  const searchFilesKeys = useMemo(
+    () => shortcutKeys("agentlink.command-center.files"),
+    [shortcutKeys],
+  );
   useWorkspaceFileSearchAction(serverId, workspaceId, searchFilesKeys);
 
   const actions = useMemo(
@@ -366,7 +369,7 @@ export function useWorkspaceCommandCenterActions(): void {
         shortcutKeys,
         capabilities: {
           canSplitPanes: supportsDesktopPaneSplits() && !isCompact,
-          canMaximizePane: actionRegistry.canDispatch("paseo.workspace.pane.maximize.toggle"),
+          canMaximizePane: actionRegistry.canDispatch("agentlink.workspace.pane.maximize.toggle"),
           canOpenBrowserTabs: getIsElectron(),
           isGit,
           canPin,

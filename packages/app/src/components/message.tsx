@@ -44,8 +44,8 @@ import { getDefaultMarkdownClipboardEnvironment } from "@/utils/rich-clipboard-d
 import { formatDuration, formatMessageTimestamp } from "@/utils/time";
 import { useToolCallExpanded } from "@/tool-calls/expansion-context";
 import { useToolCallPresentation } from "@/tool-calls/use-tool-call-presentation";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AgentMessage } from "@getpaseo/protocol/agent-message";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { AgentMessage } from "@agentlink/protocol/agent-message";
 import type {
   AgentCapabilityFlags,
   AgentMetric,
@@ -53,8 +53,8 @@ import type {
   ProviderSwitchContextSummary,
   ToolCallDetail,
   McpToolIdentity,
-} from "@getpaseo/protocol/agent-types";
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/agent-types";
+import type { AgentAttachment } from "@agentlink/protocol/messages";
 import ArrowRightLeft from "lucide-react-native/icons/arrow-right-left";
 import Check from "lucide-react-native/icons/check";
 import CheckSquare from "lucide-react-native/icons/square-check-big";

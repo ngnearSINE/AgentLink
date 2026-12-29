@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type {
   FetchAgentHistoryEntry,
   FetchAgentHistoryOptions,
-} from "@getpaseo/client/internal/daemon-client";
+} from "@agentlink/client/internal/daemon-client";
 import { inferFromHistory } from "./host-search";
 
 /** An archived agent as a host that cannot list its archive reports it. */
@@ -44,7 +44,7 @@ function archivedAgent(id: string, title: string): FetchAgentHistoryEntry {
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
+        isAgentLinkOwnedWorktree: false,
         mainRepoRoot: null,
       },
     },

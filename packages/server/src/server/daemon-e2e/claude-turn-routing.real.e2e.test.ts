@@ -12,7 +12,10 @@ import {
   type RecordedTurn,
 } from "../agent/providers/claude/test-utils/recorded-turns.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "../test-utils/agentlink-daemon.js";
 import { getRealProviderConfig } from "./real-provider-test-config.js";
 
 type TimelineItem = Awaited<
@@ -72,7 +75,7 @@ class Chat {
 
   constructor(
     readonly client: DaemonClient,
-    readonly daemon: TestPaseoDaemon,
+    readonly daemon: TestAgentLinkDaemon,
     readonly claude: ReturnType<typeof installClaude>,
     readonly cwd: string,
     readonly agentId: string,
@@ -213,7 +216,7 @@ describe("daemon E2E (real claude) - every message gets its own answer", () => {
     }
     const claude = installClaude(cwd, claudePath!);
     const logger = pino({ level: "silent" });
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAgentLinkDaemon({
       agentClients: {
         claude: new ClaudeAgentClient({
           logger,

@@ -42,16 +42,16 @@ interface TestContext {
 // The fake OpenCode context has no permission service, as on OpenCode before 2.0.29.
 const BOUND_WITHOUT_MCP = { features: { mcpTools: false } };
 
-test("a shared plugin binds Paseo sessions without involving unrelated sessions", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-shared-bridge-"));
-  const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+test("a shared plugin binds AgentLink sessions without involving unrelated sessions", async () => {
+  const home = await mkdtemp(path.join(tmpdir(), "agentlink-shared-bridge-"));
+  const bridge = new OpenCodeBridge({ agentLinkHome: home, logger: createTestLogger() });
   const tool = { name: "echo", description: "echo", inputSchema: { value: z.string() } };
   const tools = new Map([[tool.name, tool]]);
   // Session-only tools must survive plugin reload without a global definition.
   bridge.setManifestCatalogFactory(() => ({ tools: new Map() }));
   await bridge.start();
   const unbind = bridge.bindSession({
-    sessionId: "paseo",
+    sessionId: "agentlink",
     env: {},
     tools: {
       tools,
@@ -61,7 +61,7 @@ test("a shared plugin binds Paseo sessions without involving unrelated sessions"
       }),
     },
   });
-  expect(() => bridge.bindSession({ sessionId: "paseo", env: {} })).toThrow("already bound");
+  expect(() => bridge.bindSession({ sessionId: "agentlink", env: {} })).toThrow("already bound");
   try {
     const plugin = {
       package: await bridge.materializeV2Plugin(),
@@ -117,7 +117,9 @@ test("a shared plugin binds Paseo sessions without involving unrelated sessions"
       },
       session: {
         context: async () =>
-          structured ? [{ type: "user", metadata: { paseoOutputSchema: { type: "string" } } }] : [],
+          structured
+            ? [{ type: "user", metadata: { agentLinkOutputSchema: { type: "string" } } }]
+            : [],
         get: async () => ({ parentID: "" }),
         hook: async (name: string, fn: (input: TestContext) => Promise<void>) => {
           if (name === "context") hooks.push(fn);
@@ -126,55 +128,61 @@ test("a shared plugin binds Paseo sessions without involving unrelated sessions"
       },
     };
     let dispose = await module.default.setup(context);
-    await rpc.bind({ sessionID: "paseo", ...plugin.options });
-    await rpc.refresh({ sessionID: "paseo", ...plugin.options });
+    await rpc.bind({ sessionID: "agentlink", ...plugin.options });
+    await rpc.refresh({ sessionID: "agentlink", ...plugin.options });
     expect(refreshed).toEqual(["provider", "model", "agent", "command", "skill"]);
     await expect(
-      rpc.bind({ sessionID: "paseo", ...plugin.options, token: "another-daemon" }),
-    ).resolves.toEqual({ error: "OpenCode session is already bound to another Paseo bridge" });
-    const own = { sessionID: "paseo", tools: { paseo_echo: {}, native: {} }, system: [] };
+      rpc.bind({ sessionID: "agentlink", ...plugin.options, token: "another-daemon" }),
+    ).resolves.toEqual({ error: "OpenCode session is already bound to another AgentLink bridge" });
+    const own = { sessionID: "agentlink", tools: { agentlink_echo: {}, native: {} }, system: [] };
     for (const hook of hooks) await hook(own);
-    expect(Object.keys(own.tools)).toEqual(["paseo_echo", "native"]);
+    expect(Object.keys(own.tools)).toEqual(["agentlink_echo", "native"]);
     expect(
-      await installed.get("paseo_echo")!.execute({ value: "ok" }, { sessionID: "paseo" }),
+      await installed.get("agentlink_echo")!.execute({ value: "ok" }, { sessionID: "agentlink" }),
     ).toMatchObject({ content: [{ type: "text", text: "ok" }] });
     await dispose();
     hooks.length = 0;
     installed.clear();
     dispose = await module.default.setup(context);
-    const afterReload = { sessionID: "paseo", tools: { paseo_echo: {}, native: {} }, system: [] };
+    const afterReload = {
+      sessionID: "agentlink",
+      tools: { agentlink_echo: {}, native: {} },
+      system: [],
+    };
     for (const hook of hooks) await hook(afterReload);
-    expect(Object.keys(afterReload.tools)).toEqual(["paseo_echo", "native"]);
+    expect(Object.keys(afterReload.tools)).toEqual(["agentlink_echo", "native"]);
     expect(
-      await installed.get("paseo_echo")!.execute({ value: "reloaded" }, { sessionID: "paseo" }),
+      await installed
+        .get("agentlink_echo")!
+        .execute({ value: "reloaded" }, { sessionID: "agentlink" }),
     ).toMatchObject({ content: [{ type: "text", text: "reloaded" }] });
     await bridge.close();
     await dispose();
     hooks.length = 0;
     installed.clear();
     dispose = await module.default.setup(context);
-    const unrelated = { sessionID: "other", tools: { paseo_echo: {}, native: {} }, system: [] };
+    const unrelated = { sessionID: "other", tools: { agentlink_echo: {}, native: {} }, system: [] };
     for (const hook of hooks) await hook(unrelated);
     expect(Object.keys(unrelated.tools)).toEqual(["native"]);
     structured = true;
     const structuredOnly = {
       sessionID: "other",
-      tools: { paseo_structured_output: {} },
+      tools: { agentlink_structured_output: {} },
       system: [],
     };
     for (const hook of hooks) await hook(structuredOnly);
-    expect(Object.keys(structuredOnly.tools)).toEqual(["paseo_structured_output"]);
+    expect(Object.keys(structuredOnly.tools)).toEqual(["agentlink_structured_output"]);
     const restarted = new OpenCodeBridge({
-      paseoHome: home,
+      agentLinkHome: home,
       logger: createTestLogger(),
       port: Number(new URL(plugin.options.baseUrl).port),
     });
     restarted.setManifestCatalogFactory(() => ({ tools }));
     await restarted.start();
-    const releaseRestarted = restarted.bindSession({ sessionId: "paseo", env: {} });
+    const releaseRestarted = restarted.bindSession({ sessionId: "agentlink", env: {} });
     try {
       await expect(
-        rpc.bind({ sessionID: "paseo", ...restarted.sharedV2Connection() }),
+        rpc.bind({ sessionID: "agentlink", ...restarted.sharedV2Connection() }),
       ).resolves.toEqual(BOUND_WITHOUT_MCP);
     } finally {
       releaseRestarted();
@@ -189,14 +197,14 @@ test("a shared plugin binds Paseo sessions without involving unrelated sessions"
 });
 
 test("a shared plugin rebinds a session after the previous bridge stops listening", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-shared-bridge-refused-"));
+  const home = await mkdtemp(path.join(tmpdir(), "agentlink-shared-bridge-refused-"));
   const previous = createServer((_request, response) => {
     response.writeHead(200, { "Content-Type": "application/json", Connection: "close" });
     response.end(JSON.stringify({ tools: [] }));
   });
   await new Promise<void>((resolve) => previous.listen(0, "127.0.0.1", resolve));
   const previousPort = (previous.address() as AddressInfo).port;
-  const current = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+  const current = new OpenCodeBridge({ agentLinkHome: home, logger: createTestLogger() });
   current.setManifestCatalogFactory(() => ({ tools: new Map() }));
   let rpc: Record<string, (input: Binding) => Promise<unknown>> = {};
   let dispose: (() => Promise<void>) | undefined;
@@ -230,18 +238,18 @@ test("a shared plugin rebinds a session after the previous bridge stops listenin
         hook: async () => ({ dispose: async () => {} }),
       },
     });
-    await expect(rpc.bind({ sessionID: "paseo", ...plugin.options })).resolves.toEqual(
+    await expect(rpc.bind({ sessionID: "agentlink", ...plugin.options })).resolves.toEqual(
       BOUND_WITHOUT_MCP,
     );
     await current.start();
     // The restarted daemon owns the agent again, so its bridge serves this session.
-    releaseCurrent = current.bindSession({ sessionId: "paseo", env: {} });
+    releaseCurrent = current.bindSession({ sessionId: "agentlink", env: {} });
     await new Promise<void>((resolve) => {
       previous.close(() => resolve());
       previous.closeAllConnections();
     });
     await expect(
-      rpc.bind({ sessionID: "paseo", ...current.sharedV2Connection() }),
+      rpc.bind({ sessionID: "agentlink", ...current.sharedV2Connection() }),
     ).resolves.toEqual(BOUND_WITHOUT_MCP);
   } finally {
     await dispose?.();
@@ -336,17 +344,20 @@ async function registerAtLocation(
 test.each([false, true])(
   "rebinds an existing session after an owner stops and its definition changes (second retained session: %s)",
   async (second) => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-upgrade-repro-"));
-    const old = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
-    const peer = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
-    const next = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-upgrade-repro-"));
+    const old = new OpenCodeBridge({ agentLinkHome: home, logger: createTestLogger() });
+    const peer = new OpenCodeBridge({ agentLinkHome: home, logger: createTestLogger() });
+    const next = new OpenCodeBridge({ agentLinkHome: home, logger: createTestLogger() });
     let location: Awaited<ReturnType<typeof registerAtLocation>> | undefined;
     try {
       await old.start();
       addSession(old, "first", { echo: "echo v1" });
       location = await registerAtLocation(old, home);
       await location.bind(old, "first");
-      expect(await location.visible("first")).toHaveProperty("paseo_echo.description", "echo v1");
+      expect(await location.visible("first")).toHaveProperty(
+        "agentlink_echo.description",
+        "echo v1",
+      );
       if (second) {
         addSession(old, "second", { echo: "echo v1" });
         await location.bind(old, "second");
@@ -361,8 +372,11 @@ test.each([false, true])(
       await next.start();
       addSession(next, "first", { echo: "echo v2" });
       await expect(location.bind(next, "first")).resolves.toEqual(BOUND_WITHOUT_MCP);
-      expect(await location.visible("first")).toHaveProperty("paseo_echo.description", "echo v2");
-      expect(await location.visible("peer")).toHaveProperty("paseo_extra");
+      expect(await location.visible("first")).toHaveProperty(
+        "agentlink_echo.description",
+        "echo v2",
+      );
+      expect(await location.visible("peer")).toHaveProperty("agentlink_extra");
     } finally {
       await location?.dispose();
       await old.close();
@@ -374,8 +388,8 @@ test.each([false, true])(
 );
 
 test("binding another session at the same location preserves the first session's tools", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-upgrade-scope-repro-"));
-  const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+  const home = await mkdtemp(path.join(tmpdir(), "agentlink-upgrade-scope-repro-"));
+  const bridge = new OpenCodeBridge({ agentLinkHome: home, logger: createTestLogger() });
   let location: Awaited<ReturnType<typeof registerAtLocation>> | undefined;
   try {
     await bridge.start();
@@ -383,16 +397,16 @@ test("binding another session at the same location preserves the first session's
     addSession(bridge, "second", { echo: "echo" });
     location = await registerAtLocation(bridge, home);
     await location.bind(bridge, "first");
-    expect(await location.visible("first")).toHaveProperty("paseo_extra");
+    expect(await location.visible("first")).toHaveProperty("agentlink_extra");
     await location.bind(bridge, "second");
-    expect(await location.visible("second")).not.toHaveProperty("paseo_extra");
-    expect(await location.visible("first")).toHaveProperty("paseo_extra");
+    expect(await location.visible("second")).not.toHaveProperty("agentlink_extra");
+    expect(await location.visible("first")).toHaveProperty("agentlink_extra");
 
     addSession(bridge, "conflict", { echo: "echo different" });
     await expect(location.bind(bridge, "conflict")).rejects.toThrow(
-      "Conflicting Paseo tool definition: echo",
+      "Conflicting AgentLink tool definition: echo",
     );
-    expect(await location.visible("first")).toHaveProperty("paseo_echo.description", "echo");
+    expect(await location.visible("first")).toHaveProperty("agentlink_echo.description", "echo");
   } finally {
     await location?.dispose();
     await bridge.close();
@@ -401,8 +415,8 @@ test("binding another session at the same location preserves the first session's
 });
 
 test("a shared plugin gives each session its own MCP tools behind OpenCode's permission check", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-shared-bridge-mcp-"));
-  const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+  const home = await mkdtemp(path.join(tmpdir(), "agentlink-shared-bridge-mcp-"));
+  const bridge = new OpenCodeBridge({ agentLinkHome: home, logger: createTestLogger() });
   bridge.setManifestCatalogFactory(() => ({ tools: new Map() }));
   await bridge.start();
   const adopted: string[] = [];
@@ -418,7 +432,7 @@ test("a shared plugin gives each session its own MCP tools behind OpenCode's per
         ? [
             {
               name: "local_env",
-              description: "Paseo env",
+              description: "AgentLink env",
               inputSchema: { type: "object" as const },
             },
           ]
@@ -517,7 +531,7 @@ test("a shared plugin gives each session its own MCP tools behind OpenCode's per
     const contextFor = async (sessionID: string) => (await requestFor(sessionID)).tools;
     expect(await contextFor("a")).toEqual({
       hub_marker: { description: "Return A", input: { type: "object" } },
-      local_env: { description: "Paseo env", input: { type: "object" } },
+      local_env: { description: "AgentLink env", input: { type: "object" } },
       native: {},
     });
     expect(await contextFor("b")).toEqual({
@@ -551,7 +565,7 @@ test("a shared plugin gives each session its own MCP tools behind OpenCode's per
       content: [{ type: "text", text: "hub_marker:B:{}" }],
     });
     await expect(hub.execute({}, { ...call, sessionID: "other" })).rejects.toThrow(
-      "not bound to a Paseo agent",
+      "not bound to an AgentLink agent",
     );
     // A session without its own `local_env` runs the user's tool, which checks its own permission.
     const env = installed.get("local_env")!;
@@ -574,9 +588,9 @@ test("a shared plugin gives each session its own MCP tools behind OpenCode's per
   }
 });
 
-test("a Paseo tool runs only after OpenCode's permission check allows it", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-shared-bridge-permission-"));
-  const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
+test("an AgentLink tool runs only after OpenCode's permission check allows it", async () => {
+  const home = await mkdtemp(path.join(tmpdir(), "agentlink-shared-bridge-permission-"));
+  const bridge = new OpenCodeBridge({ agentLinkHome: home, logger: createTestLogger() });
   const executed: unknown[] = [];
   const tool = { name: "echo", description: "echo", inputSchema: { value: z.string() } };
   const tools = new Map([[tool.name, tool]]);
@@ -584,7 +598,7 @@ test("a Paseo tool runs only after OpenCode's permission check allows it", async
   try {
     await bridge.start();
     bridge.bindSession({
-      sessionId: "paseo",
+      sessionId: "agentlink",
       env: {},
       tools: {
         tools,
@@ -603,20 +617,20 @@ test("a Paseo tool runs only after OpenCode's permission check allows it", async
         if (decision === "deny") throw new Error("Permission denied");
       },
     });
-    await location.bind(bridge, "paseo");
+    await location.bind(bridge, "agentlink");
 
-    await expect(location.execute("paseo_echo", { value: "no" }, "paseo")).rejects.toThrow(
+    await expect(location.execute("agentlink_echo", { value: "no" }, "agentlink")).rejects.toThrow(
       "Permission denied",
     );
     expect(executed).toEqual([]);
 
     decision = "allow";
-    await location.execute("paseo_echo", { value: "yes" }, "paseo");
+    await location.execute("agentlink_echo", { value: "yes" }, "agentlink");
     expect(executed).toEqual([{ value: "yes" }]);
     expect(asserted.at(-1)).toEqual({
-      sessionID: "paseo",
+      sessionID: "agentlink",
       agent: "build",
-      action: "paseo_echo",
+      action: "agentlink_echo",
       resources: ["*"],
       save: ["*"],
       metadata: { input: { value: "yes" } },

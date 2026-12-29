@@ -1,14 +1,14 @@
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 
 /**
  * Calls a representative spread of agent handle methods and reports each outcome. Runs unchanged in
  * a test and inside a server plugin, so every plugin context is held to the same calls.
  */
 export async function probeAgentControl(
-  paseo: Pick<PluginServerContext["paseo"], "agents">,
+  agentlink: Pick<PluginServerContext["agentlink"], "agents">,
   agentId: string,
 ) {
-  const agent = paseo.agents.ref(agentId);
+  const agent = agentlink.agents.ref(agentId);
   async function outcome(call: () => Promise<unknown>): Promise<string> {
     try {
       await call();

@@ -1,11 +1,11 @@
-import type { DaemonRelayStatus } from "@getpaseo/protocol/messages";
+import type { DaemonRelayStatus } from "@agentlink/protocol/messages";
 import { describe, expect, it } from "vitest";
 import { resolveRelayControlState, type RelayControlStateInput } from "./relay-state";
 
 const connected: DaemonRelayStatus = {
   enabled: true,
-  endpoint: "relay.paseo.sh:443",
-  publicEndpoint: "relay.paseo.sh:443",
+  endpoint: "agentlink.ngnear.dev:443",
+  publicEndpoint: "agentlink.ngnear.dev:443",
   useTls: true,
   publicUseTls: true,
   state: "connected",

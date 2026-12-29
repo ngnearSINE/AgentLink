@@ -22,7 +22,7 @@ function makeStatus(cwd: string, currentBranch: string): CheckoutStatusPayload {
     behindOfOrigin: 0,
     hasRemote: true,
     remoteUrl: "https://github.com/acme/repo.git",
-    isPaseoOwnedWorktree: true,
+    isAgentLinkOwnedWorktree: true,
     mainRepoRoot: "/repo",
     error: null,
     requestId: "req-1",

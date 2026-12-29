@@ -27,10 +27,10 @@ export const pluginSettings = {
     clientExecution: {
       promptTitle: "السماح للإضافة بالعمل في هذا التطبيق؟",
       promptDescription:
-        "تشغّل هذه الإضافة تعليمات برمجية غير معزولة داخل Paseo ويمكنها الوصول إلى المضيفين المتصلين. اسمح فقط بالإضافات التي تثق بها.",
+        "تشغّل هذه الإضافة تعليمات برمجية غير معزولة داخل AgentLink ويمكنها الوصول إلى المضيفين المتصلين. اسمح فقط بالإضافات التي تثق بها.",
       changedPromptTitle: "السماح بتعليمات الإضافة المتغيّرة في هذا التطبيق؟",
       changedPromptDescription:
-        "تعليمات التطبيق التي يرسلها هذا المضيف لهذه الإضافة تختلف عمّا سمحت به. يحدث هذا عند تحديث الإضافة، وأحيانًا عند تحديث Paseo على المضيف.",
+        "تعليمات التطبيق التي يرسلها هذا المضيف لهذه الإضافة تختلف عمّا سمحت به. يحدث هذا عند تحديث الإضافة، وأحيانًا عند تحديث AgentLink على المضيف.",
       pluginLabel: "الإضافة",
       hostLabel: "المضيف",
       queueProgress: "{{step}} من {{total}}",
@@ -120,10 +120,10 @@ export const pluginSettings = {
     clientExecution: {
       promptTitle: "¿Permitir este plugin en la app?",
       promptDescription:
-        "Este plugin ejecuta código sin aislamiento en Paseo y puede acceder a tus hosts conectados. Permite solo plugins de confianza.",
+        "Este plugin ejecuta código sin aislamiento en AgentLink y puede acceder a tus hosts conectados. Permite solo plugins de confianza.",
       changedPromptTitle: "¿Permitir el código modificado del plugin en la app?",
       changedPromptDescription:
-        "El código de la app que este host envía para este plugin es distinto del que permitiste. Esto ocurre cuando se actualiza el plugin y, a veces, cuando se actualiza Paseo en el host.",
+        "El código de la app que este host envía para este plugin es distinto del que permitiste. Esto ocurre cuando se actualiza el plugin y, a veces, cuando se actualiza AgentLink en el host.",
       pluginLabel: "Plugin",
       hostLabel: "Host",
       queueProgress: "{{step}} de {{total}}",
@@ -228,10 +228,10 @@ export const pluginSettings = {
     clientExecution: {
       promptTitle: "Autoriser ce plugin dans l’app ?",
       promptDescription:
-        "Ce plugin exécute du code sans isolation dans Paseo et peut atteindre vos hôtes connectés. N’autorisez que les plugins fiables.",
+        "Ce plugin exécute du code sans isolation dans AgentLink et peut atteindre vos hôtes connectés. N’autorisez que les plugins fiables.",
       changedPromptTitle: "Autoriser le code modifié du plugin dans l’app ?",
       changedPromptDescription:
-        "Le code d’application que cet hôte envoie pour ce plugin diffère de celui que vous avez autorisé. Cela arrive quand le plugin est mis à jour, et parfois quand Paseo est mis à jour sur l’hôte.",
+        "Le code d’application que cet hôte envoie pour ce plugin diffère de celui que vous avez autorisé. Cela arrive quand le plugin est mis à jour, et parfois quand AgentLink est mis à jour sur l’hôte.",
       pluginLabel: "Plugin",
       hostLabel: "Hôte",
       queueProgress: "{{step}} sur {{total}}",
@@ -322,10 +322,10 @@ export const pluginSettings = {
     clientExecution: {
       promptTitle: "このアプリでプラグインを許可しますか？",
       promptDescription:
-        "このプラグインは Paseo 内で分離されずにコードを実行し、接続中のホストにアクセスできます。信頼できるプラグインのみ許可してください。",
+        "このプラグインは AgentLink 内で分離されずにコードを実行し、接続中のホストにアクセスできます。信頼できるプラグインのみ許可してください。",
       changedPromptTitle: "このアプリで、変更されたプラグインコードを許可しますか？",
       changedPromptDescription:
-        "このホストがこのプラグイン用に送るアプリコードは、許可したものと異なります。これはプラグインが更新されたときに起こり、ホストの Paseo が更新されたときに起こることもあります。",
+        "このホストがこのプラグイン用に送るアプリコードは、許可したものと異なります。これはプラグインが更新されたときに起こり、ホストの AgentLink が更新されたときに起こることもあります。",
       pluginLabel: "プラグイン",
       hostLabel: "ホスト",
       queueProgress: "{{step}} / {{total}}",
@@ -416,10 +416,10 @@ export const pluginSettings = {
     clientExecution: {
       promptTitle: "이 앱에서 플러그인 실행을 허용할까요?",
       promptDescription:
-        "이 플러그인은 Paseo 내에서 격리 없이 코드를 실행하며 연결된 호스트에 접근할 수 있습니다. 신뢰하는 플러그인만 허용하세요.",
+        "이 플러그인은 AgentLink 내에서 격리 없이 코드를 실행하며 연결된 호스트에 접근할 수 있습니다. 신뢰하는 플러그인만 허용하세요.",
       changedPromptTitle: "이 앱에서 변경된 플러그인 코드를 허용할까요?",
       changedPromptDescription:
-        "이 호스트가 이 플러그인에 대해 보내는 앱 코드가 허용했던 코드와 다릅니다. 플러그인이 업데이트되면 발생하며, 호스트의 Paseo가 업데이트될 때 발생하기도 합니다.",
+        "이 호스트가 이 플러그인에 대해 보내는 앱 코드가 허용했던 코드와 다릅니다. 플러그인이 업데이트되면 발생하며, 호스트의 AgentLink가 업데이트될 때 발생하기도 합니다.",
       pluginLabel: "플러그인",
       hostLabel: "호스트",
       queueProgress: "{{step}} / {{total}}",
@@ -509,10 +509,10 @@ export const pluginSettings = {
     clientExecution: {
       promptTitle: "Permitir plugin neste app?",
       promptDescription:
-        "Este plugin executa código sem isolamento no Paseo e pode acessar seus hosts conectados. Permita apenas plugins confiáveis.",
+        "Este plugin executa código sem isolamento no AgentLink e pode acessar seus hosts conectados. Permita apenas plugins confiáveis.",
       changedPromptTitle: "Permitir o código alterado do plugin neste app?",
       changedPromptDescription:
-        "O código de app que este host envia para este plugin é diferente do que você permitiu. Isso acontece quando o plugin é atualizado e, às vezes, quando o Paseo é atualizado no host.",
+        "O código de app que este host envia para este plugin é diferente do que você permitiu. Isso acontece quando o plugin é atualizado e, às vezes, quando o AgentLink é atualizado no host.",
       pluginLabel: "Plugin",
       hostLabel: "Host",
       queueProgress: "{{step}} de {{total}}",
@@ -607,10 +607,10 @@ export const pluginSettings = {
     clientExecution: {
       promptTitle: "Разрешить плагин в этом приложении?",
       promptDescription:
-        "Этот плагин выполняет код в Paseo без изоляции и может обращаться к подключённым хостам. Разрешайте только доверенные плагины.",
+        "Этот плагин выполняет код в AgentLink без изоляции и может обращаться к подключённым хостам. Разрешайте только доверенные плагины.",
       changedPromptTitle: "Разрешить изменённый код плагина в этом приложении?",
       changedPromptDescription:
-        "Код приложения, который этот хост присылает для этого плагина, отличается от разрешённого вами. Так бывает при обновлении плагина, а иногда и при обновлении Paseo на хосте.",
+        "Код приложения, который этот хост присылает для этого плагина, отличается от разрешённого вами. Так бывает при обновлении плагина, а иногда и при обновлении AgentLink на хосте.",
       pluginLabel: "Плагин",
       hostLabel: "Хост",
       queueProgress: "{{step}} из {{total}}",
@@ -714,10 +714,10 @@ export const pluginSettings = {
     clientExecution: {
       promptTitle: "允许在此应用中运行此插件？",
       promptDescription:
-        "此插件会在 Paseo 中以无隔离方式运行代码，并可访问你已连接的主机。仅允许你信任的插件。",
+        "此插件会在 AgentLink 中以无隔离方式运行代码，并可访问你已连接的主机。仅允许你信任的插件。",
       changedPromptTitle: "允许在此应用中运行已更改的插件代码？",
       changedPromptDescription:
-        "此主机为该插件发送的应用代码与你之前允许的不同。插件更新时会出现这种情况，主机上的 Paseo 更新时有时也会出现。",
+        "此主机为该插件发送的应用代码与你之前允许的不同。插件更新时会出现这种情况，主机上的 AgentLink 更新时有时也会出现。",
       pluginLabel: "插件",
       hostLabel: "主机",
       queueProgress: "{{step}} / {{total}}",

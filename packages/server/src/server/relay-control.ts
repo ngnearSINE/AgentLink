@@ -1,5 +1,5 @@
-import { DEFAULT_RELAY_ENDPOINT } from "@getpaseo/protocol/relay-endpoints";
-import type { DaemonRelaySetRequest, DaemonRelayStatus } from "@getpaseo/protocol/messages";
+import { DEFAULT_RELAY_ENDPOINT } from "@agentlink/protocol/relay-endpoints";
+import type { DaemonRelaySetRequest, DaemonRelayStatus } from "@agentlink/protocol/messages";
 import type { DaemonConfigStore } from "./daemon-config-store.js";
 import type { RelayRuntime, RelayRuntimeConfig } from "./relay-runtime.js";
 import { resolveRelayRuntimeConfig, type RelayLocks } from "./relay-settings.js";

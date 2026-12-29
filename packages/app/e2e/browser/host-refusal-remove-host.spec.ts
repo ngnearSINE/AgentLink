@@ -95,7 +95,7 @@ test("removes a host that never connected and became unreachable during sign-in"
 }) => {
   const password = "refusal remove password";
   const daemon = await startIsolatedHostDaemon("refusal-remove-unreachable", {
-    environment: { PASEO_PASSWORD: password },
+    environment: { AGENTLINK_PASSWORD: password },
   });
   try {
     const network = await installDaemonWebSocketGate(page, { port: daemon.port });
@@ -130,7 +130,7 @@ test("a removed person on a password host redeems a fresh invite right from the 
 }) => {
   const password = "host-secret-password";
   const daemon = await startIsolatedHostDaemon("refusal-password-paste-invite", {
-    environment: { PASEO_PASSWORD: password },
+    environment: { AGENTLINK_PASSWORD: password },
   });
   try {
     const owner = await connectHostOwner(daemon);

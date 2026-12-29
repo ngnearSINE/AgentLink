@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { connectToDaemon } from "../../utils/client.js";
 import type {
   CommandOptions,
@@ -7,7 +7,7 @@ import type {
   OutputSchema,
   CommandError,
 } from "../../output/index.js";
-import { curateAgentActivity } from "@getpaseo/server/agent-activity";
+import { curateAgentActivity } from "@agentlink/server/agent-activity";
 import { fetchAgentTimelineItems } from "./logs.js";
 import { parseDuration } from "../../utils/duration.js";
 
@@ -104,8 +104,8 @@ export function buildWaitResult(args: {
 
   if (state.status === "timeout") {
     const timeoutMessage = timeoutLabel
-      ? `Agent did not finish within ${timeoutLabel}. Run \`paseo wait ${resolvedAgentId}\` again to keep waiting.`
-      : `Agent wait timed out. Run \`paseo wait ${resolvedAgentId}\` again to keep waiting.`;
+      ? `Agent did not finish within ${timeoutLabel}. Run \`agentlink wait ${resolvedAgentId}\` again to keep waiting.`
+      : `Agent wait timed out. Run \`agentlink wait ${resolvedAgentId}\` again to keep waiting.`;
     return {
       agentId: resolvedAgentId,
       status: "timeout",
@@ -129,7 +129,7 @@ export function buildWaitResult(args: {
       throw {
         code: "AGENT_NOT_FOUND",
         message: state.error ?? `Agent not found: ${resolvedAgentId}`,
-        details: "Use `paseo ls` to list available agents",
+        details: "Use `agentlink ls` to list available agents",
       } satisfies CommandError;
     }
     return {
@@ -162,7 +162,7 @@ export async function runWaitCommand(
     throw {
       code: "MISSING_AGENT_ID",
       message: "Agent ID is required",
-      details: "Usage: paseo agent wait <id>",
+      details: "Usage: agentlink agent wait <id>",
     } satisfies CommandError;
   }
 

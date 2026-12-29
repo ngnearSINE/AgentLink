@@ -4,21 +4,21 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { copyAttachmentFileToManagedStorage, createDesktopAttachmentManager } from "./attachments";
 
-const originalPaseoHome = process.env.PASEO_HOME;
+const originalAgentLinkHome = process.env.AGENTLINK_HOME;
 let testHome: string | null = null;
 
-async function useTempPaseoHome(): Promise<string> {
-  testHome = await mkdtemp(path.join(os.tmpdir(), "paseo-desktop-attachments-"));
-  process.env.PASEO_HOME = testHome;
+async function useTempAgentLinkHome(): Promise<string> {
+  testHome = await mkdtemp(path.join(os.tmpdir(), "agentlink-desktop-attachments-"));
+  process.env.AGENTLINK_HOME = testHome;
   return testHome;
 }
 
 describe("desktop attachment files", () => {
   afterEach(async () => {
-    if (originalPaseoHome === undefined) {
-      delete process.env.PASEO_HOME;
+    if (originalAgentLinkHome === undefined) {
+      delete process.env.AGENTLINK_HOME;
     } else {
-      process.env.PASEO_HOME = originalPaseoHome;
+      process.env.AGENTLINK_HOME = originalAgentLinkHome;
     }
 
     if (testHome) {
@@ -28,7 +28,7 @@ describe("desktop attachment files", () => {
   });
 
   it("keeps a referenced file when its window asks to delete a same-named file elsewhere", async () => {
-    const paseoHome = await useTempPaseoHome();
+    const agentLinkHome = await useTempAgentLinkHome();
     const manager = createDesktopAttachmentManager();
     const file = await manager.writeAttachmentBytes(
       { attachmentId: "photo", bytes: new Uint8Array([1]), extension: ".png" },
@@ -38,7 +38,10 @@ describe("desktop attachment files", () => {
     await manager.garbageCollectManagedAttachmentFiles({ referencedIds: ["photo"] }, 1);
 
     await expect(
-      manager.deleteManagedAttachmentFile({ path: path.join(paseoHome, "old", "photo.png") }, 1),
+      manager.deleteManagedAttachmentFile(
+        { path: path.join(agentLinkHome, "old", "photo.png") },
+        1,
+      ),
     ).rejects.toThrow("must stay within desktop-managed storage");
     await expect(
       manager.garbageCollectManagedAttachmentFiles({ referencedIds: [] }, 2),
@@ -48,8 +51,8 @@ describe("desktop attachment files", () => {
   });
 
   it("accepts dot-prefixed picker extensions for managed copies", async () => {
-    const paseoHome = await useTempPaseoHome();
-    const sourcePath = path.join(paseoHome, "report.md");
+    const agentLinkHome = await useTempAgentLinkHome();
+    const sourcePath = path.join(agentLinkHome, "report.md");
     await writeFile(sourcePath, "# Report\n");
 
     const result = await copyAttachmentFileToManagedStorage({
@@ -59,15 +62,15 @@ describe("desktop attachment files", () => {
     });
 
     expect(result).toEqual({
-      path: path.join(paseoHome, "desktop-attachments", "att_markdown.md"),
+      path: path.join(agentLinkHome, "desktop-attachments", "att_markdown.md"),
       byteSize: 9,
     });
     await expect(readFile(result.path, "utf8")).resolves.toBe("# Report\n");
   });
 
   it("normalizes legacy bare extensions for managed copies", async () => {
-    const paseoHome = await useTempPaseoHome();
-    const sourcePath = path.join(paseoHome, "report.md");
+    const agentLinkHome = await useTempAgentLinkHome();
+    const sourcePath = path.join(agentLinkHome, "report.md");
     await writeFile(sourcePath, "# Report\n");
 
     const result = await copyAttachmentFileToManagedStorage({
@@ -77,14 +80,14 @@ describe("desktop attachment files", () => {
     });
 
     expect(result).toEqual({
-      path: path.join(paseoHome, "desktop-attachments", "att_markdown_legacy.md"),
+      path: path.join(agentLinkHome, "desktop-attachments", "att_markdown_legacy.md"),
       byteSize: 9,
     });
     await expect(readFile(result.path, "utf8")).resolves.toBe("# Report\n");
   });
 
   it("keeps another window's draft and sent-message attachments when one window runs GC", async () => {
-    await useTempPaseoHome();
+    await useTempAgentLinkHome();
     const manager = createDesktopAttachmentManager();
     manager.registerWindow(1);
     manager.registerWindow(2);
@@ -128,7 +131,7 @@ describe("desktop attachment files", () => {
   });
 
   it("protects attachments written by window 1 before window 1 sends a new GC report", async () => {
-    await useTempPaseoHome();
+    await useTempAgentLinkHome();
     const manager = createDesktopAttachmentManager();
     manager.registerWindow(1);
     manager.registerWindow(2);
@@ -156,7 +159,7 @@ describe("desktop attachment files", () => {
   });
 
   it("defers pruning while another window is reloading and reclaims after a window closes", async () => {
-    await useTempPaseoHome();
+    await useTempAgentLinkHome();
     const manager = createDesktopAttachmentManager();
     manager.registerWindow(1);
     manager.registerWindow(2);
@@ -184,7 +187,7 @@ describe("desktop attachment files", () => {
   });
 
   it("protects attachments recently read by another window before that window sweeps again", async () => {
-    await useTempPaseoHome();
+    await useTempAgentLinkHome();
     const manager = createDesktopAttachmentManager();
     manager.registerWindow(1);
     manager.registerWindow(2);
@@ -209,7 +212,7 @@ describe("desktop attachment files", () => {
   });
 
   it("keeps reads that arrive after a GC report was queued behind another window's sweep", async () => {
-    await useTempPaseoHome();
+    await useTempAgentLinkHome();
     const manager = createDesktopAttachmentManager();
     manager.registerWindow(1);
     manager.registerWindow(2);
@@ -232,7 +235,7 @@ describe("desktop attachment files", () => {
   });
 
   it("finds existing managed attachments and returns null when missing", async () => {
-    await useTempPaseoHome();
+    await useTempAgentLinkHome();
     const manager = createDesktopAttachmentManager();
     manager.registerWindow(1);
 

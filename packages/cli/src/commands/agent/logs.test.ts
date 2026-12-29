@@ -1,17 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { AgentTimelineItem } from "@agentlink/protocol/agent-types";
 import type {
   ConnectionState,
   DaemonClient,
   FetchAgentTimelineOptions,
   FetchAgentTimelinePayload,
-  PaseoAgentTimelinePagesOptions,
+  AgentLinkAgentTimelinePagesOptions,
   TimelineSubscription,
-} from "@getpaseo/client/internal/daemon-client";
+} from "@agentlink/client/internal/daemon-client";
 import {
   DaemonConnectionError,
   iterateAgentTimelinePages,
-} from "@getpaseo/client/internal/daemon-client-core";
+} from "@agentlink/client/internal/daemon-client-core";
 import { toCommandError } from "../../output/index.js";
 import { runAttachSession } from "./attach.js";
 import {
@@ -59,7 +59,7 @@ function page(seq: number, hasOlder: boolean): FetchAgentTimelinePayload {
 
 function createPagedLogsClient(
   source: readonly FetchAgentTimelinePayload[] | Error,
-  onStart?: (agentId: string, options?: PaseoAgentTimelinePagesOptions) => void,
+  onStart?: (agentId: string, options?: AgentLinkAgentTimelinePagesOptions) => void,
 ): {
   client: Pick<DaemonClient, "fetchAgentTimelinePages">;
   getYieldedCount: () => number;
@@ -108,7 +108,7 @@ function readItems(
 
 describe("one-shot timeline paging", () => {
   it("walks bounded pages in chronological order and stops early on tailCount without limit 0", async () => {
-    const started: Array<{ agentId: string; options?: PaseoAgentTimelinePagesOptions }> = [];
+    const started: Array<{ agentId: string; options?: AgentLinkAgentTimelinePagesOptions }> = [];
     const full = createPagedLogsClient(
       [page(3, true), page(2, true), page(1, false)],
       (agentId, options) => {
@@ -218,11 +218,11 @@ describe("createFollowTranscriptWriter", () => {
 
   it("keeps a word that arrives split across fragments intact", () => {
     const output = collect([
-      { type: "assistant_message", text: "the paseo-pr", messageId: "msg_1" },
+      { type: "assistant_message", text: "the agentlink-pr", messageId: "msg_1" },
       { type: "assistant_message", text: "-cycle label\n", messageId: "msg_1" },
     ]);
 
-    expect(output).toBe("the paseo-pr-cycle label\n");
+    expect(output).toBe("the agentlink-pr-cycle label\n");
   });
 
   it("streams text as it arrives without inventing a line break", () => {
@@ -260,7 +260,7 @@ describe("createFollowTranscriptWriter", () => {
     const items: AgentTimelineItem[] = [
       {
         type: "assistant_message",
-        text: "Plan for paseo-pr",
+        text: "Plan for agentlink-pr",
         messageId: "msg_1",
       },
       {

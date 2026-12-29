@@ -1,1 +1,1 @@
-export { parseDuration } from "@getpaseo/protocol/duration";
+export { parseDuration } from "@agentlink/protocol/duration";

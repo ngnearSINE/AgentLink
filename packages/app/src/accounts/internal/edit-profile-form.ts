@@ -3,7 +3,7 @@ import {
   AccessAccountUpdateRequestSchema,
   AccessAvatarSourceSchema,
   type AccessAvatarSource,
-} from "@getpaseo/protocol/access";
+} from "@agentlink/protocol/access";
 import { isDaemonConnectionLostError } from "@/utils/daemon-connection-error";
 import { toErrorMessage } from "@/utils/error-messages";
 

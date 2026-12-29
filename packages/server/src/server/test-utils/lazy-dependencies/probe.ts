@@ -19,7 +19,7 @@ import { renderPairingQr } from "../../pairing-qr.js";
 import { OpenAITTS } from "../../speech/providers/openai/tts.js";
 import { createTestAgentClients } from "../fake-agent-client.js";
 import { ownerRequest } from "../owner-request.js";
-import { createTestPaseoDaemon } from "../paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "../agentlink-daemon.js";
 import {
   DEFERRED_DEPENDENCIES,
   type DeferredDependency,
@@ -60,7 +60,7 @@ await once(speechServer, "listening");
 const speechBaseUrl = `http://127.0.0.1:${(speechServer.address() as AddressInfo).port}/v1`;
 
 // Claude and OMP stay the real providers; Codex is faked so the timeline has an agent to search.
-const daemon = await createTestPaseoDaemon({
+const daemon = await createTestAgentLinkDaemon({
   agentClients: { codex: createTestAgentClients().codex! },
   openai: {
     stt: { apiKey: "sk-test" },
@@ -106,7 +106,7 @@ await firstUse("openai speech", async () => {
 });
 
 await firstUse("pairing QR", async () => {
-  const qr = await renderPairingQr("https://app.paseo.sh/#offer=test");
+  const qr = await renderPairingQr("https://agentlink.ngnear.dev/#offer=test");
   return qr.split("\n").length > 10;
 });
 
@@ -147,7 +147,7 @@ await firstUse("MCP client", async () => {
     clientName: "lazy-dependencies",
   });
   try {
-    const result = await connection.callTool("paseo_roundtrip_text", { text: "hi" });
+    const result = await connection.callTool("agentlink_roundtrip_text", { text: "hi" });
     return result.content;
   } finally {
     await connection.close();

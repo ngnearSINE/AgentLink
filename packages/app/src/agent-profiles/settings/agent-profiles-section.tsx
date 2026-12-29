@@ -4,8 +4,8 @@ import { useIsFocused } from "expo-router/react-navigation";
 import { useTranslation } from "react-i18next";
 import Plus from "lucide-react-native/icons/plus";
 import { StyleSheet } from "react-native-unistyles";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
-import type { AgentProfile } from "@getpaseo/protocol/messages";
+import type { ProviderSnapshotEntry } from "@agentlink/protocol/agent-types";
+import type { AgentProfile } from "@agentlink/protocol/messages";
 import { SortableList, type SortableListRenderItemInfo } from "@/dnd";
 import { SettingsAddRow } from "@/components/settings";
 import {

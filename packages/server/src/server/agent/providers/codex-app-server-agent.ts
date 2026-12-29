@@ -1,6 +1,6 @@
 import { codexUpdateEnv } from "./codex-update-home.js";
 import { readCodexModelPages } from "./codex-model-pages.js";
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@agentlink/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../provider-options.js";
 import { CodexBackgroundInventory } from "./codex/background-inventory.js";
@@ -206,13 +206,13 @@ const TURN_IDENTIFICATION_WAIT_MS = 2_000;
 // interrupted turn's commands to end before starting the next turn.
 const INTERRUPTED_TURN_TERMINATE_TIMEOUT_MS = 2_000;
 const INTERRUPTED_TURN_CLEANUP_WAIT_MS = INTERRUPTED_TURN_TERMINATE_TIMEOUT_MS + 2_500;
-// Children spawned by Paseo with `detached: true` own their own POSIX process group.
+// Children spawned by AgentLink with `detached: true` own their own POSIX process group.
 const ownedProcessGroupChildren = new WeakSet<ChildProcessWithoutNullStreams>();
 // Turns whose commands are remembered; older turns are forgotten first.
 const INTERRUPTED_TURN_TRACKED_TURNS = 16;
 const CODEX_PROVIDER = "codex" as const;
 // These native provider identities belong to Codex, not to an older custom
-// Paseo provider. Never include them in a custom provider's legacy import scan.
+// AgentLink provider. Never include them in a custom provider's legacy import scan.
 const CODEX_BUILTIN_MODEL_PROVIDER_IDS = new Set([
   "openai",
   "ollama",
@@ -223,7 +223,7 @@ const CODEX_BUILTIN_MODEL_PROVIDER_IDS = new Set([
 ]);
 // Codex treats most app-server client names as the model-request originator.
 // This reserved Codex name is non-originating, so requests keep Codex's default
-// CLI identity instead of showing up as Paseo in provider usage logs.
+// CLI identity instead of showing up as AgentLink in provider usage logs.
 const CODEX_NON_ORIGINATING_APP_SERVER_CLIENT_INFO = {
   name: "codex_app_server_daemon",
   title: "Codex App Server Daemon",
@@ -232,7 +232,7 @@ const CODEX_NON_ORIGINATING_APP_SERVER_CLIENT_INFO = {
 const MAX_PENDING_SUB_AGENT_THREADS = 32;
 const MAX_PENDING_SUB_AGENT_NOTIFICATIONS_PER_THREAD = 128;
 // COMPAT(codexLegacyCollabAgentToolCall): Codex <0.143 emits this shape. Added in
-// Paseo v0.1.105; remove after 2027-01-09 once the supported Codex floor is >=0.143.
+// AgentLink v0.1.105; remove after 2027-01-09 once the supported Codex floor is >=0.143.
 const CODEX_TOOL_THREAD_ITEM_TYPES = new Set([
   "commandExecution",
   "fileChange",
@@ -768,7 +768,7 @@ const CODEX_MCP_PERSIST_ACTIONS: ReadonlyArray<{
 ];
 
 // Codex offers persistence choices for an MCP approval through `_meta.persist`.
-// Keep only the choices Paseo can label; ignore unknown values.
+// Keep only the choices AgentLink can label; ignore unknown values.
 function readCodexMcpElicitationPersistOptions(meta: unknown): CodexMcpElicitationPersistOption[] {
   const persist = toObjectRecord(meta)?.persist;
   const offered = Array.isArray(persist) ? persist : [persist];
@@ -4267,7 +4267,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     this.config = config;
     this.instructionSnapshot = new CodexInstructionSnapshot(
       composeAgentSystemPrompt(config),
-      resumeHandle?.metadata?.paseoInstructionReceipt,
+      resumeHandle?.metadata?.agentLinkInstructionReceipt,
     );
     this.harnessEnvironment = deps.environment ?? buildCodexAppServerEnv();
     this.asyncQuestions = new CodexAsyncQuestions(resumeHandle?.metadata?.asyncQuestions);
@@ -4447,12 +4447,12 @@ export class CodexAppServerAgentSession implements AgentSession {
 
   /**
    * Codex uses a thread's developerInstructions in place of the developer_instructions in its
-   * config, so Paseo's instructions carry the configured ones ahead of them.
+   * config, so AgentLink's instructions carry the configured ones ahead of them.
    */
   private threadDeveloperInstructions(): string | undefined {
-    const paseoInstructions = composeAgentSystemPrompt(this.config);
-    if (!paseoInstructions) return undefined;
-    return composeSystemPromptParts(this.configuredDeveloperInstructions, paseoInstructions);
+    const agentLinkInstructions = composeAgentSystemPrompt(this.config);
+    if (!agentLinkInstructions) return undefined;
+    return composeSystemPromptParts(this.configuredDeveloperInstructions, agentLinkInstructions);
   }
 
   private rememberResolvedSandboxPolicy(response: unknown): void {
@@ -4857,7 +4857,7 @@ export class CodexAppServerAgentSession implements AgentSession {
   }
 
   // Turns and rewind route by the thread's earlier turns and sub-agents. A resumed
-  // session whose projection Paseo already holds reads them here and drops the rest.
+  // session whose projection AgentLink already holds reads them here and drops the rest.
   private async ensureHistoryIndexed(): Promise<void> {
     if (this.historyIndexed) return;
     await this.readThreadHistory(this.client);
@@ -4938,7 +4938,7 @@ export class CodexAppServerAgentSession implements AgentSession {
 
   private async ensureThreadLoaded(): Promise<void> {
     if (!this.client || !this.currentThreadId) return;
-    // Paseo reads history only when it replays it; the resume response needs no turns.
+    // AgentLink reads history only when it replays it; the resume response needs no turns.
     const params: Record<string, unknown> = {
       threadId: this.currentThreadId,
       cwd: this.config.cwd ?? null,
@@ -4987,7 +4987,7 @@ export class CodexAppServerAgentSession implements AgentSession {
           }
         }
         await this.resumeThread(this.client, threadId, params);
-        this.logger.info({ threadId }, "Unarchived Codex thread to restore active Paseo agent");
+        this.logger.info({ threadId }, "Unarchived Codex thread to restore active AgentLink agent");
       } else {
         this.logger.warn({ error, threadId }, "Failed to resume persisted Codex thread");
         throw new Error(`Failed to resume Codex thread ${threadId}: ${message}`, { cause: error });
@@ -6062,7 +6062,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         mcpServers: this.config.mcpServers,
         asyncQuestions: this.asyncQuestions.serialize(),
         ...(this.instructionSnapshot.describe(threadId)
-          ? { paseoInstructionReceipt: this.instructionSnapshot.describe(threadId) }
+          ? { agentLinkInstructionReceipt: this.instructionSnapshot.describe(threadId) }
           : {}),
       },
     };
@@ -9263,7 +9263,7 @@ export class CodexAppServerAgentClient implements AgentClient {
       // Codex shell inheritance can filter the caller ID out of tool subprocesses.
       args.push(
         "-c",
-        `shell_environment_policy.set.PASEO_AGENT_ID=${JSON.stringify(options.agentId)}`,
+        `shell_environment_policy.set.AGENTLINK_AGENT_ID=${JSON.stringify(options.agentId)}`,
       );
     }
     if (options.goalsEnabled) {

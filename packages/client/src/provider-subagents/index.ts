@@ -1,4 +1,4 @@
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@agentlink/protocol/messages";
 import {
   HostFeatureUnsupportedError,
   type DaemonClient,
@@ -8,7 +8,7 @@ import {
 } from "../daemon-client.js";
 import type { Own, OwnedResource } from "../connection/index.js";
 import { followSubscription, type FollowedSubscription } from "../followed-subscription/index.js";
-import { toRequestOptions, type PaseoRequestOptions } from "../request-options/index.js";
+import { toRequestOptions, type AgentLinkRequestOptions } from "../request-options/index.js";
 
 type ProviderSubagentUpdate = Extract<
   SessionOutboundMessage,
@@ -16,42 +16,45 @@ type ProviderSubagentUpdate = Extract<
 >["payload"];
 type ProviderSubagentTimelineUpdate = Extract<ProviderSubagentUpdate, { kind: "timeline" }>;
 
-/** A subagent the provider runs inside an agent's session. It is not a Paseo child agent. */
-export type PaseoProviderSubagent = Extract<ProviderSubagentUpdate, { kind: "upsert" }>["subagent"];
+/** A subagent the provider runs inside an agent's session. It is not an AgentLink child agent. */
+export type AgentLinkProviderSubagent = Extract<
+  ProviderSubagentUpdate,
+  { kind: "upsert" }
+>["subagent"];
 
-export interface PaseoProviderSubagentListOptions extends PaseoRequestOptions {
+export interface AgentLinkProviderSubagentListOptions extends AgentLinkRequestOptions {
   includeArchived?: boolean;
 }
 
-export interface PaseoProviderSubagentListResult {
-  readonly subagents: readonly PaseoProviderSubagent[];
+export interface AgentLinkProviderSubagentListResult {
+  readonly subagents: readonly AgentLinkProviderSubagent[];
 }
 
-export interface PaseoProviderSubagentArchiveOptions extends PaseoRequestOptions {
+export interface AgentLinkProviderSubagentArchiveOptions extends AgentLinkRequestOptions {
   /** Archive only these. Omit for every finished subagent. */
   subagentIds?: string[];
   /** Archive only the finished subagents under this one. */
   parentSubagentId?: string | null;
 }
 
-export interface PaseoProviderSubagentArchiveResult {
+export interface AgentLinkProviderSubagentArchiveResult {
   readonly archived: ReadonlyArray<{ readonly subagentId: string; readonly archivedAt: string }>;
   readonly skippedIds: readonly string[];
 }
 
-export interface PaseoProviderSubagentTimelineOptions extends PaseoRequestOptions {
+export interface AgentLinkProviderSubagentTimelineOptions extends AgentLinkRequestOptions {
   direction?: FetchAgentTimelineDirection;
   cursor?: FetchAgentTimelineCursor;
   limit?: number;
 }
 
-export type PaseoProviderSubagentTimelineResult = Omit<
+export type AgentLinkProviderSubagentTimelineResult = Omit<
   ProviderSubagentTimelinePayload,
   "requestId" | "error"
 >;
 
-export type PaseoProviderSubagentEvent =
-  | { readonly type: "upsert"; readonly subagent: PaseoProviderSubagent }
+export type AgentLinkProviderSubagentEvent =
+  | { readonly type: "upsert"; readonly subagent: AgentLinkProviderSubagent }
   | {
       readonly type: "timeline";
       readonly subagentId: string;
@@ -66,32 +69,34 @@ export type PaseoProviderSubagentEvent =
   | { readonly type: "subscription_restored" }
   | { readonly type: "error"; readonly error: string };
 
-export type PaseoProviderSubagentsSubscription = FollowedSubscription;
+export type AgentLinkProviderSubagentsSubscription = FollowedSubscription;
 
-export interface PaseoAgentProviderSubagentsHandle {
-  list(options?: PaseoProviderSubagentListOptions): Promise<PaseoProviderSubagentListResult>;
+export interface AgentLinkAgentProviderSubagentsHandle {
+  list(
+    options?: AgentLinkProviderSubagentListOptions,
+  ): Promise<AgentLinkProviderSubagentListResult>;
   /** Archives finished subagents; running ones are reported in `skippedIds`. */
   archive(
-    options?: PaseoProviderSubagentArchiveOptions,
-  ): Promise<PaseoProviderSubagentArchiveResult>;
+    options?: AgentLinkProviderSubagentArchiveOptions,
+  ): Promise<AgentLinkProviderSubagentArchiveResult>;
   timeline(
     subagentId: string,
-    options?: PaseoProviderSubagentTimelineOptions,
-  ): Promise<PaseoProviderSubagentTimelineResult>;
+    options?: AgentLinkProviderSubagentTimelineOptions,
+  ): Promise<AgentLinkProviderSubagentTimelineResult>;
   /**
    * Delivers live events only. Await `ready` before `list()` so no change falls between them.
    * A subscription the host refuses delivers an `error` event and is released.
    */
   subscribe(
-    handler: (event: PaseoProviderSubagentEvent) => void,
-  ): PaseoProviderSubagentsSubscription;
+    handler: (event: AgentLinkProviderSubagentEvent) => void,
+  ): AgentLinkProviderSubagentsSubscription;
 }
 
 export function createProviderSubagentsHandle(input: {
   client: DaemonClient;
   parentAgentId: string;
   own: Own;
-}): PaseoAgentProviderSubagentsHandle {
+}): AgentLinkAgentProviderSubagentsHandle {
   const { client, parentAgentId, own } = input;
   return {
     list: async (options) => {
@@ -140,9 +145,9 @@ export function createProviderSubagentsHandle(input: {
 function subscribe(
   client: DaemonClient,
   parentAgentId: string,
-  handler: (event: PaseoProviderSubagentEvent) => void,
-): OwnedResource<PaseoProviderSubagentsSubscription> {
-  return followSubscription<unknown, PaseoProviderSubagentEvent>({
+  handler: (event: AgentLinkProviderSubagentEvent) => void,
+): OwnedResource<AgentLinkProviderSubagentsSubscription> {
+  return followSubscription<unknown, AgentLinkProviderSubagentEvent>({
     observation: client.observeEvents(["agent.provider_subagents.update"]),
     events: {
       restored: () => ({ type: "subscription_restored" }),
@@ -160,7 +165,7 @@ function subscribe(
 function toEvent(
   update: ProviderSubagentUpdate,
   parentAgentId: string,
-): PaseoProviderSubagentEvent | null {
+): AgentLinkProviderSubagentEvent | null {
   if (update.kind === "upsert") {
     const { subagent } = update;
     return subagent.parentAgentId === parentAgentId ? { type: "upsert", subagent } : null;

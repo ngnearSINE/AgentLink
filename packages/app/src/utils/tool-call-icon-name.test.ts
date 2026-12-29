@@ -62,15 +62,15 @@ describe("resolveToolCallIconName", () => {
 });
 
 describe("resolveToolCallIconName with an MCP identity", () => {
-  it("shows the Paseo icon for a Paseo tool however the provider spells it", () => {
-    const mcp = { server: "paseo", tool: "create_agent" };
+  it("shows the AgentLink icon for an AgentLink tool however the provider spells it", () => {
+    const mcp = { server: "agentlink", tool: "create_agent" };
 
-    expect(resolveToolCallIconName("paseo_create_agent", undefined, mcp)).toBe("paseo");
+    expect(resolveToolCallIconName("agentlink_create_agent", undefined, mcp)).toBe("agentlink");
   });
 
-  it("trusts the identity over a name that only looks like a Paseo tool", () => {
-    const mcp = { server: "docs", tool: "paseo__search" };
+  it("trusts the identity over a name that only looks like an AgentLink tool", () => {
+    const mcp = { server: "docs", tool: "agentlink__search" };
 
-    expect(resolveToolCallIconName("mcp__paseo__search", undefined, mcp)).toBe("wrench");
+    expect(resolveToolCallIconName("mcp__agentlink__search", undefined, mcp)).toBe("wrench");
   });
 });

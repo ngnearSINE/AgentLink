@@ -8,9 +8,9 @@ import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import * as pty from "node-pty";
 import pino from "pino";
-import { DaemonClient, type WebSocketLike } from "@getpaseo/client/internal/daemon-client";
-import type { AuthAttempt } from "@getpaseo/protocol/messages";
-import { createPaseoDaemon } from "@getpaseo/server";
+import { DaemonClient, type WebSocketLike } from "@agentlink/client/internal/daemon-client";
+import type { AuthAttempt } from "@agentlink/protocol/messages";
+import { createAgentLinkDaemon } from "@agentlink/server";
 
 const cli = fileURLToPath(new URL("../../../dist/index.js", import.meta.url));
 const fixture = fileURLToPath(
@@ -29,16 +29,16 @@ const logPath = join(tmpdir(), "plugin-auth-cli-daemon.log");
 vi.setConfig({ expect: { poll: { timeout: 10_000 } } });
 
 async function startAuthTestDaemon(finalizationMs: number, logger: pino.Logger) {
-  const paseoHome = await mkdtemp(join(tmpdir(), "paseo-auth-cli-daemon-"));
-  const instance = await createPaseoDaemon(
+  const agentLinkHome = await mkdtemp(join(tmpdir(), "agentlink-auth-cli-daemon-"));
+  const instance = await createAgentLinkDaemon(
     {
       listen: "127.0.0.1:0",
-      paseoHome,
+      agentLinkHome,
       corsAllowedOrigins: [],
       mcpEnabled: false,
       mcpDebug: false,
       agentClients: {},
-      agentStoragePath: join(paseoHome, "agents"),
+      agentStoragePath: join(agentLinkHome, "agents"),
       relayEnabled: false,
       pluginsEnabled: true,
     },
@@ -48,7 +48,7 @@ async function startAuthTestDaemon(finalizationMs: number, logger: pino.Logger) 
       builtinPlugins: {
         ids: new Set<string>(),
         load: async () => undefined,
-      } as unknown as NonNullable<Parameters<typeof createPaseoDaemon>[2]>["builtinPlugins"],
+      } as unknown as NonNullable<Parameters<typeof createAgentLinkDaemon>[2]>["builtinPlugins"],
       lazyTerminalWorker: true,
     },
   );
@@ -61,16 +61,16 @@ async function startAuthTestDaemon(finalizationMs: number, logger: pino.Logger) 
     return {
       port: listenTarget.port,
       ownerEndpoint: instance.getOwnerEndpoint(),
-      paseoHome,
+      agentLinkHome,
       close: async () => {
         await instance.stop().catch(() => undefined);
         await instance.agentManager.flush().catch(() => undefined);
-        await rm(paseoHome, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+        await rm(agentLinkHome, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
       },
     };
   } catch (error) {
     await instance.stop().catch(() => undefined);
-    await rm(paseoHome, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    await rm(agentLinkHome, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
     throw error;
   }
 }
@@ -78,9 +78,9 @@ async function startAuthTestDaemon(finalizationMs: number, logger: pino.Logger) 
 async function context(finalizationMs = 30000) {
   const destination = pino.destination({ dest: logPath, sync: true, append: true });
   const daemon = await startAuthTestDaemon(finalizationMs, pino({ level: "trace" }, destination));
-  const home = await mkdtemp(join(tmpdir(), "paseo-auth-cli-"));
-  const env = { ...process.env, PASEO_HOME: home, TERM: "xterm-256color" };
-  delete env.PASEO_HOST;
+  const home = await mkdtemp(join(tmpdir(), "agentlink-auth-cli-"));
+  const env = { ...process.env, AGENTLINK_HOME: home, TERM: "xterm-256color" };
+  delete env.AGENTLINK_HOST;
   delete env.FORCE_COLOR;
   delete env.NO_COLOR;
   const client = new DaemonClient({
@@ -102,7 +102,7 @@ async function context(finalizationMs = 30000) {
   const run = (values: string[], stdinValue = "", target = host, clientHome = home) =>
     new Promise<{ stdout: string; stderr: string; code: number | null }>((resolve, reject) => {
       const child = spawn(process.execPath, args(values, target), {
-        env: { ...env, PASEO_HOME: clientHome },
+        env: { ...env, AGENTLINK_HOME: clientHome },
         stdio: "pipe",
       });
       processes.add(child);
@@ -501,10 +501,10 @@ test("runnable example supports headless login and explicit local home selection
     await c.input(attempt.id, "Synthetic secret", "EXAMPLE_PRIVATE_SECRET");
     expect((await c.run(["auth", "observe", attempt.id, "--wait", "--json"])).code).toBe(0);
     expect((await c.run(["auth", "revoke", "synthetic-auth", "--json"])).code).toBe(1);
-    const localHome = c.daemon.paseoHome;
+    const localHome = c.daemon.agentLinkHome;
     // The in-process test daemon has no supervisor; publish its real instance for CLI local selection.
     await writeFile(
-      join(localHome, "paseo.pid"),
+      join(localHome, "agentlink.pid"),
       JSON.stringify({
         pid: process.pid,
         startedAt: new Date().toISOString(),
@@ -649,7 +649,7 @@ test("lost input and cancellation replies preserve recovery and interruption sem
     expect(dropped).toBe(true);
     expect(output).toContain("Cancellation: unknown");
     expect(output).toContain("Cancellation could not be confirmed");
-    expect(output).toContain(`paseo auth observe ${browser.id} --wait`);
+    expect(output).toContain(`agentlink auth observe ${browser.id} --wait`);
     expect((await c.observe(browser.id)).state).toBe("cancelled");
   } finally {
     interruptedTerminal?.kill();
@@ -767,7 +767,7 @@ test("CLI formats env_override, copy_command actions, and forwards isLocalClient
       expect.arrayContaining([
         {
           type: "copy_command",
-          command: "paseo auth login synthetic-login-only --method command",
+          command: "agentlink auth login synthetic-login-only --method command",
           label: "Copy CLI command",
         },
         {
@@ -779,7 +779,7 @@ test("CLI formats env_override, copy_command actions, and forwards isLocalClient
     );
     const humanObserved = await c.run(["auth", "observe", localAttemptId]);
     expect(humanObserved.stdout).toContain(
-      "Copy CLI command: paseo auth login synthetic-login-only --method command",
+      "Copy CLI command: agentlink auth login synthetic-login-only --method command",
     );
     expect((await c.run(["auth", "cancel", localAttemptId, "--json"])).code).toBe(0);
 
@@ -799,7 +799,7 @@ test("CLI formats env_override, copy_command actions, and forwards isLocalClient
       expect.arrayContaining([
         {
           type: "copy_command",
-          command: "paseo auth login synthetic-login-only --method command",
+          command: "agentlink auth login synthetic-login-only --method command",
           label: "Copy CLI command",
         },
         {
@@ -839,9 +839,9 @@ test("CLI formats env_override, copy_command actions, and forwards isLocalClient
     await c.client.invokePluginRpc("authentication-fixture", "control", {
       operation: "login-only-reset",
     });
-    const localHome = c.daemon.paseoHome;
+    const localHome = c.daemon.agentLinkHome;
     await writeFile(
-      join(localHome, "paseo.pid"),
+      join(localHome, "agentlink.pid"),
       JSON.stringify({
         pid: process.pid,
         startedAt: new Date().toISOString(),

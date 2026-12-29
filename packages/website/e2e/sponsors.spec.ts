@@ -9,7 +9,7 @@ import {
 import contributors from "./contributors.fixture.json" with { type: "json" };
 import { expect, test, type Locator, type Page } from "./fixtures";
 
-const CONTRIBUTORS_URL = "https://github.com/getpaseo/paseo/graphs/contributors";
+const CONTRIBUTORS_URL = "https://github.com/ngnearSINE/AgentLink/graphs/contributors";
 const SPOTS_OPEN = `${openSpotCount()} of ${SPONSOR_SPOT_COUNT} spots open`;
 
 const PAGES: ReadonlyArray<{ path: string; surface: SponsorSurface }> = [
@@ -92,10 +92,10 @@ for (const path of ["/", "/sponsor"]) {
   test(`${path} thanks the contributors in three full rows`, async ({ page }) => {
     await page.goto(path);
 
-    await expect(page.getByRole("heading", { name: "Support Paseo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Support AgentLink" })).toBeVisible();
     await expect(page.getByText(`${contributors.total} contributors`)).toBeVisible();
     await expect(
-      page.getByText("Thank you to everyone who has contributed to Paseo.", { exact: true }),
+      page.getByText("Thank you to everyone who has contributed to AgentLink.", { exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: "All contributors" })).toHaveAttribute(
       "href",
@@ -145,7 +145,7 @@ test("companies subscribe to a spot from the sponsor page", async ({ page }) => 
   const offer = page.locator("#spot");
   await expect(offer.getByRole("heading", { name: "Sponsor as a company" })).toBeVisible();
   for (const stat of [
-    "monthly visitors on paseo.sh",
+    "monthly visitors on agentlink.ngnear.dev",
     "monthly visitors on the GitHub README",
     "Discord members",
   ]) {
@@ -168,8 +168,8 @@ test("companies subscribe to a spot from the sponsor page", async ({ page }) => 
       "Sponsorship covers site and README placement only, not social or Discord announcements.",
     ),
   ).toBeVisible();
-  await expect(offer.getByRole("link", { name: "mo@paseo.sh" })).toHaveAttribute(
+  await expect(offer.getByRole("link", { name: "mo@agentlink.ngnear.dev" })).toHaveAttribute(
     "href",
-    "mailto:mo@paseo.sh?subject=Paseo%20sponsorship",
+    "mailto:mo@agentlink.ngnear.dev?subject=AgentLink%20sponsorship",
   );
 });

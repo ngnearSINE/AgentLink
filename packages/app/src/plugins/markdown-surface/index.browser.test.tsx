@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { Text } from "react-native";
 import { UnistylesRuntime } from "react-native-unistyles";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PluginCodeBlockRenderInput } from "@getpaseo/plugin/client";
+import type { PluginCodeBlockRenderInput } from "@agentlink/plugin/client";
 import {
   CodeFenceRegistryContext,
   type CodeFence,
@@ -48,7 +48,7 @@ function installCodeBlockPlugin(
       [
         catalogFixture({
           id: pluginId,
-          requirements: { paseo: ">=0.8.0" },
+          requirements: { agentlink: ">=0.8.0" },
           clientBundle: `(function() {
             return { default: function(client) {
               var hook = globalThis[${JSON.stringify(`__surfaceHook_${key}`)}];

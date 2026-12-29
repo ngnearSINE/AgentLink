@@ -1,31 +1,31 @@
 // Browser compatibility tests run a real daemon in a separate Node runtime.
 //
-// argv: <daemonVersion> [port] [paseoHomeRoot]
-// env: PASEO_PLUGIN_REGISTRY, read as the real daemon reads it.
+// argv: <daemonVersion> [port] [agentLinkHomeRoot]
+// env: AGENTLINK_PLUGIN_REGISTRY, read as the real daemon reads it.
 // A fixed port and a caller-owned home let a test stop this daemon and start a
 // replacement under the same endpoint and serverId.
 import path from "node:path";
-import { createTestPaseoDaemon } from "./paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "./agentlink-daemon.js";
 
-const [, , daemonVersion, portArg, paseoHomeRoot] = process.argv;
+const [, , daemonVersion, portArg, agentLinkHomeRoot] = process.argv;
 const listenPort = portArg ? Number(portArg) : 0;
 if (!Number.isInteger(listenPort) || listenPort < 0) {
   throw new Error(`Invalid versioned daemon port: ${portArg ?? ""}`);
 }
 
-const daemon = await createTestPaseoDaemon({
+const daemon = await createTestAgentLinkDaemon({
   daemonVersion,
   ...(listenPort > 0 ? { listenPort } : {}),
-  ...(paseoHomeRoot
+  ...(agentLinkHomeRoot
     ? {
-        paseoHomeRoot,
-        workDir: path.join(paseoHomeRoot, "static"),
+        agentLinkHomeRoot,
+        workDir: path.join(agentLinkHomeRoot, "static"),
         // The caller removes the home so a replacement daemon keeps the same serverId.
         cleanup: false,
       }
     : {}),
   pluginsEnabled: true,
-  pluginRegistryUrl: process.env.PASEO_PLUGIN_REGISTRY,
+  pluginRegistryUrl: process.env.AGENTLINK_PLUGIN_REGISTRY,
   mcpEnabled: false,
   corsAllowedOrigins: ["*"],
 });

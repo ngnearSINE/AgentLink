@@ -46,10 +46,10 @@ describe("deriveProjectDisplayName", () => {
   it("shows owner/repo for GitHub remote keys", () => {
     expect(
       deriveProjectDisplayName({
-        projectKey: "remote:github.com/getpaseo/paseo",
-        projectName: "paseo",
+        projectKey: "remote:github.com/ngnearSINE/AgentLink",
+        projectName: "agentlink",
       }),
-    ).toBe("getpaseo/paseo");
+    ).toBe("ngnearSINE/AgentLink");
   });
 
   it("shows remote path for non-GitHub remote keys", () => {
@@ -64,10 +64,10 @@ describe("deriveProjectDisplayName", () => {
   it("falls back to projectName for local keys", () => {
     expect(
       deriveProjectDisplayName({
-        projectKey: "/Users/me/dev/paseo",
-        projectName: "paseo",
+        projectKey: "/Users/me/dev/agentlink",
+        projectName: "agentlink",
       }),
-    ).toBe("paseo");
+    ).toBe("agentlink");
   });
 });
 
@@ -109,12 +109,12 @@ describe("groupAgents", () => {
 
   it("groups active agents by remote URL when available", () => {
     const agents = [
-      makeAgent({ id: "a1", cwd: "/Users/me/dev/paseo" }),
-      makeAgent({ id: "a2", cwd: "/Users/me/dev/paseo-fix/worktree" }),
+      makeAgent({ id: "a1", cwd: "/Users/me/dev/agentlink" }),
+      makeAgent({ id: "a2", cwd: "/Users/me/dev/agentlink-fix/worktree" }),
     ];
 
     const { activeGroups } = groupAgents(agents, {
-      getRemoteUrl: () => "git@github.com:getpaseo/paseo.git",
+      getRemoteUrl: () => "git@github.com:ngnearSINE/AgentLink.git",
     });
 
     expect(activeGroups).toHaveLength(1);
@@ -123,8 +123,8 @@ describe("groupAgents", () => {
 
   it("falls back to cwd grouping when remote URL is unavailable", () => {
     const agents = [
-      makeAgent({ id: "a1", cwd: "/Users/me/dev/paseo" }),
-      makeAgent({ id: "a2", cwd: "/Users/me/dev/paseo-fix/worktree" }),
+      makeAgent({ id: "a1", cwd: "/Users/me/dev/agentlink" }),
+      makeAgent({ id: "a2", cwd: "/Users/me/dev/agentlink-fix/worktree" }),
     ];
 
     const { activeGroups } = groupAgents(agents, {

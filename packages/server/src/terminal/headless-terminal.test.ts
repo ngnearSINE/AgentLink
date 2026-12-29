@@ -155,7 +155,7 @@ describe("createHeadlessTerminalEmulator", () => {
     }
   });
 
-  it("passes OSC 7501 query replies through toPaseoReply and forwards status events", async () => {
+  it("passes OSC 7501 query replies through toAgentLinkReply and forwards status events", async () => {
     const replies: string[] = [];
     const programStatuses: TerminalProgramStatus[] = [];
     const terminal = await createEmulator(replies, { programStatuses });

@@ -1,5 +1,5 @@
-import type { AgentStreamEventPayload } from "@getpaseo/protocol/messages";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import type { AgentStreamEventPayload } from "@agentlink/protocol/messages";
+import type { AgentTimelineItem } from "@agentlink/protocol/agent-types";
 import { describe, expect, it, vi } from "vitest";
 import type { AttachmentMetadata } from "@/attachments/types";
 import {
@@ -27,7 +27,7 @@ const uploadedImage = {
   fileName: "screenshot.png",
   mimeType: "image/png",
   size: 2048,
-  path: "/home/dev/.paseo/uploads/screenshot.png",
+  path: "/home/dev/.agentlink/uploads/screenshot.png",
 };
 
 const localImage: AttachmentMetadata = {
@@ -62,7 +62,7 @@ const replaceWithCard: TimelineItemTransform = () => [
   { type: "plugin", id: "card", pluginId: "cards", kind: "card", version: 1, data: null },
 ];
 
-/** The reported plugin: restyle text prompts, leave image-bearing ones to Paseo. */
+/** The reported plugin: restyle text prompts, leave image-bearing ones to AgentLink. */
 const restyleTextPrompts: TimelineItemTransform = (input) =>
   input.item.type === "user_message" && input.item.images?.length
     ? undefined

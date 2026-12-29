@@ -1,4 +1,4 @@
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@agentlink/protocol/schedule/types";
 import { router } from "expo-router";
 import Pause from "lucide-react-native/icons/pause";
 import Play from "lucide-react-native/icons/play";

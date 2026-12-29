@@ -14,7 +14,7 @@ export interface IsolatedSupervisor {
   diagnostics: () => string;
 }
 
-// Launches the dev supervisor on its own home with network services off. No PASEO_ variable from
+// Launches the dev supervisor on its own home with network services off. No AGENTLINK_ variable from
 // `env` reaches it.
 export function spawnIsolatedSupervisor({
   home,
@@ -23,8 +23,8 @@ export function spawnIsolatedSupervisor({
   home: string;
   env?: NodeJS.ProcessEnv;
 }): IsolatedSupervisor {
-  const withoutPaseo = Object.fromEntries(
-    Object.entries(env).filter(([key]) => !key.startsWith("PASEO_")),
+  const withoutAgentLink = Object.fromEntries(
+    Object.entries(env).filter(([key]) => !key.startsWith("AGENTLINK_")),
   );
   const supervisor = spawn(
     process.execPath,
@@ -32,14 +32,14 @@ export function spawnIsolatedSupervisor({
     {
       cwd: SERVER_ROOT,
       env: {
-        ...createIsolatedTestDaemonEnv(withoutPaseo, home),
-        PASEO_HOME: home,
-        PASEO_LISTEN: "127.0.0.1:0",
-        PASEO_RELAY_ENABLED: "false",
-        PASEO_NODE_INSPECT: "0",
-        PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
-        PASEO_DICTATION_ENABLED: "0",
-        PASEO_VOICE_MODE_ENABLED: "0",
+        ...createIsolatedTestDaemonEnv(withoutAgentLink, home),
+        AGENTLINK_HOME: home,
+        AGENTLINK_LISTEN: "127.0.0.1:0",
+        AGENTLINK_RELAY_ENABLED: "false",
+        AGENTLINK_NODE_INSPECT: "0",
+        AGENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
+        AGENTLINK_DICTATION_ENABLED: "0",
+        AGENTLINK_VOICE_MODE_ENABLED: "0",
         CI: "true",
       },
       stdio: ["ignore", "pipe", "pipe"],

@@ -31,6 +31,6 @@ Use `ThemedStack` for every stack so Android does not flash the light default ba
 
 ## Cold-Start Regression Check
 
-1. Seed `paseo:last-workspace-route-selection` with `{ serverId, workspaceId }`.
+1. Seed `agentlink:last-workspace-route-selection` with `{ serverId, workspaceId }`.
 2. Cold-launch native.
 3. Confirm a real screen renders and zero `[Layout children]` warnings appear.

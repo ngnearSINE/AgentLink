@@ -13,16 +13,16 @@ export async function scopeMembersToSharedChat(
   host: SharedHost,
   options: { readOnly?: readonly string[] } = {},
 ): Promise<{ remove(): Promise<void> }> {
-  const directory = await mkdtemp(path.join(tmpdir(), `paseo-${PLUGIN_ID}-`));
+  const directory = await mkdtemp(path.join(tmpdir(), `agentlink-${PLUGIN_ID}-`));
   const remove = () => rm(directory, { recursive: true, force: true });
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "agentlink-plugin.json"),
       JSON.stringify({ id: PLUGIN_ID, requirements: pluginRequirements }),
     );
     await writeFile(
       path.join(directory, "index.server.ts"),
-      `import type { PluginServerContext } from "@getpaseo/plugin/server";
+      `import type { PluginServerContext } from "@agentlink/plugin/server";
 const readOnly = ${JSON.stringify(options.readOnly ?? [])};
 export default function contribute(server: PluginServerContext) {
   server.addHook("access.admit.before", async (_event, ctx) => ({
@@ -94,7 +94,7 @@ export async function expectImageLoaded(container: Locator, width: number): Prom
 /** The bytes the host saved for the only upload with this file name. */
 export async function readSavedUpload(host: SharedHost, fileName: string): Promise<Buffer> {
   const matches: string[] = [];
-  const uploads = path.join(host.daemon.paseoHome, "uploads");
+  const uploads = path.join(host.daemon.agentLinkHome, "uploads");
   for await (const match of glob(`*/${fileName}`, { cwd: uploads })) matches.push(match);
   expect(matches).toHaveLength(1);
   return readFile(path.join(uploads, matches[0]));

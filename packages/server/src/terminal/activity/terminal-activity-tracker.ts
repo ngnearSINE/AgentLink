@@ -1,7 +1,7 @@
 import type {
   TerminalActivityAttentionReason,
   TerminalActivityState,
-} from "@getpaseo/protocol/terminal-activity";
+} from "@agentlink/protocol/terminal-activity";
 import type { TerminalProgramStatus, TerminalProgramStatusState } from "../headless-terminal.js";
 
 export interface TerminalActivitySnapshot {

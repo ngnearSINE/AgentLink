@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
-import type { MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+import type { AgentProvider } from "@agentlink/protocol/agent-types";
+import type { MutableDaemonConfigPatch } from "@agentlink/protocol/messages";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
 import {
@@ -24,7 +24,7 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 
-const METADATA_GENERATION_DOCS_URL = "https://paseo.sh/docs/metadata-generation";
+const METADATA_GENERATION_DOCS_URL = "https://agentlink.ngnear.dev/docs/metadata-generation";
 type SelectionMode = "automatic" | "preferred";
 
 function MetadataInstructionsSheet({

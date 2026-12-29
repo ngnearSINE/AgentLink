@@ -1,0 +1,11 @@
+{
+  "name": "@agentlink/gpui-ghostty-terminal",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "codegenConfig": {
+    "name": "AgentLinkGhosttyTerminalSpec",
+    "type": "all",
+    "jsSrcsDir": "src"
+  }
+}

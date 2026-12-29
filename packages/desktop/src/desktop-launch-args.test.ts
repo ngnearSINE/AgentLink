@@ -4,7 +4,10 @@ import { getDesktopLaunchArgs } from "./desktop-launch-args";
 describe("getDesktopLaunchArgs", () => {
   it("returns everything after the executable for a packaged app", () => {
     expect(
-      getDesktopLaunchArgs({ argv: ["/usr/bin/Paseo", "daemon", "status"], isDefaultApp: false }),
+      getDesktopLaunchArgs({
+        argv: ["/usr/bin/AgentLink", "daemon", "status"],
+        isDefaultApp: false,
+      }),
     ).toEqual(["daemon", "status"]);
   });
 
@@ -12,7 +15,7 @@ describe("getDesktopLaunchArgs", () => {
     expect(
       getDesktopLaunchArgs({
         argv: [
-          "/usr/bin/Paseo",
+          "/usr/bin/AgentLink",
           "--no-sandbox",
           "daemon",
           "start",
@@ -28,7 +31,7 @@ describe("getDesktopLaunchArgs", () => {
     expect(
       getDesktopLaunchArgs({
         argv: [
-          "/usr/bin/Paseo",
+          "/usr/bin/AgentLink",
           "--no-sandbox",
           "terminal",
           "send-keys",

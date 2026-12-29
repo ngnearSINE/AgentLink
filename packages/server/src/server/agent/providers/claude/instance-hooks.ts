@@ -6,8 +6,8 @@ import {
   type ProviderInstanceContext,
   type ProviderConfigField,
   type ProviderInstanceHooks,
-} from "@getpaseo/plugin/server/provider";
-import { hashAccountKey } from "@getpaseo/plugin/server/usage";
+} from "@agentlink/plugin/server/provider";
+import { hashAccountKey } from "@agentlink/plugin/server/usage";
 
 import { linkStaticEntries, selectInstanceHome } from "../../provider-instances/index.js";
 import { claudeConfigDir } from "./project-dir.js";
@@ -189,7 +189,7 @@ export function createClaudeInstanceHooks(
     },
 
     async cleanupInstance({ managedDirPath }) {
-      // On macOS the login lives in the Keychain, outside the directory Paseo removes.
+      // On macOS the login lives in the Keychain, outside the directory AgentLink removes.
       if (platform !== "darwin" || !managedDirPath) return;
       try {
         await runSecurity(["delete-generic-password", "-s", keychainService(managedDirPath)]);

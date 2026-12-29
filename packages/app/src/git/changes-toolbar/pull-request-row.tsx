@@ -38,7 +38,7 @@ const selectSavedPullRequest = ({ githubRuntime, forge }: WorkspaceDescriptor) =
   forge,
 });
 
-/** The branch's pull request, which opens in Paseo, and beside it a way to its page on the web. */
+/** The branch's pull request, which opens in AgentLink, and beside it a way to its page on the web. */
 export function PullRequestRow({
   serverId,
   workspaceId,

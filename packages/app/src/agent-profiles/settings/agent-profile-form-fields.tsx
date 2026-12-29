@@ -6,7 +6,7 @@ import type {
   AgentOptionControl,
   AgentProvider,
   ProviderOptions,
-} from "@getpaseo/protocol/agent-types";
+} from "@agentlink/protocol/agent-types";
 import { readSelectOption, readToggleOption } from "@/agent-controls/option-controls";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
 import {
@@ -313,7 +313,7 @@ function AgentProfileAdvancedFields({
 /**
  * Shared profile form body used by both the profile page and the model picker's sheet.
  *
- * Layout order keeps inputs above async provider options: Model first (using Paseo's
+ * Layout order keeps inputs above async provider options: Model first (using AgentLink's
  * shared CombinedModelSelector), Name + icon second, Mode & Thinking, "When to use",
  * and provider options last so loading options never shift controls above them.
  */

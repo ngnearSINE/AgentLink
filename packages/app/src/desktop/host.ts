@@ -2,9 +2,9 @@ import { Platform } from "react-native";
 import { getElectronHost } from "@/desktop/electron/host";
 import type { BrowserKeyboardPolicy } from "@/keyboard";
 import type { IdentityColorName } from "@/styles/identity-colors";
-import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
-import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { HostTransportSpec } from "@agentlink/protocol/host-target";
+import type { AgentLinkInternalLinkTarget } from "@agentlink/protocol/internal-link";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@agentlink/protocol/messages";
 
 type BrowserAutomationExecuteRequest = Extract<
   SessionOutboundMessage,
@@ -135,7 +135,7 @@ export interface DesktopEventsBridge {
 }
 
 export interface DesktopAgentNavigationBridge {
-  ready?: () => Promise<PaseoInternalLinkTarget | { serverId: string; agentId: string } | null>;
+  ready?: () => Promise<AgentLinkInternalLinkTarget | { serverId: string; agentId: string } | null>;
 }
 
 export type DesktopBrowserShortcutEvent =
@@ -283,7 +283,7 @@ export interface DesktopHostBridge {
 
 declare global {
   interface Window {
-    paseoDesktop?: DesktopHostBridge;
+    agentLinkDesktop?: DesktopHostBridge;
   }
 }
 

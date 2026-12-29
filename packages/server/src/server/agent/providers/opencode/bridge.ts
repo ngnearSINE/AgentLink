@@ -9,12 +9,12 @@ import type { Logger } from "pino";
 import { writeFileAtomic } from "../../../atomic-file.js";
 import {
   addModelVisibleStructuredContent,
-  serializePaseoToolInputParameters,
-} from "../../tools/paseo-tool-serialization.js";
+  serializeAgentLinkToolInputParameters,
+} from "../../tools/agentlink-tool-serialization.js";
 import {
-  PaseoToolInputError,
-  type PaseoToolCatalog,
-  type PaseoToolResult,
+  AgentLinkToolInputError,
+  type AgentLinkToolCatalog,
+  type AgentLinkToolResult,
 } from "../../tools/types.js";
 import type { McpClientTool } from "../../mcp-client-connection.js";
 
@@ -33,7 +33,7 @@ class OpenCodeBridgeClientError extends Error {
 }
 
 interface OpenCodeBridgeOptions {
-  paseoHome: string;
+  agentLinkHome: string;
   logger: Logger;
   port?: number;
 }
@@ -45,17 +45,17 @@ export interface OpenCodeBridgeMcpTool {
   inputSchema: McpClientTool["inputSchema"];
 }
 
-/** MCP servers Paseo hosts for one session; the v2 plugin exposes them to that session only. */
+/** MCP servers AgentLink hosts for one session; the v2 plugin exposes them to that session only. */
 export interface OpenCodeBridgeMcp {
   readonly tools: readonly OpenCodeBridgeMcpTool[];
   /** Server instructions for the model, which the plugin adds to each request of the session. */
   readonly instructions: string | undefined;
-  execute(name: string, input: unknown, signal?: AbortSignal): Promise<PaseoToolResult>;
+  execute(name: string, input: unknown, signal?: AbortSignal): Promise<AgentLinkToolResult>;
 }
 
 interface OpenCodeSessionBinding {
   env: Record<string, string>;
-  tools?: PaseoToolCatalog;
+  tools?: AgentLinkToolCatalog;
   mcp?: OpenCodeBridgeMcp;
   /** Prepares a descendant session before its first model request. */
   adoptDescendant?: (sessionId: string) => Promise<void>;
@@ -76,7 +76,7 @@ interface OpenCodeConfig {
 }
 
 export class OpenCodeBridge {
-  private readonly paseoHome: string;
+  private readonly agentLinkHome: string;
   private readonly logger: Logger;
   private readonly port: number;
   private readonly token = randomBytes(32).toString("hex");
@@ -85,11 +85,11 @@ export class OpenCodeBridge {
   private baseUrl: string | null = null;
   private pluginUrl: string | null = null;
   private v2PluginUrl: string | null = null;
-  private manifestCatalogFactory: (() => Pick<PaseoToolCatalog, "tools">) | null = null;
-  private manifestCatalog: Pick<PaseoToolCatalog, "tools"> | null = null;
+  private manifestCatalogFactory: (() => Pick<AgentLinkToolCatalog, "tools">) | null = null;
+  private manifestCatalog: Pick<AgentLinkToolCatalog, "tools"> | null = null;
 
   constructor(options: OpenCodeBridgeOptions) {
-    this.paseoHome = options.paseoHome;
+    this.agentLinkHome = options.agentLinkHome;
     this.logger = options.logger.child({ module: "agent", component: "opencode-bridge" });
     this.port = options.port ?? 0;
   }
@@ -118,14 +118,14 @@ export class OpenCodeBridge {
 
   // Building the catalog is synchronous schema work. Config changes only replace the
   // factory; the catalog is built when OpenCode asks for the unbound manifest.
-  setManifestCatalogFactory(factory: (() => Pick<PaseoToolCatalog, "tools">) | null): void {
+  setManifestCatalogFactory(factory: (() => Pick<AgentLinkToolCatalog, "tools">) | null): void {
     this.manifestCatalogFactory = factory;
     this.manifestCatalog = null;
   }
 
   bindSession(input: BindOpenCodeSessionInput): () => void {
     if (this.sessions.has(input.sessionId))
-      throw new Error(`OpenCode session ${input.sessionId} is already bound to a Paseo agent`);
+      throw new Error(`OpenCode session ${input.sessionId} is already bound to an AgentLink agent`);
     const binding: OpenCodeSessionBinding = {
       env: { ...input.env },
       ...(input.tools ? { tools: input.tools } : {}),
@@ -155,7 +155,7 @@ export class OpenCodeBridge {
     const plugins = config.plugin ?? [];
     const withoutBridge = plugins.filter((entry) => {
       const specifier = Array.isArray(entry) ? entry[0] : entry;
-      return !specifier.includes("/paseo-") || !specifier.endsWith(".mjs");
+      return !specifier.includes("/agentlink-") || !specifier.endsWith(".mjs");
     });
     return {
       ...env,
@@ -184,10 +184,15 @@ export class OpenCodeBridge {
   }
 
   private async materializePlugin(version: 1 | 2 = 1): Promise<string> {
-    if (version === 2) return materializeOpenCodeV2Plugin(this.paseoHome);
+    if (version === 2) return materializeOpenCodeV2Plugin(this.agentLinkHome);
     const artifact = await loadOpenCodeBridgePluginArtifact(import.meta.url);
     const digest = createHash("sha256").update(artifact).digest("hex");
-    const destination = path.join(this.paseoHome, "runtime", "opencode", `paseo-${digest}.mjs`);
+    const destination = path.join(
+      this.agentLinkHome,
+      "runtime",
+      "opencode",
+      `agentlink-${digest}.mjs`,
+    );
     await writeFileAtomic(destination, artifact);
     return pathToFileURL(destination).href;
   }
@@ -267,17 +272,20 @@ export class OpenCodeBridge {
     };
   }
 
-  private readManifestCatalog(): Pick<PaseoToolCatalog, "tools"> | null {
+  private readManifestCatalog(): Pick<AgentLinkToolCatalog, "tools"> | null {
     if (!this.manifestCatalog && this.manifestCatalogFactory) {
       this.manifestCatalog = this.manifestCatalogFactory();
     }
     return this.manifestCatalog;
   }
 
-  private readSessionCatalog(sessionId: string): Pick<PaseoToolCatalog, "tools"> | undefined {
+  private readSessionCatalog(sessionId: string): Pick<AgentLinkToolCatalog, "tools"> | undefined {
     const binding = this.sessions.get(sessionId);
     if (!binding) {
-      throw new OpenCodeBridgeClientError(404, "OpenCode session is not bound to a Paseo agent");
+      throw new OpenCodeBridgeClientError(
+        404,
+        "OpenCode session is not bound to an AgentLink agent",
+      );
     }
     return binding.tools;
   }
@@ -290,7 +298,7 @@ export class OpenCodeBridge {
       const definition: Record<string, unknown> = {
         name: tool.name,
         description: tool.description,
-        inputSchema: serializePaseoToolInputParameters(tool),
+        inputSchema: serializeAgentLinkToolInputParameters(tool),
       };
       if (tool.title) definition.title = tool.title;
       return definition;
@@ -305,15 +313,17 @@ export class OpenCodeBridge {
   }): Promise<void> {
     const binding = this.sessions.get(input.sessionId);
     if (!binding) {
-      sendJson(input.response, 404, { error: "OpenCode session is not bound to a Paseo agent" });
+      sendJson(input.response, 404, {
+        error: "OpenCode session is not bound to an AgentLink agent",
+      });
       return;
     }
     if (!binding.tools) {
-      sendJson(input.response, 403, { error: "Paseo tools are disabled for this session" });
+      sendJson(input.response, 403, { error: "AgentLink tools are disabled for this session" });
       return;
     }
     if (!binding.tools.getTool(input.toolName)) {
-      throw new OpenCodeBridgeClientError(404, `Paseo tool not found: ${input.toolName}`);
+      throw new OpenCodeBridgeClientError(404, `AgentLink tool not found: ${input.toolName}`);
     }
     const body = await readJsonBody(input.request);
     const result = await binding.tools.executeTool(input.toolName, body, {
@@ -339,7 +349,10 @@ export class OpenCodeBridge {
   private requireBinding(sessionId: string): OpenCodeSessionBinding {
     const binding = this.sessions.get(sessionId);
     if (!binding)
-      throw new OpenCodeBridgeClientError(404, "OpenCode session is not bound to a Paseo agent");
+      throw new OpenCodeBridgeClientError(
+        404,
+        "OpenCode session is not bound to an AgentLink agent",
+      );
     return binding;
   }
 
@@ -354,18 +367,18 @@ export class OpenCodeBridge {
   }
 }
 
-export async function materializeOpenCodeV2Plugin(paseoHome: string): Promise<string> {
+export async function materializeOpenCodeV2Plugin(agentLinkHome: string): Promise<string> {
   const artifact = await loadOpenCodeBridgePluginArtifact(import.meta.url, undefined, 2);
   const digest = createHash("sha256").update(artifact).digest("hex");
   // V2 ignores configured file paths; it loads a package directory's server entry point.
-  const directory = path.join(paseoHome, "runtime", "opencode", `paseo-v2-${digest}`);
+  const directory = path.join(agentLinkHome, "runtime", "opencode", `agentlink-v2-${digest}`);
   await writeFileAtomic(path.join(directory, "server.js"), artifact);
   const state = await readFile(new URL("./v2/state.mjs", import.meta.url));
   await writeFileAtomic(path.join(directory, "state.mjs"), state);
   await writeFileAtomic(
     path.join(directory, "package.json"),
     JSON.stringify({
-      name: "paseo-opencode-bridge",
+      name: "agentlink-opencode-bridge",
       private: true,
       type: "module",
       exports: { "./server": "./server.js" },
@@ -506,7 +519,7 @@ function sendFailure(response: ServerResponse, error: unknown): void {
       error: error.message,
       ...(error.details === undefined ? {} : { details: error.details }),
     });
-  } else if (error instanceof PaseoToolInputError) {
+  } else if (error instanceof AgentLinkToolInputError) {
     sendJson(
       response,
       error.status,

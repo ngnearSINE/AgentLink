@@ -9,7 +9,7 @@ function checkout(overrides: Partial<BranchStatusFacts> = {}): BranchStatusFacts
     upstreamState: "tracked",
     aheadOfOrigin: 0,
     behindOfOrigin: 0,
-    isPaseoOwnedWorktree: false,
+    isAgentLinkOwnedWorktree: false,
     fetchState: { status: "idle", lastFetchedAt: FETCHED_AT, lastError: null },
     ...overrides,
   } as BranchStatusFacts;

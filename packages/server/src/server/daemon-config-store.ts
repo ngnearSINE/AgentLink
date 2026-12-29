@@ -14,13 +14,13 @@ import {
   resolveAdapter,
   withLegacyProfileFeatureValues,
 } from "./agent/option-controls.js";
-import type { AgentProfile } from "@getpaseo/protocol/agent-profile";
+import type { AgentProfile } from "@agentlink/protocol/agent-profile";
 import {
   MutableDaemonConfigSchema,
   MutableDaemonConfigPatchSchema,
-} from "@getpaseo/protocol/messages";
-import type { AgentSkillSelection } from "@getpaseo/protocol/messages";
-import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
+} from "@agentlink/protocol/messages";
+import type { AgentSkillSelection } from "@agentlink/protocol/messages";
+import type { SpeechSettingsPatch } from "@agentlink/protocol/speech/rpc-schemas";
 import { mergeSpeechSettingsPatch, type SpeechSettingsOwner } from "./speech/speech-settings.js";
 import {
   applyRelaySettingsChange,
@@ -31,10 +31,10 @@ import {
 } from "./relay-settings.js";
 import { resolveDaemonToolsFromMutableConfig } from "./tools-config.js";
 
-export type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+export type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@agentlink/protocol/messages";
 
-type MutableDaemonConfig = import("@getpaseo/protocol/messages").MutableDaemonConfig;
-type MutableDaemonConfigPatch = import("@getpaseo/protocol/messages").MutableDaemonConfigPatch;
+type MutableDaemonConfig = import("@agentlink/protocol/messages").MutableDaemonConfig;
+type MutableDaemonConfigPatch = import("@agentlink/protocol/messages").MutableDaemonConfigPatch;
 type ProviderOverride = import("./agent/provider-launch-config.js").ProviderOverride;
 
 interface SupportedMutableConfigPatch {
@@ -599,11 +599,11 @@ export function applyMutableProviderConfigToOverrides(
     nextOverrides[providerId] = withNormalizedShownModels({
       ...previousOverride,
       ...parsedOverride,
-      ...(parsedOverride.paseoTools
+      ...(parsedOverride.agentLinkTools
         ? {
-            paseoTools: {
-              ...previousOverride?.paseoTools,
-              ...parsedOverride.paseoTools,
+            agentLinkTools: {
+              ...previousOverride?.agentLinkTools,
+              ...parsedOverride.agentLinkTools,
             },
           }
         : {}),
@@ -643,7 +643,7 @@ export interface DaemonPasswordReloadOwner {
 export class DaemonConfigStore {
   private mutations: Promise<unknown> = Promise.resolve();
   private current: MutableDaemonConfig;
-  private readonly paseoHome: string;
+  private readonly agentLinkHome: string;
   private readonly logger: LoggerLike | undefined;
   private readonly changeListeners = new Set<ConfigListener>();
   private readonly applyListeners = new Set<ConfigApplyListener>();
@@ -657,7 +657,7 @@ export class DaemonConfigStore {
   private lastKnownPersisted: PersistedConfig;
 
   constructor(
-    paseoHome: string,
+    agentLinkHome: string,
     initial: MutableDaemonConfig,
     logger?: LoggerLike,
     options: {
@@ -667,12 +667,13 @@ export class DaemonConfigStore {
       speech?: SpeechSettingsOwner;
     } = {},
   ) {
-    this.paseoHome = paseoHome;
+    this.agentLinkHome = agentLinkHome;
     this.logger = getLogger(logger);
     this.relayLocks = options.relayLocks ?? {};
     this.reloadSource = options.reloadSource;
     this.speechOwner = options.speech;
-    this.startupPersisted = options.startupPersisted ?? loadPersistedConfig(paseoHome, this.logger);
+    this.startupPersisted =
+      options.startupPersisted ?? loadPersistedConfig(agentLinkHome, this.logger);
     this.lastKnownPersisted = this.startupPersisted;
     this.current = MutableDaemonConfigSchema.parse({
       ...foldConfigProfiles({ config: initial, providers: initial.providers, source: "stored" }),
@@ -818,10 +819,10 @@ export class DaemonConfigStore {
 
   public persistAuthPasswordHash(hash: string | null): Promise<void> {
     return this.enqueue(async () => {
-      const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+      const persisted = await loadPersistedConfigAsync(this.agentLinkHome, this.logger);
       const nextPersisted = applyAuthPasswordHashToPersisted(persisted, hash);
       const knownNext = applyAuthPasswordHashToPersisted(this.lastKnownPersisted, hash);
-      await savePersistedConfigAsync(this.paseoHome, nextPersisted, this.logger);
+      await savePersistedConfigAsync(this.agentLinkHome, nextPersisted, this.logger);
       this.lastKnownPersisted = knownNext;
     });
   }
@@ -834,7 +835,7 @@ export class DaemonConfigStore {
     return this.enqueue(async () => {
       const listeners = this.listeners;
       if (!listeners) throw new Error("Tailscale is unavailable");
-      const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+      const persisted = await loadPersistedConfigAsync(this.agentLinkHome, this.logger);
       const change = listeners.prepareTailscaleChange(
         persisted.daemon?.listen,
         enabled,
@@ -845,7 +846,7 @@ export class DaemonConfigStore {
         return { confirmationRequired: true, ...listeners.status(localEndpoint) };
       }
       await savePersistedConfigAsync(
-        this.paseoHome,
+        this.agentLinkHome,
         {
           ...persisted,
           daemon: { ...persisted.daemon, listen: change.listen },
@@ -900,7 +901,7 @@ export class DaemonConfigStore {
       throw new Error("Daemon config reload is unavailable for this daemon instance");
     }
 
-    const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+    const persisted = await loadPersistedConfigAsync(this.agentLinkHome, this.logger);
     const resolved = this.reloadSource.resolve(persisted);
     // Plugin source changes require the plugin lifecycle operation or a daemon
     // restart. The global switch is independently reloadable.
@@ -1110,13 +1111,13 @@ export class DaemonConfigStore {
     change: (current: DaemonMcpServerConfig) => DaemonMcpServerConfig,
   ): Promise<void> {
     return this.enqueue(async () => {
-      const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+      const persisted = await loadPersistedConfigAsync(this.agentLinkHome, this.logger);
       const config = change(persisted.daemon?.mcpServer ?? {});
       const withMcpServer = (source: PersistedConfig): PersistedConfig => ({
         ...source,
         daemon: { ...source.daemon, mcpServer: config },
       });
-      await savePersistedConfigAsync(this.paseoHome, withMcpServer(persisted), this.logger);
+      await savePersistedConfigAsync(this.agentLinkHome, withMcpServer(persisted), this.logger);
       this.lastKnownPersisted = withMcpServer(this.lastKnownPersisted);
     });
   }
@@ -1124,7 +1125,7 @@ export class DaemonConfigStore {
   public readServicePorts(): Promise<NonNullable<PersistedConfig["worktrees"]>["servicePorts"]> {
     return this.enqueue(
       async () =>
-        (await loadPersistedConfigAsync(this.paseoHome, this.logger)).worktrees?.servicePorts,
+        (await loadPersistedConfigAsync(this.agentLinkHome, this.logger)).worktrees?.servicePorts,
     );
   }
 
@@ -1151,15 +1152,15 @@ export class DaemonConfigStore {
    * throws or returns false. Edits someone made to the file by hand stay pending until a reload.
    */
   private async commit(edit: PersistedConfigEdit, apply: () => boolean): Promise<boolean> {
-    const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+    const persisted = await loadPersistedConfigAsync(this.agentLinkHome, this.logger);
     const nextPersisted = edit(persisted);
     const knownNext = edit(this.lastKnownPersisted);
-    await savePersistedConfigAsync(this.paseoHome, nextPersisted, this.logger);
+    await savePersistedConfigAsync(this.agentLinkHome, nextPersisted, this.logger);
     let applied = false;
     try {
       applied = apply();
     } finally {
-      if (!applied) await savePersistedConfigAsync(this.paseoHome, persisted, this.logger);
+      if (!applied) await savePersistedConfigAsync(this.agentLinkHome, persisted, this.logger);
     }
     if (applied) this.lastKnownPersisted = knownNext;
     return applied;

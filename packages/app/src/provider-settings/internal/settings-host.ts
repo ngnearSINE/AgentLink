@@ -1,10 +1,10 @@
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@agentlink/protocol/agent-types";
 import {
   MutableDaemonConfigSchema,
   type GetProvidersSnapshotResponseMessage,
   type MutableDaemonConfig,
   type MutableDaemonConfigPatch,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import { QueryClient } from "@tanstack/react-query";
 
 import { daemonConfigQueryKey } from "@/data/daemon-config";

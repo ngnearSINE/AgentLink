@@ -1,4 +1,4 @@
-import type { MarkdownProps } from "@getpaseo/plugin/client/ui";
+import type { MarkdownProps } from "@agentlink/plugin/client/ui";
 import { useEffect, type ReactNode } from "react";
 import { useAssistantFileLinkEnvironment, type InlinePathTarget } from "@/assistant-file-links";
 import { MarkdownRenderer } from "@/components/markdown/renderer";

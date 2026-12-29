@@ -10,7 +10,7 @@ import {
   type McpServerConfigureAuthPatch,
   type McpServerCredential,
   type McpServerStatus,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import {
   SettingsAction,
   SettingsCard,
@@ -119,7 +119,7 @@ function authSwitches(
 
 /**
  * Bearer tokens and OAuth switch independently. A tunnel needs one of them on. While OAuth is on,
- * its menu creates an approval code for a sign-in that cannot reach a Paseo app.
+ * its menu creates an approval code for a sign-in that cannot reach an AgentLink app.
  */
 function AuthCard({
   model,

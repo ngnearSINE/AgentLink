@@ -1,6 +1,6 @@
-import { createPaseoClient } from "@getpaseo/client";
+import { createAgentLinkClient } from "@agentlink/client";
 
-const client = createPaseoClient({ url: "ws://127.0.0.1:6767/ws" });
+const client = createAgentLinkClient({ url: "ws://127.0.0.1:6797/ws" });
 
 await client.connect();
 

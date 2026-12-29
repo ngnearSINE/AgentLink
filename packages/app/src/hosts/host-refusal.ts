@@ -1,5 +1,5 @@
-import type { DaemonHelloRejection } from "@getpaseo/client/internal/daemon-client";
-import { parseHelloRejectedAction } from "@getpaseo/protocol/access";
+import type { DaemonHelloRejection } from "@agentlink/client/internal/daemon-client";
+import { parseHelloRejectedAction } from "@agentlink/protocol/access";
 import type { TFunction } from "i18next";
 
 export const SUPPORTED_CREDENTIAL_KINDS = ["password", "device_auth", "invite"] as const;

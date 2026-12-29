@@ -486,7 +486,7 @@ export const en = {
       details: "Details",
     },
     dictation: {
-      insecureContext: "Open Paseo over HTTPS or localhost to use the microphone.",
+      insecureContext: "Open AgentLink over HTTPS or localhost to use the microphone.",
       unsupported: "Dictation is unavailable in this browser.",
       noMicrophone: "Connect a microphone and try again.",
       permissionDenied: "Allow microphone access and try again.",
@@ -641,7 +641,7 @@ export const en = {
       copied: "Copied",
     },
     linkActions: {
-      openInPaseo: "Open in Paseo",
+      openInAgentLink: "Open in AgentLink",
       openInDefaultBrowser: "Open in default browser",
       openInExternalApp: "Open in external app",
       copyLink: "Copy link",
@@ -1171,7 +1171,7 @@ export const en = {
           updateNoBase: "Couldn't find the base branch.",
           updateDirty: "Commit or stash local changes before updating.",
           updateCurrent: "Already up to date with {{baseRef}}.",
-          archiveNotWorktree: "Only Paseo worktrees can be archived here.",
+          archiveNotWorktree: "Only AgentLink worktrees can be archived here.",
           autoMergeCannotDisable: "Auto-merge is enabled, but this account can't disable it.",
         },
         toasts: {
@@ -1595,7 +1595,7 @@ export const en = {
       discord: "Discord",
       github: "Create GitHub issue",
       whatsNew: "What's new",
-      appName: "Paseo",
+      appName: "AgentLink",
     },
     sections: {
       search: "Search",
@@ -1621,7 +1621,7 @@ export const en = {
       confirmations: {
         removeTitle: "Remove project?",
         removeMessage:
-          'Remove "{{projectName}}"?\n\nThis will remove the project from Paseo. Files on disk will not be changed.',
+          'Remove "{{projectName}}"?\n\nThis will remove the project from AgentLink. Files on disk will not be changed.',
         removeMessageWithWorkspaces:
           'Remove "{{projectName}}"?\n\nThis will archive {{workspaces}} and close terminals. Files on disk will not be changed.',
         removeMessageWithAgents:
@@ -1629,9 +1629,9 @@ export const en = {
         removeMessageWithRunningAgents:
           'Remove "{{projectName}}"?\n\nThis will archive {{workspaces}} and stop {{runningAgents}} (archiving {{agents}} and closing terminals). Files on disk will not be changed.',
         removeMessageDisposingWorktrees:
-          'Remove "{{projectName}}"?\n\nThis will archive {{workspaces}}, close terminals, and remove Paseo worktrees. Your project folder will not be changed.',
+          'Remove "{{projectName}}"?\n\nThis will archive {{workspaces}}, close terminals, and remove AgentLink worktrees. Your project folder will not be changed.',
         removeMessageDisposingWorktreesWithAgents:
-          'Remove "{{projectName}}"?\n\nThis will archive {{workspaces}} and {{agents}}, close terminals, and remove Paseo worktrees. Your project folder will not be changed.',
+          'Remove "{{projectName}}"?\n\nThis will archive {{workspaces}} and {{agents}}, close terminals, and remove AgentLink worktrees. Your project folder will not be changed.',
         removeMessageWithWarnings: 'Remove "{{projectName}}"?\n\n{{warnings}}',
         workspaceCount_one: "{{count}} workspace",
         workspaceCount_other: "{{count}} workspaces",
@@ -1805,7 +1805,7 @@ export const en = {
       close: "Close window",
     },
     quitting: {
-      title: "Quitting Paseo...",
+      title: "Quitting AgentLink...",
       detail: "Stopping the local daemon.",
     },
     daemon: {
@@ -1835,20 +1835,20 @@ export const en = {
       },
       management: {
         title: "Manage built-in daemon",
-        hint: "Let Paseo start and stop the built-in daemon",
+        hint: "Let AgentLink start and stop the built-in daemon",
         pauseTitle: "Pause built-in daemon",
         pauseMessage:
           "This will stop the built-in daemon immediately. Running agents and terminals connected to the built-in daemon will be stopped.",
         pauseAndStop: "Pause and stop",
         registrationFailed:
-          "Built-in daemon started, but Paseo could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
+          "Built-in daemon started, but AgentLink could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
         pausedStopFailed:
-          "Built-in daemon management was paused, but Paseo could not stop the daemon.",
+          "Built-in daemon management was paused, but AgentLink could not stop the daemon.",
         updateFailed: "Unable to update built-in daemon management.",
       },
       keepRunning: {
         title: "Keep daemon running after quit",
-        hint: "Daemon keeps running when you quit Paseo",
+        hint: "Daemon keeps running when you quit AgentLink",
       },
       logs: {
         title: "Log file",
@@ -1863,7 +1863,7 @@ export const en = {
       fullStatus: {
         title: "Full status",
         modalTitle: "Daemon status",
-        hint: "Runs `paseo daemon status` and shows the output",
+        hint: "Runs `agentlink daemon status` and shows the output",
         view: "View status",
         copied: "Status copied to clipboard.",
         fetchFailed: "Failed to fetch daemon status: {{message}}",
@@ -1910,7 +1910,7 @@ export const en = {
         installingTitle: "Installing update",
         failedTitle: "Update failed",
         availableTitle: "Update available",
-        genericError: "Couldn't update Paseo. Try again.",
+        genericError: "Couldn't update AgentLink. Try again.",
         whatsNew: "What's new",
         downloadingAction: "Downloading...",
         installingAction: "Installing...",
@@ -1932,7 +1932,7 @@ export const en = {
     },
     rosetta: {
       title: "Download the Apple Silicon build",
-      runningIntel: "You're running the Intel build of Paseo under Rosetta on Apple Silicon.",
+      runningIntel: "You're running the Intel build of AgentLink under Rosetta on Apple Silicon.",
       highCpu: "This causes high CPU usage. Download the Apple Silicon build to fix it.",
       download: "Download",
     },
@@ -1973,7 +1973,7 @@ export const en = {
         microphone: "Microphone status has not been checked yet.",
       },
       testNotification: {
-        title: "Paseo notification test",
+        title: "AgentLink notification test",
         body: "If you can see this, desktop notifications work.",
         notDelivered: "Notification was not delivered. Check System Settings > Notifications.",
         failed: "Failed to send notification.",
@@ -1982,20 +1982,20 @@ export const en = {
     integrations: {
       cli: {
         statusFailed: "Unable to check CLI install status.",
-        installFailed: "Unable to install the Paseo CLI.",
-        uninstallFailed: "Unable to uninstall the Paseo CLI.",
+        installFailed: "Unable to install the AgentLink CLI.",
+        uninstallFailed: "Unable to uninstall the AgentLink CLI.",
         keptForeign:
-          "Kept a paseo command that Paseo didn't install. Remove it yourself to uninstall it.",
+          "Kept an agentlink command that AgentLink didn't install. Remove it yourself to uninstall it.",
       },
     },
   },
   rootError: {
-    title: "Paseo crashed",
+    title: "AgentLink crashed",
     body: "Reload the app to continue. If this keeps happening, include the details below in a bug report.",
     details: "Details",
   },
   startup: {
-    errorTitle: "Couldn't start Paseo",
+    errorTitle: "Couldn't start AgentLink",
     errorDescription:
       "The local daemon didn't start. Check the logs below, or report the issue on GitHub with these logs.",
     logs: {
@@ -2078,7 +2078,7 @@ export const en = {
   },
   onboarding: {
     setup: {
-      title: "Paseo",
+      title: "AgentLink",
       stepCounter: "Step {{current}} of {{total}}",
       skip: "Skip setup",
       continue: "Continue",
@@ -2086,13 +2086,13 @@ export const en = {
       steps: {
         appearance: {
           label: "Appearance",
-          title: "Welcome to Paseo",
+          title: "Welcome to AgentLink",
           description: "Let's start by picking a look",
         },
         providers: {
           label: "Providers",
           title: "Your providers",
-          description: "Paseo runs the agent CLIs already on this computer",
+          description: "AgentLink runs the agent CLIs already on this computer",
         },
         projects: {
           label: "Projects",
@@ -2112,27 +2112,27 @@ export const en = {
         },
         orchestration: {
           label: "Orchestration",
-          title: "Let agents use Paseo",
+          title: "Let agents use AgentLink",
           description: "Let your agents create workspaces and talk to other agents",
         },
         phone: {
           label: "Mobile",
           title: "Take your agents with you",
           description:
-            "The fully featured native mobile app allows you to control any Paseo computer from your phone",
+            "The fully featured native mobile app allows you to control any AgentLink computer from your phone",
           appStore: "App Store",
           googlePlay: "Google Play",
         },
       },
     },
-    title: "Welcome to Paseo",
+    title: "Welcome to AgentLink",
     subtitle: "Connect your computer to get started",
     actions: {
       settings: "Settings",
     },
     install: {
       npm: {
-        install: "Install Paseo on your computer",
+        install: "Install AgentLink on your computer",
         start: "Start it",
         getPairingLink: "Enable the relay to get an invite link",
         getQrCode: "Enable the relay to get a QR code",
@@ -2151,7 +2151,7 @@ export const en = {
         pairDevice: "Choose {{label}}",
       },
     },
-    alreadyRunning: "Already running Paseo?",
+    alreadyRunning: "Already running AgentLink?",
   },
   modelSelector: {
     title: "Select provider",
@@ -2257,7 +2257,7 @@ export const en = {
       reconnecting: "Reconnecting...",
       unreachable: "Can't connect",
       off: "Off",
-      launch: "Set by PASEO_RELAY_ENABLED or --relay",
+      launch: "Set by AGENTLINK_RELAY_ENABLED or --relay",
       update: "Update this host to control Relay",
       statusError: "Couldn't check Relay",
       turnOnError: "Couldn't turn on Relay",
@@ -2277,7 +2277,7 @@ export const en = {
       server: {
         title: "Relay server",
         default: "Default",
-        defaultHint: "relay.paseo.sh (hosted by Paseo)",
+        defaultHint: "agentlink.ngnear.dev (hosted by AgentLink)",
         custom: "Custom",
         customHint: "Your own relay server",
         encryption: "Traffic is end-to-end encrypted. The relay can't read it.",
@@ -2315,7 +2315,7 @@ export const en = {
       waiting: "Waiting for Tailscale to start on this host",
       alwaysOn: "Always on. This host already listens on Tailscale.",
       socket: "Unavailable on a local socket",
-      launch: "Set by PASEO_LISTEN or --listen",
+      launch: "Set by AGENTLINK_LISTEN or --listen",
       update: "Update this host to use Tailscale",
       address: "On a phone with Tailscale, add a host at this address",
       statusError: "Could not check Tailscale",
@@ -2354,10 +2354,11 @@ export const en = {
       nameTooLong: "Use {{max}} characters or fewer",
       relayOff: "Relay is off on this host",
       noAddress: "This host has no address to share",
-      shareHint: "Scan this with Paseo or open the link",
-      shareHintNamed: "{{name}} can scan this with Paseo or open the link",
-      shareHintAddress: "Scan this with Paseo or paste the link into Add host",
-      shareHintAddressNamed: "{{name}} can scan this with Paseo or paste the link into Add host",
+      shareHint: "Scan this with AgentLink or open the link",
+      shareHintNamed: "{{name}} can scan this with AgentLink or open the link",
+      shareHintAddress: "Scan this with AgentLink or paste the link into Add host",
+      shareHintAddressNamed:
+        "{{name}} can scan this with AgentLink or paste the link into Add host",
       expiresMinutes: "Single-use · Expires in {{count}}m",
       expiresHours: "Single-use · Expires in {{count}}h",
       expiresDays: "Single-use · Expires in {{count}}d",
@@ -2390,7 +2391,7 @@ export const en = {
       passwordNotSetHint: "Anyone who can reach this host can connect",
       passwordOn: "On",
       passwordSetHint: "Required for remote connections",
-      passwordEnvHint: "Set by PASEO_PASSWORD",
+      passwordEnvHint: "Set by AGENTLINK_PASSWORD",
       yourAccountTitle: "Your account",
       sharedTitle: "Accounts",
       enableLabel: "Access control",
@@ -2463,7 +2464,7 @@ export const en = {
       staysSignedIn: "Stays signed in",
       signedInAs: "Signed in as {{name}}",
       usesHostPassword: "Using the host password",
-      inviteVersion: "Devices need Paseo {{version}} or later to use an invite.",
+      inviteVersion: "Devices need AgentLink {{version}} or later to use an invite.",
       clientsLoading: "Checking who is connected...",
       clientsUnavailable: "Can't load connected devices. Some devices may be disconnected.",
     },
@@ -2616,10 +2617,10 @@ export const en = {
       description: "The saved password was rejected by this host.",
     },
     updateRequired: {
-      title: "Update Paseo to connect",
-      incompatibleDescription: "This host requires a newer version of Paseo.",
+      title: "Update AgentLink to connect",
+      incompatibleDescription: "This host requires a newer version of AgentLink.",
       unsupportedAuthDescription:
-        "This host requires a sign-in method this version of Paseo does not support.",
+        "This host requires a sign-in method this version of AgentLink does not support.",
     },
     pairingRequired: {
       title: "Invite required",
@@ -2711,7 +2712,7 @@ export const en = {
       keyChanged: {
         title: "Host identity changed",
         description:
-          "This link uses the same host ID as “{{label}}”, but a different encryption key. This happens if you reset Paseo on that machine, or if someone is trying to impersonate your host.",
+          "This link uses the same host ID as “{{label}}”, but a different encryption key. This happens if you reset AgentLink on that machine, or if someone is trying to impersonate your host.",
         passwordNote:
           "Replacing the identity clears any saved password for this host. Only continue if you reset this host yourself.",
         savedKeyLabel: "Saved key",
@@ -2774,7 +2775,7 @@ export const en = {
         failedToConnect: "Couldn't connect to {{endpoint}}.",
         noAdditionalDetails: "{{detail}}",
         timedOut: "Connection timed out. Check the host/port and your network.",
-        refused: "Connection refused. Check that Paseo is running at this address.",
+        refused: "Connection refused. Check that AgentLink is running at this address.",
         hostNotFound: "Host not found. Check the hostname and try again.",
         hostUnreachable: "Host is unreachable. Check your network and firewall.",
         tlsError: "TLS error. Turn off SSL unless you have HTTPS configured in front of this host.",
@@ -2784,7 +2785,7 @@ export const en = {
     },
     remoteSsh: {
       title: "Remote SSH",
-      helper: "Connect to a Paseo daemon running on the remote host.",
+      helper: "Connect to an AgentLink daemon running on the remote host.",
       fields: {
         target: "SSH host",
         password: "Host password",
@@ -2844,7 +2845,7 @@ export const en = {
       enableDescription:
         "Relay lets this device connect from anywhere. Traffic is end-to-end encrypted.",
       relayDocs: "How relay works",
-      relayDocsAccessibility: "Read how Paseo relay works",
+      relayDocsAccessibility: "Read how AgentLink relay works",
       enableRelay: "Enable relay",
       enablingRelay: "Enabling...",
       notNow: "Not now",
@@ -2852,9 +2853,9 @@ export const en = {
         "Without relay, connect directly over TCP, Tailscale, or another VPN. No QR code is created.",
       tailscaleDocs: "Set up Tailscale",
       tailscaleDocsAccessibility: "Read how to connect over Tailscale",
-      updateRequired: "Update the host to enable relay from Paseo Desktop.",
+      updateRequired: "Update the host to enable relay from AgentLink Desktop.",
       unavailable: "Connection link unavailable.",
-      hint: "Scan this QR code with Paseo on your phone, or copy the link below.",
+      hint: "Scan this QR code with AgentLink on your phone, or copy the link below.",
       securityWarning: "Treat this link like a password. Anyone with it can access this host.",
       passwordProtected:
         "Password required. Devices scanning this code will enter this host's password.",
@@ -2891,7 +2892,7 @@ export const en = {
   serviceUrl: {
     title: "Open service URL",
     message: "Open {{url}}?",
-    inPaseo: "In Paseo",
+    inAgentLink: "In AgentLink",
     externalBrowser: "External browser",
     dontAskAgain: "Don't ask again",
   },
@@ -2949,7 +2950,7 @@ export const en = {
         alwaysUseFilename: "Always use for {{filename}}",
         option: "{{title}} — {{owner}}",
         builtin: {
-          owner: "Paseo",
+          owner: "AgentLink",
           markdown: "Markdown",
           html: "HTML",
           image: "Image",
@@ -3046,9 +3047,9 @@ export const en = {
       one: "used {{count}} other tool",
       other: "used {{count}} other tools",
     },
-    paseoCalls: {
-      one: "called Paseo {{count}} time",
-      other: "called Paseo {{count}} times",
+    agentLinkCalls: {
+      one: "called AgentLink {{count}} time",
+      other: "called AgentLink {{count}} times",
     },
     and: "and",
   },
@@ -3221,7 +3222,7 @@ export const en = {
       backToHosts: "Back to hosts",
       routesTitle: "How this device connects",
       routesInfo:
-        "Saved routes this device uses to reach this host. Paseo picks the fastest available route.",
+        "Saved routes this device uses to reach this host. AgentLink picks the fastest available route.",
       addRoute: "Add route",
       activeRoute: "Active",
     },
@@ -3339,7 +3340,7 @@ export const en = {
       send: "Send",
       sending: "Sending...",
       sentTitle: "Test notification sent",
-      sentDescription: "Paseo handed the notification to the operating system.",
+      sentDescription: "AgentLink handed the notification to the operating system.",
       sendFailedTitle: "Unable to send test notification",
     },
     hostSections: {
@@ -3371,10 +3372,10 @@ export const en = {
       clientExecution: {
         promptTitle: "Allow plugin in this app?",
         promptDescription:
-          "This plugin runs unsandboxed code in Paseo and can reach your connected hosts. Only allow plugins you trust.",
+          "This plugin runs unsandboxed code in AgentLink and can reach your connected hosts. Only allow plugins you trust.",
         changedPromptTitle: "Allow changed plugin code in this app?",
         changedPromptDescription:
-          "The app code this host sends for this plugin is different from what you allowed. This happens when the plugin is updated, and sometimes when Paseo is updated on the host.",
+          "The app code this host sends for this plugin is different from what you allowed. This happens when the plugin is updated, and sometimes when AgentLink is updated on the host.",
         pluginLabel: "Plugin",
         hostLabel: "Host",
         queueProgress: "{{step}} of {{total}}",
@@ -3462,14 +3463,14 @@ export const en = {
     metadataGeneration: {
       title: "Metadata generation",
       description:
-        "Choose the model and instructions Paseo uses for workspace titles, branch names, commit messages, and pull request drafts",
+        "Choose the model and instructions AgentLink uses for workspace titles, branch names, commit messages, and pull request drafts",
       selection: "Model selection",
       automatic: "Automatic",
       preferred: "Manual",
-      automaticHint: "Paseo picks a fast available model",
-      preferredHint: "Choose the model Paseo uses",
+      automaticHint: "AgentLink picks a fast available model",
+      preferredHint: "Choose the model AgentLink uses",
       model: "Model",
-      modelHint: "Only this model is used. If it fails, Paseo does not try another model",
+      modelHint: "Only this model is used. If it fails, AgentLink does not try another model",
       instructions: "Instructions",
       instructionsHint: "Applied to all generated metadata on this host",
       instructionsPlaceholder:
@@ -3572,10 +3573,10 @@ export const en = {
       pluginExecutionBypass: {
         label: "Run plugins without asking",
         description:
-          "Any connected host can run plugin code inside Paseo and reach your other hosts",
+          "Any connected host can run plugin code inside AgentLink and reach your other hosts",
         confirmTitle: "Run plugins without asking?",
         confirmMessage:
-          "Any connected host can run plugin code inside Paseo and reach your other connected hosts. Only turn this on if you trust every host you connect to.",
+          "Any connected host can run plugin code inside AgentLink and reach your other connected hosts. Only turn this on if you trust every host you connect to.",
         confirmAction: "Turn on",
       },
       externalAppLinks: {
@@ -3650,7 +3651,7 @@ export const en = {
       serviceUrls: {
         options: {
           ask: "Ask",
-          inApp: "In Paseo",
+          inApp: "In AgentLink",
           external: "External browser",
         },
       },
@@ -3731,7 +3732,7 @@ export const en = {
         viewChanges: "View changes",
         confirmTitle: "Switch to Nightly?",
         confirmMessage:
-          "A new Nightly is built from main on days it changes. Things may break. Choose Stable if you rely on Paseo for everyday work.",
+          "A new Nightly is built from main on days it changes. Things may break. Choose Stable if you rely on AgentLink for everyday work.",
         confirmLabel: "Use Nightly",
       },
       autoUpdate: {
@@ -3751,13 +3752,13 @@ export const en = {
         label: "App updates",
         readyToInstall: "Ready to install: {{version}}",
         downloadTitle: "Download desktop update",
-        downloadMessage: "This downloads and installs the Paseo update on this computer",
+        downloadMessage: "This downloads and installs the AgentLink update on this computer",
         downloadConfirm: "Download & install",
         download: "Download",
         downloadTo: "Download {{version}}",
         downloading: "Downloading...",
         installTitle: "Install desktop update",
-        installMessage: "This updates Paseo on this computer",
+        installMessage: "This updates AgentLink on this computer",
         installConfirm: "Install update",
         update: "Update",
         updateTo: "Update to {{version}}",
@@ -3945,7 +3946,7 @@ export const en = {
       commandLine: {
         title: "Command line",
         description: "Control and script agents from your terminal",
-        accessibilityLabel: "Install the Paseo CLI",
+        accessibilityLabel: "Install the AgentLink CLI",
       },
     },
     permissions: {
@@ -4048,7 +4049,7 @@ export const en = {
       },
       skills: {
         sectionTitle: "Skills",
-        title: "Paseo skills",
+        title: "AgentLink skills",
         description: "Install bundled help, plugin, and orchestration skills",
         docs: "Skills",
         openDocs: "Open skills documentation",
@@ -4059,10 +4060,10 @@ export const en = {
         uninstallFailed: "Unable to uninstall orchestration skills.",
         saveSelectionFailed: "Unable to save the orchestration skills selection.",
         updateAvailable: "Update available",
-        updateTitle: "Update Paseo skills?",
-        uninstallTitle: "Uninstall Paseo skills?",
+        updateTitle: "Update AgentLink skills?",
+        uninstallTitle: "Uninstall AgentLink skills?",
         uninstallMessage:
-          "Removes all Paseo orchestration skills from ~/.agents, ~/.claude, ~/.codex, and ~/.gemini/config on this host.",
+          "Removes all AgentLink orchestration skills from ~/.agents, ~/.claude, ~/.codex, and ~/.gemini/config on this host.",
         choose: "Choose skills",
         chooseAll: "All skills",
         chooseAllHint: "Keep every bundled skill installed, including ones added later.",
@@ -4107,7 +4108,7 @@ export const en = {
           },
           browser: {
             title: "Browser",
-            hint: "Control Paseo browser tabs, including logged-in state. Enable only for agents you trust.",
+            hint: "Control AgentLink browser tabs, including logged-in state. Enable only for agents you trust.",
           },
         },
       },
@@ -4116,13 +4117,13 @@ export const en = {
         unavailable: "Connect to this host to manage orchestration",
         enableTools: {
           title: "Enable tools",
-          hint: "Let Paseo and plugins give tools to agents.",
+          hint: "Let AgentLink and plugins give tools to agents.",
           accessibilityLabel: "Enable tools",
           updateFailed: "Unable to update tools.",
         },
         defaultSystemPrompt: {
           title: "Default system prompt",
-          hint: "Tell agents they are running in Paseo and which Paseo features are enabled",
+          hint: "Tell agents they are running in AgentLink and which AgentLink features are enabled",
         },
         systemPrompt: {
           title: "System prompt",
@@ -4156,7 +4157,7 @@ export const en = {
         archiveAfterMerge: {
           label: "Archive merged PR workspaces",
           description:
-            "Automatically archive clean Paseo workspaces after their pull request is merged",
+            "Automatically archive clean AgentLink workspaces after their pull request is merged",
         },
         unavailable: "Connect to this host to manage workspaces",
       },
@@ -4270,7 +4271,7 @@ export const en = {
           restarting: "Restarting...",
           unableToReconnectTitle: "Unable to reconnect",
           unableToReconnectMessage:
-            "{{name}} didn't come back online. Check that Paseo is running on that machine.",
+            "{{name}} didn't come back online. Check that AgentLink is running on that machine.",
           unavailableTitle: "Host unavailable",
           unavailableMessage:
             "This host is not connected. Wait for it to come online before restarting.",
@@ -4287,7 +4288,7 @@ export const en = {
         },
         update: {
           desktopManagedHint:
-            "This daemon is managed by Paseo Desktop. Update Paseo Desktop on the host.",
+            "This daemon is managed by AgentLink Desktop. Update AgentLink Desktop on the host.",
           title: "Update daemon",
           hint: "Update the daemon to the latest version and restart it",
           confirm: "Update",
@@ -4301,7 +4302,7 @@ export const en = {
           phaseComplete: "Update complete, restarting...",
           unableToReconnectTitle: "Unable to reconnect",
           unableToReconnectMessage:
-            "{{name}} didn't come back online after updating. Check that Paseo is running on that machine.",
+            "{{name}} didn't come back online after updating. Check that AgentLink is running on that machine.",
           unavailableTitle: "Host unavailable",
           unavailableMessage:
             "This host is not connected. Wait for it to come online before updating.",
@@ -4389,12 +4390,12 @@ export const en = {
         defaultMode: "Default",
         managedMode: "Managed",
         customMode: "Custom",
-        managedHint: "Paseo manages this folder and removes it with the provider.",
+        managedHint: "AgentLink manages this folder and removes it with the provider.",
         folderPath: "Folder path",
         copyField: "Copy {{label}}",
-        customHint: "Folders outside Paseo’s managed folder are kept.",
+        customHint: "Folders outside AgentLink’s managed folder are kept.",
         removeDirectory:
-          "Deletes the provider, its saved keys and any folder Paseo manages for it. Other folders are kept.",
+          "Deletes the provider, its saved keys and any folder AgentLink manages for it. Other folders are kept.",
         signInTitle: "Sign in from a terminal",
         command: "command",
         copySignInCommand: "Copy sign-in command",
@@ -4522,13 +4523,13 @@ export const en = {
         savedToast: "Project updated",
       },
       readFailures: {
-        invalidTitle: "paseo.json couldn't be parsed",
+        invalidTitle: "agentlink.json couldn't be parsed",
         invalidDescription: "Fix the file on disk, then reload.",
         missingTitle: "This host doesn't have this project",
         missingSingleHost: "The selected host has no record of this project.",
-        transportTitle: "Couldn't load paseo.json",
+        transportTitle: "Couldn't load agentlink.json",
         transportFallback: "The host didn't respond.",
-        failedTitle: "Couldn't load paseo.json",
+        failedTitle: "Couldn't load agentlink.json",
         failedDescription: "Reload to try again.",
       },
       worktree: {
@@ -4539,7 +4540,7 @@ export const en = {
           "See docs for more details and the environment variables available to these commands",
         setup: "Setup",
         setupAccessibility: "Worktree setup commands",
-        uncommittedTitle: "Commit paseo.json changes",
+        uncommittedTitle: "Commit agentlink.json changes",
         uncommittedDescription:
           "New worktrees use the setup script from the base branch you select.",
         teardown: "Teardown",
@@ -4564,7 +4565,7 @@ export const en = {
         newScript: "New script",
         editScript: "Edit {{name}}",
         runAsService: "Run as a service",
-        serviceHint: "Paseo supervises the process and assigns a port via $PASEO_PORT",
+        serviceHint: "AgentLink supervises the process and assigns a port via $AGENTLINK_PORT",
         actions: {
           add: "Add script",
           edit: "Edit",
@@ -4573,7 +4574,7 @@ export const en = {
       },
       metadata: {
         title: "Metadata generation",
-        info: "Project-specific instructions injected into the AI prompts Paseo uses to generate metadata - use them to enforce your team's conventions like branch naming, commit style, or PR format",
+        info: "Project-specific instructions injected into the AI prompts AgentLink uses to generate metadata - use them to enforce your team's conventions like branch naming, commit style, or PR format",
         branchName: "Branch names",
         branchNamePlaceholder: "Prefix branches with feat/ or fix/, mb/ for personal branches",
         commitMessage: "Commit messages",
@@ -4583,8 +4584,8 @@ export const en = {
       },
       writeFailures: {
         staleTitle: "Config changed on disk",
-        staleDescription: "Reload to fetch the latest paseo.json before saving.",
-        failedTitle: "Couldn't save paseo.json",
+        staleDescription: "Reload to fetch the latest agentlink.json before saving.",
+        failedTitle: "Couldn't save agentlink.json",
         failedDescription: "Try again, or reload the latest version from disk.",
       },
       actions: {
@@ -4596,7 +4597,7 @@ export const en = {
         cancel: "Cancel",
       },
       dangerZone: "Danger zone",
-      removeHint: "Removes this project from Paseo without deleting files on disk",
+      removeHint: "Removes this project from AgentLink without deleting files on disk",
       discardTitle: "Discard changes?",
       discardMessage: "You have unsaved changes to this project.",
       discardConfirm: "Discard",

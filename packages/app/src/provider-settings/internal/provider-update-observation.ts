@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { ProviderInstallationUpdate } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { ProviderInstallationUpdate } from "@agentlink/protocol/messages";
 import { applyProviderUpdateProgress } from "@/components/provider-update-progress";
 
 export type ObserveClient = Pick<DaemonClient, "observeProviderUpdates">;

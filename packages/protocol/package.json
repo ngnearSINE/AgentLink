@@ -1,11 +1,11 @@
 {
-  "name": "@getpaseo/protocol",
+  "name": "@agentlink/protocol",
   "version": "0.23.0",
-  "description": "Paseo shared protocol schemas and wire types",
+  "description": "AgentLink shared protocol schemas and wire types",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/getpaseo/paseo.git",
+    "url": "git+https://github.com/ngnearSINE/AgentLink.git",
     "directory": "packages/protocol"
   },
   "files": [

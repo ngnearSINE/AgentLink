@@ -540,9 +540,9 @@ test.describe("Composer focus, paging, and paste", () => {
       await page.keyboard.press("ControlOrMeta+c");
       expect((await page.evaluate(() => navigator.clipboard.readText())).trim()).toBe(sentence);
 
-      const code = feed.locator('[data-paseo-markdown-language="bash"]');
+      const code = feed.locator('[data-agentlink-markdown-language="bash"]');
       await code.hover();
-      await code.locator("[data-paseo-markdown-ignore]").click();
+      await code.locator("[data-agentlink-markdown-ignore]").click();
       await expect(feed).not.toBeFocused();
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("echo example");
       await expectComposerText(page, "Keep this draft");

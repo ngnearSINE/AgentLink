@@ -30,8 +30,8 @@ export const COMPACT = { width: 390, height: 844 };
  */
 const SHOWCASE_SOURCE = `import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { useWorkspaces } from "@getpaseo/plugin/client";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+import { useWorkspaces } from "@agentlink/plugin/client";
+import { SidebarRow } from "@agentlink/plugin/client/ui";
 
 function WorkspacesScreen({ theme }) {
   const workspaces = useWorkspaces();
@@ -110,8 +110,8 @@ export default function contribute(client) {
  */
 const BOTS_SOURCE = `import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { usePaseo } from "@getpaseo/plugin/client";
-import { SidebarRow, SidebarSeparator } from "@getpaseo/plugin/client/ui";
+import { useAgentLink } from "@agentlink/plugin/client";
+import { SidebarRow, SidebarSeparator } from "@agentlink/plugin/client/ui";
 
 const BOTS = [
   { id: "bot-0", name: "Bot 0" },
@@ -184,12 +184,12 @@ function BotsItem({ theme, currentScreen, openScreen, openPopover }) {
 }
 
 function AlertsItem() {
-  const paseo = usePaseo();
+  const agentlink = useAgentLink();
   React.useEffect(() => {
-    const observation = paseo.observeEvents(["project.update"]);
+    const observation = agentlink.observeEvents(["project.update"]);
     observation.subscribe({ snapshot(value) { globalThis.__botAlertsObservation = value.subscriptionId; }, update() {} });
     return () => { void observation.release(); };
-  }, [paseo]);
+  }, [agentlink]);
   return <SidebarRow icon="Bell" onPress={() => {}} />;
 }
 
@@ -234,10 +234,10 @@ export async function installSidebarPlugins() {
     [LEGACY_PLUGIN_ID, LEGACY_SOURCE],
     [BOTS_PLUGIN_ID, BOTS_SOURCE],
   ] as const) {
-    const directory = await mkdtemp(path.join(tmpdir(), `paseo-${id}-`));
+    const directory = await mkdtemp(path.join(tmpdir(), `agentlink-${id}-`));
     directories.push(directory);
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "agentlink-plugin.json"),
       JSON.stringify({ id, requirements: pluginRequirements }),
     );
     await writeFile(path.join(directory, "index.client.tsx"), source);
@@ -260,9 +260,9 @@ export async function installSidebarPlugins() {
 
 export async function installExtraHeaderPlugin(id = "extra-sidebar-nav") {
   const client = await connectNewWorkspaceDaemonClient({ ownProjects: false });
-  const directory = await mkdtemp(path.join(tmpdir(), `paseo-${id}-`));
+  const directory = await mkdtemp(path.join(tmpdir(), `agentlink-${id}-`));
   const source = `import React from "react";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+import { SidebarRow } from "@agentlink/plugin/client/ui";
 const EXTRA_ROWS = ["Extra 1", "Extra 2", "Extra 3", "Extra 4"];
 function ExtraItems() {
   return (
@@ -279,7 +279,7 @@ export default function contribute(client) {
 }
 `;
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
+    path.join(directory, "agentlink-plugin.json"),
     JSON.stringify({ id, requirements: pluginRequirements }),
   );
   await writeFile(path.join(directory, "index.client.tsx"), source);

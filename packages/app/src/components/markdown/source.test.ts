@@ -168,7 +168,7 @@ describe("prepared source cache", () => {
 describe("markdown matcher patterns", () => {
   const forgeReferencePattern = createForgeShorthand({
     forge: "github",
-    remoteUrl: "https://github.com/getpaseo/paseo.git",
+    remoteUrl: "https://github.com/ngnearSINE/AgentLink.git",
   })!.pattern;
 
   function compile(pattern: RegExp) {
@@ -177,7 +177,7 @@ describe("markdown matcher patterns", () => {
     return result.pattern;
   }
 
-  // Each of the first three also fits the start of one of Paseo's own links below.
+  // Each of the first three also fits the start of one of AgentLink's own links below.
   const matcherPatterns = [/\bgroup\b/, /\bhttps\b/, /\bsrc\b/, /\bENG-\d+\b/].map(compile);
   const prose =
     "group/project#12 https://localhost/ENG-1 src/ENG-2.ts ENG-3 group src http://localhost/x";
@@ -187,7 +187,7 @@ describe("markdown matcher patterns", () => {
     return Array.from(prose.matchAll(text), (match) => match[0]);
   }
 
-  it("keeps Paseo's references, URLs and paths ahead of matchers", () => {
+  it("keeps AgentLink's references, URLs and paths ahead of matchers", () => {
     expect(recognized({ forgeReferencePattern, matcherPatterns })).toEqual([
       "group/project#12",
       "https://localhost/ENG-1",
@@ -242,7 +242,7 @@ describe("markdown matcher patterns", () => {
     },
   );
 
-  it("leaves Paseo's regex in place when there are no matchers", () => {
+  it("leaves AgentLink's regex in place when there are no matchers", () => {
     const own = prepareMarkdownSource("a", undefined, { forgeReferencePattern });
     const empty = prepareMarkdownSource("b", undefined, {
       forgeReferencePattern,
@@ -260,7 +260,7 @@ describe("markdown matcher patterns", () => {
     expect("ENG-1 OPS-2".match(textFor([/\bOPS-\d+\b/]))).toEqual(["OPS-2"]);
   });
 
-  it("tells Paseo's own links from the rest by the matched text", () => {
+  it("tells AgentLink's own links from the rest by the matched text", () => {
     const check = (destinations?: "https") =>
       prepareMarkdownSource(prose, undefined, {
         destinations,

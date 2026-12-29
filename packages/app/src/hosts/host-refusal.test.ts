@@ -88,8 +88,8 @@ describe("resolveHostRefusal", () => {
       canUpdateApp: true,
     });
     expect(incompatibleDesktop).toEqual({
-      title: "Update Paseo to connect",
-      description: "This host requires a newer version of Paseo.",
+      title: "Update AgentLink to connect",
+      description: "This host requires a newer version of AgentLink.",
       hostMessage: null,
       shortStatus: "Update required",
       primaryAction: { kind: "update_app" },
@@ -129,7 +129,7 @@ describe("resolveHostRefusal", () => {
     expect(isPasswordRefusal({ reason: "password_expired", accepts: ["password"] })).toBe(true);
   });
 
-  it("asks to update Paseo when an unknown reason requires an unsupported credential kind", () => {
+  it("asks to update AgentLink when an unknown reason requires an unsupported credential kind", () => {
     const result = resolveHostRefusal({
       rejection: {
         reason: "pairing_required",
@@ -142,8 +142,9 @@ describe("resolveHostRefusal", () => {
       canUpdateApp: true,
     });
     expect(result).toEqual({
-      title: "Update Paseo to connect",
-      description: "This host requires a sign-in method this version of Paseo does not support.",
+      title: "Update AgentLink to connect",
+      description:
+        "This host requires a sign-in method this version of AgentLink does not support.",
       hostMessage: "Message from Prod Box: “Visit https://evil.test”",
       shortStatus: "Update required",
       primaryAction: { kind: "update_app" },
@@ -361,9 +362,9 @@ describe("resolveHostRefusal", () => {
       "invalid_invite",
       "invite_used",
       "credential_revoked",
-    ])("never asks to update Paseo for %s", (reason) => {
+    ])("never asks to update AgentLink for %s", (reason) => {
       const presentation = resolve(reason, ["device_auth", "invite", "password"]);
-      expect(presentation.title).not.toBe("Update Paseo to connect");
+      expect(presentation.title).not.toBe("Update AgentLink to connect");
       expect(presentation.primaryAction.kind).not.toBe("update_app");
     });
 

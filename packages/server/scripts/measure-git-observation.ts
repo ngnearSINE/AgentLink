@@ -126,14 +126,14 @@ function createTrackedSubscriber(failWorktreeRoot: GitObservationPaths | null) {
 }
 
 function createMeasuredService(input: {
-  paseoHome: string;
+  agentLinkHome: string;
   failWorktreeWatch?: GitObservationPaths;
 }) {
   const counts: ProducerCounts = { structural: 0, worktree: 0, detailedDiff: 0 };
   const watcher = createTrackedSubscriber(input.failWorktreeWatch ?? null);
   const service = new WorkspaceGitServiceImpl({
     logger: createLogger(),
-    paseoHome: input.paseoHome,
+    agentLinkHome: input.agentLinkHome,
     deps: {
       subscribe: watcher.subscribe,
       getWorkspaceGitSelfHealPhaseMs: () => 60_000,
@@ -208,10 +208,10 @@ async function main(): Promise<void> {
   // Git reports physical roots; keep watcher-failure injection in that same
   // spelling when the system temporary directory is a symlink.
   const tempDir = realpathSync(
-    mkdtempSync(path.join(tmpdir(), "paseo-git-observation-measurement-")),
+    mkdtempSync(path.join(tmpdir(), "agentlink-git-observation-measurement-")),
   );
   const repoDir = path.join(tempDir, "repo");
-  const paseoHome = path.join(tempDir, "paseo-home");
+  const agentLinkHome = path.join(tempDir, "agentlink-home");
   const trackedPath = path.join(repoDir, "tracked.txt");
   const ignoredDir = path.join(repoDir, "build");
   mkdirSync(repoDir, { recursive: true });
@@ -220,8 +220,8 @@ async function main(): Promise<void> {
   writeFileSync(path.join(repoDir, ".gitignore"), "build/\n");
   writeFileSync(trackedPath, "base\n");
   runGit(repoDir, ["init", "-b", "main"]);
-  runGit(repoDir, ["config", "user.email", "measurement@paseo.local"]);
-  runGit(repoDir, ["config", "user.name", "Paseo Measurement"]);
+  runGit(repoDir, ["config", "user.email", "measurement@agentlink.local"]);
+  runGit(repoDir, ["config", "user.name", "AgentLink Measurement"]);
   runGit(repoDir, ["add", ".gitignore", "tracked.txt"]);
   runGit(repoDir, ["commit", "-m", "fixture"]);
   runGit(repoDir, ["checkout", "-b", "feature"]);
@@ -234,7 +234,7 @@ async function main(): Promise<void> {
   let diffManager: CheckoutDiffManager | null = null;
 
   try {
-    healthy = createMeasuredService({ paseoHome });
+    healthy = createMeasuredService({ agentLinkHome });
     let latestSummary: WorkspaceGitRuntimeSnapshot | null = null;
     let latestDiffAdditions = 0;
 
@@ -248,7 +248,7 @@ async function main(): Promise<void> {
     healthy.service.onSnapshotUpdated((snapshot) => workspaceRuntimeStore.set(snapshot));
     diffManager = new CheckoutDiffManager({
       logger: createLogger(),
-      paseoHome,
+      agentLinkHome,
       workspaceGitService: healthy.service,
       workspaceRuntimeStore,
     });
@@ -372,7 +372,7 @@ async function main(): Promise<void> {
     healthy = null;
 
     degraded = createMeasuredService({
-      paseoHome,
+      agentLinkHome,
       failWorktreeWatch: await GitObservationPaths.create(repoDir),
     });
     startGitCommandMetrics();
@@ -429,7 +429,7 @@ async function main(): Promise<void> {
       generatedAt: new Date().toISOString(),
       phases,
     };
-    const outputPath = process.env.PASEO_GIT_OBSERVATION_REPORT?.trim();
+    const outputPath = process.env.AGENTLINK_GIT_OBSERVATION_REPORT?.trim();
     if (outputPath) {
       await writeFile(path.resolve(outputPath), `${JSON.stringify(report, null, 2)}\n`, "utf8");
     }

@@ -38,7 +38,7 @@ export interface DaemonPasswordChangeEvent {
 }
 
 /**
- * Opaque immutable credential derived from `PASEO_PASSWORD` at config load time.
+ * Opaque immutable credential derived from `AGENTLINK_PASSWORD` at config load time.
  * Keeps its ephemeral HMAC verification material private inside this module so
  * configuration objects hold no mutable verification state or runtime limiters.
  */
@@ -178,12 +178,12 @@ export class DaemonPasswordStore {
   /**
    * Names the password in force, so a stored login can tell whether it changed since, even across
    * restarts. Safe to store: it is a digest of the salted hash. Null when no password is set.
-   * `PASEO_PASSWORD` is hashed afresh at every start, so its epoch changes with every start.
+   * `AGENTLINK_PASSWORD` is hashed afresh at every start, so its epoch changes with every start.
    */
   getEpoch(): string | null {
     if (!this.passwordHash) return null;
     return createHash("sha256")
-      .update(`paseo-password-epoch:${this.passwordHash}`, "utf8")
+      .update(`agentlink-password-epoch:${this.passwordHash}`, "utf8")
       .digest("base64url")
       .slice(0, 22);
   }
@@ -321,7 +321,7 @@ export class DaemonPasswordStore {
     if (this.managedByEnv) {
       throw new DaemonPasswordError(
         "managed_by_env",
-        "Host password is controlled by PASEO_PASSWORD",
+        "Host password is controlled by AGENTLINK_PASSWORD",
       );
     }
 
@@ -392,7 +392,7 @@ export class DaemonPasswordStore {
       if (!input.ensureSignInWithoutPassword?.()) {
         throw new DaemonPasswordError(
           "would_lock_out_caller",
-          "Host password not removed: this device signs in with the host password alone. Removing it, even on the host machine, would lock this device out. If your Paseo app is out of date, update it, reconnect, then remove the host password.",
+          "Host password not removed: this device signs in with the host password alone. Removing it, even on the host machine, would lock this device out. If your AgentLink app is out of date, update it, reconnect, then remove the host password.",
         );
       }
       await this.persistHash?.(null);

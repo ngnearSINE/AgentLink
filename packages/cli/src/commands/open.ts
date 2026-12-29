@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
-import { spawnProcess } from "@getpaseo/server/process";
-import { buildAgentDeepLink, type AgentDeepLinkTarget } from "@getpaseo/protocol/agent-deep-link";
+import { spawnProcess } from "@agentlink/server/process";
+import { buildAgentDeepLink, type AgentDeepLinkTarget } from "@agentlink/protocol/agent-deep-link";
 
 function getWindowsDesktopAppCandidates(env: NodeJS.ProcessEnv = process.env): string[] {
   const candidates: string[] = [];
@@ -16,13 +16,13 @@ function getWindowsDesktopAppCandidates(env: NodeJS.ProcessEnv = process.env): s
   };
 
   if (env.LOCALAPPDATA) {
-    addCandidate(path.win32.join(env.LOCALAPPDATA, "Programs", "Paseo", "Paseo.exe"));
+    addCandidate(path.win32.join(env.LOCALAPPDATA, "Programs", "AgentLink", "AgentLink.exe"));
   }
 
   for (const key of ["ProgramFiles", "ProgramW6432", "ProgramFiles(x86)"] as const) {
     const programFilesDir = env[key];
     if (programFilesDir) {
-      addCandidate(path.win32.join(programFilesDir, "Paseo", "Paseo.exe"));
+      addCandidate(path.win32.join(programFilesDir, "AgentLink", "AgentLink.exe"));
     }
   }
 
@@ -44,12 +44,12 @@ export function findDesktopApp(
 
   let candidates: string[] = [];
   if (platform === "darwin") {
-    candidates = ["/Applications/Paseo.app", path.join(home, "Applications", "Paseo.app")];
+    candidates = ["/Applications/AgentLink.app", path.join(home, "Applications", "AgentLink.app")];
   } else if (platform === "linux") {
     candidates = [
-      "/usr/bin/Paseo",
-      "/opt/Paseo/Paseo",
-      path.join(home, "Applications", "Paseo.AppImage"),
+      "/usr/bin/AgentLink",
+      "/opt/AgentLink/AgentLink",
+      path.join(home, "Applications", "AgentLink.AppImage"),
     ];
   } else if (platform === "win32") {
     candidates = getWindowsDesktopAppCandidates(env);
@@ -71,7 +71,7 @@ function cleanEnvForDesktopLaunch(): NodeJS.ProcessEnv {
   // desktop app would start as a bare Node process instead of Electron.
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.ELECTRON_NO_ATTACH_CONSOLE;
-  delete env.PASEO_NODE_ENV;
+  delete env.AGENTLINK_NODE_ENV;
   return env;
 }
 
@@ -84,14 +84,14 @@ function spawnDetached(command: string, args: string[]): void {
 }
 
 function launchDesktop(args: string[]): void {
-  if (process.env.PASEO_DESKTOP_CLI === "1") {
-    throw new Error("Cannot open Paseo Desktop while running in desktop CLI passthrough mode.");
+  if (process.env.AGENTLINK_DESKTOP_CLI === "1") {
+    throw new Error("Cannot open AgentLink Desktop while running in desktop CLI passthrough mode.");
   }
 
   const desktopApp = findDesktopApp();
   if (!desktopApp) {
     throw new Error(
-      "Paseo desktop app not found. Install it from https://github.com/getpaseo/paseo/releases",
+      "AgentLink desktop app not found. Install it from https://github.com/ngnearSINE/AgentLink/releases",
     );
   }
 

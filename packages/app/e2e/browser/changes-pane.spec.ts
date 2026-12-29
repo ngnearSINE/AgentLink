@@ -56,7 +56,7 @@ interface CleanupTask {
 }
 
 const cleanupTasks: CleanupTask[] = [];
-const APP_SETTINGS_KEY = "@paseo:app-settings";
+const APP_SETTINGS_KEY = "@agentlink:app-settings";
 
 function changesTree(page: Page) {
   return page.getByTestId("changes-file-tree").filter({ visible: true });
@@ -107,7 +107,7 @@ async function failNextDiscardRequest(page: Page): Promise<void> {
   });
 }
 
-const CHANGES_PREFERENCES_KEY = "@paseo:changes-preferences";
+const CHANGES_PREFERENCES_KEY = "@agentlink:changes-preferences";
 
 const BEFORE = `import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -369,7 +369,7 @@ async function addOneLineToFirstFile(workspace: DirtyWorkspace): Promise<void> {
   await writeFile(file, (await readFile(file, "utf8")) + "export const refreshed = true;\n");
 }
 async function holdDiffCompletion(page: Page) {
-  const { decodeDiffFrame, DiffOpcode } = await import("@getpaseo/protocol/binary-frames/index");
+  const { decodeDiffFrame, DiffOpcode } = await import("@agentlink/protocol/binary-frames/index");
   let holding = true;
   let connections = 0;
   let completed = 0;
@@ -656,7 +656,7 @@ test("a failed sign-in says so beside the branch, and pressing it fetches again"
   });
 });
 
-test("Changes shows the branch's pull request, which opens in Paseo or on its forge", async ({
+test("Changes shows the branch's pull request, which opens in AgentLink or on its forge", async ({
   page,
   context,
 }) => {
@@ -2145,7 +2145,7 @@ async function holdBrowserFontLoads(page: Page): Promise<void> {
       },
     });
     Object.assign(window, {
-      __releasePaseoDiffFontLoads() {
+      __releaseAgentLinkDiffFontLoads() {
         released = true;
         for (const release of pending.splice(0)) release();
       },
@@ -2156,8 +2156,8 @@ async function holdBrowserFontLoads(page: Page): Promise<void> {
 async function releaseBrowserFontLoads(page: Page): Promise<void> {
   await page.evaluate(() => {
     (
-      window as typeof window & { __releasePaseoDiffFontLoads: () => void }
-    ).__releasePaseoDiffFontLoads();
+      window as typeof window & { __releaseAgentLinkDiffFontLoads: () => void }
+    ).__releaseAgentLinkDiffFontLoads();
   });
 }
 
@@ -2347,7 +2347,7 @@ function commitSubjects(repoPath: string, revision: string): string[] {
   return log.trim().split("\n");
 }
 
-// Paseo fetches only origin in the background, so the checkout learns about another remote's
+// AgentLink fetches only origin in the background, so the checkout learns about another remote's
 // commits when the user fetches it.
 function fetchRemote(workspace: RemoteWorkspace, remoteName: string): void {
   execFileSync("git", ["fetch", "--quiet", remoteName], { cwd: workspace.repoPath });
@@ -2408,7 +2408,7 @@ function pushAsTeammate(workspace: RemoteWorkspace, commit: (clonePath: string) 
       "clone",
       "--quiet",
       "--config=user.name=Teammate",
-      "--config=user.email=teammate@paseo.test",
+      "--config=user.email=teammate@agentlink.test",
       "--config=commit.gpgsign=false",
       workspace.remotePath,
       clonePath,

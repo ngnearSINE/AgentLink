@@ -1,4 +1,4 @@
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@agentlink/protocol/agent-types";
 import { promises as fs } from "node:fs";
 
 import type { Logger } from "pino";
@@ -89,8 +89,8 @@ export const PersistedWorkspaceRecordSchema = z.object({
     .nullable()
     .optional()
     .transform((value) => value ?? null),
-  isPaseoOwnedWorktree: z.boolean().default(false),
-  isPaseoOwnedDirectory: z.boolean().default(false),
+  isAgentLinkOwnedWorktree: z.boolean().default(false),
+  isAgentLinkOwnedDirectory: z.boolean().default(false),
   mainRepoRoot: z.string().nullable().default(null),
   worktreeManagerPluginId: z.string().min(1).optional(),
   createdAt: z.string(),
@@ -109,7 +109,7 @@ export const PersistedWorkspaceRecordSchema = z.object({
     .optional()
     .transform((value) => value ?? null),
   labels: z.array(z.string()).optional(),
-  // Plugin-owned data. Paseo stores it and never reads a key.
+  // Plugin-owned data. AgentLink stores it and never reads a key.
   metadata: z.record(z.string(), z.custom<JsonValue>()).default({}),
   untrustedSource: UntrustedWorkspaceSourceSchema.optional(),
   // Public discovery visibility. Contents retain their ordinary lifecycle.
@@ -632,8 +632,8 @@ export function createPersistedWorkspaceRecord(input: {
   branch?: string | null;
   worktreeRoot?: string | null;
   baseBranch?: string | null;
-  isPaseoOwnedWorktree?: boolean;
-  isPaseoOwnedDirectory?: boolean;
+  isAgentLinkOwnedWorktree?: boolean;
+  isAgentLinkOwnedDirectory?: boolean;
   mainRepoRoot?: string | null;
   worktreeManagerPluginId?: string | null;
   createdAt: string;
@@ -654,8 +654,8 @@ export function createPersistedWorkspaceRecord(input: {
     branch: input.branch ?? null,
     worktreeRoot: input.worktreeRoot ?? null,
     baseBranch: input.baseBranch ?? null,
-    isPaseoOwnedWorktree: input.isPaseoOwnedWorktree ?? false,
-    isPaseoOwnedDirectory: input.isPaseoOwnedDirectory ?? false,
+    isAgentLinkOwnedWorktree: input.isAgentLinkOwnedWorktree ?? false,
+    isAgentLinkOwnedDirectory: input.isAgentLinkOwnedDirectory ?? false,
     mainRepoRoot: input.mainRepoRoot ?? null,
     ...(worktreeManagerPluginId ? { worktreeManagerPluginId } : {}),
     archivedAt: input.archivedAt ?? null,

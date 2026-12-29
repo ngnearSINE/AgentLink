@@ -1,12 +1,12 @@
 #!/usr/bin/env npx tsx
 
 /**
- * `paseo access`: access control, invitations, accounts, devices, and revocation.
+ * `agentlink access`: access control, invitations, accounts, devices, and revocation.
  *
  * Every step drives the built CLI against a real isolated daemon. The owner works through the
  * daemon's local socket (`--home`); a teammate works from their own home over TCP (`--host`),
  * pairs with a single-use invite and then reconnects with the Ed25519 key the CLI keeps for that
- * host. The offline half runs with the daemon stopped, so the commands edit `paseo.db` directly and
+ * host. The offline half runs with the daemon stopped, so the commands edit `agentlink.db` directly and
  * the next daemon start must see the result.
  */
 
@@ -18,15 +18,15 @@ import {
   createMemoryDeviceKeyStore,
   generateDeviceKeypair,
   serializeDeviceKeypairJson,
-} from "@getpaseo/client";
-import { createFileDeviceKeyStore, createLeanHostClient } from "@getpaseo/client/node/lean";
+} from "@agentlink/client";
+import { createFileDeviceKeyStore, createLeanHostClient } from "@agentlink/client/node/lean";
 import { connectToDaemon } from "../src/utils/client.js";
-import { runLocalPaseo } from "./helpers/local-cli.ts";
+import { runLocalAgentLink } from "./helpers/local-cli.ts";
 import { createTempDirs, startTestDaemon } from "./helpers/test-daemon.ts";
 
 console.log("=== Access Commands ===\n");
 
-type CliRun = Awaited<ReturnType<typeof runLocalPaseo>>;
+type CliRun = Awaited<ReturnType<typeof runLocalAgentLink>>;
 
 function parseJson<T>(result: CliRun): T {
   assert.strictEqual(result.exitCode, 0, `exit ${result.exitCode}\n${result.stderr}`);
@@ -66,14 +66,15 @@ interface RevokeView {
   revoked: boolean;
 }
 
-const teammateHome = await mkdtemp(join(tmpdir(), "paseo-access-teammate-"));
-const caseyHome = await mkdtemp(join(tmpdir(), "paseo-access-casey-"));
+const teammateHome = await mkdtemp(join(tmpdir(), "agentlink-access-teammate-"));
+const caseyHome = await mkdtemp(join(tmpdir(), "agentlink-access-casey-"));
 const offlineDirs = await createTempDirs();
-const offlineHome = offlineDirs.paseoHome;
+const offlineHome = offlineDirs.agentLinkHome;
 const daemon = await startTestDaemon();
-const owner = (...args: string[]) => runLocalPaseo(["access", ...args, "--home", daemon.paseoHome]);
+const owner = (...args: string[]) =>
+  runLocalAgentLink(["access", ...args, "--home", daemon.agentLinkHome]);
 const remote = (home: string, host: string, ...args: string[]) =>
-  runLocalPaseo([...args, "--host", host], { PASEO_HOME: home });
+  runLocalAgentLink([...args, "--host", host], { AGENTLINK_HOME: home });
 const tcp = `tcp://127.0.0.1:${daemon.port}`;
 let restartedDaemon: Awaited<ReturnType<typeof startTestDaemon>> | null = null;
 
@@ -197,7 +198,7 @@ try {
     const alex = createLeanHostClient(tcp, {
       clientId: "access-test-alex",
       clientType: "cli",
-      deviceKeyStore: createFileDeviceKeyStore({ paseoHome: teammateHome }),
+      deviceKeyStore: createFileDeviceKeyStore({ agentLinkHome: teammateHome }),
       connectTimeoutMs: 10_000,
       reconnect: { enabled: false },
     });
@@ -269,9 +270,11 @@ try {
   }
 
   {
-    console.log("Test 9: with the daemon stopped, access edits paseo.db and the daemon sees it");
+    console.log(
+      "Test 9: with the daemon stopped, access edits agentlink.db and the daemon sees it",
+    );
     const offline = (...args: string[]) =>
-      runLocalPaseo(["access", ...args, "--home", offlineHome]);
+      runLocalAgentLink(["access", ...args, "--home", offlineHome]);
     const status = parseJson<PolicyView>(await offline("status", "--json"));
     assert.strictEqual(status.offline, true);
     assert.strictEqual(status.mode, "open");
@@ -293,10 +296,11 @@ try {
 
     restartedDaemon = await startTestDaemon({ ...offlineDirs, probeViaHome: true });
     const offlineTcp = `tcp://127.0.0.1:${restartedDaemon.port}`;
-    const online = (...args: string[]) => runLocalPaseo(["access", ...args, "--home", offlineHome]);
+    const online = (...args: string[]) =>
+      runLocalAgentLink(["access", ...args, "--home", offlineHome]);
     assert.strictEqual(parseJson<PolicyView>(await online("status", "--json")).mode, "protected");
 
-    const bobHome = await mkdtemp(join(tmpdir(), "paseo-access-bob-"));
+    const bobHome = await mkdtemp(join(tmpdir(), "agentlink-access-bob-"));
     const bobPaired = await remote(bobHome, `${offlineTcp}?invite=${bob.token}`, "ls", "--json");
     assert.strictEqual(bobPaired.exitCode, 0, bobPaired.stderr);
     const bobAccount = parseJson<ListView>(await online("ls", "--json")).accounts.find(
@@ -304,7 +308,7 @@ try {
     );
     assert.ok(bobAccount, "Bob enrolled through the offline-issued invite");
 
-    const stopped = await runLocalPaseo(["daemon", "stop", "--home", offlineHome]);
+    const stopped = await runLocalAgentLink(["daemon", "stop", "--home", offlineHome]);
     assert.strictEqual(stopped.exitCode, 0, stopped.stderr);
 
     const revoked = parseJson<RevokeView>(await offline("revoke", bobAccount.id, "--json"));
@@ -321,9 +325,9 @@ try {
 
   {
     console.log("Test 10: password-only remote CLI does not enroll an owner device key");
-    const passwordCliHome = await mkdtemp(join(tmpdir(), "paseo-access-pw-cli-"));
+    const passwordCliHome = await mkdtemp(join(tmpdir(), "agentlink-access-pw-cli-"));
     const ownerClient = await connectToDaemon({
-      target: { kind: "instance", home: daemon.paseoHome },
+      target: { kind: "instance", home: daemon.agentLinkHome },
     });
     try {
       assert.strictEqual(parseJson<PolicyView>(await owner("enable", "--json")).mode, "protected");
@@ -334,15 +338,15 @@ try {
         (account) => account.id === "owner",
       )?.devices;
 
-      const envPasswordRun = await runLocalPaseo(["ls", "--host", tcp, "--json"], {
-        PASEO_HOME: passwordCliHome,
-        PASEO_PASSWORD: initialPassword,
+      const envPasswordRun = await runLocalAgentLink(["ls", "--host", tcp, "--json"], {
+        AGENTLINK_HOME: passwordCliHome,
+        AGENTLINK_PASSWORD: initialPassword,
       });
       assert.strictEqual(envPasswordRun.exitCode, 0, envPasswordRun.stderr);
 
-      const queryPasswordRun = await runLocalPaseo(
+      const queryPasswordRun = await runLocalAgentLink(
         ["ls", "--host", `${tcp}?password=${encodeURIComponent(initialPassword)}`, "--json"],
-        { PASEO_HOME: passwordCliHome },
+        { AGENTLINK_HOME: passwordCliHome },
       );
       assert.strictEqual(queryPasswordRun.exitCode, 0, queryPasswordRun.stderr);
 
@@ -369,17 +373,17 @@ try {
         0,
         "CLI must not silently authenticate with an enrolled device key after password-only use",
       );
-      const stalePasswordAfterRotate = await runLocalPaseo(["ls", "--host", tcp, "--json"], {
-        PASEO_HOME: passwordCliHome,
-        PASEO_PASSWORD: initialPassword,
+      const stalePasswordAfterRotate = await runLocalAgentLink(["ls", "--host", tcp, "--json"], {
+        AGENTLINK_HOME: passwordCliHome,
+        AGENTLINK_PASSWORD: initialPassword,
       });
       assert.strictEqual(parseError(stalePasswordAfterRotate).code, "AUTH_FAILED");
 
       // A password is a way back in, so a remote CLI with no device key can turn access control on.
       const passwordOnly = (...args: string[]) =>
-        runLocalPaseo(["access", ...args, "--host", tcp], {
-          PASEO_HOME: passwordCliHome,
-          PASEO_PASSWORD: rotatedPassword,
+        runLocalAgentLink(["access", ...args, "--host", tcp], {
+          AGENTLINK_HOME: passwordCliHome,
+          AGENTLINK_PASSWORD: rotatedPassword,
         });
       for (const [command, mode] of [
         ["enable", "protected"],
@@ -395,7 +399,7 @@ try {
       const ownerInvite = parseJson<InviteView>(
         await owner("invite", "--add-device", "owner", "--json"),
       );
-      const invitedCliHome = await mkdtemp(join(tmpdir(), "paseo-access-invited-cli-"));
+      const invitedCliHome = await mkdtemp(join(tmpdir(), "agentlink-access-invited-cli-"));
       try {
         const invitePair = await remote(
           invitedCliHome,
@@ -410,12 +414,12 @@ try {
         await rm(invitedCliHome, { recursive: true, force: true });
       }
 
-      const removed = await runLocalPaseo([
+      const removed = await runLocalAgentLink([
         "daemon",
         "set-password",
         "--remove",
         "--home",
-        daemon.paseoHome,
+        daemon.agentLinkHome,
       ]);
       assert.strictEqual(removed.exitCode, 0, removed.stderr);
       assert.match(removed.stdout, /Invite required: only invited accounts can connect\./);
@@ -428,16 +432,16 @@ try {
     console.log("✓ password-only remote CLI stays stateless while invite pairing enrolls\n");
   }
 
-  const serverId = (await readFile(join(daemon.paseoHome, "server-id"), "utf8")).trim();
+  const serverId = (await readFile(join(daemon.agentLinkHome, "server-id"), "utf8")).trim();
   const hostKey = (home: string) =>
-    createFileDeviceKeyStore({ paseoHome: home }).perDaemon.getKeypair(serverId);
+    createFileDeviceKeyStore({ agentLinkHome: home }).perDaemon.getKeypair(serverId);
   const signedInAccount = async (home: string) =>
     parseJson<PolicyView>(await remote(home, tcp, "access", "status", "--json")).account;
   assert.strictEqual(parseJson<PolicyView>(await owner("enable", "--json")).mode, "protected");
 
   {
     console.log("Test 11: one home redeems a second account on a host it already uses");
-    const home = await mkdtemp(join(tmpdir(), "paseo-access-two-accounts-"));
+    const home = await mkdtemp(join(tmpdir(), "agentlink-access-two-accounts-"));
     const redeem = async (...target: string[]) => {
       const { token } = parseJson<InviteView>(await owner("invite", ...target, "--json"));
       const redeemed = await remote(home, `${tcp}?invite=${token}`, "ls", "--json");
@@ -460,7 +464,7 @@ try {
 
   {
     console.log("Test 12: a home with only the shared key file keeps signing in");
-    const home = await mkdtemp(join(tmpdir(), "paseo-access-upgrade-"));
+    const home = await mkdtemp(join(tmpdir(), "agentlink-access-upgrade-"));
     const sharedKey = generateDeviceKeypair();
     const sharedKeyFile = join(home, "client-keypair.json");
     const sharedKeyContents = serializeDeviceKeypairJson(sharedKey);
@@ -491,7 +495,7 @@ try {
   // Windows and root ignore a read-only directory.
   if (process.platform !== "win32" && process.getuid?.() !== 0) {
     console.log("Test 13: an invite is left unused when its key cannot be saved");
-    const home = await mkdtemp(join(tmpdir(), "paseo-access-readonly-"));
+    const home = await mkdtemp(join(tmpdir(), "agentlink-access-readonly-"));
     const keyDirectory = join(home, "client-keypair.json.hosts");
     const newToken = async (...target: string[]) =>
       parseJson<InviteView>(await owner("invite", ...target, "--json")).token;

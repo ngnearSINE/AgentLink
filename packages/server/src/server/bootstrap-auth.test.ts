@@ -5,8 +5,8 @@ import { rm, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
-import { DaemonAuthenticationError, DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { createTestAgentLinkDaemon } from "./test-utils/agentlink-daemon.js";
+import { DaemonAuthenticationError, DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { formatHelloRejectedFrame } from "./websocket-server.js";
 
 const originalEnv = { ...process.env };
@@ -51,11 +51,11 @@ describe("daemon bearer auth", () => {
   beforeEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-    process.env = { ...originalEnv, PASEO_SUPERVISED: "0" };
+    process.env = { ...originalEnv, AGENTLINK_SUPERVISED: "0" };
   });
 
   test("leaves HTTP and WebSocket open when no password is configured", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestAgentLinkDaemon();
     try {
       const response = await fetch(`http://127.0.0.1:${daemonHandle.port}/api/status`);
       expect(response.status).toBe(200);
@@ -69,7 +69,7 @@ describe("daemon bearer auth", () => {
   });
 
   test("requires Authorization bearer on protected HTTP routes when password is configured", async () => {
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAgentLinkDaemon({
       auth: { password: CORRECT_PASSWORD_HASH },
     });
     try {
@@ -86,7 +86,9 @@ describe("daemon bearer auth", () => {
       });
       expect(correct.status).toBe(200);
 
-      await expect(stat(join(daemonHandle.paseoHome, "local-credential"))).rejects.toMatchObject({
+      await expect(
+        stat(join(daemonHandle.agentLinkHome, "local-credential")),
+      ).rejects.toMatchObject({
         code: "ENOENT",
       });
       expect(daemonHandle.ownerEndpoint).toBeTruthy();
@@ -100,7 +102,7 @@ describe("daemon bearer auth", () => {
   });
 
   test("allows file downloads with only a capability token when password is configured", async () => {
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAgentLinkDaemon({
       auth: { password: CORRECT_PASSWORD_HASH },
     });
     try {
@@ -121,13 +123,13 @@ describe("daemon bearer auth", () => {
   });
 
   test("bypasses bearer auth for preflight and liveness endpoints", async () => {
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAgentLinkDaemon({
       auth: { password: CORRECT_PASSWORD_HASH },
     });
     try {
       const preflight = await fetch(`http://127.0.0.1:${daemonHandle.port}/api/files/download`, {
         method: "OPTIONS",
-        headers: { Origin: "https://app.paseo.sh" },
+        headers: { Origin: "https://agentlink.ngnear.dev" },
       });
       expect(preflight.status).toBe(204);
 
@@ -142,7 +144,7 @@ describe("daemon bearer auth", () => {
   });
 
   test("closes WebSocket connections with readable auth failures when password is configured", async () => {
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAgentLinkDaemon({
       auth: { password: CORRECT_PASSWORD_HASH },
     });
     try {
@@ -154,7 +156,7 @@ describe("daemon bearer auth", () => {
       });
       await expectWebSocketCloses({
         port: daemonHandle.port,
-        protocol: "paseo.bearer.wrong-password",
+        protocol: "agentlink.bearer.wrong-password",
         code: 4401,
         reason: "Incorrect password",
         hello: { type: "hello", clientId: "wrong-bearer", clientType: "cli", protocolVersion: 1 },
@@ -174,9 +176,9 @@ describe("daemon bearer auth", () => {
       });
       const { ws, protocol } = await connectWebSocket({
         port: daemonHandle.port,
-        protocol: "paseo.bearer.correct-password",
+        protocol: "agentlink.bearer.correct-password",
       });
-      expect(protocol).toBe("paseo.bearer.correct-password");
+      expect(protocol).toBe("agentlink.bearer.correct-password");
       const serverInfo = new Promise<unknown>((resolve) => {
         ws.once("message", (data) => resolve(JSON.parse(data.toString())));
       });
@@ -199,7 +201,9 @@ describe("daemon bearer auth", () => {
   });
 
   test("accepts hello password and reports the negotiated protocol", async () => {
-    const daemonHandle = await createTestPaseoDaemon({ auth: { password: CORRECT_PASSWORD_HASH } });
+    const daemonHandle = await createTestAgentLinkDaemon({
+      auth: { password: CORRECT_PASSWORD_HASH },
+    });
     try {
       const auth = { kind: "password", password: "correct-password" };
       const { ws } = await connectWebSocket({ port: daemonHandle.port });
@@ -229,7 +233,7 @@ describe("daemon bearer auth", () => {
   });
 
   test("a desktop-style client connects to its password-protected local daemon without a saved password", async () => {
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAgentLinkDaemon({
       listen: "0.0.0.0",
       auth: { password: CORRECT_PASSWORD_HASH },
     });
@@ -254,7 +258,9 @@ describe("daemon bearer auth", () => {
   });
 
   test("rejects a wrong hello password with a protocol frame before close", async () => {
-    const daemonHandle = await createTestPaseoDaemon({ auth: { password: CORRECT_PASSWORD_HASH } });
+    const daemonHandle = await createTestAgentLinkDaemon({
+      auth: { password: CORRECT_PASSWORD_HASH },
+    });
     try {
       const { ws } = await connectWebSocket({ port: daemonHandle.port });
       const frames: unknown[] = [];
@@ -281,7 +287,9 @@ describe("daemon bearer auth", () => {
   });
 
   test("surfaces a typed auth reason from a real client with the wrong password", async () => {
-    const daemonHandle = await createTestPaseoDaemon({ auth: { password: CORRECT_PASSWORD_HASH } });
+    const daemonHandle = await createTestAgentLinkDaemon({
+      auth: { password: CORRECT_PASSWORD_HASH },
+    });
     const client = new DaemonClient({
       url: `ws://127.0.0.1:${daemonHandle.port}/ws`,
       clientId: "typed-wrong-password",
@@ -304,7 +312,7 @@ describe("daemon bearer auth", () => {
 
   test("authenticates a real browser client when its password is invalid as a WebSocket subprotocol", async () => {
     const password = "two words";
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAgentLinkDaemon({
       auth: { password: await hash(password, 4) },
     });
     const client = new DaemonClient({
@@ -326,7 +334,9 @@ describe("daemon bearer auth", () => {
   });
 
   test("ignores a proxy Basic header and admits the hello password", async () => {
-    const daemonHandle = await createTestPaseoDaemon({ auth: { password: CORRECT_PASSWORD_HASH } });
+    const daemonHandle = await createTestAgentLinkDaemon({
+      auth: { password: CORRECT_PASSWORD_HASH },
+    });
     try {
       const ws = new WebSocket(`ws://127.0.0.1:${daemonHandle.port}/ws`, undefined, {
         headers: { Authorization: "Basic proxy-credential" },
@@ -358,7 +368,9 @@ describe("daemon bearer auth", () => {
   });
 
   test("sends password_required to a capable client without a credential", async () => {
-    const daemonHandle = await createTestPaseoDaemon({ auth: { password: CORRECT_PASSWORD_HASH } });
+    const daemonHandle = await createTestAgentLinkDaemon({
+      auth: { password: CORRECT_PASSWORD_HASH },
+    });
     try {
       const { ws } = await connectWebSocket({ port: daemonHandle.port });
       const frames: unknown[] = [];
@@ -385,7 +397,9 @@ describe("daemon bearer auth", () => {
   });
 
   test("closes a pre-hello ping without sending server data", async () => {
-    const daemonHandle = await createTestPaseoDaemon({ auth: { password: CORRECT_PASSWORD_HASH } });
+    const daemonHandle = await createTestAgentLinkDaemon({
+      auth: { password: CORRECT_PASSWORD_HASH },
+    });
     try {
       const { ws } = await connectWebSocket({ port: daemonHandle.port });
       const frames: unknown[] = [];
@@ -402,7 +416,7 @@ describe("daemon bearer auth", () => {
   });
 
   test("sends accepts: [] for incompatible_protocol to capable clients and omits frame for oldest clients", async () => {
-    const daemonHandle = await createTestPaseoDaemon({});
+    const daemonHandle = await createTestAgentLinkDaemon({});
     try {
       // Oldest client: no hello_rejection / evolvable_hello_rejection / hello.auth -> close code only
       {
@@ -565,7 +579,7 @@ describe("daemon bearer auth", () => {
   });
 
   test("passwordless daemon admits stale localCredential without returning incorrect_password", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestAgentLinkDaemon();
     try {
       const ws = new WebSocket(`ws://127.0.0.1:${daemonHandle.port}/ws`);
       await new Promise<void>((resolve, reject) => {
@@ -612,9 +626,9 @@ describe("daemon bearer auth", () => {
       child() {
         return this;
       },
-    } as unknown as Parameters<typeof createTestPaseoDaemon>[0]["logger"];
+    } as unknown as Parameters<typeof createTestAgentLinkDaemon>[0]["logger"];
 
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAgentLinkDaemon({
       auth: { password: CORRECT_PASSWORD_HASH },
       logger,
       startOwnerListener: async () => {
@@ -636,7 +650,7 @@ describe("daemon bearer auth", () => {
   });
 
   test("stop() sends WebSocket close frames to owner IPC sessions before tearing down the socket and survives ENOENT", async () => {
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAgentLinkDaemon({
       auth: { password: CORRECT_PASSWORD_HASH },
     });
     let closed = false;

@@ -8,7 +8,7 @@ import type { DefaultTreeAdapterMap } from "parse5";
  * where the answer depends on it: which controls are fields, option values, defaults,
  * array-versus-single choices and the "Other" free-text answer. OMP validates the reply
  * against its parse and rejects unknown names or option values. Layout is reduced to
- * plain prompt text, because Paseo shows each field as a question-card question.
+ * plain prompt text, because AgentLink shows each field as a question-card question.
  */
 
 const require = createRequire(import.meta.url);

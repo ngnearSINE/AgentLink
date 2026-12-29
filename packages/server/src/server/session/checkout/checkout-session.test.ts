@@ -49,7 +49,7 @@ import {
 } from "../../test-utils/workspace-git-service-stub.js";
 import { createGitFixture } from "../../../test-utils/git-fixture.js";
 import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
-import { createWorktree, deletePaseoWorktree } from "../../../utils/worktree.js";
+import { createWorktree, deleteAgentLinkWorktree } from "../../../utils/worktree.js";
 import { expandTilde } from "../../../utils/path.js";
 import type { GitMetadataGenerator } from "./git-metadata-generator.js";
 
@@ -130,7 +130,7 @@ interface RecordedGeneratorCalls {
 }
 
 function makeCheckoutSession(options?: {
-  paseoHome?: string;
+  agentLinkHome?: string;
   git?: Partial<WorkspaceGitService>;
   diff?: CheckoutDiffSubscriber;
   github?: Partial<ForgeService>;
@@ -199,7 +199,7 @@ function makeCheckoutSession(options?: {
     checkoutDiffManager:
       options?.diff ?? createFakeDiffSubscriber({ cwd: "", files: [], error: null }).subscriber,
     gitMetadataGenerator,
-    paseoHome: options?.paseoHome ?? "/tmp/paseo-home",
+    agentLinkHome: options?.agentLinkHome ?? "/tmp/agentlink-home",
     worktreesRoot: undefined,
     logger: pino({ level: "silent" }),
   });
@@ -235,7 +235,7 @@ function createGitSnapshot(
       mainRepoRoot: cwd,
       currentBranch,
       remoteUrl: null,
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
       isDirty: overrides?.isDirty ?? false,
       baseRef: null,
       aheadBehind: null,
@@ -557,7 +557,7 @@ describe("CheckoutSession", () => {
         }
         const workspaceGitService = new WorkspaceGitServiceImpl({
           logger: pino({ level: "silent" }),
-          paseoHome: join(repo, "..", ".paseo"),
+          agentLinkHome: join(repo, "..", ".agentlink"),
           deps: {
             getCheckoutSnapshotFacts: (...args) =>
               holdRead("getCheckoutSnapshotFacts", getCheckoutSnapshotFacts(...args)),
@@ -1631,12 +1631,12 @@ describe("CheckoutSession", () => {
   });
 
   describe("stash list", () => {
-    it("returns stash entries scoped to paseo stashes by default", async () => {
-      const listStashesCalls: Array<{ cwd: string; paseoOnly: boolean | undefined }> = [];
+    it("returns stash entries scoped to agentlink stashes by default", async () => {
+      const listStashesCalls: Array<{ cwd: string; agentLinkOnly: boolean | undefined }> = [];
       const { checkout, emitted } = makeCheckoutSession({
         git: {
           listStashes: async (cwd, opts) => {
-            listStashesCalls.push({ cwd, paseoOnly: opts?.paseoOnly });
+            listStashesCalls.push({ cwd, agentLinkOnly: opts?.agentLinkOnly });
             return [];
           },
         },
@@ -1648,7 +1648,7 @@ describe("CheckoutSession", () => {
         requestId: "sl1",
       });
 
-      expect(listStashesCalls).toEqual([{ cwd: "/repo", paseoOnly: true }]);
+      expect(listStashesCalls).toEqual([{ cwd: "/repo", agentLinkOnly: true }]);
       expect(emitted).toEqual([
         {
           type: "stash_list_response",
@@ -1953,10 +1953,10 @@ describe("CheckoutSession", () => {
 });
 
 it("creates a PR from a restored exact base using the host metadata and a forge branch name", async () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "paseo-restored-pr-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "agentlink-restored-pr-")));
   const repo = join(root, "repo");
   const remote = join(root, "remote.git");
-  const paseoHome = join(root, "home");
+  const agentLinkHome = join(root, "home");
   const git = (cwd: string, ...args: string[]) =>
     execFileSync("git", args, { cwd, encoding: "utf8", stdio: "pipe" }).trim();
   try {
@@ -1970,22 +1970,22 @@ it("creates a PR from a restored exact base using the host metadata and a forge 
     const baseRef = "refs/remotes/origin/main";
     const created = await createWorktree({
       cwd: repo,
-      paseoHome,
+      agentLinkHome,
       worktreeSlug: "restored-pr",
       source: { kind: "branch-off", baseBranch: baseRef, branchName: "restored-pr" },
     });
     writeFileSync(join(created.worktreePath, "feature.txt"), "feature\n");
     git(created.worktreePath, "add", ".");
     git(created.worktreePath, "commit", "-m", "feature");
-    await deletePaseoWorktree({
+    await deleteAgentLinkWorktree({
       cwd: repo,
-      paseoHome,
+      agentLinkHome,
       worktreePath: created.worktreePath,
       projectConfigStore: createTestProjectConfigStore(),
     });
     const restored = await createWorktree({
       cwd: repo,
-      paseoHome,
+      agentLinkHome,
       worktreeSlug: "restored-pr",
       source: { kind: "restore", branchName: created.branchName, baseRef },
     });
@@ -1998,7 +1998,7 @@ it("creates a PR from a restored exact base using the host metadata and a forge 
       },
     };
     const { checkout, emitted } = makeCheckoutSession({
-      paseoHome,
+      agentLinkHome,
       git: { resolveForge: async () => ({ forge: "github", host: "github.com", service }) },
     });
     await checkout.handleCheckoutPrCreateRequest({
@@ -2044,23 +2044,23 @@ it("creates a PR from a restored exact base using the host metadata and a forge 
 });
 
 it("blocks branch switch, rename, commit, and stash mutations on non-git managed directories inside an enclosing git repo", async () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "paseo-checkout-managed-escape-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "agentlink-checkout-managed-escape-")));
   const logger = pino({ level: "silent" });
-  const paseoHome = join(root, ".dev", "paseo-home");
-  const managedDir = join(paseoHome, "workspaces", "wks_1111111111111111");
+  const agentLinkHome = join(root, ".dev", "agentlink-home");
+  const managedDir = join(agentLinkHome, "workspaces", "wks_1111111111111111");
   mkdirSync(managedDir, { recursive: true });
   const git = (cwd: string, ...args: string[]) =>
     execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   git(root, "init", "-b", "main");
   git(root, "config", "user.email", "test@example.com");
-  git(root, "config", "user.name", "Paseo Test");
+  git(root, "config", "user.name", "AgentLink Test");
   writeFileSync(join(root, "README.md"), "base\n");
   git(root, "add", "-A");
   git(root, "commit", "-m", "init");
   git(root, "branch", "feature");
   writeFileSync(join(managedDir, "notes.txt"), "untracked inside managed\n");
 
-  const workspaceGitService = new WorkspaceGitServiceImpl({ logger, paseoHome });
+  const workspaceGitService = new WorkspaceGitServiceImpl({ logger, agentLinkHome });
   const emitted: SessionOutboundMessage[] = [];
   try {
     const gitMutation = createGitMutationService({
@@ -2072,7 +2072,7 @@ it("blocks branch switch, rename, commit, and stash mutations on non-git managed
         emit: (msg) => emitted.push(msg),
         emitWorkspaceUpdateForCwd: async () => {},
         handleWorkspaceGitBranchSnapshot: () => {},
-        renameCurrentBranch: (cwd, branch) => renameCurrentBranch(cwd, branch, { paseoHome }),
+        renameCurrentBranch: (cwd, branch) => renameCurrentBranch(cwd, branch, { agentLinkHome }),
         isWorkspaceObserved: () => true,
         noteWorkspaceDemand: () => {},
         retainWorkspaceDemand: () => () => {},
@@ -2085,7 +2085,7 @@ it("blocks branch switch, rename, commit, and stash mutations on non-git managed
         generateCommitMessage: async () => "",
         generatePullRequestText: async () => ({ title: "", body: "" }),
       },
-      paseoHome,
+      agentLinkHome,
       worktreesRoot: undefined,
       logger,
     });
@@ -2135,12 +2135,12 @@ it("blocks branch switch, rename, commit, and stash mutations on non-git managed
 
 describe("checkout_status_request vs checkout_pr_status_request forge hydration", () => {
   it("checkout_status_request skips forge CLI calls while still populating sync-derived forgeWeb, and checkout_pr_status_request hydrates forge", async () => {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "paseo-checkout-status-forge-")));
+    const root = realpathSync(mkdtempSync(join(tmpdir(), "agentlink-checkout-status-forge-")));
     const git = (cwd: string, ...args: string[]) =>
       execFileSync("git", args, { cwd, stdio: "pipe" }).toString().trim();
     git(root, "init", "-b", "main");
     git(root, "config", "user.email", "test@example.com");
-    git(root, "config", "user.name", "Paseo Test");
+    git(root, "config", "user.name", "AgentLink Test");
     git(root, "remote", "add", "origin", "https://github.com/acme/repo.git");
     writeFileSync(join(root, "README.md"), "hello\n");
     git(root, "add", "-A");
@@ -2160,7 +2160,7 @@ describe("checkout_status_request vs checkout_pr_status_request forge hydration"
     };
     const workspaceGitService = new WorkspaceGitServiceImpl({
       logger,
-      paseoHome: join(root, ".paseo"),
+      agentLinkHome: join(root, ".agentlink"),
       deps: {
         forgeOverrides: { github: fakeGithub },
         getPullRequestStatus: async () => {
@@ -2203,7 +2203,7 @@ describe("checkout_status_request vs checkout_pr_status_request forge hydration"
           generateCommitMessage: async () => "",
           generatePullRequestText: async () => ({ title: "", body: "" }),
         },
-        paseoHome: join(root, ".paseo"),
+        agentLinkHome: join(root, ".agentlink"),
         worktreesRoot: undefined,
         logger,
       });

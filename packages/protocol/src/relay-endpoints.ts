@@ -1,4 +1,4 @@
-export const DEFAULT_RELAY_ENDPOINT = "relay.paseo.sh:443";
+export const DEFAULT_RELAY_ENDPOINT = "agentlink.ngnear.dev:443";
 
 export interface RelayEndpoint {
   /** Canonical `host:port`, or `[ipv6]:port`. */

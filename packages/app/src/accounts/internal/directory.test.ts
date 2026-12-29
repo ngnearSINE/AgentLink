@@ -1,10 +1,10 @@
 import { describe, expect, it, onTestFinished } from "vitest";
-import type { AccessAccountsSnapshot } from "@getpaseo/client";
+import type { AccessAccountsSnapshot } from "@agentlink/client";
 import type {
   AccessAccountEntry,
   AccessAccountSummary,
   AccessCredentialSummary,
-} from "@getpaseo/protocol/access";
+} from "@agentlink/protocol/access";
 import { createAccountsReplica } from "@/accounts/replica";
 import { useSessionStore } from "@/stores/session-store";
 import {

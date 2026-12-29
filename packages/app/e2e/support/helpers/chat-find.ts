@@ -20,7 +20,7 @@ export async function expectChatFindHighlight(page: Page, text: string) {
     .poll(() =>
       page.evaluate(() => {
         const entries = Array.from(CSS.highlights.entries()).filter(([name]) =>
-          name.startsWith("paseo-chat-find-"),
+          name.startsWith("agentlink-chat-find-"),
         );
         const texts: string[] = [];
         for (const [, highlight] of entries) {
@@ -34,7 +34,7 @@ export async function expectChatFindHighlight(page: Page, text: string) {
     .poll(() =>
       page.evaluate(() => {
         const entry = Array.from(CSS.highlights.entries()).find(([name]) =>
-          name.startsWith("paseo-chat-find-"),
+          name.startsWith("agentlink-chat-find-"),
         );
         const range = entry && Array.from(entry[1])[0];
         if (!(range instanceof Range)) return false;

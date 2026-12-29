@@ -2,7 +2,7 @@ import { access, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
-import type { UserMessageAuthor } from "@getpaseo/protocol/agent-types";
+import type { UserMessageAuthor } from "@agentlink/protocol/agent-types";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import {
   createDispatchTracker,
@@ -27,16 +27,16 @@ import {
 const peer = { kind: "agent-message" as const, agentId: "worker" };
 
 async function createHome(): Promise<string> {
-  const paseoHome = await mkdtemp(join(tmpdir(), "paseo-queue-durability-"));
-  onTestFinished(() => rm(paseoHome, { recursive: true, force: true }));
-  return paseoHome;
+  const agentLinkHome = await mkdtemp(join(tmpdir(), "agentlink-queue-durability-"));
+  onTestFinished(() => rm(agentLinkHome, { recursive: true, force: true }));
+  return agentLinkHome;
 }
 
 const openDatabases: DaemonDatabase[] = [];
 
-function openQueueDatabase(paseoHome: string): DaemonDatabase {
+function openQueueDatabase(agentLinkHome: string): DaemonDatabase {
   const database = openDaemonDatabase({
-    path: join(paseoHome, "paseo.db"),
+    path: join(agentLinkHome, "agentlink.db"),
     modules: [agentMessageQueueSchema],
     logger: createTestLogger(),
   });
@@ -113,9 +113,9 @@ function trackWrites(store: AgentMessageQueueStore) {
   return { store: tracked, settle };
 }
 
-/** One daemon process over `paseo.db` in `paseoHome`. Open another to restart it. */
-function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
-  const database = openQueueDatabase(paseoHome);
+/** One daemon process over `agentlink.db` in `agentLinkHome`. Open another to restart it. */
+function openDaemon(agentLinkHome: string, options: DaemonOptions = {}) {
+  const database = openQueueDatabase(agentLinkHome);
   const sqliteStore = createSqliteAgentMessageQueueStore(database);
   const baseStore: AgentMessageQueueStore =
     options.failClearRecipient || options.failRemove
@@ -149,7 +149,7 @@ function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
   let running = options.running ?? false;
   const delivery = createAgentMessageDelivery({
     store,
-    paseoHome,
+    agentLinkHome,
     schedule: (_delayMs, callback) => {
       timers.add(callback);
       return () => timers.delete(callback);
@@ -930,7 +930,7 @@ test("clearedMessageIds purges pre-archive idle, Stop-held, and live-unarchived 
   await third.delivery.close();
 });
 
-test("recreating paseo.db while agent metadata survives does not falsely discard new work on restart", async () => {
+test("recreating agentlink.db while agent metadata survives does not falsely discard new work on restart", async () => {
   const home = await createHome();
   const first = openDaemon(home, { running: true, failClearRecipient: () => true });
   await queue(first.delivery, "old-before-archive", { recipientId: "active-after-recreate" });
@@ -941,11 +941,11 @@ test("recreating paseo.db while agent metadata survives does not falsely discard
   expect(clearedIds).toEqual(["old-before-archive"]);
   await first.delivery.close();
 
-  // Delete and recreate paseo.db while agent JSON still carries clearedIds.
+  // Delete and recreate agentlink.db while agent JSON still carries clearedIds.
   for (const db of openDatabases.splice(0)) db.close();
-  await rm(join(home, "paseo.db"), { force: true });
-  await rm(join(home, "paseo.db-wal"), { force: true });
-  await rm(join(home, "paseo.db-shm"), { force: true });
+  await rm(join(home, "agentlink.db"), { force: true });
+  await rm(join(home, "agentlink.db-wal"), { force: true });
+  await rm(join(home, "agentlink.db-shm"), { force: true });
 
   const second = openDaemon(home, { running: true });
   await second.delivery.start();

@@ -14,7 +14,7 @@ async function loadConfig() {
 }
 
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), "paseo-real-provider-config-"));
+  home = mkdtempSync(join(tmpdir(), "agentlink-real-provider-config-"));
   vi.stubEnv("HOME", home);
   vi.stubEnv("USERPROFILE", home);
 });

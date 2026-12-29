@@ -8,7 +8,7 @@ import {
 } from "./main-session-runs.js";
 import { ClaudeResultMeter } from "./metrics.js";
 import { ClaudeRuntimeSafety } from "./runtime-safety.js";
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@agentlink/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../../provider-options.js";
 import type { ChildProcess } from "node:child_process";
@@ -205,9 +205,9 @@ import { withTimeout } from "../../../../utils/promise-timeout.js";
 import { terminateWithTreeKill } from "../../../../utils/tree-kill.js";
 import { execCommand } from "../../../../utils/spawn.js";
 import { composeAgentSystemPrompt } from "../../system-prompt.js";
-import { createPaseoMcpServer } from "../../mcp-server.js";
-import { PASEO_MCP_SERVER_NAME } from "../../runtime-mcp-config.js";
-import type { PaseoToolCatalog } from "../../tools/types.js";
+import { createAgentLinkMcpServer } from "../../mcp-server.js";
+import { AGENTLINK_MCP_SERVER_NAME } from "../../runtime-mcp-config.js";
+import type { AgentLinkToolCatalog } from "../../tools/types.js";
 
 const fsPromises = promises;
 const CLAUDE_SETTING_SOURCES: NonNullable<ClaudeOptions["settingSources"]> = [
@@ -252,7 +252,7 @@ function formatSkippedExternalMcpServersWarning(
 
 function formatClaudeMcpVersionUpdateMessage(version?: string): string {
   const foundSuffix = version ? ` (found ${version})` : "";
-  return `Update Claude Code to ${CLAUDE_MCP_SERVERS_VIA_INITIALIZE_MIN_VERSION} or later to use MCP servers with Paseo${foundSuffix}.`;
+  return `Update Claude Code to ${CLAUDE_MCP_SERVERS_VIA_INITIALIZE_MIN_VERSION} or later to use MCP servers with AgentLink${foundSuffix}.`;
 }
 
 function normalizeClaudeSdkErrorMessage(message: string): string {
@@ -284,7 +284,7 @@ export function normalizeClaudeAskUserQuestionRequestInput(
   }
 
   // Claude Code's AskUserQuestion schema says "Other" is host-provided, not a
-  // model-supplied option. Paseo's shared question UI uses allowOther for that
+  // model-supplied option. AgentLink's shared question UI uses allowOther for that
   // freeform answer path.
   return {
     ...input,
@@ -370,7 +370,7 @@ export function normalizeClaudeAskUserQuestionUpdatedInput(
 ): AgentMetadata {
   const fallback = isMetadata(fallbackInput) ? fallbackInput : {};
   const base = isMetadata(updatedInput) ? updatedInput : {};
-  // Paseo's shared question UI serializes answers by question header, but Claude's
+  // AgentLink's shared question UI serializes answers by question header, but Claude's
   // AskUserQuestion tool expects answer keys to match the full question text. Merge
   // the original request payload back in so provider callbacks that only return
   // `{ answers }` still satisfy Claude's full tool input schema.
@@ -498,7 +498,7 @@ interface ClaudeMcpLaunchPlan {
   mcpServers?: Record<string, ClaudeSdkMcpServerConfig>;
   mcpServersDelivery?: "initialize";
   external: ClaudeExternalMcpLaunchPlan;
-  paseoMcpServer: McpServer | null;
+  agentLinkMcpServer: McpServer | null;
 }
 
 const CLAUDE_CAPABILITIES: AgentCapabilityFlags = {
@@ -507,7 +507,7 @@ const CLAUDE_CAPABILITIES: AgentCapabilityFlags = {
   supportsSessionListing: true,
   supportsDynamicModes: true,
   supportsMcpServers: true,
-  supportsNativePaseoTools: true,
+  supportsNativeAgentLinkTools: true,
   supportsAppendSystemPrompt: true,
   supportsReasoningStream: true,
   supportsToolInvocations: true,
@@ -584,7 +584,7 @@ interface SlashCommandInvocation {
 }
 
 // Claude Code reserves `__`-prefixed commands for its own server-launched sessions
-// (for example `/__remote-workflow`); a user cannot run them from a Paseo agent.
+// (for example `/__remote-workflow`); a user cannot run them from an AgentLink agent.
 function isClaudeInternalSlashCommand(commandName: string): boolean {
   return commandName.startsWith("__");
 }
@@ -604,7 +604,7 @@ type ClaudeAgentConfig = Omit<AgentSessionConfig, "providerOptions"> & {
 /**
  * What Claude Code's recorded system prompt holds for one native session. Claude Code records the
  * prompt, append included, on a conversation's first request and reuses it on resume. A session
- * that once sent `snapshot: false` is detached: the record keeps an append Paseo replaced.
+ * that once sent `snapshot: false` is detached: the record keeps an append AgentLink replaced.
  */
 type ClaudePromptSnapshotReceipt =
   | { sessionId: string; appendHash: string }
@@ -663,7 +663,7 @@ interface ClaudeAgentSessionOptions {
   agentId?: string;
   launchEnv?: Record<string, string>;
   wrap?: AgentLaunchContext["wrap"];
-  paseoTools?: PaseoToolCatalog;
+  agentLinkTools?: AgentLinkToolCatalog;
   persistSession?: boolean;
   logger: Logger;
   queryFactory?: ClaudeQueryFactory;
@@ -2003,7 +2003,7 @@ export class ClaudeAgentClient implements AgentClient {
       agentId: launchContext?.agentId,
       launchEnv: launchContext?.env,
       wrap: launchContext?.wrap,
-      paseoTools: launchContext?.paseoTools,
+      agentLinkTools: launchContext?.agentLinkTools,
       persistSession: options?.persistSession,
       logger: this.logger,
       queryFactory: this.queryFactory,
@@ -2036,7 +2036,7 @@ export class ClaudeAgentClient implements AgentClient {
       agentId: launchContext?.agentId,
       launchEnv: launchContext?.env,
       wrap: launchContext?.wrap,
-      paseoTools: launchContext?.paseoTools,
+      agentLinkTools: launchContext?.agentLinkTools,
       logger: this.logger,
       queryFactory: this.queryFactory,
       resolveBinary: this.resolveBinary,
@@ -2821,7 +2821,7 @@ class ClaudeAgentSession implements AgentSession {
   private readonly config: ClaudeAgentConfig;
   private readonly launchEnv?: Record<string, string>;
   private readonly wrap?: AgentLaunchContext["wrap"];
-  private readonly paseoTools?: PaseoToolCatalog;
+  private readonly agentLinkTools?: AgentLinkToolCatalog;
   private readonly agentId?: string;
   private readonly defaults?: { agents?: Record<string, AgentDefinition> };
   private readonly runtimeSettings?: ProviderRuntimeSettings;
@@ -2833,7 +2833,7 @@ class ClaudeAgentSession implements AgentSession {
   private readonly resolveMcpServersLaunchVersion: ClaudeAgentSessionOptions["resolveMcpServersLaunchVersion"];
   private readonly catalog: ClaudeCatalogAccess;
   private query: Query | null = null;
-  private activePaseoMcpServer: McpServer | null = null;
+  private activeAgentLinkMcpServer: McpServer | null = null;
   private warnedSkippedExternalMcpKey: string | null = null;
   private readonly runtimeSafety = new ClaudeRuntimeSafety();
   private readonly backgroundStops = new Map<string, (outcome: string) => void>();
@@ -2952,7 +2952,7 @@ class ClaudeAgentSession implements AgentSession {
     this.config = config;
     this.launchEnv = options.launchEnv;
     this.wrap = options.wrap;
-    this.paseoTools = options.paseoTools;
+    this.agentLinkTools = options.agentLinkTools;
     this.agentId = options.agentId;
     this.defaults = options.defaults;
     this.runtimeSettings = options.runtimeSettings;
@@ -4274,8 +4274,8 @@ class ClaudeAgentSession implements AgentSession {
   private detachQuery(): void {
     this.query = null;
     this.input = null;
-    const server = this.activePaseoMcpServer;
-    this.activePaseoMcpServer = null;
+    const server = this.activeAgentLinkMcpServer;
+    this.activeAgentLinkMcpServer = null;
     if (server) {
       void server.close().catch(() => {
         /* ignore */
@@ -4390,7 +4390,7 @@ class ClaudeAgentSession implements AgentSession {
 
   private startQueryPump(query: Query): void {
     // Control requests also launch Claude. Read the query for its whole lifetime
-    // so turns initiated by Claude reach subscribers before Paseo sends a prompt.
+    // so turns initiated by Claude reach subscribers before AgentLink sends a prompt.
     void this.runQueryPump(query).catch((error) => {
       this.logger.trace(
         {
@@ -4478,10 +4478,10 @@ class ClaudeAgentSession implements AgentSession {
     const previousUnboundAppendHash = this.unboundAppendHash;
     let query: Query;
     let built: Awaited<ReturnType<ClaudeAgentSession["buildOptions"]>>;
-    let pendingPaseoMcpServer: McpServer | null = null;
+    let pendingAgentLinkMcpServer: McpServer | null = null;
     try {
       built = await this.buildOptions(launchMode, skipExternalMcp);
-      pendingPaseoMcpServer = built.mcpPlan.paseoMcpServer;
+      pendingAgentLinkMcpServer = built.mcpPlan.agentLinkMcpServer;
       const queryFactory = this.queryFactory ?? (await loadClaudeQuery());
       // Closure can finish while launch options are being prepared.
       if (this.closed) throw new Error("Claude session is closed");
@@ -4503,16 +4503,16 @@ class ClaudeAgentSession implements AgentSession {
         },
       );
       this.query = query;
-      this.activePaseoMcpServer = pendingPaseoMcpServer;
-      pendingPaseoMcpServer = null;
+      this.activeAgentLinkMcpServer = pendingAgentLinkMcpServer;
+      pendingAgentLinkMcpServer = null;
       // A new conversation's append waits for the session id Claude Code reports, which the
       // query pump started below can read first.
       if (built.promptSnapshot.unboundAppendHash !== null) {
         this.commitPromptSnapshot(built.promptSnapshot);
       }
     } finally {
-      if (pendingPaseoMcpServer) {
-        await pendingPaseoMcpServer.close().catch(() => {
+      if (pendingAgentLinkMcpServer) {
+        await pendingAgentLinkMcpServer.close().catch(() => {
           /* ignore */
         });
       }
@@ -4680,7 +4680,7 @@ class ClaudeAgentSession implements AgentSession {
     this.persistence = null;
   }
 
-  /** The first session id Claude Code reports belongs to the conversation Paseo just started. */
+  /** The first session id Claude Code reports belongs to the conversation AgentLink just started. */
   private bindNewConversationPromptSnapshot(sessionId: string): void {
     if (this.unboundAppendHash === null) return;
     this.promptSnapshot = { sessionId, appendHash: this.unboundAppendHash };
@@ -4886,19 +4886,19 @@ class ClaudeAgentSession implements AgentSession {
       }
     }
 
-    let paseoMcpServer: McpServer | null = null;
-    if (this.paseoTools && !(PASEO_MCP_SERVER_NAME in configuredExternal)) {
-      paseoMcpServer = await createPaseoMcpServer(this.paseoTools, {
-        name: PASEO_MCP_SERVER_NAME,
+    let agentLinkMcpServer: McpServer | null = null;
+    if (this.agentLinkTools && !(AGENTLINK_MCP_SERVER_NAME in configuredExternal)) {
+      agentLinkMcpServer = await createAgentLinkMcpServer(this.agentLinkTools, {
+        name: AGENTLINK_MCP_SERVER_NAME,
         version: "2.0.0",
       });
-      resolvedMcpServers[PASEO_MCP_SERVER_NAME] = {
+      resolvedMcpServers[AGENTLINK_MCP_SERVER_NAME] = {
         type: "sdk",
-        name: PASEO_MCP_SERVER_NAME,
-        // Paseo builds MCP servers with `@modelcontextprotocol/server` v2 while
+        name: AGENTLINK_MCP_SERVER_NAME,
+        // AgentLink builds MCP servers with `@modelcontextprotocol/server` v2 while
         // the Claude SDK types `instance` against `@modelcontextprotocol/sdk` v1.
         // Both satisfy the JSON-RPC Transport connect/close contract used by the SDK.
-        instance: paseoMcpServer as unknown as McpSdkServerConfigWithInstance["instance"],
+        instance: agentLinkMcpServer as unknown as McpSdkServerConfigWithInstance["instance"],
       };
     }
 
@@ -4906,7 +4906,7 @@ class ClaudeAgentSession implements AgentSession {
       mcpServers: Object.keys(resolvedMcpServers).length > 0 ? resolvedMcpServers : undefined,
       mcpServersDelivery,
       external,
-      paseoMcpServer,
+      agentLinkMcpServer,
     };
   }
 
@@ -4931,7 +4931,7 @@ class ClaudeAgentSession implements AgentSession {
       ...(disableAllHooks ? { disableAllHooks: true } : {}),
     };
     // The SDK replaces extraArgs.settings with Options.settings, so a user's
-    // `--settings` would be dropped whenever Paseo sets flag settings. Fold it in.
+    // `--settings` would be dropped whenever AgentLink sets flag settings. Fold it in.
     const { settings: extraArgsSettings, ...remainingArgs } = extraArgs;
     if (typeof extraArgsSettings !== "string") {
       return { extraArgs, settings: mergeClaudeSettings(providerOptions.settings, updates) };
@@ -5514,7 +5514,7 @@ class ClaudeAgentSession implements AgentSession {
   }
 
   private async routeSdkMessageFromPump(message: SDKMessage): Promise<void> {
-    // Paseo publishes the prompts it submits. The replay stream supplies the prompt
+    // AgentLink publishes the prompts it submits. The replay stream supplies the prompt
     // of a turn submitted by a Claude Code plugin.
     if (
       message.type === "user" &&
@@ -6461,8 +6461,8 @@ class ClaudeAgentSession implements AgentSession {
 
   private mcpServerNames(): string[] {
     const names = new Set(Object.keys(this.config.mcpServers ?? {}));
-    if (this.paseoTools) {
-      names.add(PASEO_MCP_SERVER_NAME);
+    if (this.agentLinkTools) {
+      names.add(AGENTLINK_MCP_SERVER_NAME);
     }
     return Array.from(names);
   }
@@ -6635,7 +6635,7 @@ class ClaudeAgentSession implements AgentSession {
    * Effort is reachable only through hooks.
    *
    * It appears nowhere on the message stream — verified by scanning every message type at depth
-   * — and the level Paseo requests is not necessarily the level that runs, because a model that
+   * — and the level AgentLink requests is not necessarily the level that runs, because a model that
    * does not support it is silently downgraded. A hook firing inside a subagent reports the
    * active post-downgrade level alongside the subagent's `agent_id`.
    *
@@ -7002,7 +7002,7 @@ class ClaudeAgentSession implements AgentSession {
     }
 
     const items: AgentTimelineItem[] = [];
-    // User SDK entries can arrive as multiple text blocks, but Paseo treats them as one message.
+    // User SDK entries can arrive as multiple text blocks, but AgentLink treats them as one message.
     const userTextParts: string[] = [];
     const toolUseResult = options?.toolUseResult;
     const structuredResultBlock = findClaudeToolUseResultBlock(content, toolUseResult);
@@ -8051,7 +8051,7 @@ function isProviderImageMessage(item: AgentTimelineItem): boolean {
 
 /**
  * A message steered into a running turn. Claude Code gives it no user entry: it records a
- * queued_command attachment in prompt mode, under the uuid Paseo minted for the message, which is
+ * queued_command attachment in prompt mode, under the uuid AgentLink minted for the message, which is
  * also what a rewind to it resolves. The other modes carry task notifications, not user messages.
  */
 function readSteeredPromptHistoryItem(entry: ClaudeHistoryEntry): AgentTimelineItem | null {

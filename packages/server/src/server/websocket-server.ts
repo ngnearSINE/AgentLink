@@ -2,9 +2,9 @@ import {
   FrameTransport,
   FrameTransportProtocolError,
   type FrameCodec,
-} from "@getpaseo/protocol/frame-transport";
-import { createNodeDeflateRawCodec } from "@getpaseo/protocol/node-frame-codec";
-import { getErrorMessage } from "@getpaseo/protocol/error-utils";
+} from "@agentlink/protocol/frame-transport";
+import { createNodeDeflateRawCodec } from "@agentlink/protocol/node-frame-codec";
+import { getErrorMessage } from "@agentlink/protocol/error-utils";
 import { type WorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
 import {
   createAgentMessageDelivery,
@@ -26,7 +26,7 @@ import {
 import { runQueuedProviderSwitch } from "./agent/provider-switch-turn.js";
 import { loadAgentHistory } from "./agent/agent-loading.js";
 import { createToolHosts } from "./agent/host-operations/index.js";
-import type { PaseoMcpServer } from "./mcp-server/index.js";
+import type { AgentLinkMcpServer } from "./mcp-server/index.js";
 import { DaemonLinkEndpoint, VirtualHostSocket } from "./connected-hosts/index.js";
 import { ConnectedHosts } from "./connected-hosts/index.js";
 import {
@@ -41,14 +41,14 @@ import {
   createWorkspaceBaseBranchService,
   type WorkspaceBaseBranchService,
 } from "./session/workspace-base-branch/service.js";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@agentlink/protocol/agent-types";
 import {
   parseHelloRejectedAction,
   type CreationSnapshot,
   type HelloRejectedAction,
   type KnownHelloRejectedReason,
   type WSHelloRejectedMessage,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import {
   authenticateAndResolve,
   intersectOptionalCeilings,
@@ -61,9 +61,9 @@ import type {
   PluginAccessInvitationRequest,
   PluginAccessPolicyChangeRequest,
   PluginAccessTransport,
-} from "@getpaseo/plugin/server";
+} from "@agentlink/plugin/server";
 import type { FileObserver } from "./file-explorer/observer.js";
-import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import type { ProjectConfigStore } from "../utils/agentlink-config-file.js";
 import { CreationService } from "./creation/index.js";
 import type { DaemonDatabase } from "./database/index.js";
 import { MessageReceipts } from "./message-receipts/index.js";
@@ -113,14 +113,14 @@ import {
   decodeBinaryFrame,
   HOST_ROUTE_OPCODE,
   PluginFrameOpcode,
-} from "@getpaseo/protocol/binary-frames/index";
-import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
-import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@getpaseo/protocol/websocket-message-limit";
-import { WS_CLOSE_DAEMON_AUTH_FAILED } from "@getpaseo/protocol/websocket-close-codes";
+} from "@agentlink/protocol/binary-frames/index";
+import type { TerminalActivity } from "@agentlink/protocol/terminal-activity";
+import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@agentlink/protocol/websocket-message-limit";
+import { WS_CLOSE_DAEMON_AUTH_FAILED } from "@agentlink/protocol/websocket-close-codes";
 import {
   safeParseSkippingUnknownVariants,
   type WirePath,
-} from "@getpaseo/protocol/validation/unknown-variants";
+} from "@agentlink/protocol/validation/unknown-variants";
 import type { HostnamesConfig } from "./hostnames.js";
 import { isHostnameAllowed } from "./hostnames.js";
 import {
@@ -145,13 +145,13 @@ function resolveWorkspaceArchiveOperations(
 
 function resolveProjectIconStore(input: {
   store: ProjectIconStore | undefined;
-  paseoHome: string;
+  agentLinkHome: string;
   worktreesRoot: string | undefined;
 }): ProjectIconStore {
   return (
     input.store ??
     new ProjectIconStore({
-      paseoHome: input.paseoHome,
+      agentLinkHome: input.agentLinkHome,
       worktreesRoot: input.worktreesRoot,
     })
   );
@@ -178,14 +178,14 @@ import type {
   PluginAccessSessionCloseReason,
   PluginAccount,
   PluginCallOrigin,
-} from "@getpaseo/plugin/server";
+} from "@agentlink/plugin/server";
 import {
   mapAccessChangeToAuditHook,
   resolvePluginActorAccount,
   toPluginAccount,
 } from "./plugins/access-audit.js";
 import { EMPTY_PLUGIN_ORIGIN, SYSTEM_PLUGIN_ACCOUNT } from "./authorization/index.js";
-import type { PluginServerHost } from "@getpaseo/plugin/server";
+import type { PluginServerHost } from "@agentlink/plugin/server";
 import type { PluginScopedSessionIdentity } from "./plugins/runtime.js";
 import type { PluginRpcCaller } from "./plugins/index.js";
 import type { PluginNotificationDelivery } from "./plugins/notifications.js";
@@ -208,7 +208,7 @@ import { createDaemonScopeResolver } from "./session/daemon-scope-resolver.js";
 import {
   buildAgentAttentionNotificationPayload,
   findLatestPermissionRequest,
-} from "@getpaseo/protocol/agent-attention-notification";
+} from "@agentlink/protocol/agent-attention-notification";
 import { createGitHubService } from "../services/github-service.js";
 import type { ForgeService } from "../services/forge-service.js";
 import {
@@ -246,9 +246,9 @@ import {
   CLIENT_SHUTDOWN_RPC_REASON,
   normalizeClientRestartRpcReason,
 } from "./lifecycle-reasons.js";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 
-import type { SecurityMode } from "@getpaseo/relay/e2ee";
+import type { SecurityMode } from "@agentlink/relay/e2ee";
 import type { BrowserToolsBroker } from "./browser-tools/broker.js";
 import type {
   DaemonPasswordChangeOutcome,
@@ -442,7 +442,7 @@ function createFallbackWorkspaceGitSnapshot(cwd: string): WorkspaceGitRuntimeSna
       worktreeRelativeCwd: null,
       currentBranch: null,
       remoteUrl: null,
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
       isDirty: null,
       baseRef: null,
       defaultBaseRef: null,
@@ -487,7 +487,7 @@ function createFallbackWorkspaceGitService(): WorkspaceGitService {
       currentBranch: null,
       remoteUrl: null,
       worktreeRoot: null,
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
       mainRepoRoot: null,
     }),
     getGitSnapshot: async (cwd: string) => {
@@ -1006,7 +1006,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly workspaceGitService: WorkspaceGitService;
   private readonly workspaceAutoName: WorkspaceAutoName;
   private readonly downloadTokenStore: DownloadTokenStore;
-  private readonly paseoHome: string;
+  private readonly agentLinkHome: string;
   private readonly connectedHosts: ConnectedHosts;
   private readonly connectedClientsNotifier = createConnectedClientsNotifier();
 
@@ -1098,7 +1098,7 @@ export class VoiceAssistantWebSocketServer {
     agentManager: AgentManager,
     agentStorage: AgentStorage,
     downloadTokenStore: DownloadTokenStore,
-    paseoHome: string,
+    agentLinkHome: string,
     daemonConfigStore: DaemonConfigStore,
     mcpBaseUrl: string | null,
     wsConfig: WebSocketServerConfig,
@@ -1139,7 +1139,7 @@ export class VoiceAssistantWebSocketServer {
     pushNotifications?: PushNotifications,
     tunnelManager?: TunnelManager | null,
     agentMessageQueueStore?: AgentMessageQueueStore,
-    private readonly mcpServer?: PaseoMcpServer,
+    private readonly mcpServer?: AgentLinkMcpServer,
     private readonly createWorkspaceArchive?: WorkspaceArchiveFactory,
     projectIconStore?: ProjectIconStore,
   ) {
@@ -1168,7 +1168,7 @@ export class VoiceAssistantWebSocketServer {
     this.agentStorage = agentStorage;
     this.agentMessages = createAgentMessageDelivery({
       store: resolveAgentMessageQueueStore(agentMessageQueueStore),
-      paseoHome,
+      agentLinkHome,
       recipientStatus: async (agentId) => {
         const record = await agentStorage.get(agentId);
         if (!record) return { status: "deleted" };
@@ -1293,12 +1293,12 @@ export class VoiceAssistantWebSocketServer {
     });
     this.messageReceipts = new MessageReceipts({
       database: wsConfig.database,
-      legacyDirectory: join(paseoHome, "agent-requests"),
+      legacyDirectory: join(agentLinkHome, "agent-requests"),
       logger: this.logger,
     });
     this.creationService = new CreationService({
       database: wsConfig.database,
-      legacyDirectory: join(paseoHome, "creations"),
+      legacyDirectory: join(agentLinkHome, "creations"),
       logger: this.logger.child({ module: "creation" }),
       findLegacyAgentCreation: (key) => this.messageReceipts.findLegacyAgentCreation(key),
       validateCompleted: (snapshot) => this.validateCompletedCreation(snapshot),
@@ -1329,21 +1329,21 @@ export class VoiceAssistantWebSocketServer {
     this.worktreesRoot = daemonRuntimeConfig?.worktreesRoot;
     this.projectIconStore = resolveProjectIconStore({
       store: projectIconStore,
-      paseoHome,
+      agentLinkHome,
       worktreesRoot: this.worktreesRoot,
     });
     this.workspaceBaseBranch = createWorkspaceBaseBranchService({
-      paseoHome,
+      agentLinkHome,
       worktreesRoot: this.worktreesRoot,
       workspaceRegistry: this.workspaceRegistry,
       workspaceGitService: this.workspaceGitService,
     });
     this.workspaceAutoName = workspaceAutoName;
     this.downloadTokenStore = downloadTokenStore;
-    this.paseoHome = paseoHome;
+    this.agentLinkHome = agentLinkHome;
     this.hostLabel = getHostName();
     this.connectedHosts = new ConnectedHosts({
-      home: paseoHome,
+      home: agentLinkHome,
       self: { serverId, label: this.hostLabel, version: this.daemonVersion },
       logger: logger.child({ module: "connected-hosts" }),
     });
@@ -1393,7 +1393,7 @@ export class VoiceAssistantWebSocketServer {
         push ??
         createPushNotifications({
           logger: this.logger.child({ module: "push" }),
-          filePath: join(this.paseoHome, "push-tokens.json"),
+          filePath: join(this.agentLinkHome, "push-tokens.json"),
         }),
       access: this.accessService,
       getAccessPlugins: () => {
@@ -1411,7 +1411,7 @@ export class VoiceAssistantWebSocketServer {
       createScopeResolver: (authorization) =>
         createDaemonScopeResolver({
           authorization,
-          paseoHome: this.paseoHome,
+          agentLinkHome: this.agentLinkHome,
           projectRegistry: this.projectRegistry,
           workspaceRegistry: this.workspaceRegistry,
           agentManager: this.agentManager,
@@ -2541,7 +2541,7 @@ export class VoiceAssistantWebSocketServer {
           admission: options.getTunnelAdmission?.(),
         }),
       pushNotifications: options.pushNotifications,
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       worktreesRoot: this.worktreesRoot,
       agentManager: this.agentManager,
       agentStorage: this.agentStorage,
@@ -5758,8 +5758,8 @@ export class VoiceAssistantWebSocketServer {
     notificationId: string;
     title: string;
     body: string;
-    open?: import("@getpaseo/protocol/messages").PluginNotificationOpenTarget;
-    data?: Record<string, import("@getpaseo/protocol/agent-types").JsonValue>;
+    open?: import("@agentlink/protocol/messages").PluginNotificationOpenTarget;
+    data?: Record<string, import("@agentlink/protocol/agent-types").JsonValue>;
   }): Promise<PluginNotificationDelivery> {
     const event = {
       type: "plugin.notification" as const,

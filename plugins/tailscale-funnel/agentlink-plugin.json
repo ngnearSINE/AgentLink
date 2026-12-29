@@ -1,0 +1,1 @@
+{ "id": "tailscale-funnel", "requirements": { "agentlink": ">=0.17.6" } }

@@ -12,7 +12,7 @@ import { loadConfig } from "./config.js";
 import { loadPersistedConfig } from "./persisted-config.js";
 import { mergeSpeechSettingsPatch, readSpeechSettings } from "./speech/speech-settings.js";
 import type { PersistedConfig } from "./persisted-config.js";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig } from "@agentlink/protocol/messages";
 import { resolveRelayRuntimeConfig, type RelayLocks } from "./relay-settings.js";
 
 function usageEnabled(persisted: PersistedConfig): boolean {
@@ -59,7 +59,7 @@ function reloadableConfig(
       maxProcessesPerSecond: git.maxProcessesPerSecond ?? 64,
       maxProcessConcurrency: git.maxProcessConcurrency ?? 8,
     },
-    app: { baseUrl: "https://app.paseo.sh" },
+    app: { baseUrl: "https://agentlink.ngnear.dev" },
     pluginsEnabled: persisted.pluginsEnabled ?? false,
     plugins: persisted.plugins ?? {},
   };
@@ -123,9 +123,9 @@ describe("DaemonConfigStore", () => {
   });
 
   test("overlapping MCP Server updates each apply to the result of the one before", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, {
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -148,12 +148,12 @@ describe("DaemonConfigStore", () => {
 
     const expected = { enabled: true, auth: { bearerTokens: false } };
     expect(store.readMcpServer()).toEqual(expected);
-    expect(loadPersistedConfig(paseoHome).daemon?.mcpServer).toEqual(expected);
+    expect(loadPersistedConfig(agentLinkHome).daemon?.mcpServer).toEqual(expected);
   });
 
   test("a hand-written MCP Server config with every default spelled out loads", () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
     const mcpServer = {
       enabled: false,
       tunnelProviderId: null,
@@ -161,17 +161,17 @@ describe("DaemonConfigStore", () => {
       auth: { bearerTokens: true, oauth: false, defaultPermissions: [] },
     };
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       JSON.stringify({ version: 1, daemon: { mcpServer } }),
     );
 
-    expect(loadPersistedConfig(paseoHome).daemon?.mcpServer).toEqual(mcpServer);
+    expect(loadPersistedConfig(agentLinkHome).daemon?.mcpServer).toEqual(mcpServer);
   });
 
   test("patch persists relay state and emits its field change", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, {
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -187,14 +187,14 @@ describe("DaemonConfigStore", () => {
     await store.patch({ relay: { enabled: true } });
 
     expect(changes).toEqual([true]);
-    expect(loadPersistedConfig(paseoHome).daemon?.relay?.enabled).toBe(true);
+    expect(loadPersistedConfig(agentLinkHome).daemon?.relay?.enabled).toBe(true);
   });
 
   test("patch persists the relay protected security requirement independently of relay enablement", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         relay: { enabled: true },
         mcp: { injectIntoAgents: false },
@@ -207,7 +207,7 @@ describe("DaemonConfigStore", () => {
       },
       undefined,
       // A launch override owns relay.enabled; the security requirement is still editable.
-      { relayLocks: { enabled: "PASEO_RELAY_ENABLED" } },
+      { relayLocks: { enabled: "AGENTLINK_RELAY_ENABLED" } },
     );
     const changes: unknown[] = [];
     store.onFieldChange("relay.requireProtectedSecurity", (value) => changes.push(value));
@@ -216,24 +216,24 @@ describe("DaemonConfigStore", () => {
 
     expect(changes).toEqual([true]);
     expect(store.get().relay).toEqual({ enabled: true, requireProtectedSecurity: true });
-    expect(loadPersistedConfig(paseoHome).daemon?.relay?.requireProtectedSecurity).toBe(true);
+    expect(loadPersistedConfig(agentLinkHome).daemon?.relay?.requireProtectedSecurity).toBe(true);
 
     await store.patch({ relay: { requireProtectedSecurity: false } });
 
     expect(changes).toEqual([true, false]);
     expect(store.get().relay).toEqual({ enabled: true, requireProtectedSecurity: false });
-    expect(loadPersistedConfig(paseoHome).daemon?.relay?.requireProtectedSecurity).toBe(false);
+    expect(loadPersistedConfig(agentLinkHome).daemon?.relay?.requireProtectedSecurity).toBe(false);
   });
 
   test("reload defaults requireProtectedSecurity to true when omitted and applies explicit false", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       JSON.stringify({ version: 1, daemon: { relay: { enabled: true } } }),
     );
-    const persisted = loadPersistedConfig(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, reloadableConfig(persisted), undefined, {
+    const persisted = loadPersistedConfig(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, reloadableConfig(persisted), undefined, {
       startupPersisted: persisted,
       reloadSource: {
         resolve: (nextPersisted) => ({
@@ -245,7 +245,7 @@ describe("DaemonConfigStore", () => {
     expect(store.get().relay?.requireProtectedSecurity).toBe(true);
 
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       JSON.stringify({
         version: 1,
         daemon: { relay: { enabled: true, requireProtectedSecurity: false } },
@@ -256,7 +256,7 @@ describe("DaemonConfigStore", () => {
     expect(store.get().relay?.requireProtectedSecurity).toBe(false);
 
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       JSON.stringify({ version: 1, daemon: { relay: { enabled: true } } }),
     );
     const defaultReload = await store.reload();
@@ -265,9 +265,9 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch round-trips agent profiles through the strictly-parsed persisted config", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, {
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -294,7 +294,7 @@ describe("DaemonConfigStore", () => {
       ],
     });
 
-    expect(loadPersistedConfig(paseoHome).daemon?.agentProfiles).toEqual([
+    expect(loadPersistedConfig(agentLinkHome).daemon?.agentProfiles).toEqual([
       {
         id: "profile_ui",
         name: "UI work",
@@ -311,9 +311,9 @@ describe("DaemonConfigStore", () => {
   });
 
   test("preserves stored profile systemPrompt when omitted by an older client and clears on empty string", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, {
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -335,7 +335,7 @@ describe("DaemonConfigStore", () => {
         },
       ],
     });
-    expect(loadPersistedConfig(paseoHome).daemon?.agentProfiles?.[0]?.systemPrompt).toBe(
+    expect(loadPersistedConfig(agentLinkHome).daemon?.agentProfiles?.[0]?.systemPrompt).toBe(
       "Focus on layout and design tokens.",
     );
 
@@ -350,7 +350,7 @@ describe("DaemonConfigStore", () => {
         },
       ],
     });
-    expect(loadPersistedConfig(paseoHome).daemon?.agentProfiles?.[0]).toMatchObject({
+    expect(loadPersistedConfig(agentLinkHome).daemon?.agentProfiles?.[0]).toMatchObject({
       name: "UI work updated",
       systemPrompt: "Focus on layout and design tokens.",
     });
@@ -367,15 +367,15 @@ describe("DaemonConfigStore", () => {
         },
       ],
     });
-    expect(loadPersistedConfig(paseoHome).daemon?.agentProfiles?.[0]).not.toHaveProperty(
+    expect(loadPersistedConfig(agentLinkHome).daemon?.agentProfiles?.[0]).not.toHaveProperty(
       "systemPrompt",
     );
   });
 
   test("a profile written with featureValues is stored as options, and the config API answers with both", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, {
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -398,7 +398,7 @@ describe("DaemonConfigStore", () => {
       ],
     });
 
-    expect(loadPersistedConfig(paseoHome).daemon?.agentProfiles).toEqual([
+    expect(loadPersistedConfig(agentLinkHome).daemon?.agentProfiles).toEqual([
       { id: "p", name: "P", provider: "claude", options: { fast_mode: true } },
     ]);
     expect(store.get().agentProfiles).toEqual([
@@ -415,10 +415,10 @@ describe("DaemonConfigStore", () => {
     ]);
   });
 
-  function storeWithProfile(): { store: DaemonConfigStore; paseoHome: string } {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, {
+  function storeWithProfile(): { store: DaemonConfigStore; agentLinkHome: string } {
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -436,18 +436,18 @@ describe("DaemonConfigStore", () => {
         },
       ],
     });
-    return { store, paseoHome };
+    return { store, agentLinkHome };
   }
 
   test("a profile written with empty options, as the form sends it once the last one is removed, keeps none", async () => {
-    const { store, paseoHome } = storeWithProfile();
+    const { store, agentLinkHome } = storeWithProfile();
 
     await store.patch({
       agentProfiles: [{ id: "p", name: "P", provider: "codex", options: {} }],
     });
 
     expect(store.get().agentProfiles).toEqual([{ id: "p", name: "P", provider: "codex" }]);
-    expect(loadPersistedConfig(paseoHome).daemon?.agentProfiles).toEqual([
+    expect(loadPersistedConfig(agentLinkHome).daemon?.agentProfiles).toEqual([
       { id: "p", name: "P", provider: "codex" },
     ]);
   });
@@ -569,9 +569,9 @@ describe("DaemonConfigStore", () => {
   });
 
   test("a profile stored with featureValues loads as options", () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, {
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -604,9 +604,9 @@ describe("DaemonConfigStore", () => {
     }));
 
     function storeWithLegacyProfiles(agentProfiles: unknown[] = legacyProfiles): DaemonConfigStore {
-      const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-      tempDirs.push(paseoHome);
-      return new DaemonConfigStore(paseoHome, {
+      const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+      tempDirs.push(agentLinkHome);
+      return new DaemonConfigStore(agentLinkHome, {
         relay: { enabled: false },
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -686,9 +686,9 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch replaces the whole agent profile list rather than merging entries", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, {
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -706,13 +706,13 @@ describe("DaemonConfigStore", () => {
     await store.patch({ agentProfiles: [{ id: "a", name: "Keep", provider: "claude" }] });
 
     expect(store.get().agentProfiles).toEqual([{ id: "a", name: "Keep", provider: "claude" }]);
-    expect(loadPersistedConfig(paseoHome).daemon?.agentProfiles).toHaveLength(1);
+    expect(loadPersistedConfig(agentLinkHome).daemon?.agentProfiles).toHaveLength(1);
   });
 
   test("rolls back config when a field transition fails", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, {
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -732,13 +732,13 @@ describe("DaemonConfigStore", () => {
       "Relay transport failed to start",
     );
     expect(store.get().relay?.enabled).toBe(false);
-    expect(loadPersistedConfig(paseoHome).daemon?.relay?.enabled).toBe(false);
+    expect(loadPersistedConfig(agentLinkHome).daemon?.relay?.enabled).toBe(false);
   });
 
   test("rolls back live owners when a later transactional owner fails", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, {
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -764,14 +764,14 @@ describe("DaemonConfigStore", () => {
     );
     expect(browserToolsEnabled).toBe(false);
     expect(store.get().browserTools.enabled).toBe(false);
-    expect(loadPersistedConfig(paseoHome).daemon?.browserTools?.enabled).toBeUndefined();
+    expect(loadPersistedConfig(agentLinkHome).daemon?.browserTools?.enabled).toBeUndefined();
   });
 
   test("rejects relay patches when a launch override owns the setting", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         relay: { enabled: false },
         mcp: { injectIntoAgents: false },
@@ -783,27 +783,27 @@ describe("DaemonConfigStore", () => {
         appendSystemPrompt: "",
       },
       undefined,
-      { relayLocks: { enabled: "PASEO_RELAY_ENABLED" } },
+      { relayLocks: { enabled: "AGENTLINK_RELAY_ENABLED" } },
     );
 
     await expect(store.patch({ relay: { enabled: true } })).rejects.toThrow(
-      "Relay is set by PASEO_RELAY_ENABLED. Remove it and restart the daemon to change it here.",
+      "Relay is set by AGENTLINK_RELAY_ENABLED. Remove it and restart the daemon to change it here.",
     );
   });
 
   test("unrelated patches do not persist a one-launch relay override", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
-    const persisted = loadPersistedConfig(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       `${JSON.stringify({
         ...persisted,
         daemon: { ...persisted.daemon, relay: { enabled: false } },
       })}\n`,
     );
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         relay: { enabled: true },
         mcp: { injectIntoAgents: false },
@@ -815,20 +815,20 @@ describe("DaemonConfigStore", () => {
         appendSystemPrompt: "",
       },
       undefined,
-      { relayLocks: { enabled: "PASEO_RELAY_ENABLED" } },
+      { relayLocks: { enabled: "AGENTLINK_RELAY_ENABLED" } },
     );
 
     await store.patch({ browserTools: { enabled: true } });
 
-    expect(loadPersistedConfig(paseoHome).daemon?.relay?.enabled).toBe(false);
+    expect(loadPersistedConfig(agentLinkHome).daemon?.relay?.enabled).toBe(false);
   });
 
   test("unrelated patches persist only requested file intent", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
-    const before = loadPersistedConfig(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
+    const before = loadPersistedConfig(agentLinkHome);
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         relay: { enabled: true },
         mcp: { enabled: false, injectIntoAgents: false },
@@ -846,7 +846,7 @@ describe("DaemonConfigStore", () => {
         appendSystemPrompt: "",
       },
       undefined,
-      { relayLocks: { enabled: "PASEO_RELAY_ENABLED" } },
+      { relayLocks: { enabled: "AGENTLINK_RELAY_ENABLED" } },
     );
 
     await store.patch({
@@ -857,18 +857,18 @@ describe("DaemonConfigStore", () => {
     } as Parameters<typeof store.patch>[0]);
 
     expect(store.get().hostnames).toEqual(["launch.example.test"]);
-    expect(loadPersistedConfig(paseoHome)).toEqual({
+    expect(loadPersistedConfig(agentLinkHome)).toEqual({
       ...before,
       daemon: { ...before.daemon, appendSystemPrompt: "Only this field" },
     });
   });
 
   test("patch persists provider enabled flags into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
-    const initial = loadPersistedConfig(paseoHome);
-    const configPath = path.join(paseoHome, "config.json");
+    const initial = loadPersistedConfig(agentLinkHome);
+    const configPath = path.join(agentLinkHome, "config.json");
     // Reuse the validated serializer through the store path by seeding the file directly.
     // This keeps the test focused on the merge behavior.
     const seeded =
@@ -891,7 +891,7 @@ describe("DaemonConfigStore", () => {
     writeFileSync(configPath, seeded);
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -910,7 +910,7 @@ describe("DaemonConfigStore", () => {
       },
     });
 
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     expect(persisted.agents?.providers?.gemini).toEqual({
       extends: "acp",
       label: "Gemini",
@@ -919,14 +919,14 @@ describe("DaemonConfigStore", () => {
     });
   });
 
-  test("patch persists provider Paseo-tool policy without changing availability", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+  test("patch persists provider AgentLink-tool policy without changing availability", async () => {
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       JSON.stringify({ agents: { providers: { claude: { enabled: false } } } }),
     );
-    const store = new DaemonConfigStore(paseoHome, {
+    const store = new DaemonConfigStore(agentLinkHome, {
       mcp: { injectIntoAgents: true },
       browserTools: { enabled: false },
       providers: { claude: { enabled: false } },
@@ -939,33 +939,33 @@ describe("DaemonConfigStore", () => {
     await store.patch({
       providers: {
         claude: {
-          paseoTools: { enabled: true, disabledTools: ["list_agents"] },
+          agentLinkTools: { enabled: true, disabledTools: ["list_agents"] },
         },
       },
     });
     await store.patch({
       providers: {
         claude: {
-          paseoTools: { disabledTools: ["create_agent"] },
+          agentLinkTools: { disabledTools: ["create_agent"] },
         },
       },
     });
 
     expect(store.get().providers.claude).toEqual({
       enabled: false,
-      paseoTools: { enabled: true, disabledTools: ["create_agent"] },
+      agentLinkTools: { enabled: true, disabledTools: ["create_agent"] },
     });
-    expect(loadPersistedConfig(paseoHome).agents?.providers?.claude).toEqual({
+    expect(loadPersistedConfig(agentLinkHome).agents?.providers?.claude).toEqual({
       enabled: false,
-      paseoTools: { enabled: true, disabledTools: ["create_agent"] },
+      agentLinkTools: { enabled: true, disabledTools: ["create_agent"] },
     });
   });
 
   test("patch removes provider entries from config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
-    const configPath = path.join(paseoHome, "config.json");
+    const configPath = path.join(agentLinkHome, "config.json");
     writeFileSync(
       configPath,
       `${JSON.stringify(
@@ -990,7 +990,7 @@ describe("DaemonConfigStore", () => {
     );
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1010,16 +1010,16 @@ describe("DaemonConfigStore", () => {
 
     expect(next.providers.gemini).toBeUndefined();
     expect(next.providers.claude).toEqual({ enabled: false });
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     expect(persisted.agents?.providers?.gemini).toBeUndefined();
     expect(persisted.agents?.providers?.claude).toEqual({ enabled: false });
   });
 
   test("patch removes the providers object when the last provider is deleted", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
-    const configPath = path.join(paseoHome, "config.json");
+    const configPath = path.join(agentLinkHome, "config.json");
     writeFileSync(
       configPath,
       `${JSON.stringify(
@@ -1041,7 +1041,7 @@ describe("DaemonConfigStore", () => {
     );
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1056,15 +1056,15 @@ describe("DaemonConfigStore", () => {
 
     await store.patch({ removeProviders: ["gemini"] });
 
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     expect(persisted.agents?.providers).toBeUndefined();
   });
 
   test("patch removes deleted providers from metadata generation", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
-    const configPath = path.join(paseoHome, "config.json");
+    const configPath = path.join(agentLinkHome, "config.json");
     writeFileSync(
       configPath,
       `${JSON.stringify(
@@ -1095,7 +1095,7 @@ describe("DaemonConfigStore", () => {
     );
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1119,17 +1119,17 @@ describe("DaemonConfigStore", () => {
     const next = await store.patch({ removeProviders: ["gemini"] });
 
     expect(next.metadataGeneration.providers).toEqual([{ provider: "claude", model: "haiku" }]);
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     expect(persisted.agents?.metadataGeneration).toEqual({
       providers: [{ provider: "claude", model: "haiku" }],
     });
   });
 
   test("patch persists provider removal when in-memory config is already clean", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
-    const configPath = path.join(paseoHome, "config.json");
+    const configPath = path.join(agentLinkHome, "config.json");
     writeFileSync(
       configPath,
       `${JSON.stringify(
@@ -1154,7 +1154,7 @@ describe("DaemonConfigStore", () => {
     );
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1170,17 +1170,17 @@ describe("DaemonConfigStore", () => {
     const next = await store.patch({ removeProviders: ["gemini"] });
 
     expect(next.providers.gemini).toBeUndefined();
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     expect(persisted.agents?.providers).toBeUndefined();
     expect(persisted.agents?.metadataGeneration).toEqual({ providers: [] });
   });
 
   test("patch persists append system prompt into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1197,16 +1197,16 @@ describe("DaemonConfigStore", () => {
       appendSystemPrompt: "Prefer terse replies.",
     });
 
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     expect(persisted.daemon?.appendSystemPrompt).toBe("Prefer terse replies.");
   });
 
   test("patch persists browser tools opt-in into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1220,16 +1220,16 @@ describe("DaemonConfigStore", () => {
 
     await store.patch({ browserTools: { enabled: true } });
 
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     expect(persisted.daemon?.browserTools).toEqual({ enabled: true });
   });
 
   test("patch persists provider additional models into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1255,7 +1255,7 @@ describe("DaemonConfigStore", () => {
       },
     });
 
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     expect(persisted.agents?.providers?.claude).toEqual({
       additionalModels: [
         {
@@ -1267,11 +1267,11 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists shown models in order without repeats, and an empty list clears them", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1288,7 +1288,7 @@ describe("DaemonConfigStore", () => {
       providers: { pi: { shownModels: ["gpt-5", "sonnet", "gpt-5", "haiku"] } },
     });
     expect(shown.providers.pi?.shownModels).toEqual(["gpt-5", "sonnet", "haiku"]);
-    expect(loadPersistedConfig(paseoHome).agents?.providers?.pi?.shownModels).toEqual([
+    expect(loadPersistedConfig(agentLinkHome).agents?.providers?.pi?.shownModels).toEqual([
       "gpt-5",
       "sonnet",
       "haiku",
@@ -1296,15 +1296,17 @@ describe("DaemonConfigStore", () => {
 
     const cleared = await store.patch({ providers: { pi: { shownModels: [] } } });
     expect(cleared.providers.pi).toEqual({ enabled: true });
-    expect(loadPersistedConfig(paseoHome).agents?.providers?.pi).not.toHaveProperty("shownModels");
+    expect(loadPersistedConfig(agentLinkHome).agents?.providers?.pi).not.toHaveProperty(
+      "shownModels",
+    );
   });
 
   test("patch persists daemon append system prompt into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1321,16 +1323,16 @@ describe("DaemonConfigStore", () => {
       appendSystemPrompt: "Prefer terse replies.",
     });
 
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     expect(persisted.daemon?.appendSystemPrompt).toBe("Prefer terse replies.");
   });
 
   test("patch accepts deprecated enableTerminalAgentHooks without persisting or flipping it", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         providers: {},
@@ -1345,15 +1347,15 @@ describe("DaemonConfigStore", () => {
     const updated = await store.patch({ enableTerminalAgentHooks: true });
 
     expect(updated.enableTerminalAgentHooks).toBe(false);
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     expect(persisted.daemon?.enableTerminalAgentHooks).toBeUndefined();
   });
 
   test("strict persisted config accepts legacy daemon.enableTerminalAgentHooks: true and ignores it", () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       JSON.stringify({
         version: 1,
         daemon: {
@@ -1363,19 +1365,19 @@ describe("DaemonConfigStore", () => {
       "utf8",
     );
 
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     expect(persisted.daemon?.enableTerminalAgentHooks).toBe(true);
-    const config = loadConfig(paseoHome);
+    const config = loadConfig(agentLinkHome);
     expect(config).not.toHaveProperty("enableTerminalAgentHooks");
     expect(toWireDaemonConfig(config).enableTerminalAgentHooks).toBe(false);
   });
 
   test("patch persists metadata generation providers into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1397,7 +1399,7 @@ describe("DaemonConfigStore", () => {
       },
     });
 
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     expect(persisted.agents?.metadataGeneration).toEqual({
       providers: [
         { provider: "claude", model: "haiku" },
@@ -1407,10 +1409,10 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists clearing metadata generation providers into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
-    const configPath = path.join(paseoHome, "config.json");
+    const configPath = path.join(agentLinkHome, "config.json");
     writeFileSync(
       configPath,
       `${JSON.stringify(
@@ -1428,7 +1430,7 @@ describe("DaemonConfigStore", () => {
     );
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1443,16 +1445,16 @@ describe("DaemonConfigStore", () => {
 
     await store.patch({ metadataGeneration: { providers: [] } });
 
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     expect(persisted.agents?.metadataGeneration).toEqual({ providers: [] });
   });
 
   test("patch persists and clears host metadata generation instructions without clobbering providers", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1474,7 +1476,7 @@ describe("DaemonConfigStore", () => {
       providers: [{ provider: "claude", model: "haiku" }],
       instructions: "Write in Simplified Chinese.\nDo not use em dashes.",
     });
-    expect(loadPersistedConfig(paseoHome).agents?.metadataGeneration).toEqual({
+    expect(loadPersistedConfig(agentLinkHome).agents?.metadataGeneration).toEqual({
       instructions: "Write in Simplified Chinese.\nDo not use em dashes.",
     });
 
@@ -1488,7 +1490,7 @@ describe("DaemonConfigStore", () => {
       providers: [{ provider: "codex", model: "gpt-5.4-mini" }],
       instructions: "Write in Simplified Chinese.\nDo not use em dashes.",
     });
-    expect(loadPersistedConfig(paseoHome).agents?.metadataGeneration).toEqual({
+    expect(loadPersistedConfig(agentLinkHome).agents?.metadataGeneration).toEqual({
       providers: [{ provider: "codex", model: "gpt-5.4-mini" }],
       instructions: "Write in Simplified Chinese.\nDo not use em dashes.",
     });
@@ -1499,7 +1501,7 @@ describe("DaemonConfigStore", () => {
       providers: [],
       instructions: "Write in Simplified Chinese.\nDo not use em dashes.",
     });
-    expect(loadPersistedConfig(paseoHome).agents?.metadataGeneration).toEqual({
+    expect(loadPersistedConfig(agentLinkHome).agents?.metadataGeneration).toEqual({
       providers: [],
       instructions: "Write in Simplified Chinese.\nDo not use em dashes.",
     });
@@ -1510,21 +1512,23 @@ describe("DaemonConfigStore", () => {
     });
     expect(cleared.metadataGeneration).toEqual({ providers: [] });
     expect(cleared.metadataGeneration.instructions).toBeUndefined();
-    expect(loadPersistedConfig(paseoHome).agents?.metadataGeneration).toEqual({ providers: [] });
+    expect(loadPersistedConfig(agentLinkHome).agents?.metadataGeneration).toEqual({
+      providers: [],
+    });
   });
 
   test("patch persists the host idle runtime cleanup opt-out for the next daemon start", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       `${JSON.stringify({
         version: 1,
         agents: { metadataGeneration: { providers: [{ provider: "claude" }] } },
       })}\n`,
     );
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1540,31 +1544,31 @@ describe("DaemonConfigStore", () => {
 
     expect((await store.patch({ idleRuntimeCleanup: false })).idleRuntimeCleanup).toBe(false);
 
-    expect(loadPersistedConfig(paseoHome).agents).toEqual({
+    expect(loadPersistedConfig(agentLinkHome).agents).toEqual({
       metadataGeneration: { providers: [{ provider: "claude" }] },
       idleRuntimeCleanup: false,
     });
-    expect(loadConfig(paseoHome, { env: {} }).idleRuntimeCleanup).toBe(false);
+    expect(loadConfig(agentLinkHome, { env: {} }).idleRuntimeCleanup).toBe(false);
 
     await store.patch({ idleRuntimeCleanup: true });
-    expect(loadConfig(paseoHome, { env: {} }).idleRuntimeCleanup).toBe(true);
+    expect(loadConfig(agentLinkHome, { env: {} }).idleRuntimeCleanup).toBe(true);
     await store.patch({ resumeOnStartup: false, resumePrompt: "Keep going.\n" });
-    expect(loadPersistedConfig(paseoHome).agents).toMatchObject({
+    expect(loadPersistedConfig(agentLinkHome).agents).toMatchObject({
       resumeOnStartup: false,
       resumePrompt: "Keep going.\n",
     });
-    expect(loadConfig(paseoHome, { env: {} })).toMatchObject({
+    expect(loadConfig(agentLinkHome, { env: {} })).toMatchObject({
       resumeOnStartup: false,
       resumePrompt: "Keep going.\n",
     });
   });
 
   test("patch persists custom ACP provider overrides into config.json", async () => {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-store-"));
+    tempDirs.push(agentLinkHome);
 
     const store = new DaemonConfigStore(
-      paseoHome,
+      agentLinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1579,9 +1583,9 @@ describe("DaemonConfigStore", () => {
 
     await store.patch({
       providers: {
-        "paseo-e2e-acp": {
+        "agentlink-e2e-acp": {
           extends: "acp",
-          label: "Paseo E2E ACP",
+          label: "AgentLink E2E ACP",
           description: "E2E ACP provider fixture",
           command: ["npx", "-y", "--version"],
           env: {},
@@ -1589,10 +1593,10 @@ describe("DaemonConfigStore", () => {
       },
     });
 
-    const persisted = loadPersistedConfig(paseoHome);
-    expect(persisted.agents?.providers?.["paseo-e2e-acp"]).toEqual({
+    const persisted = loadPersistedConfig(agentLinkHome);
+    expect(persisted.agents?.providers?.["agentlink-e2e-acp"]).toEqual({
       extends: "acp",
-      label: "Paseo E2E ACP",
+      label: "AgentLink E2E ACP",
       description: "E2E ACP provider fixture",
       command: ["npx", "-y", "--version"],
       env: {},
@@ -1614,18 +1618,18 @@ describe("DaemonConfigStore reload", () => {
       relayLocks?: RelayLocks;
     } = {},
   ) {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-reload-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-reload-"));
+    tempDirs.push(agentLinkHome);
     if (options.initialPersisted) {
       writeFileSync(
-        path.join(paseoHome, "config.json"),
+        path.join(agentLinkHome, "config.json"),
         `${JSON.stringify(options.initialPersisted, null, 2)}\n`,
       );
     }
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     const relayEnabledFallback = persisted.daemon?.relay?.enabled === undefined;
     const initialMutable = reloadableConfig(persisted, { relayEnabledFallback });
-    const store = new DaemonConfigStore(paseoHome, initialMutable, undefined, {
+    const store = new DaemonConfigStore(agentLinkHome, initialMutable, undefined, {
       relayLocks: options.relayLocks,
       reloadSource: {
         resolve: (nextPersisted) => {
@@ -1640,11 +1644,11 @@ describe("DaemonConfigStore reload", () => {
         },
       },
     });
-    return { paseoHome, store, persisted };
+    return { agentLinkHome, store, persisted };
   }
 
-  function writeConfig(paseoHome: string, config: unknown): void {
-    writeFileSync(path.join(paseoHome, "config.json"), `${JSON.stringify(config, null, 2)}\n`);
+  function writeConfig(agentLinkHome: string, config: unknown): void {
+    writeFileSync(path.join(agentLinkHome, "config.json"), `${JSON.stringify(config, null, 2)}\n`);
   }
 
   test("applies overlapping plugin mutations to the latest committed sources", async () => {
@@ -1693,14 +1697,14 @@ describe("DaemonConfigStore reload", () => {
     }
 
     test("keeps a hand-added entry on disk when another plugin changes", async () => {
-      const { paseoHome, store, persisted } = createReloadableStore({
+      const { agentLinkHome, store, persisted } = createReloadableStore({
         initialPersisted: { version: 1, plugins: { other } },
       });
-      writeConfig(paseoHome, { ...persisted, plugins: { other, local } });
+      writeConfig(agentLinkHome, { ...persisted, plugins: { other, local } });
 
       await disableOther(store);
 
-      expect(loadPersistedConfig(paseoHome).plugins).toEqual({
+      expect(loadPersistedConfig(agentLinkHome).plugins).toEqual({
         other: { ...other, enabled: false },
         local,
       });
@@ -1708,48 +1712,48 @@ describe("DaemonConfigStore reload", () => {
     });
 
     test("does not write back an entry removed by hand when another plugin changes", async () => {
-      const { paseoHome, store, persisted } = createReloadableStore({
+      const { agentLinkHome, store, persisted } = createReloadableStore({
         initialPersisted: { version: 1, plugins: { other, local } },
       });
-      writeConfig(paseoHome, { ...persisted, plugins: { other } });
+      writeConfig(agentLinkHome, { ...persisted, plugins: { other } });
 
       await disableOther(store);
 
-      expect(loadPersistedConfig(paseoHome).plugins).toEqual({
+      expect(loadPersistedConfig(agentLinkHome).plugins).toEqual({
         other: { ...other, enabled: false },
       });
     });
 
     test("removing a plugin deletes only that entry from disk", async () => {
-      const { paseoHome, store, persisted } = createReloadableStore({
+      const { agentLinkHome, store, persisted } = createReloadableStore({
         initialPersisted: { version: 1, plugins: { other } },
       });
-      writeConfig(paseoHome, { ...persisted, plugins: { other, local } });
+      writeConfig(agentLinkHome, { ...persisted, plugins: { other, local } });
 
       await removeOther(store);
 
-      expect(loadPersistedConfig(paseoHome).plugins).toEqual({ local });
+      expect(loadPersistedConfig(agentLinkHome).plugins).toEqual({ local });
       expect(store.get().plugins).toEqual({});
     });
   });
 
   test("serializes overlapping patches before committing their combined state", async () => {
-    const { paseoHome, store } = createReloadableStore();
+    const { agentLinkHome, store } = createReloadableStore();
     const first = store.patch({ appendSystemPrompt: "first" });
     const second = store.patch({ browserTools: { enabled: true } });
     expect(store.get().appendSystemPrompt).toBe("");
     await Promise.all([first, second]);
     expect(store.get().appendSystemPrompt).toBe("first");
     expect(store.get().browserTools.enabled).toBe(true);
-    expect(loadPersistedConfig(paseoHome).daemon).toMatchObject({
+    expect(loadPersistedConfig(agentLinkHome).daemon).toMatchObject({
       appendSystemPrompt: "first",
       browserTools: { enabled: true },
     });
   });
 
   test("applies mutable edits and reports startup-only edits", async () => {
-    const { paseoHome, store, persisted } = createReloadableStore();
-    writeConfig(paseoHome, {
+    const { agentLinkHome, store, persisted } = createReloadableStore();
+    writeConfig(agentLinkHome, {
       ...persisted,
       daemon: {
         ...persisted.daemon,
@@ -1773,11 +1777,11 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("reloads idle runtime cleanup in both directions without requiring a restart", async () => {
-    const { paseoHome, store, persisted } = createReloadableStore();
+    const { agentLinkHome, store, persisted } = createReloadableStore();
     const changes: unknown[] = [];
     store.onFieldChange("idleRuntimeCleanup", (value) => changes.push(value));
     for (const enabled of [false, true]) {
-      writeConfig(paseoHome, { ...persisted, agents: { idleRuntimeCleanup: enabled } });
+      writeConfig(agentLinkHome, { ...persisted, agents: { idleRuntimeCleanup: enabled } });
       expect(await store.reload()).toEqual({
         appliedPaths: ["agents.idleRuntimeCleanup"],
         restartRequiredPaths: [],
@@ -1796,13 +1800,13 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("applies the global plugin switch in both directions", async () => {
-    const { paseoHome, store, persisted } = createReloadableStore({
+    const { agentLinkHome, store, persisted } = createReloadableStore({
       initialPersisted: { version: 1, pluginsEnabled: false },
     });
     const changes: unknown[] = [];
     store.onFieldChange("pluginsEnabled", (value) => changes.push(value));
 
-    writeConfig(paseoHome, { ...persisted, pluginsEnabled: true });
+    writeConfig(agentLinkHome, { ...persisted, pluginsEnabled: true });
     expect(await store.reload()).toEqual({
       appliedPaths: ["pluginsEnabled"],
       restartRequiredPaths: [],
@@ -1810,7 +1814,7 @@ describe("DaemonConfigStore reload", () => {
     });
     expect(store.get().pluginsEnabled).toBe(true);
 
-    writeConfig(paseoHome, { ...persisted, pluginsEnabled: false });
+    writeConfig(agentLinkHome, { ...persisted, pluginsEnabled: false });
     expect(await store.reload()).toEqual({
       appliedPaths: ["pluginsEnabled"],
       restartRequiredPaths: [],
@@ -1821,10 +1825,10 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("classifies every leaf when a parent subtree is added", async () => {
-    const { paseoHome, store } = createReloadableStore({
+    const { agentLinkHome, store } = createReloadableStore({
       initialPersisted: { version: 1 },
     });
-    writeConfig(paseoHome, {
+    writeConfig(agentLinkHome, {
       version: 1,
       daemon: {
         relay: {
@@ -1843,7 +1847,7 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("classifies every leaf when the daemon subtree is removed", async () => {
-    const { paseoHome, store } = createReloadableStore({
+    const { agentLinkHome, store } = createReloadableStore({
       initialPersisted: {
         version: 1,
         daemon: {
@@ -1861,7 +1865,7 @@ describe("DaemonConfigStore reload", () => {
         },
       },
     });
-    writeConfig(paseoHome, { version: 1 });
+    writeConfig(agentLinkHome, { version: 1 });
 
     expect(await store.reload()).toEqual({
       appliedPaths: ["daemon.browserTools.enabled", "daemon.relay.endpoint"],
@@ -1876,11 +1880,11 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("keeps overridden leaves separate from restart-required siblings", async () => {
-    const { paseoHome, store } = createReloadableStore({
+    const { agentLinkHome, store } = createReloadableStore({
       initialPersisted: { version: 1 },
       overrideControlledPaths: ["daemon.relay.enabled"],
     });
-    writeConfig(paseoHome, {
+    writeConfig(agentLinkHome, {
       version: 1,
       daemon: {
         relay: { enabled: false },
@@ -1896,7 +1900,7 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("saves and applies a relay change, keeping unrelated relay settings", async () => {
-    const { paseoHome, store } = createReloadableStore({
+    const { agentLinkHome, store } = createReloadableStore({
       initialPersisted: {
         version: 1,
         daemon: { relay: { enabled: true, requireProtectedSecurity: false } },
@@ -1917,7 +1921,7 @@ describe("DaemonConfigStore reload", () => {
       publicUseTls: true,
       requireProtectedSecurity: false,
     });
-    expect(loadPersistedConfig(paseoHome).daemon?.relay).toEqual({
+    expect(loadPersistedConfig(agentLinkHome).daemon?.relay).toEqual({
       enabled: true,
       endpoint: "relay.example.test:443",
       useTls: true,
@@ -1926,7 +1930,7 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("a refused relay change writes nothing", async () => {
-    const { paseoHome, store } = createReloadableStore({
+    const { agentLinkHome, store } = createReloadableStore({
       initialPersisted: { version: 1, daemon: { relay: { enabled: true } } },
     });
     const before = store.get();
@@ -1934,11 +1938,11 @@ describe("DaemonConfigStore reload", () => {
     expect(await store.updateRelay({ enabled: false }, () => false)).toBe(false);
 
     expect(store.get()).toEqual(before);
-    expect(loadPersistedConfig(paseoHome).daemon?.relay).toEqual({ enabled: true });
+    expect(loadPersistedConfig(agentLinkHome).daemon?.relay).toEqual({ enabled: true });
   });
 
   test("asks again once the relay change is saved, and puts the file back when refused", async () => {
-    const { paseoHome, store } = createReloadableStore({
+    const { agentLinkHome, store } = createReloadableStore({
       initialPersisted: { version: 1, daemon: { relay: { enabled: true } } },
     });
     const before = store.get();
@@ -1949,11 +1953,11 @@ describe("DaemonConfigStore reload", () => {
 
     expect(answers).toEqual([]);
     expect(store.get()).toEqual(before);
-    expect(loadPersistedConfig(paseoHome).daemon?.relay).toEqual({ enabled: true });
+    expect(loadPersistedConfig(agentLinkHome).daemon?.relay).toEqual({ enabled: true });
   });
 
   test("restores the saved relay settings when applying them fails", async () => {
-    const { paseoHome, store } = createReloadableStore({
+    const { agentLinkHome, store } = createReloadableStore({
       initialPersisted: { version: 1, daemon: { relay: { enabled: true } } },
     });
     store.onApply(() => {
@@ -1963,13 +1967,13 @@ describe("DaemonConfigStore reload", () => {
     await expect(store.updateRelay({ enabled: false }, () => true)).rejects.toThrow("Apply failed");
 
     expect(store.get().relay?.enabled).toBe(true);
-    expect(loadPersistedConfig(paseoHome).daemon?.relay).toEqual({ enabled: true });
+    expect(loadPersistedConfig(agentLinkHome).daemon?.relay).toEqual({ enabled: true });
   });
 
   test("a launch override locks only the relay setting it controls", async () => {
     const { store } = createReloadableStore({
       initialPersisted: { version: 1, daemon: { relay: { enabled: true } } },
-      relayLocks: { endpoint: "PASEO_RELAY_ENDPOINT" },
+      relayLocks: { endpoint: "AGENTLINK_RELAY_ENDPOINT" },
     });
 
     await expect(
@@ -1977,26 +1981,26 @@ describe("DaemonConfigStore reload", () => {
     ).rejects.toMatchObject({
       code: "config_locked_by_launch",
       message:
-        "The relay address is set by PASEO_RELAY_ENDPOINT. Remove it and restart the daemon to change it here.",
+        "The relay address is set by AGENTLINK_RELAY_ENDPOINT. Remove it and restart the daemon to change it here.",
     });
     expect(await store.updateRelay({ enabled: false }, () => true)).toBe(true);
     expect(store.get().relay?.enabled).toBe(false);
   });
 
   test("invalid JSON and invalid schema apply nothing", async () => {
-    const { paseoHome, store } = createReloadableStore();
-    writeFileSync(path.join(paseoHome, "config.json"), "{ nope\n");
+    const { agentLinkHome, store } = createReloadableStore();
+    writeFileSync(path.join(agentLinkHome, "config.json"), "{ nope\n");
     await expect(store.reload()).rejects.toThrow("Invalid JSON");
     expect(store.get().browserTools.enabled).toBe(false);
 
-    writeConfig(paseoHome, { daemon: { browserTools: { enabled: "yes" } } });
+    writeConfig(agentLinkHome, { daemon: { browserTools: { enabled: "yes" } } });
     await expect(store.reload()).rejects.toThrow("Invalid config");
     expect(store.get().browserTools.enabled).toBe(false);
   });
 
   test("removing providers and optional profiles clears live state", async () => {
-    const { paseoHome, store, persisted } = createReloadableStore();
-    writeConfig(paseoHome, {
+    const { agentLinkHome, store, persisted } = createReloadableStore();
+    writeConfig(agentLinkHome, {
       ...persisted,
       daemon: {
         ...persisted.daemon,
@@ -2011,7 +2015,7 @@ describe("DaemonConfigStore reload", () => {
     });
     await store.reload();
 
-    writeConfig(paseoHome, persisted);
+    writeConfig(agentLinkHome, persisted);
     const result = await store.reload();
 
     expect(result.appliedPaths).toEqual([
@@ -2025,8 +2029,8 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("reload folds a profile file written with featureValues into options, and saving it persists options", async () => {
-    const { paseoHome, store, persisted } = createReloadableStore();
-    writeConfig(paseoHome, {
+    const { agentLinkHome, store, persisted } = createReloadableStore();
+    writeConfig(agentLinkHome, {
       ...persisted,
       daemon: {
         ...persisted.daemon,
@@ -2048,17 +2052,17 @@ describe("DaemonConfigStore reload", () => {
     ]);
     // The app reads the profile and writes the list back on its next edit.
     await store.patch({ agentProfiles: store.get().agentProfiles });
-    expect(loadPersistedConfig(paseoHome).daemon?.agentProfiles).toEqual([
+    expect(loadPersistedConfig(agentLinkHome).daemon?.agentProfiles).toEqual([
       { id: "legacy", name: "Legacy", provider: "codex", options: { service_tier: "fast" } },
     ]);
   });
 
   test("reports a launch-controlled edit without changing live state", async () => {
-    const { paseoHome, store, persisted } = createReloadableStore({
+    const { agentLinkHome, store, persisted } = createReloadableStore({
       overrideControlledPaths: ["daemon.relay.enabled"],
     });
     const initialRelay = store.get().relay?.enabled;
-    writeConfig(paseoHome, {
+    writeConfig(agentLinkHome, {
       ...persisted,
       daemon: { ...persisted.daemon, relay: { enabled: !initialRelay } },
     });
@@ -2072,10 +2076,10 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("an unrelated patch does not mark a manual override-owned edit as applied", async () => {
-    const { paseoHome, store, persisted } = createReloadableStore({
+    const { agentLinkHome, store, persisted } = createReloadableStore({
       overrideControlledPaths: ["daemon.relay.enabled"],
     });
-    writeConfig(paseoHome, {
+    writeConfig(agentLinkHome, {
       ...persisted,
       daemon: { ...persisted.daemon, relay: { enabled: true } },
     });
@@ -2089,10 +2093,10 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("reports startup-only launch overrides instead of restart warnings", async () => {
-    const { paseoHome, store, persisted } = createReloadableStore({
+    const { agentLinkHome, store, persisted } = createReloadableStore({
       overrideControlledPaths: ["daemon.listen", "daemon.relay.endpoint"],
     });
-    writeConfig(paseoHome, {
+    writeConfig(agentLinkHome, {
       ...persisted,
       daemon: {
         ...persisted.daemon,
@@ -2129,15 +2133,15 @@ describe("DaemonConfigStore speech settings", () => {
   });
 
   function createSpeechStore(initialPersisted?: unknown, env: NodeJS.ProcessEnv = {}) {
-    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-speech-"));
-    tempDirs.push(paseoHome);
+    const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-config-speech-"));
+    tempDirs.push(agentLinkHome);
     if (initialPersisted) {
       writeFileSync(
-        path.join(paseoHome, "config.json"),
+        path.join(agentLinkHome, "config.json"),
         `${JSON.stringify(initialPersisted, null, 2)}\n`,
       );
     }
-    const persisted = loadPersistedConfig(paseoHome);
+    const persisted = loadPersistedConfig(agentLinkHome);
     const applied: PersistedConfig[] = [];
     const speech = {
       read: (next: PersistedConfig) => readSpeechSettings(next, env),
@@ -2145,22 +2149,22 @@ describe("DaemonConfigStore speech settings", () => {
         mergeSpeechSettingsPatch(next, patch, env),
       apply: (next: PersistedConfig) => applied.push(next),
     };
-    const store = new DaemonConfigStore(paseoHome, reloadableConfig(persisted), undefined, {
+    const store = new DaemonConfigStore(agentLinkHome, reloadableConfig(persisted), undefined, {
       speech,
       reloadSource: {
         resolve: (next) => ({ mutable: reloadableConfig(next), overrideControlledPaths: [] }),
       },
     });
-    return { paseoHome, store, applied, persisted };
+    return { agentLinkHome, store, applied, persisted };
   }
 
   test("reads, patches, and clears local STT language without losing it on other saves", async () => {
-    const { paseoHome, store } = createSpeechStore({
+    const { agentLinkHome, store } = createSpeechStore({
       features: { dictation: { stt: { language: "fr" } } },
     });
     expect(store.get().features?.dictation.stt).toEqual({ provider: "local", language: "fr" });
     await store.patch({ features: { voiceMode: { enabled: true } } });
-    expect(loadPersistedConfig(paseoHome).features?.dictation?.stt).toEqual({
+    expect(loadPersistedConfig(agentLinkHome).features?.dictation?.stt).toEqual({
       provider: "local",
       language: "fr",
     });
@@ -2169,22 +2173,24 @@ describe("DaemonConfigStore speech settings", () => {
     });
     expect(patched.features?.dictation.stt).toEqual({ provider: "local", language: "de" });
     await store.patch({ features: { dictation: { stt: { language: null } } } });
-    expect(loadPersistedConfig(paseoHome).features?.dictation?.stt).toEqual({ provider: "local" });
+    expect(loadPersistedConfig(agentLinkHome).features?.dictation?.stt).toEqual({
+      provider: "local",
+    });
   });
 
   test("reports language env overrides for both local STT sites", async () => {
     const { store } = createSpeechStore(
       {},
-      { PASEO_DICTATION_LANGUAGE: "fr", PASEO_VOICE_LANGUAGE: "de" },
+      { AGENTLINK_DICTATION_LANGUAGE: "fr", AGENTLINK_VOICE_LANGUAGE: "de" },
     );
     expect(store.get().envOverrides).toMatchObject({
-      "features.dictation.stt.language": "PASEO_DICTATION_LANGUAGE",
-      "features.voiceMode.stt.language": "PASEO_VOICE_LANGUAGE",
+      "features.dictation.stt.language": "AGENTLINK_DICTATION_LANGUAGE",
+      "features.voiceMode.stt.language": "AGENTLINK_VOICE_LANGUAGE",
     });
   });
 
   test("keeps voice mode off until it is turned on", async () => {
-    const { paseoHome, store } = createSpeechStore();
+    const { agentLinkHome, store } = createSpeechStore();
 
     expect(store.get().features?.dictation.enabled).toBe(true);
     expect(store.get().features?.voiceMode.enabled).toBe(false);
@@ -2192,11 +2198,11 @@ describe("DaemonConfigStore speech settings", () => {
     const result = await store.patch({ features: { voiceMode: { enabled: true } } });
 
     expect(result.features?.voiceMode.enabled).toBe(true);
-    expect(loadPersistedConfig(paseoHome).features?.voiceMode?.enabled).toBe(true);
+    expect(loadPersistedConfig(agentLinkHome).features?.voiceMode?.enabled).toBe(true);
   });
 
   test("stores the OpenAI key without ever returning it", async () => {
-    const { paseoHome, store, applied } = createSpeechStore();
+    const { agentLinkHome, store, applied } = createSpeechStore();
 
     const result = await store.patch({
       features: { dictation: { stt: { provider: "openai", apiKey: " sk-test " } } },
@@ -2208,7 +2214,7 @@ describe("DaemonConfigStore speech settings", () => {
       hasCustomBaseUrl: false,
     });
     expect(JSON.stringify(result)).not.toContain("sk-test");
-    expect(loadPersistedConfig(paseoHome).features?.dictation?.stt).toMatchObject({
+    expect(loadPersistedConfig(agentLinkHome).features?.dictation?.stt).toMatchObject({
       apiKey: "sk-test",
     });
     expect(applied).toHaveLength(1);
@@ -2228,7 +2234,7 @@ describe("DaemonConfigStore speech settings", () => {
   });
 
   test("switching provider clears the previous provider's model", async () => {
-    const { paseoHome, store } = createSpeechStore({
+    const { agentLinkHome, store } = createSpeechStore({
       version: 1,
       features: { dictation: { stt: { provider: "local", model: "parakeet-tdt-0.6b-v3-int8" } } },
     });
@@ -2240,25 +2246,25 @@ describe("DaemonConfigStore speech settings", () => {
       hasApiKey: false,
       hasCustomBaseUrl: false,
     });
-    expect(loadPersistedConfig(paseoHome).features?.dictation?.stt).toEqual({
+    expect(loadPersistedConfig(agentLinkHome).features?.dictation?.stt).toEqual({
       provider: "openai",
     });
   });
 
   test("rejects a local model id outside the catalog without persisting it", async () => {
-    const { paseoHome, store, applied } = createSpeechStore();
+    const { agentLinkHome, store, applied } = createSpeechStore();
 
     await expect(
       store.patch({ features: { voiceMode: { tts: { provider: "local", model: "nope" } } } }),
     ).rejects.toThrow("Unknown local voice model: nope");
-    expect(loadPersistedConfig(paseoHome).features?.voiceMode).toBeUndefined();
+    expect(loadPersistedConfig(agentLinkHome).features?.voiceMode).toBeUndefined();
     expect(applied).toEqual([]);
   });
 
   test("reload applies hand-edited speech settings without a restart", async () => {
-    const { paseoHome, store, applied, persisted } = createSpeechStore();
+    const { agentLinkHome, store, applied, persisted } = createSpeechStore();
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       `${JSON.stringify({ ...persisted, features: { voiceMode: { enabled: false } } }, null, 2)}\n`,
     );
 
@@ -2270,7 +2276,7 @@ describe("DaemonConfigStore speech settings", () => {
     expect(applied).toHaveLength(1);
   });
   test("merges same-provider fields and replaces the whole variant when provider changes", async () => {
-    const { paseoHome, store } = createSpeechStore();
+    const { agentLinkHome, store } = createSpeechStore();
     await store.patch({
       features: {
         voiceMode: {
@@ -2279,7 +2285,7 @@ describe("DaemonConfigStore speech settings", () => {
       },
     });
     await store.patch({ features: { voiceMode: { stt: { model: "second", baseUrl: null } } } });
-    expect(loadPersistedConfig(paseoHome).features?.voiceMode?.stt).toEqual({
+    expect(loadPersistedConfig(agentLinkHome).features?.voiceMode?.stt).toEqual({
       provider: "openai",
       model: "second",
     });
@@ -2301,7 +2307,7 @@ describe("DaemonConfigStore speech settings", () => {
   });
 
   test("keeps a saved OpenAI key when a full variant patch omits the write-only key", async () => {
-    const { paseoHome, store } = createSpeechStore({
+    const { agentLinkHome, store } = createSpeechStore({
       features: { voiceMode: { stt: { provider: "openai", apiKey: "saved-secret" } } },
     });
     const result = await store.patch({
@@ -2313,7 +2319,7 @@ describe("DaemonConfigStore speech settings", () => {
       hasApiKey: true,
       hasCustomBaseUrl: false,
     });
-    expect(loadPersistedConfig(paseoHome).features?.voiceMode?.stt).toEqual({
+    expect(loadPersistedConfig(agentLinkHome).features?.voiceMode?.stt).toEqual({
       provider: "openai",
       apiKey: "saved-secret",
       model: "whisper-1",
@@ -2322,7 +2328,7 @@ describe("DaemonConfigStore speech settings", () => {
   });
 
   test("loads a legacy host, redacts its key and writes the normalized config after any save", async () => {
-    const { paseoHome, store } = createSpeechStore({
+    const { agentLinkHome, store } = createSpeechStore({
       providers: { openai: { apiKey: "legacy-secret", stt: { baseUrl: "https://old/v1" } } },
       features: { voiceMode: { enabled: true, stt: { provider: "openai" } } },
     });
@@ -2334,7 +2340,7 @@ describe("DaemonConfigStore speech settings", () => {
     });
     expect(JSON.stringify(store.get())).not.toContain("legacy-secret");
     await store.patch({ autoArchiveAfterMerge: true });
-    const disk = JSON.parse(readFileSync(path.join(paseoHome, "config.json"), "utf8"));
+    const disk = JSON.parse(readFileSync(path.join(agentLinkHome, "config.json"), "utf8"));
     expect(disk.providers).not.toHaveProperty("openai");
     expect(disk.features.voiceMode.stt.apiKey).toBe("legacy-secret");
   });
@@ -2343,13 +2349,13 @@ describe("DaemonConfigStore speech settings", () => {
     const { store } = createSpeechStore(
       { features: { voiceMode: { stt: { provider: "openai", model: "configured" } } } },
       {
-        PASEO_VOICE_STT_PROVIDER: "local",
+        AGENTLINK_VOICE_STT_PROVIDER: "local",
         OPENAI_API_KEY: "env-secret",
       },
     );
     expect(store.get().features?.voiceMode.stt.provider).toBe("local");
     expect(store.get().envOverrides).toEqual({
-      "features.voiceMode.stt.provider": "PASEO_VOICE_STT_PROVIDER",
+      "features.voiceMode.stt.provider": "AGENTLINK_VOICE_STT_PROVIDER",
     });
     const other = createSpeechStore(
       { features: { voiceMode: { stt: { provider: "openai" } } } },
@@ -2374,10 +2380,10 @@ describe("DaemonConfigStore speech settings", () => {
 });
 
 test("usage policy persists across restart and live reload", async () => {
-  const paseoHome = mkdtempSync(path.join(tmpdir(), "usage-policy-"));
+  const agentLinkHome = mkdtempSync(path.join(tmpdir(), "usage-policy-"));
   try {
     const initial = reloadableConfig({});
-    const store = new DaemonConfigStore(paseoHome, initial, undefined, {
+    const store = new DaemonConfigStore(agentLinkHome, initial, undefined, {
       reloadSource: {
         resolve: (persisted) => ({
           mutable: reloadableConfig(persisted),
@@ -2386,23 +2392,23 @@ test("usage policy persists across restart and live reload", async () => {
       },
     });
     await store.patch({ usage: { enabled: false } });
-    expect(loadConfig(paseoHome, { env: {} }).usageEnabled).toBe(false);
-    const persisted = loadPersistedConfig(paseoHome);
-    const restarted = new DaemonConfigStore(paseoHome, reloadableConfig(persisted));
+    expect(loadConfig(agentLinkHome, { env: {} }).usageEnabled).toBe(false);
+    const persisted = loadPersistedConfig(agentLinkHome);
+    const restarted = new DaemonConfigStore(agentLinkHome, reloadableConfig(persisted));
     expect(restarted.get().usage).toEqual({ enabled: false });
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       JSON.stringify({ daemon: { usage: { enabled: true } } }),
     );
     await store.reload();
     expect(store.get().usage).toEqual({ enabled: true });
   } finally {
-    rmSync(paseoHome, { recursive: true, force: true });
+    rmSync(agentLinkHome, { recursive: true, force: true });
   }
 });
 
 test("rejects disabling plugins while an enabled required plugin is configured", async () => {
-  const paseoHome = mkdtempSync(path.join(tmpdir(), "required-plugin-config-"));
+  const agentLinkHome = mkdtempSync(path.join(tmpdir(), "required-plugin-config-"));
   try {
     const initial = reloadableConfig({
       pluginsEnabled: true,
@@ -2410,7 +2416,7 @@ test("rejects disabling plugins while an enabled required plugin is configured",
         guard: { source: "directory", path: "/plugins/guard", enabled: true, required: true },
       },
     });
-    const store = new DaemonConfigStore(paseoHome, initial, undefined, {
+    const store = new DaemonConfigStore(agentLinkHome, initial, undefined, {
       reloadSource: {
         resolve: (persisted) => ({
           mutable: reloadableConfig(persisted),
@@ -2425,7 +2431,7 @@ test("rejects disabling plugins while an enabled required plugin is configured",
     expect(store.get().pluginsEnabled).toBe(true);
 
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       JSON.stringify({
         version: 1,
         pluginsEnabled: false,
@@ -2448,15 +2454,15 @@ test("rejects disabling plugins while an enabled required plugin is configured",
       pluginsEnabled: false,
     });
   } finally {
-    rmSync(paseoHome, { recursive: true, force: true });
+    rmSync(agentLinkHome, { recursive: true, force: true });
   }
 });
 
 test("removing an env key via DaemonConfigStore.patch takes effect immediately in memory and on disk", async () => {
-  const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-env-delete-"));
+  const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-env-delete-"));
   try {
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       JSON.stringify({
         version: 1,
         agents: {
@@ -2470,8 +2476,8 @@ test("removing an env key via DaemonConfigStore.patch takes effect immediately i
         },
       }),
     );
-    const persisted = loadPersistedConfig(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, reloadableConfig(persisted));
+    const persisted = loadPersistedConfig(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, reloadableConfig(persisted));
 
     const updated = await store.patch({
       providers: {
@@ -2485,19 +2491,19 @@ test("removing an env key via DaemonConfigStore.patch takes effect immediately i
 
     expect(updated.providers["my-claude"]?.env).toEqual({ KEEP_KEY: "keep" });
     expect(store.get().providers["my-claude"]?.env).toEqual({ KEEP_KEY: "keep" });
-    expect(loadPersistedConfig(paseoHome).agents?.providers?.["my-claude"]?.env).toEqual({
+    expect(loadPersistedConfig(agentLinkHome).agents?.providers?.["my-claude"]?.env).toEqual({
       KEEP_KEY: "keep",
     });
   } finally {
-    rmSync(paseoHome, { recursive: true, force: true });
+    rmSync(agentLinkHome, { recursive: true, force: true });
   }
 });
 
 test("DaemonConfigStore.patch validates merged provider entries with the config.json rules", async () => {
-  const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-merged-provider-patch-"));
+  const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-merged-provider-patch-"));
   try {
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       JSON.stringify({
         version: 1,
         agents: {
@@ -2508,8 +2514,8 @@ test("DaemonConfigStore.patch validates merged provider entries with the config.
         },
       }),
     );
-    const persisted = loadPersistedConfig(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, reloadableConfig(persisted));
+    const persisted = loadPersistedConfig(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, reloadableConfig(persisted));
 
     // A partial patch reuses the saved label.
     await store.patch({ providers: { work: { extends: "opencode" } } });
@@ -2527,15 +2533,15 @@ test("DaemonConfigStore.patch validates merged provider entries with the config.
       store.patch({ providers: { "fresh-profile": { extends: "claude" } } }),
     ).rejects.toThrow(/must declare label/);
   } finally {
-    rmSync(paseoHome, { recursive: true, force: true });
+    rmSync(agentLinkHome, { recursive: true, force: true });
   }
 });
 
 test("DaemonConfigStore.patch rejects invalid provider ID, missing label on extends, and unknown fields without writing", async () => {
-  const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-invalid-provider-patch-"));
+  const agentLinkHome = mkdtempSync(path.join(tmpdir(), "agentlink-invalid-provider-patch-"));
   try {
     writeFileSync(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       JSON.stringify({
         version: 1,
         agents: {
@@ -2545,8 +2551,8 @@ test("DaemonConfigStore.patch rejects invalid provider ID, missing label on exte
         },
       }),
     );
-    const persisted = loadPersistedConfig(paseoHome);
-    const store = new DaemonConfigStore(paseoHome, reloadableConfig(persisted));
+    const persisted = loadPersistedConfig(agentLinkHome);
+    const store = new DaemonConfigStore(agentLinkHome, reloadableConfig(persisted));
     const initialProviders = structuredClone(store.get().providers);
 
     await expect(store.patch({ providers: { Invalid_Id: { enabled: false } } })).rejects.toThrow();
@@ -2558,7 +2564,9 @@ test("DaemonConfigStore.patch rejects invalid provider ID, missing label on exte
     ).rejects.toThrow(/command/i);
 
     expect(store.get().providers).toEqual(initialProviders);
-    expect(loadPersistedConfig(paseoHome).agents?.providers).toEqual({ claude: { enabled: true } });
+    expect(loadPersistedConfig(agentLinkHome).agents?.providers).toEqual({
+      claude: { enabled: true },
+    });
 
     // Unknown wire fields are stripped rather than failing valid sibling fields,
     // and partial patches on an existing ACP provider preserve its command.
@@ -2580,7 +2588,7 @@ test("DaemonConfigStore.patch rejects invalid provider ID, missing label on exte
       command: ["my-acp", "--acp"],
     });
     expect(
-      (loadPersistedConfig(paseoHome).agents?.providers?.["my-acp"] as Record<string, unknown>)
+      (loadPersistedConfig(agentLinkHome).agents?.providers?.["my-acp"] as Record<string, unknown>)
         ?.unknownFutureField,
     ).toBeUndefined();
 
@@ -2597,6 +2605,6 @@ test("DaemonConfigStore.patch rejects invalid provider ID, missing label on exte
       },
     });
   } finally {
-    rmSync(paseoHome, { recursive: true, force: true });
+    rmSync(agentLinkHome, { recursive: true, force: true });
   }
 });

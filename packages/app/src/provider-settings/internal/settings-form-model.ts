@@ -4,7 +4,7 @@ import {
   visibleProviderConfigFields,
   type DirectoryFieldValue,
   type ProviderConfigField,
-} from "@getpaseo/protocol/provider-config";
+} from "@agentlink/protocol/provider-config";
 import equal from "fast-deep-equal";
 import { toErrorMessage } from "@/utils/error-messages";
 import {

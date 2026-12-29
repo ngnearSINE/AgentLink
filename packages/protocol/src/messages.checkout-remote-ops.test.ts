@@ -26,7 +26,7 @@ const olderDaemonStatus = {
   requestId: "status",
   error: null,
   isGit: true as const,
-  isPaseoOwnedWorktree: false as const,
+  isAgentLinkOwnedWorktree: false as const,
   repoRoot: "/repo",
   currentBranch: "feature",
   isDirty: false,

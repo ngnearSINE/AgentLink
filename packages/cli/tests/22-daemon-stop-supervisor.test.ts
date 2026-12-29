@@ -1,7 +1,7 @@
 #!/usr/bin/env npx tsx
 
 /**
- * Regression: `paseo daemon stop` must stop supervised dev daemons
+ * Regression: `agentlink daemon stop` must stop supervised dev daemons
  * without allowing the supervisor entrypoint to respawn a new worker process.
  */
 
@@ -10,30 +10,30 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { removeDaemonHome } from "./helpers/daemon-env.ts";
-import { runLocalPaseo } from "./helpers/local-cli.ts";
+import { runLocalAgentLink } from "./helpers/local-cli.ts";
 import { isProcessRunning, waitUntil } from "./helpers/process.ts";
 import { startDevSupervisor } from "./helpers/supervisor.ts";
 
 console.log("=== Daemon Stop (supervisor regression) ===\n");
 
-const paseoHome = await mkdtemp(join(tmpdir(), "paseo-stop-supervisor-"));
-const supervisor = startDevSupervisor({ paseoHome });
+const agentLinkHome = await mkdtemp(join(tmpdir(), "agentlink-stop-supervisor-"));
+const supervisor = startDevSupervisor({ agentLinkHome });
 
 async function readDaemonStatus(): Promise<{ localDaemon?: string; pid?: number | null }> {
-  const result = await runLocalPaseo(["daemon", "status", "--home", paseoHome, "--json"]);
+  const result = await runLocalAgentLink(["daemon", "status", "--home", agentLinkHome, "--json"]);
   return result.exitCode === 0 ? JSON.parse(result.stdout) : {};
 }
 
 async function readLockPid(): Promise<number | null> {
   try {
-    return JSON.parse(await readFile(join(paseoHome, "paseo.pid"), "utf-8")).pid;
+    return JSON.parse(await readFile(join(agentLinkHome, "agentlink.pid"), "utf-8")).pid;
   } catch {
     return null;
   }
 }
 
 try {
-  console.log("Test 1: start supervisor-entrypoint in dev mode with isolated PASEO_HOME");
+  console.log("Test 1: start supervisor-entrypoint in dev mode with isolated AGENTLINK_HOME");
   await waitUntil(
     async () => (await readDaemonStatus()).localDaemon === "running",
     "daemon did not become running in time",
@@ -48,8 +48,8 @@ try {
   );
   console.log(`✓ dev daemon started with daemon pid ${supervisor.pid}\n`);
 
-  console.log("Test 2: `paseo daemon stop` should stop without respawn");
-  const stopResult = await runLocalPaseo(["daemon", "stop", "--home", paseoHome, "--json"]);
+  console.log("Test 2: `agentlink daemon stop` should stop without respawn");
+  const stopResult = await runLocalAgentLink(["daemon", "stop", "--home", agentLinkHome, "--json"]);
   assert.strictEqual(stopResult.exitCode, 0, `stop should succeed: ${stopResult.stderr}`);
   assert.strictEqual(JSON.parse(stopResult.stdout).action, "stopped");
 
@@ -85,7 +85,7 @@ try {
   console.log("✓ stop leaves supervised daemon stopped (no respawn)\n");
 } finally {
   await supervisor.dispose();
-  await removeDaemonHome(paseoHome);
+  await removeDaemonHome(agentLinkHome);
 }
 
 console.log("=== Supervisor stop regression test passed ===");

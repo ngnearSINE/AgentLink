@@ -1,6 +1,6 @@
 import { chmodSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { CheckoutFetchState, CheckoutStatusResponse } from "@getpaseo/protocol/messages";
+import type { CheckoutFetchState, CheckoutStatusResponse } from "@agentlink/protocol/messages";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { commit, commitAndPush, createRemoteWithClones, git } from "../test-utils/git-clones.js";
@@ -56,7 +56,7 @@ describe.skipIf(isPlatform("win32"))("the fetch state of a real checkout", () =>
     checkout = createCheckoutBehindSignIn();
     service = new WorkspaceGitServiceImpl({
       logger: pino({ level: "silent" }),
-      paseoHome: join(checkout.root, "paseo-home"),
+      agentLinkHome: join(checkout.root, "agentlink-home"),
     });
   });
 

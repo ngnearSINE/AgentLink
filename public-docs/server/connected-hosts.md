@@ -1,6 +1,6 @@
 ---
 title: Connected hosts
-description: Register remote Paseo daemons on a local daemon so agents, SDK clients, and plugins can run work across machines.
+description: Register remote AgentLink daemons on a local daemon so agents, SDK clients, and plugins can run work across machines.
 nav: Connected hosts
 order: 63
 category: Server
@@ -8,52 +8,52 @@ category: Server
 
 # Connected hosts
 
-A connected host lets one Paseo daemon (daemon A) maintain a persistent link to another Paseo daemon (daemon B). Agents, CLI commands, SDK clients using [`client.hosts`](/docs/reference/sdk#clienthosts), and server plugins using the [Plugin API](/docs/reference/plugins) can talk to daemon A to create workspaces, launch agent sessions, and subscribe to remote activity on daemon B without holding separate credentials for every machine.
+A connected host lets one AgentLink daemon (daemon A) maintain a persistent link to another AgentLink daemon (daemon B). Agents, CLI commands, SDK clients using [`client.hosts`](/docs/reference/sdk#clienthosts), and server plugins using the [Plugin API](/docs/reference/plugins) can talk to daemon A to create workspaces, launch agent sessions, and subscribe to remote activity on daemon B without holding separate credentials for every machine.
 
-Saved connected hosts belong to the daemon that stores them in `$PASEO_HOME/hosts.json` (mode `0600` on POSIX systems). This list is separate from the host profiles saved in Paseo Desktop or the mobile app.
+Saved connected hosts belong to the daemon that stores them in `$AGENTLINK_HOME/hosts.json` (mode `0600` on POSIX systems). This list is separate from the host profiles saved in AgentLink Desktop or the mobile app.
 
 ## Register a connected host
 
-Add a remote daemon with `paseo host add`:
+Add a remote daemon with `agentlink host add`:
 
 ```bash
-paseo host add ssh://dev@buildbox --label "Build box"
+agentlink host add ssh://dev@buildbox --label "Build box"
 ```
 
 Pass `--meta key=value` (repeatable) to attach searchable metadata such as architecture or environment:
 
 ```bash
-paseo host add ssh://dev@gpu-box --label "GPU box" --meta gpu=a100 --meta region=eu
+agentlink host add ssh://dev@gpu-box --label "GPU box" --meta gpu=a100 --meta region=eu
 ```
 
 ### Supported connection targets
 
-Daemon A connects to daemon B using any standard Paseo daemon endpoint:
+Daemon A connects to daemon B using any standard AgentLink daemon endpoint:
 
-| Target format              | Example                                         |
-| -------------------------- | ----------------------------------------------- |
-| `host:port`                | `100.64.0.12:6767`                              |
-| `tcp://`                   | `tcp://100.64.0.12:6767`                        |
-| `ws://` or `wss://`        | `wss://paseo.example.com/ws`                    |
-| Unix socket / Windows pipe | `/run/paseo/daemon.sock` or `\\.\pipe\paseo`    |
-| `ssh://`                   | `ssh://dev@buildbox:2222?daemonPort=6767`       |
-| `relay://`                 | `relay://...` (from `paseo daemon pair --json`) |
-| Pairing URL                | `https://app.paseo.sh/#offer=...`               |
+| Target format              | Example                                              |
+| -------------------------- | ---------------------------------------------------- |
+| `host:port`                | `100.64.0.12:6797`                                   |
+| `tcp://`                   | `tcp://100.64.0.12:6797`                             |
+| `ws://` or `wss://`        | `wss://agentlink.example.com/ws`                     |
+| Unix socket / Windows pipe | `/run/agentlink/daemon.sock` or `\\.\pipe\agentlink` |
+| `ssh://`                   | `ssh://dev@buildbox:2222?daemonPort=6797`            |
+| `relay://`                 | `relay://...` (from `agentlink daemon pair --json`)  |
+| Pairing URL                | `https://agentlink.ngnear.dev/#offer=...`            |
 
-Credentials supplied in a connection URI are stored inside `$PASEO_HOME/hosts.json` and are never returned by read APIs. Keep `$PASEO_HOME/hosts.json` private when backing up daemon state or collecting diagnostics.
+Credentials supplied in a connection URI are stored inside `$AGENTLINK_HOME/hosts.json` and are never returned by read APIs. Keep `$AGENTLINK_HOME/hosts.json` private when backing up daemon state or collecting diagnostics.
 
 ## Manage saved hosts
 
-Every registration receives a stable `registrationId` (`hst_<uuid>`) before daemon B is even reachable. Use `registrationId` with [`paseo host`](/docs/reference/cli#paseo-host) management commands, and use the destination's learned `serverId` when routing API or agent calls.
+Every registration receives a stable `registrationId` (`hst_<uuid>`) before daemon B is even reachable. Use `registrationId` with [`agentlink host`](/docs/reference/cli#agentlink-host) management commands, and use the destination's learned `serverId` when routing API or agent calls.
 
 ```bash
-paseo host ls
-paseo host inspect hst_...
-paseo host disable hst_...
-paseo host enable hst_...
-paseo host update hst_... --label "Primary build box" --meta tier=fast
-paseo host update hst_... --remove-meta tier
-paseo host rm hst_...
+agentlink host ls
+agentlink host inspect hst_...
+agentlink host disable hst_...
+agentlink host enable hst_...
+agentlink host update hst_... --label "Primary build box" --meta tier=fast
+agentlink host update hst_... --remove-meta tier
+agentlink host rm hst_...
 ```
 
 Removing a host ends active subscriptions routed to it and notifies subscribed agents that the host is unavailable. Disabling a host closes its link while preserving the registration and opt-out state.
@@ -66,12 +66,12 @@ Daemon A rejects a registration and places it in an `error` state for three iden
 
 - `self_host`: The target resolves to daemon A itself.
 - `duplicate_host`: Another registration on daemon A already pins the same `serverId`.
-- `server_id_mismatch`: The destination responded with a different `serverId` than the pinned one (for example, after reinstalling or resetting Paseo on daemon B).
+- `server_id_mismatch`: The destination responded with a different `serverId` than the pinned one (for example, after reinstalling or resetting AgentLink on daemon B).
 
 To accept a new identity after intentionally resetting daemon B, update the registration with `--replace-identity`:
 
 ```bash
-paseo host update hst_... --connection ssh://dev@buildbox --replace-identity
+agentlink host update hst_... --connection ssh://dev@buildbox --replace-identity
 ```
 
 Transient network drops and SSH errors (such as a locked SSH agent or an unreachable host) keep the host in `offline` status and retry automatically with capped backoff.
@@ -93,7 +93,7 @@ Routed calls never widen permissions. When a caller on daemon A opens a routed s
 
 The resulting virtual session holds only the permissions present in both sets. If the parent credential's grants change or are revoked, daemon B closes existing virtual channels so reconnections re-admit with current authority.
 
-On daemon A, managing host labels and enabling or disabling a registration requires `tunnel.manage`, and changing the connection target or metadata on a registration owned by another producer requires either that producer or `access.manage` under Paseo's [access & permissions](/docs/server/access-and-permissions) model.
+On daemon A, managing host labels and enabling or disabling a registration requires `tunnel.manage`, and changing the connection target or metadata on a registration owned by another producer requires either that producer or `access.manage` under AgentLink's [access & permissions](/docs/server/access-and-permissions) model.
 
 ## Delegating work across hosts
 

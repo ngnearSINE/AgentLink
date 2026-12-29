@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { cp, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { test as base, expect, type Page } from "../fixtures";
 import { expectProviderError, expectProviderStatus } from "./provider-header";
 import { connectDaemonClient } from "./daemon-client-loader";
@@ -21,11 +21,11 @@ export interface AuthenticationJourney {
 export const authTest = base.extend<{ authentication: AuthenticationJourney }>({
   authentication: async ({ page }, provide) => {
     const client = await connectDaemonClient<DaemonClient>({ clientIdPrefix: "authentication-qa" });
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-auth-app-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "agentlink-auth-app-"));
     const browserServer = createServer((_request, response) => {
       response.setHeader("Content-Type", "text/html");
       response.end(
-        "<!doctype html><title>Synthetic sign-in</title><h1>Synthetic sign-in</h1><p>Compare the code shown in Paseo</p>",
+        "<!doctype html><title>Synthetic sign-in</title><h1>Synthetic sign-in</h1><p>Compare the code shown in AgentLink</p>",
       );
     });
     await new Promise<void>((resolve) => browserServer.listen(0, "127.0.0.1", resolve));
@@ -156,7 +156,7 @@ export async function loseNextAuthenticationReply(
 async function storedReceipts(journey: AuthenticationJourney) {
   const stored = await journey.page.evaluate(() =>
     Object.keys(localStorage)
-      .filter((key) => key.startsWith("@paseo:authentication-attempt:"))
+      .filter((key) => key.startsWith("@agentlink:authentication-attempt:"))
       .map((key) => localStorage.getItem(key)),
   );
   for (const raw of stored)
@@ -212,12 +212,14 @@ export async function selectWorkspaceThenReturn(
   await openProviderAccount(journey.page);
 }
 export async function workspaceSelection(journey: AuthenticationJourney) {
-  return journey.page.evaluate(() => localStorage.getItem("paseo:last-workspace-route-selection"));
+  return journey.page.evaluate(() =>
+    localStorage.getItem("agentlink:last-workspace-route-selection"),
+  );
 }
 export async function recoveryId(journey: AuthenticationJourney) {
   return journey.page.evaluate(() => {
     const key = Object.keys(localStorage).find((candidate) =>
-      candidate.startsWith("@paseo:authentication-attempt:"),
+      candidate.startsWith("@agentlink:authentication-attempt:"),
     );
     return key ? (JSON.parse(localStorage.getItem(key)!).id as string) : null;
   });

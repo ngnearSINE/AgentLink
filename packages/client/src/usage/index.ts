@@ -1,4 +1,4 @@
-import type { UsageReportEntry } from "@getpaseo/protocol/messages";
+import type { UsageReportEntry } from "@agentlink/protocol/messages";
 import {
   assertOneUsageSelector,
   HostFeatureUnsupportedError,
@@ -8,28 +8,28 @@ import {
   type DaemonClientCore,
 } from "../daemon-client-core.js";
 import { requireHostFeature } from "../host-features/index.js";
-import { toRequestOptions, type PaseoRequestOptions } from "../request-options/index.js";
+import { toRequestOptions, type AgentLinkRequestOptions } from "../request-options/index.js";
 
 /** One account's usage, as the host last reported it. */
-export type PaseoUsageReportEntry = UsageReportEntry;
+export type AgentLinkUsageReportEntry = UsageReportEntry;
 
-interface PaseoUsageListBaseOptions extends PaseoRequestOptions {
+interface AgentLinkUsageListBaseOptions extends AgentLinkRequestOptions {
   /** Skips the host's cache. A host without usage sources ignores it. */
   forceRefresh?: boolean;
   /** Called with each report as it arrives, before the list resolves. */
-  onReport?: (report: PaseoUsageReportEntry) => void;
+  onReport?: (report: AgentLinkUsageReportEntry) => void;
 }
 
 /** Selects the host's own accounts, one agent's accounts, or reports by ID. */
-export type PaseoUsageListOptions = PaseoUsageListBaseOptions &
+export type AgentLinkUsageListOptions = AgentLinkUsageListBaseOptions &
   ({ agentId?: string; reportIds?: never } | { agentId?: never; reportIds?: string[] });
 
-export interface PaseoUsageActions {
-  list(options?: PaseoUsageListOptions): Promise<{ reports: PaseoUsageReportEntry[] }>;
+export interface AgentLinkUsageActions {
+  list(options?: AgentLinkUsageListOptions): Promise<{ reports: AgentLinkUsageReportEntry[] }>;
 }
 
 /** @package */
-export function createUsageActions(client: DaemonClientCore): PaseoUsageActions {
+export function createUsageActions(client: DaemonClientCore): AgentLinkUsageActions {
   return {
     list: async (options) => {
       // Checked before the host's features, so every host gives an untyped caller the same error.

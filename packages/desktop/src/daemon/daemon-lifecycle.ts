@@ -61,7 +61,7 @@ export function createDaemonLifecycle<Status>(
   return {
     cancelStart,
     async start() {
-      if (startsEnded) throw new Error("Paseo is quitting, so it cannot start the daemon.");
+      if (startsEnded) throw new Error("AgentLink is quitting, so it cannot start the daemon.");
       inFlightStart ??= beginStart();
       return inFlightStart.promise;
     },
@@ -71,7 +71,7 @@ export function createDaemonLifecycle<Status>(
     },
     async endStarts() {
       startsEnded = true;
-      cancelStart("The daemon start was cancelled because Paseo is quitting.");
+      cancelStart("The daemon start was cancelled because AgentLink is quitting.");
       await settled;
     },
     isStarting: () => inFlightStart !== null,

@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it } from "vitest";
 import { I18nextProvider } from "react-i18next";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { MutableDaemonConfig } from "@agentlink/protocol/messages";
 import { SettingsCard } from "@/components/settings";
 import { daemonConfigQueryKey } from "@/data/daemon-config";
 import { queryClient } from "@/data/query-client";

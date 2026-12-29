@@ -5,16 +5,16 @@ ARG NODE_IMAGE=node:22-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21d
 # the same for every target architecture.
 FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS build
 
-ARG PASEO_VERSION
+ARG AGENTLINK_VERSION
 
 ENV ONNXRUNTIME_NODE_INSTALL=skip
 
-WORKDIR /tmp/paseo-src
+WORKDIR /tmp/agentlink-src
 COPY . .
 
 RUN set -eux; \
-    if [ -n "${PASEO_VERSION:-}" ]; then \
-      test "$(node -p "require('./package.json').version")" = "${PASEO_VERSION}"; \
+    if [ -n "${AGENTLINK_VERSION:-}" ]; then \
+      test "$(node -p "require('./package.json').version")" = "${AGENTLINK_VERSION}"; \
     fi; \
     node -e 'const fs=require("node:fs"); const pkg=JSON.parse(fs.readFileSync("package.json","utf8")); delete pkg.scripts.prepare; fs.writeFileSync("package.json", `${JSON.stringify(pkg)}\n`);'; \
     npm ci
@@ -31,44 +31,44 @@ FROM ${NODE_IMAGE} AS closure
 
 ENV ONNXRUNTIME_NODE_INSTALL=skip
 
-WORKDIR /tmp/paseo-src
+WORKDIR /tmp/agentlink-src
 COPY . .
 
 RUN set -eux; \
     npm ci --ignore-scripts --include-workspace-root \
-      --workspace=@getpaseo/server \
-      --workspace=@getpaseo/cli; \
+      --workspace=@agentlink/server \
+      --workspace=@agentlink/cli; \
     PATH="$PWD/node_modules/.bin:$PATH" node scripts/postinstall-patches.mjs
 
-COPY --from=build /tmp/paseo-src/packages/highlight/dist packages/highlight/dist
-COPY --from=build /tmp/paseo-src/packages/relay/dist packages/relay/dist
-COPY --from=build /tmp/paseo-src/packages/protocol/dist packages/protocol/dist
-COPY --from=build /tmp/paseo-src/packages/client/dist packages/client/dist
-COPY --from=build /tmp/paseo-src/packages/plugin/dist packages/plugin/dist
-COPY --from=build /tmp/paseo-src/packages/server/dist packages/server/dist
-COPY --from=build /tmp/paseo-src/packages/cli/dist packages/cli/dist
+COPY --from=build /tmp/agentlink-src/packages/highlight/dist packages/highlight/dist
+COPY --from=build /tmp/agentlink-src/packages/relay/dist packages/relay/dist
+COPY --from=build /tmp/agentlink-src/packages/protocol/dist packages/protocol/dist
+COPY --from=build /tmp/agentlink-src/packages/client/dist packages/client/dist
+COPY --from=build /tmp/agentlink-src/packages/plugin/dist packages/plugin/dist
+COPY --from=build /tmp/agentlink-src/packages/server/dist packages/server/dist
+COPY --from=build /tmp/agentlink-src/packages/cli/dist packages/cli/dist
 
 RUN set -eux; \
-    mkdir -p /opt/paseo; \
+    mkdir -p /opt/agentlink; \
     node scripts/trace-daemon.mjs > daemon-files.txt; \
-    grep -v '^$' daemon-files.txt | tar --no-recursion -T - -cf - | tar -xf - -C /opt/paseo; \
-    cp package.json /opt/paseo/; \
-    cp -r packages/server/dist/server/web-ui /opt/paseo/packages/server/dist/server/
+    grep -v '^$' daemon-files.txt | tar --no-recursion -T - -cf - | tar -xf - -C /opt/agentlink; \
+    cp package.json /opt/agentlink/; \
+    cp -r packages/server/dist/server/web-ui /opt/agentlink/packages/server/dist/server/
 
 FROM ${NODE_IMAGE}
 
-ENV HOME=/home/paseo \
-    PASEO_HOME=/home/paseo/.paseo \
-    PASEO_LISTEN=0.0.0.0:6767 \
-    PASEO_WEB_UI_ENABLED=true \
-    PASEO_LOG_FORMAT=json \
-    PASEO_LOG_LEVEL=info \
-    CLAUDE_CONFIG_DIR=/home/paseo/.claude \
-    CODEX_HOME=/home/paseo/.codex \
-    XDG_CONFIG_HOME=/home/paseo/.config \
-    XDG_DATA_HOME=/home/paseo/.local/share \
-    XDG_STATE_HOME=/home/paseo/.local/state \
-    XDG_CACHE_HOME=/home/paseo/.cache \
+ENV HOME=/home/agentlink \
+    AGENTLINK_HOME=/home/agentlink/.agentlink \
+    AGENTLINK_LISTEN=0.0.0.0:6797 \
+    AGENTLINK_WEB_UI_ENABLED=true \
+    AGENTLINK_LOG_FORMAT=json \
+    AGENTLINK_LOG_LEVEL=info \
+    CLAUDE_CONFIG_DIR=/home/agentlink/.claude \
+    CODEX_HOME=/home/agentlink/.codex \
+    XDG_CONFIG_HOME=/home/agentlink/.config \
+    XDG_DATA_HOME=/home/agentlink/.local/share \
+    XDG_STATE_HOME=/home/agentlink/.local/state \
+    XDG_CACHE_HOME=/home/agentlink/.cache \
     ONNXRUNTIME_NODE_INSTALL=skip
 
 RUN set -eux; \
@@ -85,48 +85,48 @@ RUN set -eux; \
       tini; \
     rm -rf /var/lib/apt/lists/*
 
-COPY --from=closure /opt/paseo /opt/paseo
+COPY --from=closure /opt/agentlink /opt/agentlink
 RUN set -eux; \
-    ln -s /opt/paseo/packages/cli/bin/paseo /usr/local/bin/paseo; \
-    server_entry=/opt/paseo/packages/server/dist/scripts/supervisor-entrypoint.js; \
+    ln -s /opt/agentlink/packages/cli/bin/agentlink /usr/local/bin/agentlink; \
+    server_entry=/opt/agentlink/packages/server/dist/scripts/supervisor-entrypoint.js; \
     test -f "$server_entry"; \
-    printf '%s\n' "$server_entry" > /etc/paseo-server-entry; \
+    printf '%s\n' "$server_entry" > /etc/agentlink-server-entry; \
     node --check "$server_entry"; \
-    paseo --version
+    agentlink --version
 
 RUN set -eux; \
     existing_group="$(getent group 1000 | cut -d: -f1 || true)"; \
-    if [ -n "$existing_group" ] && [ "$existing_group" != "paseo" ]; then \
-      groupmod --new-name paseo "$existing_group"; \
+    if [ -n "$existing_group" ] && [ "$existing_group" != "agentlink" ]; then \
+      groupmod --new-name agentlink "$existing_group"; \
     elif [ -z "$existing_group" ]; then \
-      groupadd --gid 1000 paseo; \
+      groupadd --gid 1000 agentlink; \
     fi; \
     existing_user="$(getent passwd 1000 | cut -d: -f1 || true)"; \
-    if [ -n "$existing_user" ] && [ "$existing_user" != "paseo" ]; then \
-      usermod --login paseo --gid paseo --home /home/paseo --shell /bin/bash "$existing_user"; \
+    if [ -n "$existing_user" ] && [ "$existing_user" != "agentlink" ]; then \
+      usermod --login agentlink --gid agentlink --home /home/agentlink --shell /bin/bash "$existing_user"; \
     elif [ -z "$existing_user" ]; then \
-      useradd --uid 1000 --gid paseo --create-home --home-dir /home/paseo --shell /bin/bash paseo; \
+      useradd --uid 1000 --gid agentlink --create-home --home-dir /home/agentlink --shell /bin/bash agentlink; \
     fi; \
     mkdir -p \
       /workspace \
-      "$PASEO_HOME" \
+      "$AGENTLINK_HOME" \
       "$CLAUDE_CONFIG_DIR" \
       "$CODEX_HOME" \
       "$XDG_CONFIG_HOME" \
       "$XDG_DATA_HOME" \
       "$XDG_STATE_HOME" \
       "$XDG_CACHE_HOME"; \
-    chown -R paseo:paseo /home/paseo /workspace
+    chown -R agentlink:agentlink /home/agentlink /workspace
 
 COPY docker/base/rootfs/ /
-RUN chmod +x /usr/local/bin/paseo-docker-entrypoint
+RUN chmod +x /usr/local/bin/agentlink-docker-entrypoint
 
 WORKDIR /workspace
 
-EXPOSE 6767
-VOLUME ["/home/paseo"]
+EXPOSE 6797
+VOLUME ["/home/agentlink"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD node -e "const listen=process.env.PASEO_LISTEN||'0.0.0.0:6767'; const m=listen.match(/:(\\d+)$/); const port=m?Number(m[1]):6767; require('http').get({hostname:'127.0.0.1',port,path:'/api/health'},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+  CMD node -e "const listen=process.env.AGENTLINK_LISTEN||'0.0.0.0:6797'; const m=listen.match(/:(\\d+)$/); const port=m?Number(m[1]):6797; require('http').get({hostname:'127.0.0.1',port,path:'/api/health'},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
 
-ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/paseo-docker-entrypoint"]
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/agentlink-docker-entrypoint"]

@@ -1,6 +1,6 @@
 import { Command } from "commander";
 import { expect, it } from "vitest";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload } from "@agentlink/protocol/messages";
 import type { AgentLookupClient } from "../utils/agent-directory.js";
 import { runDeleteCommand } from "./agent/delete.js";
 import { stopAgents } from "./agent/stop.js";
@@ -85,7 +85,7 @@ function directory() {
       async cancelAgent(id: string) {
         cancelled.push(id);
       },
-      async getPaseoWorktreeList() {
+      async getAgentLinkWorktreeList() {
         return {
           worktrees: ["topic", "other", "old"].map((branchName) => ({
             branchName,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { AgentMode } from "@getpaseo/protocol/agent-types";
-import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
+import type { AgentMode } from "@agentlink/protocol/agent-types";
+import type { AgentProviderDefinition } from "@agentlink/protocol/provider-manifest";
 import { isUnattendedMode, resolveAgentControlsMode, resolveNextAgentModeId } from "./mode";
 
 const PLAN_MODE = { id: "plan", label: "Plan" } satisfies AgentMode;

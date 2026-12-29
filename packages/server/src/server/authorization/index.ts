@@ -1,6 +1,6 @@
-import type { PluginAccount, PluginCallOrigin } from "@getpaseo/plugin/server";
+import type { PluginAccount, PluginCallOrigin } from "@agentlink/plugin/server";
 import type { SessionOutboundMessage } from "../messages.js";
-import { DAEMON_PERMISSIONS, type DaemonPermission } from "@getpaseo/protocol/messages";
+import { DAEMON_PERMISSIONS, type DaemonPermission } from "@agentlink/protocol/messages";
 import {
   type InboundOperationMessage,
   type PermissionRequirement,

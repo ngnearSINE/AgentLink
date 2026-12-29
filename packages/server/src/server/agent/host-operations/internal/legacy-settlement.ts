@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { AgentSnapshotPayload } from "@agentlink/protocol/messages";
 import {
   getAgentStreamEventTurnId,
   isTurnTerminalEvent,

@@ -55,7 +55,7 @@ const UNCHANGED = {
 };
 
 describe("access control on a host with a password", () => {
-  test.each(["config.json", "PASEO_PASSWORD", "none"] as const)(
+  test.each(["config.json", "AGENTLINK_PASSWORD", "none"] as const)(
     "starting with a password from %s writes nothing",
     async (password) => {
       expect(await accessAfterForEach(password)).toEqual(UNCHANGED);

@@ -1,5 +1,5 @@
-import type { UsageReportEntry } from "@getpaseo/protocol/messages";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { UsageReportEntry } from "@agentlink/protocol/messages";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { PortalHost, PortalProvider } from "@gorhom/portal";
@@ -247,10 +247,10 @@ async function installUsageHost(options: {
       [
         catalogFixture({
           id: "usage-test-plugin",
-          requirements: { paseo: ">=0.8.0" },
+          requirements: { agentlink: ">=0.8.0" },
           clientBundle: `(function(require) {
             const React = require("react");
-            const { SidebarRow } = require("@getpaseo/plugin/client/ui");
+            const { SidebarRow } = require("@agentlink/plugin/client/ui");
             return { default: function(client) {
               client.addSidebarHeaderItem({
                 id: "status",
@@ -398,7 +398,7 @@ async function installPluginSidebarView() {
     [
       catalogFixture({
         id: PLUGIN_ID,
-        requirements: { paseo: ">=0.8.0" },
+        requirements: { agentlink: ">=0.8.0" },
         clientBundle: `(function(require) {
           const React = require("react");
           const { Pressable, ScrollView, Text, View } = require("react-native");
@@ -1472,10 +1472,10 @@ function seedDuoLauncherCombo() {
   session.initializeSession(serverId, null, 0);
   session.setProjects(serverId, [
     {
-      projectId: "p-paseo",
-      projectDisplayName: "paseo",
+      projectId: "p-agentlink",
+      projectDisplayName: "agentlink",
       projectCustomName: null,
-      projectRootPath: "/dev/paseo",
+      projectRootPath: "/dev/agentlink",
       projectKind: "git",
     },
   ]);
@@ -1486,9 +1486,9 @@ function seedDuoLauncherCombo() {
         "ws-1",
         makeColdWorkspace({
           id: "ws-1",
-          projectId: "p-paseo",
-          projectDisplayName: "paseo",
-          projectRootPath: "/dev/paseo",
+          projectId: "p-agentlink",
+          projectDisplayName: "agentlink",
+          projectRootPath: "/dev/agentlink",
           name: "Duo Workspace",
           createdAt: now,
           lastUserMessageAt: now,

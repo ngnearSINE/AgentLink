@@ -14,7 +14,7 @@ The Noise implementation in `packages/relay/src/noise/` is our own. Changes must
 
 - The daemon's static key is the X25519 key in `daemon-keypair.json`, which pairing already distributes. There is no second daemon identity.
 - The two handshake messages ride inside `e2ee_hello` and `e2ee_ready`, under `protected`. The hello keeps a separate legacy `key` so that an old daemon can still answer.
-- The prologue is `paseo-relay-e2ee/1`.
+- The prologue is `agentlink-relay-e2ee/1`.
 - The offered and selected parameters are two bytes: `[0x01 version][flags]`. Flag bit 0 is `binaryCiphertext`.
 
 ## Trust rules

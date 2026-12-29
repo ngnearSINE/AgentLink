@@ -1,4 +1,4 @@
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@agentlink/protocol/messages";
 import type { OwnedResource, OwnedSubscription } from "../connection/index.js";
 
 /** Call it to stop. `ready` resolves once events are being delivered. */

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
-import type { AgentStreamEventPayload } from "@getpaseo/protocol/messages";
+import { DaemonConnectionError } from "@agentlink/client/internal/daemon-client";
+import type { AgentTimelineItem } from "@agentlink/protocol/agent-types";
+import type { AgentStreamEventPayload } from "@agentlink/protocol/messages";
 import {
   createSetAgentInitializing,
   fetchWithAgentInitialization,

@@ -1,4 +1,4 @@
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@agentlink/protocol/messages";
 import type { TextMeasurer } from "../types";
 
 /** Eight points for every character. */

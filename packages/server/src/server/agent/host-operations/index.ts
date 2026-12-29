@@ -1,12 +1,12 @@
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import type { JsonValue } from "@agentlink/protocol/agent-types";
+import { parentAddressLabels } from "@agentlink/protocol/agent-labels";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 import type {
   AgentActiveTurnBehavior,
   AgentSnapshotPayload,
   DaemonPermission,
-} from "@getpaseo/protocol/messages";
-import { resolveWorkspaceIsolation } from "@getpaseo/protocol/workspace-isolation";
+} from "@agentlink/protocol/messages";
+import { resolveWorkspaceIsolation } from "@agentlink/protocol/workspace-isolation";
 import { randomUUID } from "node:crypto";
 import { posix, win32 } from "node:path";
 import { z } from "zod";
@@ -15,9 +15,9 @@ import {
   DaemonConnectionError,
   type FetchAgentsEntry,
   type FetchWorkspacesEntry,
-} from "@getpaseo/client/internal/daemon-client";
-import type { DaemonTransportFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
-import type { HostDirectory } from "@getpaseo/protocol/hosts";
+} from "@agentlink/client/internal/daemon-client";
+import type { DaemonTransportFactory } from "@agentlink/client/internal/daemon-client-transport-types";
+import type { HostDirectory } from "@agentlink/protocol/hosts";
 import type { ConnectedHosts } from "../../connected-hosts/index.js";
 import {
   CreateAgentSettingsInputSchema,
@@ -39,9 +39,9 @@ import {
 } from "../create-agent/intent.js";
 import { applyRecordPatch } from "../../record-patch.js";
 import {
-  PaseoToolInputError,
-  type PaseoToolExecutionContext,
-  type PaseoToolResult,
+  AgentLinkToolInputError,
+  type AgentLinkToolExecutionContext,
+  type AgentLinkToolResult,
 } from "../tools/types.js";
 import type { AgentCallerPolicy } from "../agent-caller-policy.js";
 import {
@@ -76,7 +76,7 @@ function isAmbiguousPromptFailure(error: unknown): boolean {
   if (error instanceof DaemonConnectionError) return true;
   return error instanceof Error && error.message.startsWith("Timeout waiting for message");
 }
-export interface HostOperationContext extends PaseoToolExecutionContext {
+export interface HostOperationContext extends AgentLinkToolExecutionContext {
   /** The calling agent as the remote host cannot see it; absent for callers with no agent. */
   remoteCaller?: {
     canSteer: boolean;
@@ -86,7 +86,7 @@ export interface HostOperationContext extends PaseoToolExecutionContext {
 export type HostOperation = (
   input: Record<string, unknown>,
   context: HostOperationContext,
-) => Promise<PaseoToolResult>;
+) => Promise<AgentLinkToolResult>;
 export interface HostOperations {
   createAgent: HostOperation;
   createWorkspace: HostOperation;
@@ -289,7 +289,7 @@ const remoteCreate = z
     settings: CreateAgentSettingsInputSchema.optional(),
   })
   .strict();
-const result = (structuredContent: unknown): PaseoToolResult => ({
+const result = (structuredContent: unknown): AgentLinkToolResult => ({
   content: [],
   structuredContent,
 });
@@ -370,7 +370,7 @@ async function fetchRemoteAgentsDirect(client: DaemonClient, parsed: ParsedListA
 function assertCompatRemoteCwdFilter(cwd: string | undefined): void {
   if (!cwd) return;
   if (!posix.isAbsolute(cwd) && !win32.isAbsolute(cwd)) {
-    throw new PaseoToolInputError(
+    throw new AgentLinkToolInputError(
       "Home-relative or relative cwd filters require a destination daemon with discoveryQuery support; pass an absolute path on the target host.",
     );
   }
@@ -621,7 +621,9 @@ export function createHostResolver(input: {
           async inspectWorkspace(args) {
             const workspaceId = typeof args.workspaceId === "string" ? args.workspaceId.trim() : "";
             if (!workspaceId) {
-              throw new PaseoToolInputError("workspaceId is required when targeting a remote host");
+              throw new AgentLinkToolInputError(
+                "workspaceId is required when targeting a remote host",
+              );
             }
             const workspace =
               client.getLastServerInfoMessage()?.features?.discoveryQuery === true
@@ -629,7 +631,7 @@ export function createHostResolver(input: {
                 : // COMPAT(discoveryQuery): added in v0.20.x, remove fallback after 2027-06-06.
                   await client.findWorkspace(workspaceId);
             if (!workspace) {
-              throw new PaseoToolInputError(`Workspace ${workspaceId} not found`);
+              throw new AgentLinkToolInputError(`Workspace ${workspaceId} not found`);
             }
             return result(toWorkspaceMcpInspectPayload(workspace));
           },
@@ -657,12 +659,14 @@ export function createHostResolver(input: {
           async updateWorkspace(args) {
             const workspaceId = typeof args.workspaceId === "string" ? args.workspaceId.trim() : "";
             if (!workspaceId) {
-              throw new PaseoToolInputError("workspaceId is required when targeting a remote host");
+              throw new AgentLinkToolInputError(
+                "workspaceId is required when targeting a remote host",
+              );
             }
             const title = args.title as string | null | undefined;
             const metadata = args.metadata as Record<string, JsonValue> | undefined;
             if (title === undefined && metadata === undefined) {
-              throw new PaseoToolInputError(
+              throw new AgentLinkToolInputError(
                 "Specify at least one field to update: title or metadata",
               );
             }
@@ -674,7 +678,7 @@ export function createHostResolver(input: {
               await client.setWorkspaceTitle(workspaceId, title);
             }
             const updated = await client.findWorkspace(workspaceId);
-            if (!updated) throw new PaseoToolInputError(`Workspace ${workspaceId} not found`);
+            if (!updated) throw new AgentLinkToolInputError(`Workspace ${workspaceId} not found`);
             return result(workspaceSummary(updated));
           },
         }),
@@ -686,10 +690,10 @@ function buildRemoteWorkspaceSource(args: Record<string, unknown>) {
   const isolation = z.enum(["local", "worktree", "managed"]).parse(args.isolation);
   if (isolation === "managed") {
     if (args.path !== undefined) {
-      throw new PaseoToolInputError("path cannot be set when isolation is managed");
+      throw new AgentLinkToolInputError("path cannot be set when isolation is managed");
     }
     if (args.projectId !== undefined) {
-      throw new PaseoToolInputError("projectId cannot be set when isolation is managed");
+      throw new AgentLinkToolInputError("projectId cannot be set when isolation is managed");
     }
     if (
       args.mode !== undefined ||
@@ -700,7 +704,7 @@ function buildRemoteWorkspaceSource(args: Record<string, unknown>) {
       args.prNumber !== undefined ||
       args.forge !== undefined
     ) {
-      throw new PaseoToolInputError("Worktree options require isolation worktree");
+      throw new AgentLinkToolInputError("Worktree options require isolation worktree");
     }
     return { kind: "managed_directory" as const };
   }

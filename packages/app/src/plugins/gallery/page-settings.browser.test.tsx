@@ -64,7 +64,7 @@ beforeEach(async () => {
       [
         catalogFixture({
           id: PLUGIN_ID,
-          requirements: { paseo: ">=0.8.0" },
+          requirements: { agentlink: ">=0.8.0" },
           clientBundle: CLIENT_BUNDLE,
         }),
       ],

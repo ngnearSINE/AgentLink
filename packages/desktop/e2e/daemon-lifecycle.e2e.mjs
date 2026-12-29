@@ -7,29 +7,29 @@ import path from "node:path";
 import net from "node:net";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { _electron as electron, expect } from "playwright/test";
-import { savePersistedConfig } from "@getpaseo/server/configuration";
+import { savePersistedConfig } from "@agentlink/server/configuration";
 import {
   startDaemonInstance,
   stopDaemonInstance,
   readDaemonInstance,
-} from "@getpaseo/server/daemon-control";
+} from "@agentlink/server/daemon-control";
 import { createIsolatedTestDaemonEnv } from "../../server/src/test-utils/isolated-daemon-env.mjs";
 
 const repo = fileURLToPath(new URL("../../..", import.meta.url));
-const root = await mkdtemp(path.join(tmpdir(), "paseo desktop lifecycle "));
+const root = await mkdtemp(path.join(tmpdir(), "agentlink desktop lifecycle "));
 const home = path.join(root, "daemon");
 const baseEnv = Object.fromEntries(
   Object.entries(process.env).filter(
-    ([key]) => !key.startsWith("PASEO_") && key !== "ELECTRON_RUN_AS_NODE",
+    ([key]) => !key.startsWith("AGENTLINK_") && key !== "ELECTRON_RUN_AS_NODE",
   ),
 );
 const env = createIsolatedTestDaemonEnv(baseEnv, root);
-env.PASEO_HOME = home;
+env.AGENTLINK_HOME = home;
 const server = net.createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const port = server.address().port;
 await new Promise((resolve) => server.close(resolve));
-assert.ok(port !== 6767 && port !== 6768);
+assert.ok(port !== 6797 && port !== 6798);
 await mkdir(path.join(root, "web"));
 await writeFile(path.join(root, "web/index.html"), "<html><body>Lifecycle web UI</body></html>");
 savePersistedConfig(home, {
@@ -61,9 +61,9 @@ async function openDesktop(entry = main) {
     args: ["--no-sandbox", "--ozone-platform=headless", entry],
     env: {
       ...env,
-      PASEO_LISTEN: "127.0.0.1:1",
-      PASEO_WEB_UI_ENABLED: "false",
-      PASEO_HOST: "unused:1",
+      AGENTLINK_LISTEN: "127.0.0.1:1",
+      AGENTLINK_WEB_UI_ENABLED: "false",
+      AGENTLINK_HOST: "unused:1",
     },
   });
   await expect
@@ -105,12 +105,12 @@ async function preloadDaemon(file) {
 }
 try {
   // A daemon the user started through the CLI, which Desktop must never stop on its own.
-  // Older bundled CLIs exported PASEO_DESKTOP_MANAGED, and the CLI launch must not record it.
+  // Older bundled CLIs exported AGENTLINK_DESKTOP_MANAGED, and the CLI launch must not record it.
   const launch = await startDaemonInstance({
     home,
     command: process.execPath,
     args: [path.join(repo, "packages/server/dist/scripts/supervisor-entrypoint.js")],
-    env: { ...env, PASEO_DESKTOP_MANAGED: "1" },
+    env: { ...env, AGENTLINK_DESKTOP_MANAGED: "1" },
     mode: "deployment",
     timeoutMs: 30_000,
   });
@@ -187,7 +187,7 @@ try {
   const next = await command("start_desktop_daemon");
   captured = await readDaemonInstance(home);
   assert.equal(next.ownedByDesktop, true);
-  // This Desktop bundles the daemon it just started, so paseo.pid and its own version must say
+  // This Desktop bundles the daemon it just started, so agentlink.pid and its own version must say
   // exactly what the running daemon reports.
   assert.deepEqual(next, await command("desktop_daemon_status"));
   await closeDesktop();
@@ -214,7 +214,7 @@ try {
 if (process.argv[1]?.endsWith("daemon-worker.js")) {
   const shutdown = new Promise((resolve) => {
     process.on("message", (message) => {
-      if (message?.type === "paseo:graceful-shutdown") resolve();
+      if (message?.type === "agentlink:graceful-shutdown") resolve();
     });
   });
   const pidFile = ${JSON.stringify(heldWorkerPid)};
@@ -236,7 +236,7 @@ if (process.argv[1]?.endsWith("daemon-worker.js")) {
   const workerPid = Number(await readFile(heldWorkerPid, "utf8"));
   captured = await readDaemonInstance(home);
   await desktop.evaluate(() => global.lifecycle.endDesktopDaemonStarts());
-  assert.match(await interrupted, /cancelled because Paseo is quitting/);
+  assert.match(await interrupted, /cancelled because AgentLink is quitting/);
   assert.throws(() => process.kill(captured.pid, 0), "quit left a starting supervisor running");
   assert.throws(() => process.kill(workerPid, 0), "quit left a starting worker running");
   assert.equal(await readDaemonInstance(home), null);
@@ -288,8 +288,8 @@ if (process.argv[1]?.endsWith("daemon-worker.js")) {
   if (captured)
     await stopDaemonInstance(home, { instance: captured, force: true, timeoutMs: 2_000 });
   const artifacts =
-    process.env.PASEO_DESKTOP_LIFECYCLE_ARTIFACT_DIR ??
-    (await mkdtemp(path.join(tmpdir(), "paseo-desktop-lifecycle-artifacts-")));
+    process.env.AGENTLINK_DESKTOP_LIFECYCLE_ARTIFACT_DIR ??
+    (await mkdtemp(path.join(tmpdir(), "agentlink-desktop-lifecycle-artifacts-")));
   await mkdir(artifacts, { recursive: true });
   for (const name of await readdir(root))
     if (name.endsWith(".png") || name === "metro.log")

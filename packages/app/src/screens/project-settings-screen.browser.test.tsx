@@ -7,7 +7,7 @@ import { I18nextProvider } from "react-i18next";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { ActionRegistryProvider, createActionRegistry, createActionScopeStore } from "@/actions";
 import { SettingsLeaveGuard } from "@/components/settings/unsaved-changes";
 import { ToastProvider } from "@/contexts/toast-context";
@@ -30,13 +30,13 @@ beforeEach(() => {
 
 const SERVER_ID = "srv-project-settings";
 const PROJECT_ID = "prj-settings-1";
-const REPO_ROOT = "/repo/paseo";
+const REPO_ROOT = "/repo/agentlink";
 const ZERO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 
 const SEEDED_PROJECT = {
   projectId: PROJECT_ID,
   projectKey: PROJECT_ID,
-  projectDisplayName: "paseo",
+  projectDisplayName: "agentlink",
   projectCustomName: null,
   projectRootPath: REPO_ROOT,
   projectKind: "git" as const,
@@ -329,7 +329,7 @@ describe("ProjectSettingsScreen remove project", () => {
         lastUserMessageAt: null,
         id: "ws-settings-1",
         projectId: PROJECT_ID,
-        projectDisplayName: "paseo",
+        projectDisplayName: "agentlink",
         projectRootPath: REPO_ROOT,
         workspaceDirectory: `${REPO_ROOT}/ws-settings-1`,
         projectKind: "git",

@@ -1,7 +1,7 @@
 import type {
   ProviderConfigField,
   ProviderInstanceSettingsSnapshot,
-} from "@getpaseo/protocol/provider-config";
+} from "@agentlink/protocol/provider-config";
 import {
   useCallback,
   useEffect,

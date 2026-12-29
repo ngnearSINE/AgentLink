@@ -1,24 +1,24 @@
 import { useEffect } from "react";
 import {
-  isPaseoInternalLinkTarget,
-  type PaseoInternalLinkTarget,
-} from "@getpaseo/protocol/internal-link";
+  isAgentLinkInternalLinkTarget,
+  type AgentLinkInternalLinkTarget,
+} from "@agentlink/protocol/internal-link";
 import { listenToDesktopEvent } from "@/desktop/electron/events";
 import { getDesktopHost } from "@/desktop/host";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { openInternalLink } from "@/navigation/open-internal-link";
 
 type DesktopNavigationEventPayload =
-  | PaseoInternalLinkTarget
+  | AgentLinkInternalLinkTarget
   | { serverId?: unknown; agentId?: unknown };
 
 function normalizeDesktopNavigationPayload(
   payload: DesktopNavigationEventPayload | null | undefined,
-): PaseoInternalLinkTarget | null {
+): AgentLinkInternalLinkTarget | null {
   if (!payload) {
     return null;
   }
-  if (isPaseoInternalLinkTarget(payload)) {
+  if (isAgentLinkInternalLinkTarget(payload)) {
     return payload;
   }
   const record = payload as { serverId?: unknown; agentId?: unknown };

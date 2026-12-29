@@ -4,8 +4,8 @@ import type {
   PluginOpenScreenInput,
   PluginScreenProps,
   PluginWorkspacePanelProps,
-} from "@getpaseo/plugin/client";
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
+} from "@agentlink/plugin/client";
+import { PluginTranslationRuntime } from "@agentlink/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it } from "vitest";
 import type { BuiltinFilePanelProps } from "@/file-panels/panels";
@@ -31,7 +31,7 @@ function createTestPlugin(screenIds: readonly string[]): InstalledPlugin {
     locale: "en",
     i18n: new PluginTranslationRuntime({ getLocale: () => "en", subscribe: () => () => {} }),
     queryClient: new QueryClient(),
-    paseo: {} as InstalledPlugin["paseo"],
+    agentlink: {} as InstalledPlugin["agentlink"],
     invoke: async () => undefined,
     subscribe: () => {
       throw new Error("Subscriptions are not used here");

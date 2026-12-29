@@ -1,4 +1,4 @@
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act, useMemo } from "react";
@@ -152,7 +152,7 @@ describe("SidebarViewSlot cold-start skeleton", () => {
         [
           catalogFixture({
             id: PLUGIN_ID,
-            requirements: { paseo: ">=0.8.0" },
+            requirements: { agentlink: ">=0.8.0" },
             clientBundle: `(function(require) {
               const React = require("react");
               const { Text } = require("react-native");
@@ -304,7 +304,7 @@ describe("SidebarViewSlot bottom inset", () => {
       [
         catalogFixture({
           id: PLUGIN_ID,
-          requirements: { paseo: ">=0.8.0" },
+          requirements: { agentlink: ">=0.8.0" },
           clientBundle: `(function(require) {
             const React = require("react");
             const { Text, View } = require("react-native");

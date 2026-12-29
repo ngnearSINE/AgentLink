@@ -65,7 +65,7 @@ export interface DaemonPasswordChangeOutcome {
 export interface DaemonSessionOptions {
   host: DaemonSessionHost;
   clientId: string;
-  paseoHome: string;
+  agentLinkHome: string;
   serverId: string | undefined;
   daemonVersion: string | undefined;
   daemonRuntimeConfig: DaemonRuntimeConfig | undefined;
@@ -76,7 +76,7 @@ export interface DaemonSessionOptions {
   listProviderAvailability: (options?: {
     forceRefresh?: boolean;
   }) => Promise<ProviderAvailability[]>;
-  /** Why this host's terminals cannot be served (held by a newer Paseo's worker), if so. */
+  /** Why this host's terminals cannot be served (held by a newer AgentLink's worker), if so. */
   getTerminalsUnavailable?: () => string | null;
   getWebSocketRuntimeMetrics?: () => DaemonWebSocketRuntimeDiagnosticSnapshot | null;
   getObservationMetrics?: () => Record<string, number>;
@@ -103,7 +103,7 @@ export interface DaemonSessionOptions {
 export class DaemonSession {
   private readonly host: DaemonSessionHost;
   private readonly clientId: string;
-  private readonly paseoHome: string;
+  private readonly agentLinkHome: string;
   private readonly serverId: string | undefined;
   private readonly daemonVersion: string | undefined;
   private readonly daemonRuntimeConfig: DaemonRuntimeConfig | undefined;
@@ -130,7 +130,7 @@ export class DaemonSession {
   constructor(options: DaemonSessionOptions) {
     this.host = options.host;
     this.clientId = options.clientId;
-    this.paseoHome = options.paseoHome;
+    this.agentLinkHome = options.agentLinkHome;
     this.serverId = options.serverId;
     this.daemonVersion = options.daemonVersion;
     this.daemonRuntimeConfig = options.daemonRuntimeConfig;
@@ -316,9 +316,9 @@ export class DaemonSession {
   ): Promise<void> {
     // Read outside the degraded-status fallback below: a status that cannot say whether
     // terminal cleanup finished must fail the request, not report that nothing is left.
-    const terminalCleanupUnconfirmed = (await readUnconfirmedTerminalCleanup(this.paseoHome)).map(
-      ({ pid, role, reason, detail }) => ({ pid, role, reason, detail }),
-    );
+    const terminalCleanupUnconfirmed = (
+      await readUnconfirmedTerminalCleanup(this.agentLinkHome)
+    ).map(({ pid, role, reason, detail }) => ({ pid, role, reason, detail }));
     const terminalsUnavailable = this.getTerminalsUnavailable();
     const listenStatus = await this.daemonRuntimeConfig?.getListenStatus?.(caller.localEndpoint);
     const passwordStatus = this.getPasswordStatus?.();
@@ -340,7 +340,7 @@ export class DaemonSession {
       ...(terminalsUnavailable ? { terminalsUnavailable } : {}),
     };
     try {
-      const pidInfo = await getPidLockInfo(this.paseoHome);
+      const pidInfo = await getPidLockInfo(this.agentLinkHome);
       const availability =
         msg.includeProviders === false
           ? []
@@ -383,7 +383,7 @@ export class DaemonSession {
     try {
       const relay = this.daemonRuntimeConfig?.relay?.settings();
       const pairing = await generateLocalPairingOffer({
-        paseoHome: this.paseoHome,
+        agentLinkHome: this.agentLinkHome,
         relayEnabled: relay?.enabled ?? false,
         relayEndpoint: relay?.endpoint,
         relayPublicEndpoint: relay?.publicEndpoint,
@@ -493,7 +493,7 @@ export class DaemonSession {
   ): Promise<void> {
     try {
       const diagnostic = await collectDaemonDiagnostics({
-        paseoHome: this.paseoHome,
+        agentLinkHome: this.agentLinkHome,
         serverId: this.serverId,
         daemonVersion: this.daemonVersion,
         daemonRuntimeConfig: this.daemonRuntimeConfig,
@@ -519,7 +519,7 @@ export class DaemonSession {
         type: "diagnostics.response",
         payload: {
           requestId: msg.requestId,
-          diagnostic: `Paseo diagnostics\n  Error: ${
+          diagnostic: `AgentLink diagnostics\n  Error: ${
             error instanceof Error ? error.message : String(error)
           }`,
         },

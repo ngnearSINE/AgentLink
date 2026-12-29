@@ -1,11 +1,11 @@
-import type { PaseoTerminal } from "@getpaseo/client";
+import type { AgentLinkTerminal } from "@agentlink/client";
 import { describe, expect, it } from "vitest";
 import { renderTableRow } from "../../output/table.js";
 import type { OutputSchema } from "../../output/index.js";
 import { terminalKillSchema, terminalSchema } from "./schema.js";
 import { resolveTerminalId } from "./shared.js";
 
-function terminal(id: string, name: string): PaseoTerminal {
+function terminal(id: string, name: string): AgentLinkTerminal {
   return { id, name, cwd: "/workspace", workspaceId: "wks_test" };
 }
 

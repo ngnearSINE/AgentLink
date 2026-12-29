@@ -1,5 +1,5 @@
 import type pino from "pino";
-import { isDelegatedAgent } from "@getpaseo/protocol/agent-labels";
+import { isDelegatedAgent } from "@agentlink/protocol/agent-labels";
 import type {
   AgentSnapshotPayload,
   ProjectPlacementPayload,

@@ -1,8 +1,9 @@
 import { expect, type Page, test, waitForHydration } from "./fixtures";
 
-const NATIVE_MAC = /Paseo-GPUI-NATIVE-EXPERIMENTAL-macOS-arm64-0\.15\.1-nightly\.20260101\.1\.dmg$/;
+const NATIVE_MAC =
+  /AgentLink-GPUI-NATIVE-EXPERIMENTAL-macOS-arm64-0\.15\.1-nightly\.20260101\.1\.dmg$/;
 const NATIVE_LINUX =
-  /Paseo-GPUI-NATIVE-EXPERIMENTAL-Linux-x64-0\.15\.1-nightly\.20260101\.1\.tar\.gz$/;
+  /AgentLink-GPUI-NATIVE-EXPERIMENTAL-Linux-x64-0\.15\.1-nightly\.20260101\.1\.tar\.gz$/;
 
 function nativeDesktop(page: Page) {
   const section = page.getByRole("group").filter({

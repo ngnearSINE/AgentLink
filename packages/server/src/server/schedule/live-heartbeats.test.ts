@@ -1,10 +1,10 @@
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { LiveHeartbeatCollection, type CollectionState } from "@getpaseo/client";
-import type { SessionScope } from "@getpaseo/protocol/access";
-import { DAEMON_PERMISSIONS, type DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
-import type { SyncCollectionDelta } from "@getpaseo/protocol/sync/descriptor";
+import { LiveHeartbeatCollection, type CollectionState } from "@agentlink/client";
+import type { SessionScope } from "@agentlink/protocol/access";
+import { DAEMON_PERMISSIONS, type DaemonPermission } from "@agentlink/protocol/daemon-permissions";
+import type { ScheduleSummary } from "@agentlink/protocol/schedule/types";
+import type { SyncCollectionDelta } from "@agentlink/protocol/sync/descriptor";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { ProjectIconStore } from "../../utils/project-custom-icon.js";
@@ -15,7 +15,7 @@ import { Session, type SessionOptions } from "../session.js";
 import { TestAgentStorage } from "../test-utils/agent-storage.js";
 import { createStub } from "../test-utils/class-mocks.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "../test-utils/agentlink-daemon.js";
 import {
   asCheckoutDiffManager,
   asDaemonConfigStore,
@@ -65,13 +65,13 @@ function makeStoredAgent(id: string, workspaceId: string, cwd: string): StoredAg
 }
 
 function createTestScheduleService(
-  paseoHome: string,
+  agentLinkHome: string,
   agentStorage: TestAgentStorage,
   nowMs = Date.parse("2026-12-01T00:00:00.000Z"),
 ): { scheduleService: ScheduleService; advanceClock: (ms: number) => void } {
   let currentMs = nowMs;
   const scheduleService = new ScheduleService({
-    paseoHome,
+    agentLinkHome,
     logger: createTestLogger(),
     agentManager: createStub({
       getAgent: () => undefined,
@@ -80,8 +80,8 @@ function createTestScheduleService(
     }),
     agentStorage,
     createAgent: createStub({}),
-    createDirectoryWorkspace: async () => makeWorkspace(WS_A, paseoHome),
-    createPaseoWorktreeWorkspace: async () => {
+    createDirectoryWorkspace: async () => makeWorkspace(WS_A, agentLinkHome),
+    createAgentLinkWorktreeWorkspace: async () => {
       throw new Error("not used");
     },
     archiveWorkspace: async () => {},
@@ -105,7 +105,7 @@ describe("LiveHeartbeatsBackend", () => {
   let backend: LiveHeartbeatsBackend;
 
   beforeEach(async () => {
-    tempDir = createTempDirSync("paseo-live-hb-");
+    tempDir = createTempDirSync("agentlink-live-hb-");
     const logger = createTestLogger();
     database = openDaemonDatabase({ path: ":memory:", modules: [agentStorageSchema], logger });
     agentStorage = new TestAgentStorage(path.join(tempDir, "agents"), logger, { database });
@@ -193,7 +193,7 @@ describe("Session heartbeat.live sync & scoping", () => {
   const sessions: Session[] = [];
 
   beforeEach(async () => {
-    tempDir = createTempDirSync("paseo-live-hb-session-");
+    tempDir = createTempDirSync("agentlink-live-hb-session-");
     const logger = createTestLogger();
     database = openDaemonDatabase({ path: ":memory:", modules: [agentStorageSchema], logger });
     agentStorage = new TestAgentStorage(path.join(tempDir, "agents"), logger, { database });
@@ -283,8 +283,8 @@ describe("Session heartbeat.live sync & scoping", () => {
       projectRegistry,
       workspaceRuntimeStore: createWorkspaceRuntimeStore(),
       messageReceipts: createMessageReceiptsStub(),
-      paseoHome: tempDir,
-      projectIconStore: new ProjectIconStore({ paseoHome: tempDir }),
+      agentLinkHome: tempDir,
+      projectIconStore: new ProjectIconStore({ agentLinkHome: tempDir }),
       onMessage: (message) => {
         emitted.push(message);
       },
@@ -596,7 +596,7 @@ describe("Session heartbeat.live sync & scoping", () => {
 
 describe("LiveHeartbeatCollection client-to-daemon integration", () => {
   test("advertises liveHeartbeats and streams create, pause, and delete through a real daemon", async () => {
-    const daemon = await createTestPaseoDaemon({ pluginsEnabled: false });
+    const daemon = await createTestAgentLinkDaemon({ pluginsEnabled: false });
     const client = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       appVersion: "0.23.0",

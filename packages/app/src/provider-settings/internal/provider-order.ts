@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { PROVIDER_ID_PATTERN } from "@getpaseo/protocol/provider-config";
+import { PROVIDER_ID_PATTERN } from "@agentlink/protocol/provider-config";
 import { useToast } from "@/contexts/toast-api-context";
 import { replaceProvidersSnapshotFetch } from "@/data/providers-snapshot";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";

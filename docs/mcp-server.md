@@ -1,6 +1,6 @@
 # MCP Server
 
-The MCP Server is for clients outside Paseo. Paseo's own agents use `/_internal/mcp/agents`. The user guide is [MCP](../public-docs/mcp.md#external-mcp-server).
+The MCP Server is for clients outside AgentLink. AgentLink's own agents use `/_internal/mcp/agents`. The user guide is [MCP](../public-docs/mcp.md#external-mcp-server).
 
 ## Exposure
 

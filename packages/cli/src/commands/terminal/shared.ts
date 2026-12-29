@@ -1,6 +1,6 @@
 import type { DaemonTarget } from "../../utils/daemon-target.js";
-import type { PaseoTerminalActions } from "@getpaseo/client";
-import { createTerminalActions } from "@getpaseo/client/node/lean";
+import type { AgentLinkTerminalActions } from "@agentlink/client";
+import { createTerminalActions } from "@agentlink/client/node/lean";
 import { connectToDaemon, getDaemonHost } from "../../utils/client.js";
 import type { CommandError, CommandOptions } from "../../output/index.js";
 
@@ -52,7 +52,7 @@ export async function connectTerminalClient(target: DaemonTarget) {
     const error: CommandError = {
       code: "DAEMON_NOT_RUNNING",
       message: `Cannot connect to daemon at ${daemonHost}: ${message}`,
-      details: "Start the daemon with: paseo daemon start",
+      details: "Start the daemon with: agentlink daemon start",
     };
     throw error;
   }
@@ -76,7 +76,7 @@ export function toTerminalCommandError(code: string, action: string, err: unknow
 }
 
 export async function resolveTerminalId(
-  client: { terminals: Pick<PaseoTerminalActions, "list"> },
+  client: { terminals: Pick<AgentLinkTerminalActions, "list"> },
   idOrName: string,
 ): Promise<string | null> {
   const payload = await client.terminals.list();

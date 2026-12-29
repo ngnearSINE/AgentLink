@@ -7,15 +7,15 @@ import {
   PluginIdSchema,
   type PluginListItem,
   type PluginLogEntry,
-} from "@getpaseo/protocol/messages";
-import { readDaemonInstance } from "@getpaseo/server/daemon-control";
-import { readPersistedConfig, savePersistedConfig } from "@getpaseo/server/configuration";
+} from "@agentlink/protocol/messages";
+import { readDaemonInstance } from "@agentlink/server/daemon-control";
+import { readPersistedConfig, savePersistedConfig } from "@agentlink/server/configuration";
 import {
   formatPluginSourceReference,
   parsePluginSourceReference,
   formatPluginIdentity,
-} from "@getpaseo/protocol/plugin-source-reference";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@agentlink/protocol/plugin-source-reference";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import type {
   CommandError,
   CommandOptions,
@@ -171,7 +171,7 @@ async function requireInstalledPlugin(
       code: "PLUGIN_REQUIRE_FAILED",
       // The daemon can save the flag and still fail the request, so do not claim it is unset.
       message: `Installed plugin "${pluginId}", but could not confirm it is required: ${reason}`,
-      details: `Check REQUIRED in "paseo plugin ls" on the same host. If it is "no", fix the cause and run: paseo plugin require ${pluginId}`,
+      details: `Check REQUIRED in "agentlink plugin ls" on the same host. If it is "no", fix the cause and run: agentlink plugin require ${pluginId}`,
     } satisfies CommandError;
   }
 }
@@ -182,7 +182,7 @@ export async function runPluginInstallCommand(
   _command: Command,
 ): Promise<SingleResult<PluginListItem>> {
   process.stderr.write(
-    "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Paseo. Dependencies and future updates are part of the codebase you trust.\n",
+    "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside AgentLink. Dependencies and future updates are part of the codebase you trust.\n",
   );
   const reference = parsePluginSourceReference(source);
   let resolvedSource = source;
@@ -303,7 +303,7 @@ export async function runPluginSetRequiredCommand(
       if (!instance) {
         const subcommand = required ? "require" : "unrequire";
         throw new Error(
-          `Daemon is not running. Pass --offline to edit config.json directly: paseo plugin ${subcommand} ${pluginId} --offline`,
+          `Daemon is not running. Pass --offline to edit config.json directly: agentlink plugin ${subcommand} ${pluginId} --offline`,
           { cause: error },
         );
       }
@@ -359,7 +359,7 @@ export function createPluginCommand(): Command {
         "<source>",
         "Registry owner/slug or host/owner/slug, host directory, explicit git:owner/repo or Git URL, or npm: source",
       )
-      .option("--id <id>", "Runtime plugin ID (defaults to paseo-plugin.json id)")
+      .option("--id <id>", "Runtime plugin ID (defaults to agentlink-plugin.json id)")
       .option("--ref <ref>", "Git branch, tag, or commit")
       .option("--path <path>", "Legacy form of the :plugin/path source suffix")
       .option("--require", "Mark the plugin as required for the daemon to start and stay running"),

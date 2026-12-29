@@ -1,5 +1,5 @@
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
-import type { DaemonRelayStatus } from "@getpaseo/protocol/messages";
+import type { DaemonSessionSummary } from "@agentlink/protocol/daemon-clients";
+import type { DaemonRelayStatus } from "@agentlink/protocol/messages";
 import type { LiveClients } from "./live-clients";
 
 /** Who loses their connection when Relay is turned off or moved to another server. */

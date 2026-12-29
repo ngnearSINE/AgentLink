@@ -13,7 +13,7 @@ export async function runDesktopStartup(deps: DesktopStartupDependencies): Promi
     return;
   }
 
-  // A launch that hands over to a running Paseo must not start or replace its daemon.
+  // A launch that hands over to a running AgentLink must not start or replace its daemon.
   if (!deps.acquireSingleInstance()) {
     return;
   }

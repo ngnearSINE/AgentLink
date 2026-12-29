@@ -3,7 +3,7 @@ import {
   DEFAULT_OPENAI_STT_MODEL,
   classifyOpenAiBaseUrl as classifySharedOpenAiBaseUrl,
   getDefaultOpenAiSttModel,
-} from "@getpaseo/protocol/speech/openai-endpoint";
+} from "@agentlink/protocol/speech/openai-endpoint";
 import type { OpenAI } from "openai";
 import { z } from "zod";
 

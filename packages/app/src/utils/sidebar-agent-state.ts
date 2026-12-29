@@ -2,7 +2,7 @@ import {
   deriveAgentStateBucket,
   type AgentAttentionReason,
   type AgentStateBucketInput,
-} from "@getpaseo/protocol/agent-state-bucket";
+} from "@agentlink/protocol/agent-state-bucket";
 
 export type SidebarStateBucket =
   | "needs_input"

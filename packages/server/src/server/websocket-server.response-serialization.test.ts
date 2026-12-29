@@ -5,14 +5,18 @@ import type {
   AgentStreamEvent,
 } from "./agent/agent-sdk-types.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, DaemonClient, type TestPaseoDaemon } from "./test-utils/index.js";
+import {
+  createTestAgentLinkDaemon,
+  DaemonClient,
+  type TestAgentLinkDaemon,
+} from "./test-utils/index.js";
 
 // What V8 throws when a message outgrows its maximum string length, without allocating 512 MB.
 function toJSON(): never {
   throw new RangeError("Invalid string length");
 }
 
-let daemon: TestPaseoDaemon;
+let daemon: TestAgentLinkDaemon;
 let client: DaemonClient;
 let providerSession: { emit: (event: AgentStreamEvent) => void };
 
@@ -29,7 +33,7 @@ beforeEach(async () => {
     toJSON,
   };
   agentClients.codex.listCommands = async () => [unserializableCommand];
-  daemon = await createTestPaseoDaemon({ agentClients });
+  daemon = await createTestAgentLinkDaemon({ agentClients });
   client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   await client.connect();
 });

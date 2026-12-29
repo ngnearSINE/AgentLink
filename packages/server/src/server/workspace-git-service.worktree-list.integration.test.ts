@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pino from "pino";
 import { expect, test } from "vitest";
-import { getPaseoWorktreesRoot } from "../utils/worktree.js";
-import { writePaseoWorktreeMetadata } from "../utils/worktree-metadata.js";
+import { getAgentLinkWorktreesRoot } from "../utils/worktree.js";
+import { writeAgentLinkWorktreeMetadata } from "../utils/worktree-metadata.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 
 async function fixture() {
@@ -27,16 +27,19 @@ async function fixture() {
   );
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    paseoHome: home,
+    agentLinkHome: home,
   });
   return { root, repo, home, git, service };
 }
 const normalize = (p: string) => realpathSync.native(p).replace(/\\/g, "/");
 
-test("worktree list reflects a git worktree add and remove made outside Paseo", async () => {
+test("worktree list reflects a git worktree add and remove made outside AgentLink", async () => {
   const { root, repo, home, git, service } = await fixture();
   try {
-    const worktreesRoot = await getPaseoWorktreesRoot(await service.resolveRepoRoot(repo), home);
+    const worktreesRoot = await getAgentLinkWorktreesRoot(
+      await service.resolveRepoRoot(repo),
+      home,
+    );
     mkdirSync(worktreesRoot, { recursive: true });
     const path = join(worktreesRoot, "topic");
     expect(await service.listWorktrees(repo)).toEqual([]);
@@ -52,7 +55,7 @@ test("worktree list reflects a git worktree add and remove made outside Paseo", 
   }
 });
 
-test("a worktree outside the Paseo worktrees root without metadata is not listed", async () => {
+test("a worktree outside the AgentLink worktrees root without metadata is not listed", async () => {
   const { root, repo, git, service } = await fixture();
   try {
     git("worktree", "add", "-b", "external", join(root, "external"));
@@ -63,13 +66,13 @@ test("a worktree outside the Paseo worktrees root without metadata is not listed
   }
 });
 
-test("a worktree outside the Paseo worktrees root is listed once its Paseo metadata is written", async () => {
+test("a worktree outside the AgentLink worktrees root is listed once its AgentLink metadata is written", async () => {
   const { root, repo, git, service } = await fixture();
   try {
     const path = join(root, "external");
     git("worktree", "add", "-b", "external", path);
     expect(await service.listWorktrees(repo)).toEqual([]);
-    await writePaseoWorktreeMetadata(path, { baseRefName: "main" });
+    await writeAgentLinkWorktreeMetadata(path, { baseRefName: "main" });
     expect((await service.listWorktrees(repo)).map((item) => normalize(item.path))).toContain(
       normalize(path),
     );

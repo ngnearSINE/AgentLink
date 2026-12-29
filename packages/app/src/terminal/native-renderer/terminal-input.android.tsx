@@ -15,10 +15,10 @@ import {
   useKeyboardFocusSurface,
 } from "@/keyboard";
 import {
-  PaseoTerminalInputView,
-  type PaseoTerminalInputKeyEvent,
-  type PaseoTerminalInputViewHandle,
-} from "../../../modules/paseo-terminal/terminal-input-view";
+  AgentLinkTerminalInputView,
+  type AgentLinkTerminalInputKeyEvent,
+  type AgentLinkTerminalInputViewHandle,
+} from "../../../modules/agentlink-terminal/terminal-input-view";
 import {
   resolveTerminalInputFocusRequest,
   TERMINAL_INPUT_HITBOX_SIZE,
@@ -39,7 +39,7 @@ export {
 
 export const TerminalInput = forwardRef<TerminalInputHandle, TerminalInputProps>(
   function TerminalInput({ isKeyboardVisible, onFocus, onInput, onTerminalKey, style }, ref) {
-    const nativeRef = useRef<PaseoTerminalInputViewHandle>(null);
+    const nativeRef = useRef<AgentLinkTerminalInputViewHandle>(null);
     const isFocusedRef = useRef(false);
     const releaseFocusedInputRef = useRef<(() => void) | null>(null);
     const [isFocused, setIsFocused] = useState(false);
@@ -138,7 +138,7 @@ export const TerminalInput = forwardRef<TerminalInputHandle, TerminalInputProps>
     );
 
     const handleNativeTerminalKey = useCallback(
-      (event: PaseoTerminalInputKeyEvent) => {
+      (event: AgentLinkTerminalInputKeyEvent) => {
         const key = resolveNativeTerminalKey(event.key);
         if (!key) return;
         onTerminalKey?.({
@@ -153,7 +153,7 @@ export const TerminalInput = forwardRef<TerminalInputHandle, TerminalInputProps>
     );
 
     return (
-      <PaseoTerminalInputView
+      <AgentLinkTerminalInputView
         ref={nativeRef}
         accessibilityLabel="Terminal input"
         accessible={true}

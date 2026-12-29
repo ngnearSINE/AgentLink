@@ -29,10 +29,10 @@ describe("resolveMarkdownFileDirectory", () => {
   it("preserves the host home directory for home-relative markdown paths", () => {
     expect(
       resolveMarkdownFileDirectory({
-        markdownPath: "~/.paseo/plans/note.md",
+        markdownPath: "~/.agentlink/plans/note.md",
         workspaceRoot: "/Users/test/project",
       }),
-    ).toBe("~/.paseo/plans");
+    ).toBe("~/.agentlink/plans");
   });
 });
 
@@ -111,31 +111,31 @@ describe("resolveMarkdownPreviewImageSource", () => {
     ).toBe("/tmp/screenshot.png");
     expect(
       resolveMarkdownPreviewImageSource({
-        source: "~/.paseo/screenshots/output.png",
+        source: "~/.agentlink/screenshots/output.png",
         markdownPath: "docs/guide.md",
         workspaceRoot: "/Users/test/project",
       }),
-    ).toBe("~/.paseo/screenshots/output.png");
+    ).toBe("~/.agentlink/screenshots/output.png");
   });
 
   it("normalizes file URIs into host paths", () => {
     expect(
       resolveMarkdownPreviewImageSource({
-        source: "file:///tmp/paseo-preview.png",
+        source: "file:///tmp/agentlink-preview.png",
         markdownPath: "docs/guide.md",
         workspaceRoot: "/Users/test/project",
       }),
-    ).toBe("/tmp/paseo-preview.png");
+    ).toBe("/tmp/agentlink-preview.png");
   });
 
   it("resolves images beside a home-relative document without using the workspace root", () => {
     expect(
       resolveMarkdownPreviewImageSource({
         source: "screenshots/output.png",
-        markdownPath: "~/.paseo/plans/note.md",
+        markdownPath: "~/.agentlink/plans/note.md",
         workspaceRoot: "/Users/test/project",
       }),
-    ).toBe("~/.paseo/plans/screenshots/output.png");
+    ).toBe("~/.agentlink/plans/screenshots/output.png");
   });
 
   it("decodes a file URI exactly once", () => {

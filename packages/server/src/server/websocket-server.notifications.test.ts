@@ -2,7 +2,7 @@ import type { AgentAttentionEvent } from "./agent/agent-manager.js";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { DEFAULT_NOTIFICATION_PREFERENCES } from "@getpaseo/protocol/notification-preferences";
+import { DEFAULT_NOTIFICATION_PREFERENCES } from "@agentlink/protocol/notification-preferences";
 import { createWorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
 import { SessionDelivery } from "./session/owned-subscriptions/index.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -118,7 +118,7 @@ function createServer(
     createStub<AgentManager>(agentManager),
     createStub<AgentStorage>({ onRecordChange: () => () => {} }),
     createStub<DownloadTokenStore>({}),
-    "/tmp/paseo-test",
+    "/tmp/agentlink-test",
     createStub<DaemonConfigStore>(daemonConfigStore),
     null,
     { allowedOrigins: new Set(), ...serverResources },
@@ -501,7 +501,7 @@ describe("VoiceAssistantWebSocketServer notification payloads", () => {
   });
 
   it("filters agent finished, permission, and error pushes per token preferences", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-ws-agent-prefs-"));
+    const home = mkdtempSync(path.join(tmpdir(), "agentlink-ws-agent-prefs-"));
     try {
       const deliveries: Array<{ tokens: string[]; payload: PushPayload }> = [];
       const realPush = createPushNotifications({

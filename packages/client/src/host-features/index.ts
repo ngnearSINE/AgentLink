@@ -1,4 +1,4 @@
-import type { ServerInfoStatusPayload } from "@getpaseo/protocol/messages";
+import type { ServerInfoStatusPayload } from "@agentlink/protocol/messages";
 // The core module, not `daemon-client.js`: that one carries the strict codec, which lean entry
 // points must not load.
 import { HostFeatureUnsupportedError, type DaemonClientCore } from "../daemon-client-core.js";

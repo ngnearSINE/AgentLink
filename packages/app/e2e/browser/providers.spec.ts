@@ -680,9 +680,12 @@ test("duplicates a provider, configures it, renames it and deletes it", async ({
       await expect(mode("Default")).toHaveAttribute("aria-selected", "true");
       await expect(page.getByTestId("provider-sign-in-command")).toHaveText("claude auth login");
       await mode("Custom").click();
-      await saveProviderText(page, { field: "Config folder", value: "/tmp/paseo-custom-login" });
+      await saveProviderText(page, {
+        field: "Config folder",
+        value: "/tmp/agentlink-custom-login",
+      });
       await expect(page.getByTestId("provider-sign-in-command")).toContainText(
-        "/tmp/paseo-custom-login",
+        "/tmp/agentlink-custom-login",
       );
       await mode("Managed").click();
       await saveProviderSettings(page);
@@ -888,7 +891,7 @@ test("duplicates a provider, configures it, renames it and deletes it", async ({
     await test.step("deletes it with its saved key", async () => {
       await clickRemoveProviderAndAcceptWarning(page, {
         name: "Client account",
-        consequence: "any folder Paseo manages",
+        consequence: "any folder AgentLink manages",
       });
       await expectProvidersListAlone(page);
       await expect(
@@ -1262,7 +1265,7 @@ test("acts on a provider from the menu on its row in the list", async ({ page })
       gate.holdNextServerMessage(CONFIG_RESPONSE);
       await clickRemoveProviderAndAcceptWarning(page, {
         name: ROW_RENAMED.name,
-        consequence: "any folder Paseo manages",
+        consequence: "any folder AgentLink manages",
         choose: () => chooseRowAction(page, ROW_RENAMED.name, "Remove"),
       });
       await gate.waitForHeldServerMessage(CONFIG_RESPONSE);
@@ -1356,7 +1359,7 @@ test.describe("enabling and Remove, when the host is slow or says no", () => {
     refuseNextConfigWrite(gate, REFUSAL);
     await clickRemoveProviderAndAcceptWarning(page, {
       name: PROVIDER.name,
-      consequence: "any folder Paseo manages",
+      consequence: "any folder AgentLink manages",
       choose: () => chooseRowAction(page, PROVIDER.name, "Remove"),
     });
 
@@ -2676,7 +2679,7 @@ authTest.describe("Provider authentication", () => {
       await copyCommand(
         authentication,
         "Copy CLI command",
-        "paseo auth login synthetic-login-only --method command",
+        "agentlink auth login synthetic-login-only --method command",
       );
       expect(injected()).toBe(true);
       await expectUnknownActionSkipped(authentication, "Should be skipped cleanly");

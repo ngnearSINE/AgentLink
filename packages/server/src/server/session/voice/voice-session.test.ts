@@ -9,7 +9,7 @@ import type { ManagedAgent } from "../../agent/agent-manager.js";
 import type { AgentPermissionRequest, AgentSessionConfig } from "../../agent/agent-sdk-types.js";
 import { answerFromToolPolicy } from "../../agent/tool-policy.js";
 import { buildVoiceModeToolPolicy } from "../../voice-config.js";
-import type { ToolPolicy } from "@getpaseo/protocol/agent-types";
+import type { ToolPolicy } from "@agentlink/protocol/agent-types";
 import type { SessionOutboundMessage } from "../../messages.js";
 import type {
   SpeechToTextProvider,
@@ -456,7 +456,7 @@ describe("VoiceSession streaming transcription", () => {
     host.reloadAgentSession = async (_agentId, _overrides, options) => {
       reloadOptions.push(options);
       throw new Error(
-        "Voice mode is unavailable for provider 'pi': the session does not expose Paseo's 'speak' tool",
+        "Voice mode is unavailable for provider 'pi': the session does not expose AgentLink's 'speak' tool",
       );
     };
     const voiceSession = new VoiceSession({
@@ -498,7 +498,7 @@ describe("VoiceSession streaming transcription", () => {
         agentId: null,
         accepted: false,
         error:
-          "Voice mode is unavailable for provider 'pi': the session does not expose Paseo's 'speak' tool",
+          "Voice mode is unavailable for provider 'pi': the session does not expose AgentLink's 'speak' tool",
       },
     });
   });
@@ -542,7 +542,7 @@ describe("VoiceSession streaming transcription", () => {
   const ownPolicy: ToolPolicy = {
     // The caller's own speak approval has to survive voice mode.
     preapproved: [
-      { kind: "mcp", server: "paseo", tool: "speak" },
+      { kind: "mcp", server: "agentlink", tool: "speak" },
       { kind: "tool", name: "Read" },
     ],
     unmatched: "deny",
@@ -572,9 +572,9 @@ describe("VoiceSession streaming transcription", () => {
     const voicePolicy = reloads[0]?.toolPolicy;
 
     const speakRequests = [
-      request({ name: "mcp__paseo__speak", mcp: { server: "paseo", tool: "speak" } }),
+      request({ name: "mcp__agentlink__speak", mcp: { server: "agentlink", tool: "speak" } }),
       request({ name: "speak" }),
-      request({ name: "paseo_speak" }),
+      request({ name: "agentlink_speak" }),
     ];
     for (const speak of speakRequests) {
       expect(answerFromToolPolicy(voicePolicy, speak)).toEqual({ behavior: "allow" });

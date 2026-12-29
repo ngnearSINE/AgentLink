@@ -24,7 +24,7 @@ export type BranchStatusFacts = Pick<
   | "upstreamState"
   | "aheadOfOrigin"
   | "behindOfOrigin"
-  | "isPaseoOwnedWorktree"
+  | "isAgentLinkOwnedWorktree"
 >;
 
 /** Null when there is nothing to act on, or the daemon cannot tell how the branch relates to a remote. */

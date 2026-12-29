@@ -1,11 +1,11 @@
-import type { AccessPolicy } from "@getpaseo/protocol/access";
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
+import type { AccessPolicy } from "@agentlink/protocol/access";
+import type { DaemonSessionSummary } from "@agentlink/protocol/daemon-clients";
 import {
   describeSignIn,
   findOpenRoutes,
   signInRulesOf,
   type SignInStatus,
-} from "@getpaseo/protocol/sign-in-status";
+} from "@agentlink/protocol/sign-in-status";
 import {
   buildAccessImpact,
   usesHostPassword,

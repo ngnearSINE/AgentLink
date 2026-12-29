@@ -14,7 +14,11 @@ import pino from "pino";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { WebSocket } from "ws";
 
-import { createPaseoDaemon, parseListenString, type PaseoDaemonConfig } from "./bootstrap.js";
+import {
+  createAgentLinkDaemon,
+  parseListenString,
+  type AgentLinkDaemonConfig,
+} from "./bootstrap.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { loadConfig } from "./config.js";
 import {
@@ -30,7 +34,7 @@ import { generateLocalPairingOffer } from "./pairing-offer.js";
 import { ownerRequest } from "./test-utils/owner-request.js";
 import { createSpeechService, type SpeechService } from "./speech/speech-runtime.js";
 import { gate } from "./test-utils/gate.js";
-import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "./test-utils/agentlink-daemon.js";
 import { createTestAgentClient, createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
 import { isPlatform } from "../test-utils/platform.js";
@@ -106,12 +110,12 @@ async function listenOnIpv6LoopbackOnly(): Promise<{ server: NetServer; port: nu
 
 /** Leaves a Hub enrollment for startup to finish. The Hub replies once `answered` resolves. */
 async function leavePendingHubEnrollment(
-  paseoHome: string,
+  agentLinkHome: string,
   answered: () => Promise<void>,
 ): Promise<HubRelationshipRemote> {
-  await mkdir(paseoHome, { recursive: true });
+  await mkdir(agentLinkHome, { recursive: true });
   await writeFile(
-    path.join(paseoHome, "hub-relationship.json"),
+    path.join(agentLinkHome, "hub-relationship.json"),
     `${JSON.stringify({
       version: 1,
       state: "pending",
@@ -157,14 +161,14 @@ function speechFailingToStart(): SpeechService {
   };
 }
 
-describe("paseo daemon bootstrap", () => {
+describe("agentlink daemon bootstrap", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
   test("switches Tailscale live and requires confirmation from the extra listener", async () => {
     let tailscaleAddress: string | null = null;
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAgentLinkDaemon({
       relayEnabled: false,
       getTailscaleNetwork: () => ({
         addresses: tailscaleAddress ? [tailscaleAddress] : [],
@@ -176,7 +180,7 @@ describe("paseo daemon bootstrap", () => {
     const remote = new DaemonClient({ url: `ws://${address}/ws` });
 
     try {
-      const configPath = path.join(daemon.paseoHome, "config.json");
+      const configPath = path.join(daemon.agentLinkHome, "config.json");
       await writeFile(
         configPath,
         JSON.stringify({ version: 1, daemon: { listen: daemon.config.listen } }),
@@ -242,7 +246,7 @@ describe("paseo daemon bootstrap", () => {
     "turns off a saved Tailscale listener after $condition",
     async ({ nextAddress, nextState }) => {
       let tailscaleAddress: string | null = "100.127.255.254";
-      const daemon = await createTestPaseoDaemon({
+      const daemon = await createTestAgentLinkDaemon({
         relayEnabled: false,
         getTailscaleNetwork: () => ({
           addresses: tailscaleAddress ? [tailscaleAddress] : [],
@@ -250,7 +254,7 @@ describe("paseo daemon bootstrap", () => {
         }),
       });
       const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
-      const configPath = path.join(daemon.paseoHome, "config.json");
+      const configPath = path.join(daemon.agentLinkHome, "config.json");
       const originalAddress = `100.127.255.254:${daemon.port}`;
       const unrelatedAddress = `127.0.0.3:${daemon.port}`;
       const originalListen = `${daemon.config.listen},${unrelatedAddress}`;
@@ -289,7 +293,7 @@ describe("paseo daemon bootstrap", () => {
     const bound = blocker.address();
     if (!bound || typeof bound === "string") throw new Error("Expected TCP");
     const address = `127.0.0.2:${bound.port}`;
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAgentLinkDaemon({
       relayEnabled: false,
       listenPort: bound.port,
       getTailscaleNetwork: () => ({ addresses: ["127.0.0.2"], otherAddresses: new Set() }),
@@ -297,7 +301,7 @@ describe("paseo daemon bootstrap", () => {
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
 
     try {
-      const configPath = path.join(daemon.paseoHome, "config.json");
+      const configPath = path.join(daemon.agentLinkHome, "config.json");
       await writeFile(
         configPath,
         JSON.stringify({ version: 1, daemon: { listen: daemon.config.listen } }),
@@ -330,14 +334,14 @@ describe("paseo daemon bootstrap", () => {
         otherAddresses: new Set([carrierNatIp]),
       }),
     };
-    const original = await createTestPaseoDaemon({ ...dependencies, cleanup: false });
+    const original = await createTestAgentLinkDaemon({ ...dependencies, cleanup: false });
     const oldAddress = `${tailscaleIp}:${original.port}`;
     const first = new DaemonClient({ url: `ws://127.0.0.1:${original.port}/ws` });
-    const configPath = path.join(original.paseoHome, "config.json");
+    const configPath = path.join(original.agentLinkHome, "config.json");
     const persist = (listen: string) =>
       writeFile(configPath, JSON.stringify({ version: 1, daemon: { listen } }));
     const readListen = async () => JSON.parse(await readFile(configPath, "utf8")).daemon.listen;
-    let restarted: Awaited<ReturnType<typeof createPaseoDaemon>> | undefined;
+    let restarted: Awaited<ReturnType<typeof createAgentLinkDaemon>> | undefined;
     let local: DaemonClient | undefined;
     let remote: DaemonClient | undefined;
     try {
@@ -351,8 +355,8 @@ describe("paseo daemon bootstrap", () => {
       await persist(`${newMain},${savedExtra}`);
       await first.close();
       await original.close();
-      restarted = await createPaseoDaemon(
-        { ...original.config, listen: loadConfig(original.paseoHome, { env: {} }).listen },
+      restarted = await createAgentLinkDaemon(
+        { ...original.config, listen: loadConfig(original.agentLinkHome, { env: {} }).listen },
         pino({ level: "silent" }),
         {
           ...dependencies,
@@ -397,17 +401,17 @@ describe("paseo daemon bootstrap", () => {
       if (restarted) await restarted.stop();
       else await original.close();
       await Promise.all([
-        rm(path.dirname(original.paseoHome), { recursive: true, force: true }),
+        rm(path.dirname(original.agentLinkHome), { recursive: true, force: true }),
         rm(original.workDir, { recursive: true, force: true }),
       ]);
     }
   });
 
   test("reload changes only the extra TCP listeners without replacing the main endpoint", async () => {
-    const daemon = await createTestPaseoDaemon({ relayEnabled: false, hostnames: [] });
+    const daemon = await createTestAgentLinkDaemon({ relayEnabled: false, hostnames: [] });
     const local = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     const address = `127.0.0.2:${daemon.port}`;
-    const configPath = path.join(daemon.paseoHome, "config.json");
+    const configPath = path.join(daemon.agentLinkHome, "config.json");
     try {
       await local.connect();
       const persist = (listen: string) =>
@@ -449,7 +453,7 @@ describe("paseo daemon bootstrap", () => {
 
   test("switching Tailscale preserves unrelated live listeners and pending listen edits", async () => {
     const carrierNatIp = "100.127.255.254";
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAgentLinkDaemon({
       relayEnabled: false,
       getTailscaleNetwork: () => ({
         addresses: ["127.0.0.2"],
@@ -462,7 +466,7 @@ describe("paseo daemon bootstrap", () => {
     const carrierNat = `${carrierNatIp}:${daemon.port}`;
     const local = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     const other = new DaemonClient({ url: `ws://${live}/ws` });
-    const configPath = path.join(daemon.paseoHome, "config.json");
+    const configPath = path.join(daemon.agentLinkHome, "config.json");
     const persist = (listen: string) =>
       writeFile(configPath, JSON.stringify({ version: 1, daemon: { listen } }));
     try {
@@ -497,7 +501,7 @@ describe("paseo daemon bootstrap", () => {
   });
 
   test("starts and serves health endpoint", async () => {
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAgentLinkDaemon({
       openai: { stt: { apiKey: "test-openai-api-key" }, tts: { apiKey: "test-openai-api-key" } },
       speech: {
         providers: {
@@ -523,7 +527,7 @@ describe("paseo daemon bootstrap", () => {
   });
 
   test("does not serve files from a /public static directory", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestAgentLinkDaemon();
     try {
       await writeFile(path.join(daemonHandle.workDir, "asset.txt"), "static asset", "utf8");
 
@@ -536,14 +540,14 @@ describe("paseo daemon bootstrap", () => {
   });
 
   test("reads and appends plugin items after a restart without loading the agent", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-timeline-restart-"));
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const obsoleteTimelineDirectory = path.join(paseoHome, "agent-timelines");
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-timeline-agent-"));
+    const agentLinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "agentlink-timeline-restart-"));
+    const agentLinkHome = path.join(agentLinkHomeRoot, ".agentlink");
+    const obsoleteTimelineDirectory = path.join(agentLinkHome, "agent-timelines");
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "agentlink-timeline-agent-"));
     await mkdir(obsoleteTimelineDirectory, { recursive: true });
     await writeFile(path.join(obsoleteTimelineDirectory, "obsolete.json"), "{}\n", "utf-8");
     try {
-      const first = await createTestPaseoDaemon({ paseoHomeRoot, cleanup: false });
+      const first = await createTestAgentLinkDaemon({ agentLinkHomeRoot, cleanup: false });
       let agentId: string;
       try {
         await expect(access(obsoleteTimelineDirectory)).rejects.toMatchObject({ code: "ENOENT" });
@@ -561,9 +565,9 @@ describe("paseo daemon bootstrap", () => {
       } finally {
         await first.close();
       }
-      await access(path.join(paseoHome, "paseo.db"));
+      await access(path.join(agentLinkHome, "agentlink.db"));
 
-      const second = await createTestPaseoDaemon({ paseoHomeRoot, cleanup: false });
+      const second = await createTestAgentLinkDaemon({ agentLinkHomeRoot, cleanup: false });
       try {
         const { agentManager, agentStorage } = second.daemon;
         const source = await loadAgentHistory(agentId, {
@@ -602,16 +606,18 @@ describe("paseo daemon bootstrap", () => {
     } finally {
       // Windows can hold a closed daemon's directory handles briefly, as in `removeDirs`.
       const retry = { recursive: true, force: true, maxRetries: 3, retryDelay: 100 };
-      await Promise.all([rm(paseoHomeRoot, retry), rm(agentCwd, retry)]);
+      await Promise.all([rm(agentLinkHomeRoot, retry), rm(agentCwd, retry)]);
     }
   });
 
   test("reload applies live HTTP, MCP, Git, provider, relay, and app policies", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-config-reload-runtime-"));
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-config-reload-agent-"));
-    await mkdir(paseoHome, { recursive: true });
-    const configPath = path.join(paseoHome, "config.json");
+    const agentLinkHomeRoot = await mkdtemp(
+      path.join(os.tmpdir(), "agentlink-config-reload-runtime-"),
+    );
+    const agentLinkHome = path.join(agentLinkHomeRoot, ".agentlink");
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "agentlink-config-reload-agent-"));
+    await mkdir(agentLinkHome, { recursive: true });
+    const configPath = path.join(agentLinkHome, "config.json");
     const initialPersisted = {
       version: 1 as const,
       daemon: {
@@ -632,9 +638,9 @@ describe("paseo daemon bootstrap", () => {
       app: { baseUrl: "https://before.example.test" },
     };
     await writeFile(configPath, `${JSON.stringify(initialPersisted, null, 2)}\n`, "utf-8");
-    const config = loadConfig(paseoHome, { env: {} });
+    const config = loadConfig(agentLinkHome, { env: {} });
     config.agentClients = createTestAgentClients();
-    config.agentStoragePath = path.join(paseoHome, "agents");
+    config.agentStoragePath = path.join(agentLinkHome, "agents");
     config.isDev = true;
     config.speech = {
       providers: {
@@ -644,7 +650,7 @@ describe("paseo daemon bootstrap", () => {
         voiceTts: { provider: "local", explicit: true, enabled: false },
       },
     };
-    const daemon = await createPaseoDaemon(config, pino({ level: "silent" }), {
+    const daemon = await createAgentLinkDaemon(config, pino({ level: "silent" }), {
       builtinPlugins: new BuiltinPluginLoader(undefined, []),
       lazyTerminalWorker: true,
     });
@@ -769,7 +775,7 @@ describe("paseo daemon bootstrap", () => {
       await client?.close().catch(() => undefined);
       await daemon.stop().catch(() => undefined);
       await Promise.all([
-        rm(paseoHomeRoot, { recursive: true, force: true }),
+        rm(agentLinkHomeRoot, { recursive: true, force: true }),
         rm(agentCwd, { recursive: true, force: true }),
       ]);
     }
@@ -802,11 +808,13 @@ describe("paseo daemon bootstrap", () => {
   }
 
   test("logs a startup deprecation warning when daemon.serviceProxy is configured and boots cleanly", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-service-proxy-deprecated-"));
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    await mkdir(paseoHome, { recursive: true });
+    const agentLinkHomeRoot = await mkdtemp(
+      path.join(os.tmpdir(), "agentlink-service-proxy-deprecated-"),
+    );
+    const agentLinkHome = path.join(agentLinkHomeRoot, ".agentlink");
+    await mkdir(agentLinkHome, { recursive: true });
     await writeFile(
-      path.join(paseoHome, "config.json"),
+      path.join(agentLinkHome, "config.json"),
       JSON.stringify({
         version: 1,
         daemon: {
@@ -831,9 +839,9 @@ describe("paseo daemon bootstrap", () => {
         },
       },
     );
-    const config = loadConfig(paseoHome, { env: {} });
+    const config = loadConfig(agentLinkHome, { env: {} });
     config.agentClients = createTestAgentClients();
-    config.agentStoragePath = path.join(paseoHome, "agents");
+    config.agentStoragePath = path.join(agentLinkHome, "agents");
     config.speech = {
       providers: {
         dictationStt: { provider: "local", explicit: true, enabled: false },
@@ -842,7 +850,7 @@ describe("paseo daemon bootstrap", () => {
         voiceTts: { provider: "local", explicit: true, enabled: false },
       },
     };
-    const daemon = await createPaseoDaemon(config, logger, {
+    const daemon = await createAgentLinkDaemon(config, logger, {
       builtinPlugins: new BuiltinPluginLoader(undefined, []),
       lazyTerminalWorker: true,
     });
@@ -859,14 +867,14 @@ describe("paseo daemon bootstrap", () => {
       ).toBe(true);
     } finally {
       await daemon.stop().catch(() => undefined);
-      await rm(paseoHomeRoot, { recursive: true, force: true });
+      await rm(agentLinkHomeRoot, { recursive: true, force: true });
     }
   });
 
   test("pushes live script_status_update on workspace service tunnel transitions and closes tunnels on archive", async () => {
-    const workspaceDir = await mkdtemp(path.join(os.tmpdir(), "paseo-service-tunnel-ws-"));
+    const workspaceDir = await mkdtemp(path.join(os.tmpdir(), "agentlink-service-tunnel-ws-"));
     await writeFile(
-      path.join(workspaceDir, "paseo.json"),
+      path.join(workspaceDir, "agentlink.json"),
       JSON.stringify({
         scripts: {
           web: { type: "service", command: "npm run dev", port: 4123 },
@@ -875,7 +883,7 @@ describe("paseo daemon bootstrap", () => {
       "utf-8",
     );
 
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestAgentLinkDaemon();
     const client = new DaemonClient({
       url: `ws://127.0.0.1:${daemonHandle.port}/ws`,
       appVersion: "0.18.2",
@@ -1019,47 +1027,47 @@ describe("paseo daemon bootstrap", () => {
     }
   });
 
-  // SQLite removes paseo.db's WAL file when the last connection closes cleanly.
-  test("closes paseo.db when the daemon fails to start", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-failed-start-"));
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    // A directory where the keypair file belongs makes construction throw after paseo.db opens.
-    const keyPairPath = path.join(paseoHome, "daemon-keypair.json");
+  // SQLite removes agentlink.db's WAL file when the last connection closes cleanly.
+  test("closes agentlink.db when the daemon fails to start", async () => {
+    const agentLinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "agentlink-failed-start-"));
+    const agentLinkHome = path.join(agentLinkHomeRoot, ".agentlink");
+    // A directory where the keypair file belongs makes construction throw after agentlink.db opens.
+    const keyPairPath = path.join(agentLinkHome, "daemon-keypair.json");
     await mkdir(path.join(keyPairPath, "blocked"), { recursive: true });
-    const config: PaseoDaemonConfig = {
+    const config: AgentLinkDaemonConfig = {
       listen: "127.0.0.1:0",
-      paseoHome,
+      agentLinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(agentLinkHome, "agents"),
       relayEnabled: false,
-      appBaseUrl: "https://app.paseo.sh",
+      appBaseUrl: "https://agentlink.ngnear.dev",
       openai: undefined,
       speech: undefined,
     };
     try {
       await expect(
-        createPaseoDaemon(config, pino({ level: "silent" }), {
+        createAgentLinkDaemon(config, pino({ level: "silent" }), {
           builtinPlugins: new BuiltinPluginLoader(undefined, []),
           lazyTerminalWorker: true,
         }),
       ).rejects.toThrow();
-      await access(path.join(paseoHome, "paseo.db"));
-      await expect(access(path.join(paseoHome, "paseo.db-wal"))).rejects.toMatchObject({
+      await access(path.join(agentLinkHome, "agentlink.db"));
+      await expect(access(path.join(agentLinkHome, "agentlink.db-wal"))).rejects.toMatchObject({
         code: "ENOENT",
       });
     } finally {
       // The keypair loader narrows the directory's mode to a private file's.
       await chmod(keyPairPath, 0o700);
-      await rm(paseoHomeRoot, { recursive: true, force: true });
+      await rm(agentLinkHomeRoot, { recursive: true, force: true });
     }
   });
 
   test("removes the owner socket on shutdown", async () => {
-    const daemon = await createTestPaseoDaemon();
+    const daemon = await createTestAgentLinkDaemon();
     const endpoint = daemon.ownerEndpoint!;
     await daemon.daemon.stop();
     if (process.platform !== "win32") {
@@ -1071,7 +1079,7 @@ describe("paseo daemon bootstrap", () => {
   });
 
   test("daemon websocket upgrades cleanly on /ws", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestAgentLinkDaemon();
     const ws = new WebSocket(`ws://127.0.0.1:${daemonHandle.port}/ws`);
     try {
       await new Promise<void>((resolve, reject) => {
@@ -1086,7 +1094,7 @@ describe("paseo daemon bootstrap", () => {
   });
 
   test("rejects cross-origin .localhost subdomain and sibling 127.x.y.z origins on /ws and HTTP CORS", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
+    const daemonHandle = await createTestAgentLinkDaemon();
     const { port } = daemonHandle;
     const wsUrl = `ws://127.0.0.1:${port}/ws`;
     try {
@@ -1125,27 +1133,27 @@ describe("paseo daemon bootstrap", () => {
   });
 
   test("relay config changes during Hub enrollment reach the live runtime", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-relay-startup-"));
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
+    const agentLinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "agentlink-relay-startup-"));
+    const agentLinkHome = path.join(agentLinkHomeRoot, ".agentlink");
     const enrollment = gate();
-    const remote = await leavePendingHubEnrollment(paseoHome, () => enrollment.pass());
-    const config: PaseoDaemonConfig = {
+    const remote = await leavePendingHubEnrollment(agentLinkHome, () => enrollment.pass());
+    const config: AgentLinkDaemonConfig = {
       listen: "127.0.0.1:0",
-      paseoHome,
+      agentLinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(agentLinkHome, "agents"),
       relayEnabled: false,
       relayEndpoint: "127.0.0.1:9",
       relayUseTls: false,
-      appBaseUrl: "https://app.paseo.sh",
+      appBaseUrl: "https://agentlink.ngnear.dev",
       openai: undefined,
       speech: undefined,
     };
-    const daemon = await createPaseoDaemon(config, pino({ level: "silent" }), {
+    const daemon = await createAgentLinkDaemon(config, pino({ level: "silent" }), {
       builtinPlugins: new BuiltinPluginLoader(undefined, []),
       lazyTerminalWorker: true,
       hubRelationshipRemote: remote,
@@ -1175,24 +1183,24 @@ describe("paseo daemon bootstrap", () => {
       await starting.catch(() => undefined);
       await client?.close().catch(() => undefined);
       await daemon.stop().catch(() => undefined);
-      await rm(paseoHomeRoot, { recursive: true, force: true });
+      await rm(agentLinkHomeRoot, { recursive: true, force: true });
     }
   });
 
   test("a failed startup keeps the resumes it had not started for the next start", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-resume-rollback-"));
+    const agentLinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "agentlink-resume-rollback-"));
     // The resumed agents start git here, and Windows cannot remove the folder until it exits.
-    onTestFinished(() => rm(paseoHomeRoot, { recursive: true, force: true, maxRetries: 10 }));
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const agentStoragePath = path.join(paseoHome, "agents");
+    onTestFinished(() => rm(agentLinkHomeRoot, { recursive: true, force: true, maxRetries: 10 }));
+    const agentLinkHome = path.join(agentLinkHomeRoot, ".agentlink");
+    const agentStoragePath = path.join(agentLinkHome, "agents");
     const createdAt = "2026-07-31T00:00:00.000Z";
-    await withHomeAgentStorage(paseoHome, async (storage) => {
+    await withHomeAgentStorage(agentLinkHome, async (storage) => {
       for (let index = 0; index < 6; index++) {
         await storage.upsert(
           parseStoredAgentRecord({
             id: randomUUID(),
             provider: "codex",
-            cwd: paseoHomeRoot,
+            cwd: agentLinkHomeRoot,
             lastStatus: "running",
             createdAt,
             updatedAt: createdAt,
@@ -1211,16 +1219,16 @@ describe("paseo daemon bootstrap", () => {
     });
     // Rollback shuts providers down, which lets the resumes it interrupted finish.
     codex.shutdown = async () => loads.release();
-    const daemon = await createPaseoDaemon(
+    const daemon = await createAgentLinkDaemon(
       {
         listen: "127.0.0.1:0",
-        paseoHome,
+        agentLinkHome,
         corsAllowedOrigins: [],
         mcpEnabled: false,
         agentClients: { ...createTestAgentClients(), codex },
         agentStoragePath,
         relayEnabled: false,
-        appBaseUrl: "https://app.paseo.sh",
+        appBaseUrl: "https://agentlink.ngnear.dev",
         resumeOnStartup: true,
       },
       pino({ level: "silent" }),
@@ -1229,7 +1237,7 @@ describe("paseo daemon bootstrap", () => {
         lazyTerminalWorker: true,
         speechService: speechFailingToStart(),
         // Startup waits for this enrollment, so every resume slot is taken when it goes on.
-        hubRelationshipRemote: await leavePendingHubEnrollment(paseoHome, () => loads.entered),
+        hubRelationshipRemote: await leavePendingHubEnrollment(agentLinkHome, () => loads.entered),
       },
     );
     onTestFinished(async () => {
@@ -1240,24 +1248,24 @@ describe("paseo daemon bootstrap", () => {
 
     await expect(daemon.start()).rejects.toThrow("speech failed to start");
 
-    const stored = await withHomeAgentStorage(paseoHome, (storage) => storage.listAll());
+    const stored = await withHomeAgentStorage(agentLinkHome, (storage) => storage.listAll());
     expect(stored.filter((record) => record.resumeOnStartup)).toHaveLength(2);
   });
 
   test.each(["a failed start", "stop"] as const)(
     "%s waits for the checkout read under way",
     async (ending) => {
-      const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-git-teardown-"));
-      onTestFinished(() => rm(paseoHomeRoot, { recursive: true, force: true }));
-      const paseoHome = path.join(paseoHomeRoot, ".paseo");
+      const agentLinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "agentlink-git-teardown-"));
+      onTestFinished(() => rm(agentLinkHomeRoot, { recursive: true, force: true }));
+      const agentLinkHome = path.join(agentLinkHomeRoot, ".agentlink");
       const createdAt = "2026-07-31T00:00:00.000Z";
       // A stored agent gives startup a project, whose checkout it then reads in the background.
-      await withHomeAgentStorage(paseoHome, (storage) =>
+      await withHomeAgentStorage(agentLinkHome, (storage) =>
         storage.upsert(
           parseStoredAgentRecord({
             id: randomUUID(),
             provider: "codex",
-            cwd: paseoHomeRoot,
+            cwd: agentLinkHomeRoot,
             createdAt,
             updatedAt: createdAt,
           }),
@@ -1265,16 +1273,16 @@ describe("paseo daemon bootstrap", () => {
       );
       const read = gate();
       const disposal = gate();
-      const daemon = await createPaseoDaemon(
+      const daemon = await createAgentLinkDaemon(
         {
           listen: "127.0.0.1:0",
-          paseoHome,
+          agentLinkHome,
           corsAllowedOrigins: [],
           mcpEnabled: false,
           agentClients: createTestAgentClients(),
-          agentStoragePath: path.join(paseoHome, "agents"),
+          agentStoragePath: path.join(agentLinkHome, "agents"),
           relayEnabled: false,
-          appBaseUrl: "https://app.paseo.sh",
+          appBaseUrl: "https://agentlink.ngnear.dev",
         },
         pino({ level: "silent" }),
         {
@@ -1290,7 +1298,7 @@ describe("paseo daemon bootstrap", () => {
                 currentBranch: null,
                 remoteUrl: null,
                 worktreeRoot: null,
-                isPaseoOwnedWorktree: false,
+                isAgentLinkOwnedWorktree: false,
                 mainRepoRoot: null,
               };
             },
@@ -1344,18 +1352,18 @@ describe("paseo daemon bootstrap", () => {
     });
     await new Promise<void>((resolve) => occupiedMain.listen(mainPort, "127.0.0.1", resolve));
 
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-main-rollback-"));
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const pluginDirectory = path.join(paseoHomeRoot, "plugin");
+    const agentLinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "agentlink-main-rollback-"));
+    const agentLinkHome = path.join(agentLinkHomeRoot, ".agentlink");
+    const pluginDirectory = path.join(agentLinkHomeRoot, "plugin");
     const pluginPidPath = path.join(pluginDirectory, "plugin.pid");
-    await mkdir(paseoHome, { recursive: true });
+    await mkdir(agentLinkHome, { recursive: true });
     if (!isPlatform("win32")) {
       await mkdir(pluginDirectory);
       await writeFile(
-        path.join(pluginDirectory, "paseo-plugin.json"),
+        path.join(pluginDirectory, "agentlink-plugin.json"),
         JSON.stringify({
           id: "startup-rollback",
-          requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+          requirements: { agentlink: `>=${resolveDaemonVersion(import.meta.url)}` },
         }),
       );
       await writeFile(
@@ -1367,17 +1375,17 @@ export default function contribute(plugin: unknown) {
 }`,
       );
     }
-    const config: PaseoDaemonConfig = {
+    const config: AgentLinkDaemonConfig = {
       listen: `127.0.0.1:${mainPort}`,
-      paseoHome,
+      agentLinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(agentLinkHome, "agents"),
       relayEnabled: false,
-      appBaseUrl: "https://app.paseo.sh",
+      appBaseUrl: "https://agentlink.ngnear.dev",
       openai: undefined,
       speech: undefined,
       pluginsEnabled: !isPlatform("win32"),
@@ -1385,7 +1393,7 @@ export default function contribute(plugin: unknown) {
         ? {}
         : { "startup-rollback": { source: "directory", path: pluginDirectory } },
     };
-    const daemon = await createPaseoDaemon(config, pino({ level: "silent" }), {
+    const daemon = await createAgentLinkDaemon(config, pino({ level: "silent" }), {
       builtinPlugins: new BuiltinPluginLoader(undefined, []),
       lazyTerminalWorker: true,
     });
@@ -1398,7 +1406,7 @@ export default function contribute(plugin: unknown) {
     } finally {
       await daemon.stop().catch(() => undefined);
       await new Promise<void>((resolve) => occupiedMain.close(() => resolve()));
-      await rm(paseoHomeRoot, { recursive: true, force: true });
+      await rm(agentLinkHomeRoot, { recursive: true, force: true });
     }
   });
 
@@ -1412,7 +1420,7 @@ export default function contribute(plugin: unknown) {
         },
       },
     );
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAgentLinkDaemon({
       logger,
       mcpDebug: true,
       auth: { password: await hash("test-owner-password", 4) },
@@ -1451,21 +1459,21 @@ export default function contribute(plugin: unknown) {
   });
 
   test("starts when OpenAI speech provider is configured without credentials", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-openai-config-"));
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    await mkdir(paseoHome, { recursive: true });
+    const agentLinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "agentlink-openai-config-"));
+    const agentLinkHome = path.join(agentLinkHomeRoot, ".agentlink");
+    await mkdir(agentLinkHome, { recursive: true });
 
-    const config: PaseoDaemonConfig = {
+    const config: AgentLinkDaemonConfig = {
       listen: "127.0.0.1:0",
-      paseoHome,
+      agentLinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
+      agentStoragePath: path.join(agentLinkHome, "agents"),
       relayEnabled: false,
-      appBaseUrl: "https://app.paseo.sh",
+      appBaseUrl: "https://agentlink.ngnear.dev",
       openai: undefined,
       speech: {
         providers: {
@@ -1477,7 +1485,7 @@ export default function contribute(plugin: unknown) {
     };
 
     try {
-      const daemon = await createPaseoDaemon(config, pino({ level: "silent" }), {
+      const daemon = await createAgentLinkDaemon(config, pino({ level: "silent" }), {
         builtinPlugins: new BuiltinPluginLoader(undefined, []),
         lazyTerminalWorker: true,
       });
@@ -1489,7 +1497,7 @@ export default function contribute(plugin: unknown) {
         await daemon.stop();
       }
     } finally {
-      await rm(paseoHomeRoot, { recursive: true, force: true });
+      await rm(agentLinkHomeRoot, { recursive: true, force: true });
     }
   });
 
@@ -1504,7 +1512,7 @@ export default function contribute(plugin: unknown) {
       vi.fn(() => fetchGate),
     );
 
-    const daemonHandle = await createTestPaseoDaemon({
+    const daemonHandle = await createTestAgentLinkDaemon({
       speech: {
         providers: {
           dictationStt: { provider: "local", explicit: true, enabled: true },
@@ -1513,7 +1521,7 @@ export default function contribute(plugin: unknown) {
           voiceTts: { provider: "local", explicit: true, enabled: false },
         },
         local: {
-          modelsDir: path.join(os.tmpdir(), `paseo-missing-models-${Date.now()}`),
+          modelsDir: path.join(os.tmpdir(), `agentlink-missing-models-${Date.now()}`),
           models: {
             dictationStt: "parakeet-tdt-0.6b-v2-int8",
             voiceStt: "parakeet-tdt-0.6b-v2-int8",
@@ -1540,23 +1548,23 @@ export default function contribute(plugin: unknown) {
   });
 
   test("parses whitespace-padded numeric port strings", () => {
-    expect(parseListenString(" 6767 ")).toEqual({
+    expect(parseListenString(" 6797 ")).toEqual({
       type: "tcp",
       host: "127.0.0.1",
-      port: 6767,
+      port: 6797,
     });
   });
 
   test("parses IPv6 listen targets correctly", () => {
-    expect(parseListenString("[::1]:6767")).toEqual({
+    expect(parseListenString("[::1]:6797")).toEqual({
       type: "tcp",
       host: "::1",
-      port: 6767,
+      port: 6797,
     });
-    expect(parseListenString("[::]:6767")).toEqual({
+    expect(parseListenString("[::]:6797")).toEqual({
       type: "tcp",
       host: "::",
-      port: 6767,
+      port: 6797,
     });
   });
 
@@ -1564,37 +1572,37 @@ export default function contribute(plugin: unknown) {
     // A Windows drive path like C:\daemon must NOT be silently parsed as TCP
     // (split(":") would yield host="C" and port="\\daemon" which is nonsensical).
     expect(() => parseListenString(String.raw`C:\daemon`)).toThrow();
-    expect(() => parseListenString(String.raw`D:\Users\foo\.paseo\daemon.sock`)).toThrow();
+    expect(() => parseListenString(String.raw`D:\Users\foo\.agentlink\daemon.sock`)).toThrow();
     // Single-letter "host" with no valid port is not a valid listen string
     expect(() => parseListenString(String.raw`C:\some\path`)).toThrow();
   });
 
   test("parses Windows named pipes as managed IPC listen targets", () => {
-    expect(parseListenString(String.raw`\\.\pipe\paseo-managed-test`)).toEqual({
+    expect(parseListenString(String.raw`\\.\pipe\agentlink-managed-test`)).toEqual({
       type: "pipe",
-      path: String.raw`\\.\pipe\paseo-managed-test`,
+      path: String.raw`\\.\pipe\agentlink-managed-test`,
     });
-    expect(parseListenString(`pipe://${String.raw`\\.\pipe\paseo-managed-test`}`)).toEqual({
+    expect(parseListenString(`pipe://${String.raw`\\.\pipe\agentlink-managed-test`}`)).toEqual({
       type: "pipe",
-      path: String.raw`\\.\pipe\paseo-managed-test`,
+      path: String.raw`\\.\pipe\agentlink-managed-test`,
     });
   });
 
   test.skipIf(isPlatform("win32"))(
     "keeps network listeners closed when a socket daemon reloads a staged TCP main address",
     async () => {
-      const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-socket-listen-"));
-      const socketPath = path.join(paseoHome, "daemon.sock");
-      const configPath = path.join(paseoHome, "config.json");
+      const agentLinkHome = await mkdtemp(path.join(os.tmpdir(), "agentlink-socket-listen-"));
+      const socketPath = path.join(agentLinkHome, "daemon.sock");
+      const configPath = path.join(agentLinkHome, "config.json");
       const persist = (listen: string) =>
         writeFile(
           configPath,
           JSON.stringify({ version: 1, daemon: { listen, relay: { enabled: false } } }),
         );
       await persist(socketPath);
-      const config = loadConfig(paseoHome, { env: {} });
+      const config = loadConfig(agentLinkHome, { env: {} });
       config.agentClients = createTestAgentClients();
-      const daemon = await createPaseoDaemon(config, pino({ level: "silent" }), {
+      const daemon = await createAgentLinkDaemon(config, pino({ level: "silent" }), {
         builtinPlugins: new BuiltinPluginLoader(undefined, []),
         lazyTerminalWorker: true,
       });
@@ -1603,7 +1611,7 @@ export default function contribute(plugin: unknown) {
         await daemon.start();
         await client.connect();
         const extra = `127.0.0.1:${await findFreePort()}`;
-        await persist(`127.0.0.1:6767,${extra}`);
+        await persist(`127.0.0.1:6797,${extra}`);
         expect(await client.reloadDaemonConfig()).toMatchObject({
           appliedPaths: [],
           restartRequiredPaths: ["daemon.listen"],
@@ -1616,7 +1624,7 @@ export default function contribute(plugin: unknown) {
       } finally {
         await client.close();
         await daemon.stop();
-        await rm(paseoHome, { recursive: true, force: true });
+        await rm(agentLinkHome, { recursive: true, force: true });
       }
     },
   );
@@ -1625,31 +1633,31 @@ export default function contribute(plugin: unknown) {
   test.skipIf(isPlatform("win32"))(
     "generates a relay pairing offer for unix socket listeners",
     async () => {
-      const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-socket-relay-"));
-      const paseoHome = path.join(paseoHomeRoot, ".paseo");
-      const socketPath = path.join(paseoHomeRoot, "run", "paseo.sock,127.0.0.1:12345");
+      const agentLinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "agentlink-socket-relay-"));
+      const agentLinkHome = path.join(agentLinkHomeRoot, ".agentlink");
+      const socketPath = path.join(agentLinkHomeRoot, "run", "agentlink.sock,127.0.0.1:12345");
       await mkdir(path.dirname(socketPath), { recursive: true });
-      await mkdir(paseoHome, { recursive: true });
+      await mkdir(agentLinkHome, { recursive: true });
       const logger = pino({ level: "silent" });
 
-      const config: PaseoDaemonConfig = {
+      const config: AgentLinkDaemonConfig = {
         listen: socketPath,
-        paseoHome,
+        agentLinkHome,
         corsAllowedOrigins: [],
         hostnames: true,
         mcpEnabled: false,
         mcpDebug: false,
         agentClients: createTestAgentClients(),
-        agentStoragePath: path.join(paseoHome, "agents"),
+        agentStoragePath: path.join(agentLinkHome, "agents"),
         relayEnabled: true,
         relayEndpoint: "127.0.0.1:9",
         relayPublicEndpoint: "127.0.0.1:9",
-        appBaseUrl: "https://app.paseo.sh",
+        appBaseUrl: "https://agentlink.ngnear.dev",
         openai: undefined,
         speech: undefined,
       };
 
-      const daemon = await createPaseoDaemon(config, logger, {
+      const daemon = await createAgentLinkDaemon(config, logger, {
         builtinPlugins: new BuiltinPluginLoader(undefined, []),
         lazyTerminalWorker: true,
       });
@@ -1658,19 +1666,19 @@ export default function contribute(plugin: unknown) {
         await daemon.start();
         expect(daemon.getListenTarget()).toEqual({ type: "socket", path: socketPath });
         const pairing = await generateLocalPairingOffer({
-          paseoHome,
+          agentLinkHome,
           relayEnabled: true,
           relayEndpoint: "127.0.0.1:9",
           relayPublicEndpoint: "127.0.0.1:9",
-          appBaseUrl: "https://app.paseo.sh",
+          appBaseUrl: "https://agentlink.ngnear.dev",
           includeQr: false,
         });
         expect(pairing.relayEnabled).toBe(true);
-        expect(pairing.url?.startsWith("https://app.paseo.sh/#offer=")).toBe(true);
+        expect(pairing.url?.startsWith("https://agentlink.ngnear.dev/#offer=")).toBe(true);
       } finally {
         await daemon.stop().catch(() => undefined);
         await daemon.agentManager.flush().catch(() => undefined);
-        await rm(paseoHomeRoot, { recursive: true, force: true });
+        await rm(agentLinkHomeRoot, { recursive: true, force: true });
       }
     },
   );
@@ -1704,11 +1712,11 @@ function holdAgentClose(): HeldAgentClose {
 
 async function beginDaemonShutdownWithAgentClosing(): Promise<BlockedDaemonShutdown> {
   const heldAgentClose = holdAgentClose();
-  const daemonHandle = await createTestPaseoDaemon({
+  const daemonHandle = await createTestAgentLinkDaemon({
     cleanup: false,
     agentClients: createTestAgentClients({ closeSession: heldAgentClose.closeSession }),
   });
-  const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-shutdown-agent-"));
+  const agentCwd = await mkdtemp(path.join(os.tmpdir(), "agentlink-shutdown-agent-"));
   await daemonHandle.daemon.agentManager.createAgent(
     {
       provider: "codex",
@@ -1747,7 +1755,7 @@ async function beginDaemonShutdownWithAgentClosing(): Promise<BlockedDaemonShutd
       await stopPromise;
       await daemonHandle.daemon.agentManager.flush().catch(() => undefined);
       await Promise.all([
-        rm(path.dirname(daemonHandle.paseoHome), { recursive: true, force: true }),
+        rm(path.dirname(daemonHandle.agentLinkHome), { recursive: true, force: true }),
         rm(daemonHandle.workDir, { recursive: true, force: true }),
         rm(agentCwd, { recursive: true, force: true }),
       ]);
@@ -1779,11 +1787,11 @@ function probeWebSocketConnection(
 }
 
 test("disabled recovery closes stale active records without resuming sessions", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-stale-status-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "agentlink-stale-status-"));
   const logger = pino({ level: "silent" });
-  const paseoHome = path.join(root, ".paseo");
+  const agentLinkHome = path.join(root, ".agentlink");
   const timestamp = "2025-01-01T00:00:00.000Z";
-  const registryDir = path.join(root, ".paseo", "projects");
+  const registryDir = path.join(root, ".agentlink", "projects");
   await new FileBackedProjectRegistry(path.join(registryDir, "projects.json"), logger).upsert(
     createPersistedProjectRecord({
       projectId: "existing-project",
@@ -1819,7 +1827,7 @@ test("disabled recovery closes stale active records without resuming sessions", 
       lastActivityAt: "2025-01-02T00:00:00.000Z",
       lastStatus: status as StoredAgentRecord["lastStatus"],
       title: `Keep ${status}`,
-      labels: { "paseo.parent-agent-id": "parent", custom: "keep" },
+      labels: { "agentlink.parent-agent-id": "parent", custom: "keep" },
       metadata: {},
       persistence: { provider: "codex", sessionId: `session-${index}` },
       config: { modeId: "full-access" },
@@ -1829,13 +1837,13 @@ test("disabled recovery closes stale active records without resuming sessions", 
       archivedAt: index === 1 ? "2025-01-03T00:00:00.000Z" : null,
     }),
   );
-  await withHomeAgentStorage(paseoHome, async (storage) => {
+  await withHomeAgentStorage(agentLinkHome, async (storage) => {
     for (const record of records) await storage.upsert(record);
   });
   let sessionsCreated = 0;
   let sessionsResumed = 0;
-  const handle = await createTestPaseoDaemon({
-    paseoHomeRoot: root,
+  const handle = await createTestAgentLinkDaemon({
+    agentLinkHomeRoot: root,
     resumeOnStartup: false,
     agentClients: createTestAgentClients({
       beforeResumeSession: async () => {
@@ -1858,7 +1866,7 @@ test("disabled recovery closes stale active records without resuming sessions", 
     ).toEqual(expected.sort((a, b) => a.id.localeCompare(b.id)));
     // A fresh reader proves the repaired states were written, rather than projected only in memory.
     expect(
-      (await withHomeAgentStorage(paseoHome, (storage) => storage.listAll())).sort((a, b) =>
+      (await withHomeAgentStorage(agentLinkHome, (storage) => storage.listAll())).sort((a, b) =>
         a.id.localeCompare(b.id),
       ),
     ).toEqual(expected);
@@ -1977,12 +1985,14 @@ test.each(["reject", "stall"] as const)(
         await never;
       },
     });
-    const handle = await createTestPaseoDaemon({ agentClients: { claude, codex: peers.codex } });
+    const handle = await createTestAgentLinkDaemon({
+      agentClients: { claude, codex: peers.codex },
+    });
     let run: Promise<unknown> | undefined;
     let peerRun: Promise<unknown> | undefined;
     try {
       const agent = await handle.daemon.agentManager.createAgent(
-        { provider: "claude", cwd: handle.paseoHome },
+        { provider: "claude", cwd: handle.agentLinkHome },
         undefined,
         { workspaceId: undefined },
       );
@@ -1990,7 +2000,7 @@ test.each(["reject", "stall"] as const)(
       await processReady;
       expect(handle.daemon.agentManager.getAgent(agent.id)?.lifecycle).toBe("running");
       const peer = await handle.daemon.agentManager.createAgent(
-        { provider: "codex", cwd: handle.paseoHome, modeId: "full-access" },
+        { provider: "codex", cwd: handle.agentLinkHome, modeId: "full-access" },
         undefined,
         { workspaceId: undefined },
       );
@@ -2018,7 +2028,7 @@ test.each(["reject", "stall"] as const)(
 );
 
 test("shutdown finishes promptly when a persisted ACP plugin reopen is still streaming history replay", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-shutdown-acp-replay-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "agentlink-shutdown-acp-replay-"));
   const pluginDirectory = path.join(root, "plugin");
   const agentScriptPath = path.join(root, "streaming-acp-agent.mjs");
   const replayStartedPath = path.join(root, "replay-started.pid");
@@ -2073,16 +2083,16 @@ process.on("SIGTERM", () => {
 `,
   );
   await writeFile(
-    path.join(pluginDirectory, "paseo-plugin.json"),
+    path.join(pluginDirectory, "agentlink-plugin.json"),
     JSON.stringify({
       id: pluginId,
-      requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { agentlink: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   await writeFile(
     path.join(pluginDirectory, "index.server.ts"),
-    `import { runAcpProvider } from "@getpaseo/plugin/server/acp";
-import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
+    `import { runAcpProvider } from "@agentlink/plugin/server/acp";
+import type { ProviderRegistration } from "@agentlink/plugin/server/provider";
 
 const provider: ProviderRegistration = runAcpProvider({
   id: ${JSON.stringify(providerId)},
@@ -2100,11 +2110,11 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
 `,
   );
 
-  const paseoHomeRoot = path.join(root, "home");
-  const paseoHome = path.join(paseoHomeRoot, ".paseo");
+  const agentLinkHomeRoot = path.join(root, "home");
+  const agentLinkHome = path.join(agentLinkHomeRoot, ".agentlink");
   const agentId = randomUUID();
   const persistence = { version: 1, data: { sessionId: "persisted-acp-session" } };
-  await withHomeAgentStorage(paseoHome, (storage) =>
+  await withHomeAgentStorage(agentLinkHome, (storage) =>
     storage.upsert({
       id: agentId,
       workspaceId: "workspace-1",
@@ -2130,8 +2140,8 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
     }),
   );
 
-  const handle = await createTestPaseoDaemon({
-    paseoHomeRoot,
+  const handle = await createTestAgentLinkDaemon({
+    agentLinkHomeRoot,
     workDir: path.join(root, "static"),
     pluginsEnabled: true,
     plugins: {

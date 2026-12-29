@@ -15,36 +15,36 @@ describe("link classification", () => {
     });
   });
 
-  it("classifies navigable paseo:// URLs as internal", () => {
-    expect(classifyLink("paseo://h/server-1/agent/agent-2")).toEqual({
+  it("classifies navigable agentlink:// URLs as internal", () => {
+    expect(classifyLink("agentlink://h/server-1/agent/agent-2")).toEqual({
       kind: "internal",
-      url: "paseo://h/server-1/agent/agent-2",
+      url: "agentlink://h/server-1/agent/agent-2",
       target: { kind: "agent", serverId: "server-1", agentId: "agent-2" },
     });
-    expect(classifyLink("paseo://h/server-1/workspace/ws-9")).toEqual({
+    expect(classifyLink("agentlink://h/server-1/workspace/ws-9")).toEqual({
       kind: "internal",
-      url: "paseo://h/server-1/workspace/ws-9",
+      url: "agentlink://h/server-1/workspace/ws-9",
       target: { kind: "workspace", serverId: "server-1", workspaceId: "ws-9" },
     });
-    expect(classifyLink("paseo://settings/general")).toEqual({
+    expect(classifyLink("agentlink://settings/general")).toEqual({
       kind: "internal",
-      url: "paseo://settings/general",
+      url: "agentlink://settings/general",
       target: { kind: "route", route: "/settings/general" },
     });
   });
 
-  it("blocks unroutable or sensitive paseo:// URLs without falling through to external-protocol", () => {
+  it("blocks unroutable or sensitive agentlink:// URLs without falling through to external-protocol", () => {
     for (const candidate of [
-      "paseo://app/chat",
-      "paseo://pair#offer=secret",
-      "paseo://pair#connect=secret",
-      "paseo://agent/abc",
-      "paseo://unknown",
-      "PASEO://settings/not-a-section",
+      "agentlink://app/chat",
+      "agentlink://pair#offer=secret",
+      "agentlink://pair#connect=secret",
+      "agentlink://agent/abc",
+      "agentlink://unknown",
+      "AGENTLINK://settings/not-a-section",
     ]) {
       expect(classifyLink(candidate), `expected unroutable-internal for ${candidate}`).toEqual({
         kind: "block",
-        protocol: "paseo:",
+        protocol: "agentlink:",
         reason: "unroutable-internal",
       });
     }
@@ -122,7 +122,7 @@ describe("link classification", () => {
     for (const invalid of [
       "http:",
       "https:",
-      "paseo:",
+      "agentlink:",
       "file:",
       "javascript:",
       "ms-msdt:",

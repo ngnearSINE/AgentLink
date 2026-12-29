@@ -1,4 +1,4 @@
-import type { DaemonRelayStatus } from "@getpaseo/protocol/messages";
+import type { DaemonRelayStatus } from "@agentlink/protocol/messages";
 import {
   DEFAULT_RELAY_ENDPOINT,
   parseRelayAddress,
@@ -6,7 +6,7 @@ import {
   resolveRelayEndpoints,
   type RelayEndpoint,
   type RelayEndpointResult,
-} from "@getpaseo/protocol/relay-endpoints";
+} from "@agentlink/protocol/relay-endpoints";
 import type { RelayChange } from "./use-relay-status";
 
 export type RelayServerChoice = "default" | "custom";
@@ -104,11 +104,11 @@ function startupLocks(status: DaemonRelayStatus): {
   return {
     endpointLock:
       status.endpointLockedBy === "launch"
-        ? { source: status.endpointLockedBySource ?? "PASEO_RELAY_ENDPOINT" }
+        ? { source: status.endpointLockedBySource ?? "AGENTLINK_RELAY_ENDPOINT" }
         : null,
     publicLock:
       status.publicEndpointLockedBy === "launch"
-        ? { source: status.publicEndpointLockedBySource ?? "PASEO_RELAY_PUBLIC_ENDPOINT" }
+        ? { source: status.publicEndpointLockedBySource ?? "AGENTLINK_RELAY_PUBLIC_ENDPOINT" }
         : null,
   };
 }

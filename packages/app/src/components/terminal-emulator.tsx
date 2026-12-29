@@ -403,7 +403,7 @@ export default function TerminalEmulator({
   }, [resizeRequestToken]);
 
   const showTerminalContextMenu = useCallback(() => {
-    const showContextMenu = window.paseoDesktop?.menu?.showContextMenu;
+    const showContextMenu = window.agentLinkDesktop?.menu?.showContextMenu;
     if (typeof showContextMenu !== "function") {
       return;
     }

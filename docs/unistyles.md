@@ -17,7 +17,7 @@ Do not add new `useUnistyles()` calls. If none of (1)–(3) works (for example a
 ## Enforced Static Rules
 
 - **No breakpoints or runtime geometry in native stylesheets:** read layout and safe areas from `useShellLayout()` / `ViewportProvider` (`unistyles-native-breakpoints.test.ts` fails CI).
-- **No module-scope style reads:** Paseo starts on adaptive themes before async settings load, so module-scope reads bake the temporary theme (`unistyles-module-scope.test.ts` fails CI).
+- **No module-scope style reads:** AgentLink starts on adaptive themes before async settings load, so module-scope reads bake the temporary theme (`unistyles-module-scope.test.ts` fails CI).
 - **No static `theme` import for live UI colors:** that export is a dark-mode compat default.
 
 ## Dynamic Pixel Styles and Metadata Flattening

@@ -2,13 +2,13 @@ import { getPluginClientApi } from "./client-state/api";
 import appPackage from "../../package.json";
 import { afterEach, expect, it } from "vitest";
 import { QueryObserver } from "@tanstack/react-query";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import type {
   GetProvidersSnapshotResponseMessage,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
-import { compactProviderSnapshot } from "@getpaseo/protocol/provider-snapshot-codec";
-import { settingsRpc } from "@getpaseo/plugin";
+} from "@agentlink/protocol/messages";
+import { compactProviderSnapshot } from "@agentlink/protocol/provider-snapshot-codec";
+import { settingsRpc } from "@agentlink/plugin";
 import { providerSnapshotIcons, replaceProviderSnapshotIcons } from "@/data/provider-icons";
 import { syncPluginCatalog } from "./catalog-sync-model";
 import { createPluginHosts } from "./hosts";
@@ -127,7 +127,7 @@ function catalog(marker: string): Catalog {
     {
       id: "reports",
       clientBundleHash: marker,
-      requirements: { paseo: `>=${appPackage.version}` },
+      requirements: { agentlink: `>=${appPackage.version}` },
       clientBundle: `(function() { return { default: function(plugin) {
       plugin.addTimelineTransformer({
         id: "report", query: { itemType: "tool_call" },
@@ -163,7 +163,7 @@ function harness() {
           },
           installation.lifetime.signal,
         ),
-        paseo: getPluginClientApi(installation).paseo,
+        agentlink: getPluginClientApi(installation).agentlink,
         i18n: installation.i18n,
         rpc: async () => {
           throw new Error("Unexpected runtime RPC");
@@ -546,7 +546,7 @@ it("keeps catalog loading before server_info arrives so cold-launch plugin taps 
     {
       id: "ci-alerts",
       clientBundleHash: "ci-alerts",
-      requirements: { paseo: `>=${appPackage.version}` },
+      requirements: { agentlink: `>=${appPackage.version}` },
       clientBundle: `(function() { return { default: function(plugin) {
         plugin.addScreen({ id: "alert", title: "Alert", Component: function() { return null; } });
         plugin.onNotificationOpen(function(ctx) {
@@ -683,7 +683,7 @@ it("still installs the plugin catalog when provider icon hydration fails", async
 function memoryApprovalStorage(initial?: Record<string, Record<string, "approved" | "declined">>) {
   const values = new Map<string, string>();
   if (initial) {
-    values.set("@paseo:plugin-execution-approvals", JSON.stringify(initial));
+    values.set("@agentlink:plugin-execution-approvals", JSON.stringify(initial));
   }
   return {
     async getItem(key: string) {
@@ -720,7 +720,7 @@ function approvalHarness(initial?: Record<string, Record<string, "approved" | "d
           },
           installation.lifetime.signal,
         ),
-        paseo: getPluginClientApi(installation).paseo,
+        agentlink: getPluginClientApi(installation).agentlink,
         i18n: installation.i18n,
         rpc: async () => {
           throw new Error("Unexpected runtime RPC");
@@ -792,7 +792,7 @@ function approvalHarness(initial?: Record<string, Record<string, "approved" | "d
 
 function probeEntry(
   id: string,
-  requirements = { paseo: `>=${appPackage.version}` },
+  requirements = { agentlink: `>=${appPackage.version}` },
   version = "v1",
 ) {
   return catalogFixture({
@@ -854,7 +854,10 @@ it("disposes running client plugins immediately when approval is revoked or host
 
 it("does not prompt for incompatible plugins, preserves queued prompts across transient disconnect, and clears them when plugins are disabled", async () => {
   const h = approvalHarness();
-  h.client.catalog = [probeEntry("future-only", { paseo: ">=99.0.0" }), probeEntry("compatible")];
+  h.client.catalog = [
+    probeEntry("future-only", { agentlink: ">=99.0.0" }),
+    probeEntry("compatible"),
+  ];
   const stop = h.sync();
 
   await expect.poll(() => h.approvals.getQueueState().current?.pluginId).toBe("compatible");
@@ -1088,7 +1091,7 @@ it("carries an earlier approval over to the first app code it sees, then asks on
 it("records no app code for a plugin this app cannot run", async () => {
   const h = approvalHarness({ host: { future: "approved", serverOnly: "approved" } });
   h.client.catalog = [
-    probeEntry("future", { paseo: ">=99.0.0" }),
+    probeEntry("future", { agentlink: ">=99.0.0" }),
     { ...probeEntry("serverOnly"), clientBundle: "" },
   ];
   h.sync();

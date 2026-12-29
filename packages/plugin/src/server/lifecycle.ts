@@ -4,9 +4,9 @@ import type {
   AgentPermissionResponse,
   AgentSessionConfig,
   JsonValue,
-} from "@getpaseo/protocol/agent-types";
-import type { PaseoApi } from "@getpaseo/client";
-import type { WorkspaceCreateRequest } from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/agent-types";
+import type { AgentLinkApi } from "@agentlink/client";
+import type { WorkspaceCreateRequest } from "@agentlink/protocol/messages";
 import type {
   PluginAccessAdmitDecision,
   PluginAccessAdmitRequest,
@@ -23,7 +23,7 @@ import type {
 } from "./access.js";
 
 export interface PluginHookContext {
-  readonly paseo: PaseoApi;
+  readonly agentlink: AgentLinkApi;
   readonly signal: AbortSignal;
   readonly account: PluginAccount;
   readonly origin: PluginCallOrigin;
@@ -37,7 +37,7 @@ export interface PluginHookWorkspace {
   archivedAt: string | null;
   /** True when the workspace comes from an untrusted source such as a fork change request. */
   readonly untrusted: boolean;
-  /** Data plugins stored on the workspace. Paseo never reads a key. */
+  /** Data plugins stored on the workspace. AgentLink never reads a key. */
   metadata: Record<string, JsonValue>;
 }
 
@@ -89,27 +89,27 @@ export type PluginWorktreeCreateRequest = {
 );
 
 /**
- * A launcher Paseo starts a process behind: the process runs as `[...wrap, command, ...args]`.
+ * A launcher AgentLink starts a process behind: the process runs as `[...wrap, command, ...args]`.
  * The executable is an absolute path on the daemon host. Each element is one argument; no shell
  * parses them, except that Windows runs a `.cmd` or `.bat` executable through cmd.exe. A later
  * hook may omit the wrap or return the same one; a different wrap fails the operation.
  */
 export type PluginLaunchWrap = readonly [executable: string, ...args: string[]];
 
-/** A terminal Paseo is about to create in a workspace. */
+/** A terminal AgentLink is about to create in a workspace. */
 export interface PluginTerminalCreateRequest {
   readonly workspaceId: string;
   readonly cwd: string;
   /**
-   * `agent`: an agent's Paseo tool. `script`: a `paseo.json` script or service. `worktree`: a
-   * `paseo.json` worktree terminal. `client`: everything else (the app, CLI, SDK, plugins).
+   * `agent`: an agent's AgentLink tool. `script`: an `agentlink.json` script or service. `worktree`: a
+   * `agentlink.json` worktree terminal. `client`: everything else (the app, CLI, SDK, plugins).
    */
   readonly source: "client" | "agent" | "script" | "worktree";
   readonly name: string | null;
   /** The program the terminal starts, or `null` for the user's default shell. */
   readonly command: string | null;
   readonly args: readonly string[];
-  /** What Paseo types into the shell once it starts: the command of a script or worktree terminal. */
+  /** What AgentLink types into the shell once it starts: the command of a script or worktree terminal. */
   readonly input: string | null;
   /** Environment overrides for the terminal; excludes the daemon's inherited environment. */
   env: Record<string, string>;
@@ -118,8 +118,8 @@ export interface PluginTerminalCreateRequest {
 }
 
 /**
- * A command Paseo is about to run outside a terminal: a `paseo.json` worktree setup or teardown
- * command, or the `servicePorts.portScript` that picks a service's port (from `paseo.json` or the
+ * A command AgentLink is about to run outside a terminal: an `agentlink.json` worktree setup or teardown
+ * command, or the `servicePorts.portScript` that picks a service's port (from `agentlink.json` or the
  * daemon config).
  */
 export interface PluginCommandRunRequest {
@@ -129,7 +129,7 @@ export interface PluginCommandRunRequest {
   /** `port` is the port script. Later releases can add values, so handle one you do not know. */
   readonly purpose: "setup" | "teardown" | "port";
   /**
-   * The command as configured. Paseo runs setup and teardown through a shell, and `portScript` as
+   * The command as configured. AgentLink runs setup and teardown through a shell, and `portScript` as
    * an executable without a shell.
    */
   readonly command: string;
@@ -196,14 +196,14 @@ export interface PluginHookAgent {
   title: string | null;
   /** A helper hidden from tabs, lists and attention. Fixed at creation. */
   readonly background: boolean;
-  /** Data plugins stored on the agent. Paseo never reads a key. */
+  /** Data plugins stored on the agent. AgentLink never reads a key. */
   metadata: Record<string, JsonValue>;
 }
 
 export interface PluginSessionOpenCapabilities {
-  /** True when Paseo delivers attached plugin tools (`request.tools`) to this session. */
+  /** True when AgentLink delivers attached plugin tools (`request.tools`) to this session. */
   readonly tools: boolean;
-  /** Tool names blocked by provider Paseo tool policy for this session, if any. */
+  /** Tool names blocked by provider AgentLink tool policy for this session, if any. */
   readonly disabledTools: readonly string[];
   /** True when this provider applies `appendSystemPrompt` instructions. */
   readonly appendSystemPrompt: boolean;
@@ -250,7 +250,7 @@ export interface PluginHookEvents {
     turnId: string | null;
     /**
      * The payload carries no history. Read the end of the latest turn with
-     * `paseo.agents.ref(agent.id).timeline.refetch({ direction: "tail", limit: 1, wholeTurns: true })`
+     * `agentlink.agents.ref(agent.id).timeline.refetch({ direction: "tail", limit: 1, wholeTurns: true })`
      * and keep the entries whose `turnId` equals this `turnId`. The result is empty when a newer turn
      * started before the read, or when `turnId` is `null`. The page holds as much of the turn as fits
      * the host's page budget (200 rows / 512 KiB), so a large turn can start on an earlier page. For

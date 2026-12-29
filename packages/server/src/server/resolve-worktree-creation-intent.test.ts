@@ -166,9 +166,9 @@ describe("resolveWorktreeCreationIntent", () => {
       number: 1790,
       baseRefName: "main",
       headRefName: "daemon-shutdown-diagnostics",
-      headOwnerLogin: "getpaseo",
-      headRepositorySshUrl: "git@github.com:getpaseo/paseo.git",
-      headRepositoryUrl: "https://github.com/getpaseo/paseo",
+      headOwnerLogin: "ngnearSINE",
+      headRepositorySshUrl: "git@github.com:ngnearSINE/AgentLink.git",
+      headRepositoryUrl: "https://github.com/ngnearSINE/AgentLink",
       isCrossRepository: false,
       headTrust: { trusted: true },
     });
@@ -217,10 +217,10 @@ describe("resolveWorktreeCreationIntent", () => {
       baseRefName: "main",
       headRefName: "main",
       headOwnerLogin: "therainisme",
-      headRepositorySshUrl: "git@github.com:therainisme/paseo.git",
-      headRepositoryUrl: "https://github.com/therainisme/paseo",
+      headRepositorySshUrl: "git@github.com:therainisme/agentlink.git",
+      headRepositoryUrl: "https://github.com/therainisme/agentlink",
       isCrossRepository: true,
-      headTrust: { trusted: false, headRepository: "therainisme/paseo" },
+      headTrust: { trusted: false, headRepository: "therainisme/agentlink" },
     });
 
     await expect(
@@ -233,15 +233,15 @@ describe("resolveWorktreeCreationIntent", () => {
       baseRefName: "main",
       checkoutRefs: [{ remoteName: "origin", remoteRef: "refs/pull/526/head" }],
       headRepositoryOwner: "therainisme",
-      headRepository: "therainisme/paseo",
+      headRepository: "therainisme/agentlink",
       untrustedSource: {
         kind: "change_request",
         forge: "github",
         number: 526,
-        headRepository: "therainisme/paseo",
+        headRepository: "therainisme/agentlink",
       },
       localBranchName: "therainisme/main",
-      pushRemoteUrl: "git@github.com:therainisme/paseo.git",
+      pushRemoteUrl: "git@github.com:therainisme/agentlink.git",
     });
     expect(deps.headRefLookups).toEqual([]);
   });

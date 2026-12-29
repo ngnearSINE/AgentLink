@@ -7,9 +7,9 @@ import {
   type SyncCollectionSnapshot,
   type SyncResponsePayload,
   type SyncUpdatePayload,
-} from "@getpaseo/protocol/sync/descriptor";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import { AgentQueueCollection } from "@getpaseo/protocol/sync/resources";
+} from "@agentlink/protocol/sync/descriptor";
+import type { SessionOutboundMessage } from "@agentlink/protocol/messages";
+import { AgentQueueCollection } from "@agentlink/protocol/sync/resources";
 import { afterEach, describe, expect, test, vi } from "vitest";
 // The daemon side of these proofs is the server's own sync code; the client never ships it.
 import type { PersistedQueuedMessage } from "../../../server/src/server/agent/agent-messages/store.js";
@@ -735,7 +735,7 @@ describe.each([
   {
     name: "sqlite",
     open: () => {
-      const dir = mkdtempSync(join(tmpdir(), "paseo-client-sync-"));
+      const dir = mkdtempSync(join(tmpdir(), "agentlink-client-sync-"));
       const store = openSqliteTimelineStore(join(dir, "timeline.db"));
       cleanups.push(() => {
         store.close();
@@ -813,7 +813,7 @@ describe.each([
 
 describe("chat timeline restart", () => {
   test("a cold client resumes from its persisted cursor and the restarted daemon answers with changes", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "paseo-client-sync-"));
+    const dir = mkdtempSync(join(tmpdir(), "agentlink-client-sync-"));
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
     const path = join(dir, "timeline.db");
     const persistence = createMemorySyncPersistence(8);

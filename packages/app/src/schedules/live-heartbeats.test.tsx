@@ -1,9 +1,9 @@
 /**
  * @vitest-environment jsdom
  */
-import { formatSyncPartitionKey, LiveHeartbeatCollection } from "@getpaseo/client";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import { formatSyncPartitionKey, LiveHeartbeatCollection } from "@agentlink/client";
+import type { SessionOutboundMessage } from "@agentlink/protocol/messages";
+import type { ScheduleSummary } from "@agentlink/protocol/schedule/types";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, render, renderHook, waitFor } from "@testing-library/react";
 import { IDBKeyRange as FakeIDBKeyRange, indexedDB as fakeIndexedDb } from "fake-indexeddb";

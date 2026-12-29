@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pLimit, { type LimitFunction } from "p-limit";
 import pino from "pino";
-import type { ProviderEvent, ProviderRegistration } from "@getpaseo/plugin/server/provider";
+import type { ProviderEvent, ProviderRegistration } from "@agentlink/plugin/server/provider";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { AgentStreamEvent } from "../agent/agent-sdk-types.js";
 import { PluginAgentClientRegistry } from "../agent/plugin-provider.js";
@@ -35,9 +35,9 @@ function hasCompletedAgentTurn(events: readonly AgentStreamEvent[]): boolean {
 }
 
 async function createPlugin(id: string, source: string): Promise<string> {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "agentlink-plugin-"));
   temporaryDirectories.push(directory);
-  await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id }), "utf8");
+  await writeFile(path.join(directory, "agentlink-plugin.json"), JSON.stringify({ id }), "utf8");
   await writeFile(path.join(directory, "index.server.ts"), source, "utf8");
   return directory;
 }
@@ -147,7 +147,7 @@ function createTestRuntime(
   logger = pino({ level: "silent" }),
   version = "0.4.0",
 ): PluginRuntime {
-  const dataDirectory = createTempDirSync("paseo-plugin-data-");
+  const dataDirectory = createTempDirSync("agentlink-plugin-data-");
   return new PluginRuntime(logger, version, {
     dataDirectory,
     ...dependencies,
@@ -308,7 +308,7 @@ const ANTIGRAVITY_PLUGIN_DIRECTORY = fileURLToPath(
 );
 
 /**
- * An `agy acp` stand-in. Each Paseo session runs its own process, so a new session's native id is
+ * An `agy acp` stand-in. Each AgentLink session runs its own process, so a new session's native id is
  * `agy-<cwd directory name>`. A `send:<id>` prompt relays a completed send_message to that subagent.
  */
 async function writeFakeAgy(directory: string) {
@@ -368,7 +368,7 @@ interface AntigravityDaemonHarness {
 async function startAntigravityOnDaemon(options: {
   hook?: (appDataDir: string) => LateTranscriptWrites;
 }): Promise<{ harness: AntigravityDaemonHarness }> {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-daemon-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "agentlink-antigravity-daemon-"));
   let runtime: PluginRuntime | undefined;
   // The plugin and its transcript readers must be gone before their directory is removed.
   onTestFinished(async () => {
@@ -385,7 +385,7 @@ async function startAntigravityOnDaemon(options: {
     filter: (source) => !source.endsWith(".test.ts"),
   });
   await writeFile(
-    path.join(pluginDirectory, "paseo-plugin.json"),
+    path.join(pluginDirectory, "agentlink-plugin.json"),
     JSON.stringify({ id: "antigravity-daemon" }),
     "utf8",
   );
@@ -601,8 +601,8 @@ export default function contribute(server) {
   it("runs a provider connection through the real plugin subprocess boundary", async () => {
     const directory = await createPlugin(
       "provider-round-trip",
-      `import type { PluginServerContext } from "@getpaseo/plugin/server";
-import type { ProviderEvent, ProviderRegistration } from "@getpaseo/plugin/server/provider";
+      `import type { PluginServerContext } from "@agentlink/plugin/server";
+import type { ProviderEvent, ProviderRegistration } from "@agentlink/plugin/server/provider";
 
 const provider: ProviderRegistration = {
   id: "direct-example",
@@ -863,8 +863,8 @@ export default function contribute(server: PluginServerContext) {
     );
     const directory = await createPlugin(
       "provider-acp-round-trip",
-      `import type { PluginServerContext } from "@getpaseo/plugin/server";
-import { runAcpProvider } from "@getpaseo/plugin/server/acp";
+      `import type { PluginServerContext } from "@agentlink/plugin/server";
+import { runAcpProvider } from "@agentlink/plugin/server/acp";
 import { vendorEditTransformer } from "./server/vendor-edit.js";
 
 export default function contribute(server: PluginServerContext) {
@@ -924,14 +924,14 @@ lines.on("line", (line) => {
     await connection.send({
       type: "session.open",
       requestId: "open-acp",
-      sessionId: "paseo-1",
+      sessionId: "agentlink-1",
       config: { cwd: directory, env: {}, mcpServers: {}, settings: {}, persist: true },
       history: "skip",
     });
     await expect.poll(() => hasReadyRequest(events, "open-acp")).toBe(true);
     await connection.send({
       type: "session.prompt",
-      sessionId: "paseo-1",
+      sessionId: "agentlink-1",
       prompt: {
         clientMessageId: "client-acp",
         delivery: "auto",
@@ -1001,7 +1001,7 @@ lines.on("line", (line) => {
   it("rejects a malformed provider event from a real plugin subprocess", async () => {
     const directory = await createPlugin(
       "malicious-provider",
-      `import type { ProviderEvent, ProviderRegistration } from "@getpaseo/plugin/server/provider";
+      `import type { ProviderEvent, ProviderRegistration } from "@agentlink/plugin/server/provider";
 let connectionId = "";
 process.on("message", (message: unknown) => {
   const value = message as { type?: string; connectionId?: string };
@@ -1068,7 +1068,7 @@ export default function contribute(server: any) { server.registerProvider(provid
   it("drops events of a kind this daemon does not know and keeps the connection", async () => {
     const directory = await createPlugin(
       "newer-provider",
-      `import type { ProviderEvent, ProviderRegistration } from "@getpaseo/plugin/server/provider";
+      `import type { ProviderEvent, ProviderRegistration } from "@agentlink/plugin/server/provider";
 const provider: ProviderRegistration = {
   id: "newer",
   label: "Newer",
@@ -1154,7 +1154,7 @@ export default function contribute(server: any) { server.registerProvider(provid
   it("emits runtime failure for live sessions when a real plugin process dies", async () => {
     const directory = await createPlugin(
       "dying-provider",
-      `import type { ProviderEvent, ProviderRegistration } from "@getpaseo/plugin/server/provider";
+      `import type { ProviderEvent, ProviderRegistration } from "@agentlink/plugin/server/provider";
 const provider: ProviderRegistration = {
   id: "dying",
   label: "Dying",
@@ -1227,10 +1227,10 @@ export default function contribute(server: any) { server.registerProvider(provid
     expect(
       runtime.getLogs("lifecycle").map(({ stream, message }) => ({ stream, message })),
     ).toEqual([
-      { stream: "stdout", message: "[paseo] Loading plugin" },
-      { stream: "stdout", message: "[paseo] Plugin ready" },
-      { stream: "stdout", message: "[paseo] Stopping plugin" },
-      { stream: "stdout", message: "[paseo] Plugin stopped" },
+      { stream: "stdout", message: "[agentlink] Loading plugin" },
+      { stream: "stdout", message: "[agentlink] Plugin ready" },
+      { stream: "stdout", message: "[agentlink] Stopping plugin" },
+      { stream: "stdout", message: "[agentlink] Plugin stopped" },
     ]);
   });
 
@@ -1252,7 +1252,7 @@ export default function contribute(server: any) { server.registerProvider(provid
     const logs = runtime.getLogs("output");
     expect(
       logs
-        .filter((entry) => !entry.message.startsWith("[paseo]"))
+        .filter((entry) => !entry.message.startsWith("[agentlink]"))
         .map(({ stream, message }) => ({ stream, message })),
     ).toEqual([
       { stream: "stdout", message: "first" },
@@ -1374,7 +1374,7 @@ export default function contribute(server: any) { server.registerProvider(provid
     ).toEqual([
       {
         stream: "stdout",
-        message: "[paseo] Loading plugin",
+        message: "[agentlink] Loading plugin",
       },
       {
         stream: "stderr",
@@ -1427,7 +1427,7 @@ export default function contribute(server: any) { server.registerProvider(provid
   });
 
   it("waits for asynchronous plugin cleanup before stopping", async () => {
-    const cleanupFile = path.join(tmpdir(), `paseo-plugin-cleanup-${Date.now()}`);
+    const cleanupFile = path.join(tmpdir(), `agentlink-plugin-cleanup-${Date.now()}`);
     const directory = await createPlugin(
       "async-cleanup",
       `import { writeFile } from "node:fs/promises";
@@ -1451,7 +1451,7 @@ export default function contribute(plugin: unknown) {
   it("rejects provider input while a connection is closing", async () => {
     const directory = await createPlugin(
       "closing-provider",
-      `import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
+      `import type { ProviderRegistration } from "@agentlink/plugin/server/provider";
 const closeReleased = Promise.withResolvers<void>();
 const provider: ProviderRegistration = {
   id: "delayed",
@@ -1512,12 +1512,12 @@ export default function contribute(server: { registerProvider(provider: Provider
 
   it("closes a provider connection that resolves during plugin shutdown", async () => {
     const suffix = `${process.pid}-${Date.now()}`;
-    const startedFile = path.join(tmpdir(), `paseo-provider-connect-started-${suffix}`);
-    const closedFile = path.join(tmpdir(), `paseo-provider-connect-closed-${suffix}`);
+    const startedFile = path.join(tmpdir(), `agentlink-provider-connect-started-${suffix}`);
+    const closedFile = path.join(tmpdir(), `agentlink-provider-connect-closed-${suffix}`);
     const directory = await createPlugin(
       "shutdown-connect",
       `import { writeFile } from "node:fs/promises";
-import type { ProviderRegistration } from "@getpaseo/plugin/server/provider";
+import type { ProviderRegistration } from "@agentlink/plugin/server/provider";
 
 const provider: ProviderRegistration = {
   id: "delayed",
@@ -1940,10 +1940,10 @@ export default function contribute(server: { registerProvider(provider: Provider
   });
 
   it("loads a client-only plugin without spawning a subprocess", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "agentlink-plugin-"));
     temporaryDirectories.push(directory);
     await Promise.all([
-      writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "theme" })),
+      writeFile(path.join(directory, "agentlink-plugin.json"), JSON.stringify({ id: "theme" })),
       writeFile(
         path.join(directory, "index.client.tsx"),
         `export default function contribute(client: any) {
@@ -1991,15 +1991,15 @@ export default function contribute(server: { registerProvider(provider: Provider
   });
 
   it("loads separate entries, exposes the client bundle, and invokes the server RPC", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "agentlink-plugin-"));
     temporaryDirectories.push(directory);
     await mkdir(path.join(directory, "shared"));
-    await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "hello" }));
+    await writeFile(path.join(directory, "agentlink-plugin.json"), JSON.stringify({ id: "hello" }));
     await writeFile(
       path.join(directory, "index.client.tsx"),
       `import React from "react";
 import { Text } from "react-native";
-import { defineAttachmentSource } from "@getpaseo/plugin";
+import { defineAttachmentSource } from "@agentlink/plugin";
 import { greetRpc } from "./shared/greet";
 
 const attachments = defineAttachmentSource({
@@ -2031,7 +2031,7 @@ export default function contribute(client: any) {
     await writeFile(
       path.join(directory, "shared", "greet.ts"),
       `import { z } from "zod";
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@agentlink/plugin";
 export const greetRpc = defineRpc({
   name: "greet",
   input: z.object({ name: z.string() }),
@@ -2063,8 +2063,8 @@ export default function contribute(server: any) {
     expect(catalog[0]?.clientBundle).toContain("Open review");
     expect(catalog[0]?.clientBundle).not.toContain("node:os");
     expect(catalog[0]?.clientBundle).not.toContain("get: () => from[key]");
-    await expect(runtime.invoke("hello", "greet", { name: "Paseo" })).resolves.toMatchObject({
-      message: "Hello, Paseo",
+    await expect(runtime.invoke("hello", "greet", { name: "AgentLink" })).resolves.toMatchObject({
+      message: "Hello, AgentLink",
     });
     await expect(runtime.invoke("hello", "greet", { name: 7 })).rejects.toThrow();
 
@@ -2072,7 +2072,7 @@ export default function contribute(server: any) {
   });
 
   it("keeps client and server modules in their target runtime", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "agentlink-plugin-"));
     temporaryDirectories.push(directory);
     await Promise.all([
       mkdir(path.join(directory, "client")),
@@ -2081,13 +2081,13 @@ export default function contribute(server: any) {
     ]);
     await Promise.all([
       writeFile(
-        path.join(directory, "paseo-plugin.json"),
+        path.join(directory, "agentlink-plugin.json"),
         JSON.stringify({ id: "split-runtime" }),
         "utf8",
       ),
       writeFile(
         path.join(directory, "index.client.tsx"),
-        `import type { PluginClientContext } from "@getpaseo/plugin/client";
+        `import type { PluginClientContext } from "@agentlink/plugin/client";
 import { Surface } from "./client/surface";
 export default function contribute(client: PluginClientContext) {
   client.addSurface("main", Surface);
@@ -2097,7 +2097,7 @@ export default function contribute(client: PluginClientContext) {
       ),
       writeFile(
         path.join(directory, "index.server.ts"),
-        `import type { PluginServerContext } from "@getpaseo/plugin/server";
+        `import type { PluginServerContext } from "@agentlink/plugin/server";
 import { inspectRpc } from "./shared/inspect";
 import { inspectHost } from "./server/inspect";
 export default function contribute(server: PluginServerContext) {
@@ -2120,7 +2120,7 @@ export function Surface() {
       ),
       writeFile(
         path.join(directory, "shared", "inspect.ts"),
-        `import { defineRpc } from "@getpaseo/plugin";
+        `import { defineRpc } from "@agentlink/plugin";
 import { z } from "zod";
 
 export const inspectRpc = defineRpc({
@@ -2160,7 +2160,7 @@ export function inspectHost(_input: z.input<typeof inspectRpc.input>) {
     const directory = await createPlugin(
       "invalid-output",
       `import { z } from "zod";
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@agentlink/plugin";
 const brokenRpc = defineRpc({
   name: "broken",
   input: z.object({}),
@@ -2337,14 +2337,14 @@ export default function contribute(plugin: any) {
     // Standing a socket up for one would leave it unspoken to until the host's
     // hello timeout closed it, and that close would stand up another.
     child.emitMessage({
-      type: "paseo_frame",
+      type: "agentlink_frame",
       data: JSON.stringify({ type: "session", message: { type: "ping" } }),
       isBinary: false,
     });
     expect(sessions.active.size).toBe(0);
 
     child.emitMessage({
-      type: "paseo_frame",
+      type: "agentlink_frame",
       data: JSON.stringify({
         type: "hello",
         clientId: "plugin:lazy-reattach",
@@ -2374,7 +2374,7 @@ export default function contribute(plugin: any) {
     await runtime.stopPluginById("stopping");
 
     expect(runtime.getLogs("stopping").map((entry) => entry.message)).not.toContain(
-      "[paseo] Re-attached plugin session",
+      "[agentlink] Re-attached plugin session",
     );
     expect(sessions.active.size).toBe(0);
   });
@@ -2414,7 +2414,7 @@ export default function contribute(plugin: any) {
       const first = [...sessions.active][0] as PluginSessionSocket;
       first.close();
       child.emitMessage({
-        type: "paseo_frame",
+        type: "agentlink_frame",
         data: JSON.stringify({ type: "hello" }),
         isBinary: false,
       });
@@ -2427,7 +2427,7 @@ export default function contribute(plugin: any) {
       expect(sessions.hellos).toEqual([]);
       expect(runtime.catalog()).toEqual([]);
       child.emitMessage({
-        type: "paseo_frame",
+        type: "agentlink_frame",
         data: JSON.stringify({ type: "hello" }),
         isBinary: false,
       });
@@ -2531,7 +2531,7 @@ const exampleDaemonVersions: Record<string, string> = {
 };
 
 async function buildsAndLoadsExample(example: string): Promise<void> {
-  const settingsDirectory = await mkdtemp(path.join(tmpdir(), "paseo-example-settings-"));
+  const settingsDirectory = await mkdtemp(path.join(tmpdir(), "agentlink-example-settings-"));
   temporaryDirectories.push(settingsDirectory);
   const runtime = createTestRuntime(
     { settingsDirectory },
@@ -2541,7 +2541,7 @@ async function buildsAndLoadsExample(example: string): Promise<void> {
   try {
     await runtime.startPlugin(example, path.join(examplesDirectory, example));
     expect(runtime.catalog()).toMatchObject([{ id: example }]);
-    expect(pluginMessages(runtime, example)).toContain("[paseo] Plugin ready");
+    expect(pluginMessages(runtime, example)).toContain("[agentlink] Plugin ready");
   } finally {
     await runtime.stopAll();
   }
@@ -2677,7 +2677,7 @@ describe("open-hook launch wrap across plugins", () => {
     mcpServers: {},
   };
 
-  // Ids sort like paseo-safehouse before zerosub, so the sandbox plugin runs first.
+  // Ids sort like agentlink-safehouse before zerosub, so the sandbox plugin runs first.
   async function openWith(later: (input: OpenInput) => unknown) {
     const calls: string[] = [];
     // Started in the opposite order to their ids: the runtime orders hooks by id, not start order.
@@ -2686,21 +2686,21 @@ describe("open-hook launch wrap across plugins", () => {
         calls.push("zerosub");
         return later(input);
       }),
-      createHookChild("paseo-safehouse", ["agent.open.before"], (input) => {
-        calls.push("paseo-safehouse");
+      createHookChild("agentlink-safehouse", ["agent.open.before"], (input) => {
+        calls.push("agentlink-safehouse");
         return { ...input, wrap: ["/opt/safehouse/bin/safehouse", "--profile", "a b"] };
       }),
     ];
     const runtime = createTestRuntime({ spawnChild: () => children.shift()! });
     await runtime.startPlugin("zerosub", await createPlugin("zerosub", "export default {}"));
     await runtime.startPlugin(
-      "paseo-safehouse",
-      await createPlugin("paseo-safehouse", "export default {}"),
+      "agentlink-safehouse",
+      await createPlugin("agentlink-safehouse", "export default {}"),
     );
     try {
       return await runtime.before("agent.open.before", request);
     } finally {
-      expect(calls).toEqual(["paseo-safehouse", "zerosub"]);
+      expect(calls).toEqual(["agentlink-safehouse", "zerosub"]);
       await runtime.stopAll();
     }
   }

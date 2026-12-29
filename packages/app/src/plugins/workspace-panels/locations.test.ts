@@ -1,6 +1,6 @@
 import appPackage from "../../../package.json";
 import { describe, expect, it, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { pluginExecutionApprovals } from "../execution-approval";
 import { pluginRegistry } from "../registry";
 import { panelTargetSupportsHost, resolvePluginPanelOpenLocation } from "./locations";
@@ -13,7 +13,7 @@ vi.mock("../navigation", () => ({
 }));
 vi.mock("../client-runtime", () => ({
   createPluginClientRuntime: () => ({
-    paseo: {},
+    agentlink: {},
     rpc: async () => undefined,
     openSurface: () => undefined,
     openPanel: () => undefined,
@@ -42,7 +42,7 @@ function install(locations: readonly ("workspace" | "explorer")[]) {
     [
       catalogFixture({
         id: "review",
-        requirements: { paseo: `>=${appPackage.version}` },
+        requirements: { agentlink: `>=${appPackage.version}` },
         clientBundle: bundle,
       }),
     ],

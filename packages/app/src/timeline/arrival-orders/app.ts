@@ -8,7 +8,7 @@ import { selectAgentTimelineState, useSessionStore } from "@/stores/session-stor
 import { createManualAfterPaintScheduler } from "@/test/after-paint";
 import type { StreamItem } from "@/types/stream";
 import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload } from "@agentlink/protocol/messages";
 import {
   type ProjectedTimelineForwardFetchPlan,
   planTimelineTailFetch,

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { createPaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { PluginIconProps } from "@getpaseo/plugin";
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
+import { createAgentLinkApi } from "@agentlink/client";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { PluginIconProps } from "@agentlink/plugin";
+import { PluginTranslationRuntime } from "@agentlink/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
 import { act, cleanup, render, renderHook, waitFor } from "@testing-library/react";
 import Bot from "lucide-react-native/icons/bot";
@@ -43,7 +43,7 @@ function makePlugin(serverId: string): InstalledPlugin {
     lifetime: new AbortController(),
     locale: "en",
     i18n: new PluginTranslationRuntime({ getLocale: () => "en", subscribe: () => () => {} }),
-    paseo: createPaseoApi(
+    agentlink: createAgentLinkApi(
       new DaemonClient({
         url: "ws://127.0.0.1:1",
         clientId: "icons-test",
@@ -191,7 +191,7 @@ describe("ProviderIcon", () => {
     const evaluated = runPluginClientBundle(
       { serverId: "host-a", pluginId: "icons-test" },
       `(function(require) {
-        const { ProviderIcon } = require("@getpaseo/plugin/client/ui");
+        const { ProviderIcon } = require("@agentlink/plugin/client/ui");
         return {
           default: function(plugin) {
             plugin.addSurface("main", function() { return null; });

@@ -1,14 +1,17 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { WebSocket } from "ws";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
-import { DEFAULT_RELAY_ENDPOINT } from "@getpaseo/protocol/relay-endpoints";
-import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
-import type { DaemonRelayStatus } from "@getpaseo/protocol/messages";
+import { buildRelayWebSocketUrl } from "@agentlink/protocol/daemon-endpoints";
+import { DEFAULT_RELAY_ENDPOINT } from "@agentlink/protocol/relay-endpoints";
+import { parseConnectionOfferFromUrl } from "@agentlink/protocol/connection-offer";
+import type { DaemonRelayStatus } from "@agentlink/protocol/messages";
 import { WSTunnelHandshakeResponseSchema } from "../messages.js";
 import { loadPersistedConfig } from "../persisted-config.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { startLocalRelayBridge, type LocalRelayBridge } from "../test-utils/local-relay.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "../test-utils/agentlink-daemon.js";
 
 const TEST_TIMEOUT_MS = 30_000;
 const cleanup: Array<() => Promise<unknown>> = [];
@@ -24,14 +27,14 @@ async function startRelay(port?: number): Promise<LocalRelayBridge> {
 }
 
 async function startHost(
-  options: Parameters<typeof createTestPaseoDaemon>[0],
-): Promise<TestPaseoDaemon> {
-  const host = await createTestPaseoDaemon(options);
+  options: Parameters<typeof createTestAgentLinkDaemon>[0],
+): Promise<TestAgentLinkDaemon> {
+  const host = await createTestAgentLinkDaemon(options);
   cleanup.push(() => host.close());
   return host;
 }
 
-function hostOn(relay: LocalRelayBridge): Promise<TestPaseoDaemon> {
+function hostOn(relay: LocalRelayBridge): Promise<TestAgentLinkDaemon> {
   return startHost({ relayEnabled: true, relayEndpoint: `127.0.0.1:${relay.port}` });
 }
 
@@ -42,7 +45,7 @@ async function connect(config: ConstructorParameters<typeof DaemonClient>[0]) {
   return client;
 }
 
-function connectDirectly(host: TestPaseoDaemon) {
+function connectDirectly(host: TestAgentLinkDaemon) {
   return connect({ url: `ws://127.0.0.1:${host.port}/ws` });
 }
 
@@ -95,7 +98,7 @@ function disconnected(client: DaemonClient): Promise<string | undefined> {
   });
 }
 
-async function openTunnel(host: TestPaseoDaemon, ticket: string) {
+async function openTunnel(host: TestAgentLinkDaemon, ticket: string) {
   const socket = new WebSocket(`ws://127.0.0.1:${host.port}/ws`);
   cleanup.push(async () => socket.terminate());
   const closed = new Promise<void>((resolve) => socket.once("close", () => resolve()));
@@ -177,7 +180,7 @@ describe("relay controls", () => {
       });
 
       expect(await broadcast).toMatchObject({ config: { relay: { enabled: false } } });
-      expect(loadPersistedConfig(host.paseoHome).daemon?.relay?.enabled).toBe(false);
+      expect(loadPersistedConfig(host.agentLinkHome).daemon?.relay?.enabled).toBe(false);
     },
     TEST_TIMEOUT_MS,
   );
@@ -199,7 +202,7 @@ describe("relay controls", () => {
         relay: { enabled: true, state: "connected", connectedClientCount: 1 },
       });
       expect((await direct.listConnectedClients()).sessions).toHaveLength(2);
-      expect(loadPersistedConfig(host.paseoHome).daemon?.relay?.enabled).toBe(true);
+      expect(loadPersistedConfig(host.agentLinkHome).daemon?.relay?.enabled).toBe(true);
 
       const phoneLeft = disconnected(phone);
       expect(await direct.setRelayConfig({ enabled: false, confirmed: true })).toMatchObject({
@@ -340,7 +343,7 @@ describe("relay controls", () => {
         publicUseTls: true,
         isDefaultEndpoint: true,
       });
-      expect(loadPersistedConfig(host.paseoHome).daemon?.relay).toEqual({ enabled: false });
+      expect(loadPersistedConfig(host.agentLinkHome).daemon?.relay).toEqual({ enabled: false });
     },
     TEST_TIMEOUT_MS,
   );
@@ -389,7 +392,7 @@ describe("relay controls", () => {
       const relay = await startRelay();
       const endpoint = `127.0.0.1:${relay.port}`;
       const host = await startHost({
-        relayEnv: { PASEO_RELAY_ENABLED: "true", PASEO_RELAY_ENDPOINT: endpoint },
+        relayEnv: { AGENTLINK_RELAY_ENABLED: "true", AGENTLINK_RELAY_ENDPOINT: endpoint },
       });
       const direct = await connectDirectly(host);
 
@@ -398,9 +401,9 @@ describe("relay controls", () => {
         enabled: true,
         endpoint,
         lockedBy: "launch",
-        lockedBySource: "PASEO_RELAY_ENABLED",
+        lockedBySource: "AGENTLINK_RELAY_ENABLED",
         endpointLockedBy: "launch",
-        endpointLockedBySource: "PASEO_RELAY_ENDPOINT",
+        endpointLockedBySource: "AGENTLINK_RELAY_ENDPOINT",
       });
       expect(status).not.toHaveProperty("publicEndpointLockedBy");
 
@@ -408,13 +411,13 @@ describe("relay controls", () => {
         direct.setRelayConfig({ enabled: false, confirmed: true }),
       ).rejects.toMatchObject({
         code: "config_locked_by_launch",
-        message: expect.stringContaining("Relay is set by PASEO_RELAY_ENABLED"),
+        message: expect.stringContaining("Relay is set by AGENTLINK_RELAY_ENABLED"),
       });
       await expect(
         direct.setRelayConfig({ endpoint: null, confirmed: true }),
       ).rejects.toMatchObject({
         code: "config_locked_by_launch",
-        message: expect.stringContaining("The relay address is set by PASEO_RELAY_ENDPOINT"),
+        message: expect.stringContaining("The relay address is set by AGENTLINK_RELAY_ENDPOINT"),
       });
       await expectRelayState(direct, "connected");
 
@@ -432,7 +435,7 @@ describe("relay controls", () => {
       const relay = await startRelay();
       const host = await startHost({
         relayEndpoint: `127.0.0.1:${relay.port}`,
-        relayEnv: { PASEO_RELAY_ENABLED: "true", PASEO_RELAY_USE_TLS: "true" },
+        relayEnv: { AGENTLINK_RELAY_ENABLED: "true", AGENTLINK_RELAY_USE_TLS: "true" },
       });
       const direct = await connectDirectly(host);
 

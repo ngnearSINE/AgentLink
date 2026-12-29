@@ -1,12 +1,12 @@
-import type { DaemonRelayStatus } from "@getpaseo/protocol/messages";
+import type { DaemonRelayStatus } from "@agentlink/protocol/messages";
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { describeRelay } from "./relay-hint";
 
 const connected: DaemonRelayStatus = {
   enabled: true,
-  endpoint: "relay.paseo.sh:443",
-  publicEndpoint: "relay.paseo.sh:443",
+  endpoint: "agentlink.ngnear.dev:443",
+  publicEndpoint: "agentlink.ngnear.dev:443",
   useTls: true,
   publicUseTls: true,
   state: "connected",
@@ -54,13 +54,18 @@ describe("describeRelay", () => {
     ],
     [
       "locked off by a named source",
-      { enabled: false, state: "off", lockedBy: "launch", lockedBySource: "PASEO_RELAY_ENABLED" },
-      { text: "Set by PASEO_RELAY_ENABLED" },
+      {
+        enabled: false,
+        state: "off",
+        lockedBy: "launch",
+        lockedBySource: "AGENTLINK_RELAY_ENABLED",
+      },
+      { text: "Set by AGENTLINK_RELAY_ENABLED" },
     ],
     [
       "locked off by an unnamed source",
       { enabled: false, state: "off", lockedBy: "launch" },
-      { text: "Set by PASEO_RELAY_ENABLED or --relay" },
+      { text: "Set by AGENTLINK_RELAY_ENABLED or --relay" },
     ],
   ])("describes Relay that is %s", (_name, status, hint) => {
     expect(describeRelay({ ...connected, ...status }, i18n.t)).toEqual(hint);

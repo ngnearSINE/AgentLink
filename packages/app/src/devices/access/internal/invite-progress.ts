@@ -1,9 +1,9 @@
-import type { AccessAccountsSnapshot } from "@getpaseo/client";
+import type { AccessAccountsSnapshot } from "@agentlink/client";
 import type {
   AccessAccountEntry,
   AccessCredentialSummary,
   AccessInvitationSummary,
-} from "@getpaseo/protocol/access";
+} from "@agentlink/protocol/access";
 
 /**
  * What became of one shared invite, read from the accounts directory. The host only lists the

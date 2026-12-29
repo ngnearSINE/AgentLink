@@ -1,7 +1,7 @@
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { MutableDaemonConfig, ServerInfoStatusPayload } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { MutableDaemonConfig, ServerInfoStatusPayload } from "@agentlink/protocol/messages";
 import { byTestId, isDisabled, mountWithHost, queryTestId } from "@/test/mount-with-host";
 import { createDeferred } from "@/test-utils/deferred";
 import { HostToolsPage } from "./host-page";

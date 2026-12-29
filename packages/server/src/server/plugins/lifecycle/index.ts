@@ -1,8 +1,8 @@
-import { validateBranchSlug } from "@getpaseo/protocol/branch-slug";
+import { validateBranchSlug } from "@agentlink/protocol/branch-slug";
 import {
   createLifecycleRegistration,
   pluginHookRegistry,
-} from "@getpaseo/plugin/internal/lifecycle";
+} from "@agentlink/plugin/internal/lifecycle";
 import { isAbsolute } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -11,11 +11,11 @@ import {
   type SessionOpenWireRequest,
   type PluginAgentTools,
 } from "../agent-tools.js";
-import type { AgentToolDefinition } from "@getpaseo/plugin/server";
+import type { AgentToolDefinition } from "@agentlink/plugin/server";
 import type { AgentStreamEvent } from "../../agent/agent-sdk-types.js";
 import { z } from "zod";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import { CreateAgentRequestMessageSchema } from "@getpaseo/protocol/messages";
+import type { JsonValue } from "@agentlink/protocol/agent-types";
+import { CreateAgentRequestMessageSchema } from "@agentlink/protocol/messages";
 import {
   applyAdmissionStateToRequest,
   combineAdmissionDecisions,
@@ -39,16 +39,16 @@ import type {
   PluginHookPayload,
   PluginHookContext,
   PluginLifecycleRegistration,
-} from "@getpaseo/plugin/server";
+} from "@agentlink/plugin/server";
 import { toDaemonCaller } from "../../authorization/index.js";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@agentlink/protocol/agent-labels";
 import type {
   PluginArchiveWarning,
   PluginHookRequests,
   PluginHookWorkspace,
   PluginHookEvents,
-} from "@getpaseo/plugin/server";
-import { WorkspaceCreateRequestSchema } from "@getpaseo/protocol/messages";
+} from "@agentlink/plugin/server";
+import { WorkspaceCreateRequestSchema } from "@agentlink/protocol/messages";
 import type { PersistedWorkspaceRecord } from "../../workspace-registry.js";
 
 export type PluginWireBeforeRequests = Omit<PluginHookRequests, "agent.open.before"> & {
@@ -377,7 +377,7 @@ const archiveCheckResultSchema = z
           message: z.string().refine((message) => message.trim().length > 0, "Expected a message"),
           code: z.string().optional(),
         })
-        // Paseo attributes each warning to its plugin; a plugin cannot set `plugin` itself.
+        // AgentLink attributes each warning to its plugin; a plugin cannot set `plugin` itself.
         .strip(),
     ),
   })
@@ -662,13 +662,13 @@ export class PluginHookHandlers implements PluginLifecycleRegistration {
     id: string,
     name: string,
     input: unknown,
-    paseo: PluginHookContext["paseo"],
+    agentlink: PluginHookContext["agentlink"],
     caller?: PluginLifecycleEmitContext,
   ): Promise<unknown> {
     const controller = new AbortController();
     this.active.set(id, controller);
     const context: PluginHookContext = {
-      paseo,
+      agentlink,
       signal: controller.signal,
       ...toDaemonCaller(caller),
     };

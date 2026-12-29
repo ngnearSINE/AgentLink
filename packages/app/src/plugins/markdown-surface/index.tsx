@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import equal from "fast-deep-equal";
-import type { PluginHostProps } from "@getpaseo/plugin/client";
+import type { PluginHostProps } from "@agentlink/plugin/client";
 import { UnistylesRuntime, withUnistyles } from "react-native-unistyles";
 import {
   CodeFenceRegistryContext,

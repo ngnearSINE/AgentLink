@@ -2,8 +2,8 @@
  * What `timeline-projection.ts` offers. Kept apart from it so a test in another package can
  * import the types without compiling the daemon.
  */
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { AgentTimelineItem } from "@agentlink/protocol/agent-types";
+import type { SessionOutboundMessage } from "@agentlink/protocol/messages";
 
 type TimelinePage = Extract<
   SessionOutboundMessage,

@@ -26,49 +26,55 @@ const SHORTCUT_SECTIONS: readonly ShortcutSectionDefinition[] = [
     titleKey: "settings.shortcuts.sections.general",
     rows: [
       {
-        actionId: "paseo.command-center.toggle",
+        actionId: "agentlink.command-center.toggle",
         labelKey: "settings.shortcuts.help.toggleCommandCenter",
       },
-      { actionId: "paseo.command-center.files", labelKey: "settings.shortcuts.help.searchFiles" },
       {
-        actionId: "paseo.command-center.archived",
+        actionId: "agentlink.command-center.files",
+        labelKey: "settings.shortcuts.help.searchFiles",
+      },
+      {
+        actionId: "agentlink.command-center.archived",
         labelKey: "settings.shortcuts.help.showArchived",
       },
       {
-        actionId: "paseo.shortcuts-dialog.toggle",
+        actionId: "agentlink.shortcuts-dialog.toggle",
         labelKey: "settings.shortcuts.help.showKeyboardShortcuts",
         noteKey: "settings.shortcuts.helpNotes.showKeyboardShortcuts",
       },
-      { actionId: "paseo.settings.toggle", labelKey: "settings.shortcuts.help.toggleSettings" },
-      { actionId: "paseo.theme.cycle", labelKey: "settings.shortcuts.help.cycleTheme" },
+      { actionId: "agentlink.settings.toggle", labelKey: "settings.shortcuts.help.toggleSettings" },
+      { actionId: "agentlink.theme.cycle", labelKey: "settings.shortcuts.help.cycleTheme" },
     ],
   },
   {
     id: "workspaces",
     titleKey: "settings.shortcuts.sections.workspaces",
     rows: [
-      { actionId: "paseo.project.open", labelKey: "settings.shortcuts.help.openProject" },
-      { actionId: "paseo.workspace.new", labelKey: "settings.shortcuts.help.newWorkspace" },
+      { actionId: "agentlink.project.open", labelKey: "settings.shortcuts.help.openProject" },
+      { actionId: "agentlink.workspace.new", labelKey: "settings.shortcuts.help.newWorkspace" },
       {
-        actionId: "paseo.workspace.switcher.next",
+        actionId: "agentlink.workspace.switcher.next",
         labelKey: "settings.shortcuts.help.switchRecentWorkspace",
       },
       {
-        actionId: "paseo.workspace.switcher.previous",
+        actionId: "agentlink.workspace.switcher.previous",
         labelKey: "settings.shortcuts.help.switchRecentWorkspaceReverse",
       },
       {
-        actionId: "paseo.workspace.navigate.index",
+        actionId: "agentlink.workspace.navigate.index",
         labelKey: "settings.shortcuts.help.jumpToWorkspace",
       },
       {
-        actionId: "paseo.workspace.previous",
+        actionId: "agentlink.workspace.previous",
         labelKey: "settings.shortcuts.help.previousWorkspace",
       },
-      { actionId: "paseo.workspace.next", labelKey: "settings.shortcuts.help.nextWorkspace" },
-      { actionId: "paseo.workspace.pin", labelKey: "Pin chat" },
-      { actionId: "paseo.workspace.archive", labelKey: "settings.shortcuts.help.archiveWorkspace" },
-      { actionId: "paseo.workspace.archive.undo", labelKey: "Undo archive workspace" },
+      { actionId: "agentlink.workspace.next", labelKey: "settings.shortcuts.help.nextWorkspace" },
+      { actionId: "agentlink.workspace.pin", labelKey: "Pin chat" },
+      {
+        actionId: "agentlink.workspace.archive",
+        labelKey: "settings.shortcuts.help.archiveWorkspace",
+      },
+      { actionId: "agentlink.workspace.archive.undo", labelKey: "Undo archive workspace" },
     ],
   },
   {
@@ -80,77 +86,89 @@ const SHORTCUT_SECTIONS: readonly ShortcutSectionDefinition[] = [
     id: "tabs-panes",
     titleKey: "settings.shortcuts.sections.tabsPanes",
     rows: [
-      { actionId: "paseo.workspace.tab.menu.open", labelKey: "settings.shortcuts.help.newTab" },
-      { actionId: "paseo.workspace.tab.target.agent", labelKey: "workspace.tabs.actions.newAgent" },
-      { actionId: "paseo.workspace.terminal.new", labelKey: "settings.shortcuts.help.newTerminal" },
+      { actionId: "agentlink.workspace.tab.menu.open", labelKey: "settings.shortcuts.help.newTab" },
       {
-        actionId: "paseo.workspace.tab.target.browser",
+        actionId: "agentlink.workspace.tab.target.agent",
+        labelKey: "workspace.tabs.actions.newAgent",
+      },
+      {
+        actionId: "agentlink.workspace.terminal.new",
+        labelKey: "settings.shortcuts.help.newTerminal",
+      },
+      {
+        actionId: "agentlink.workspace.tab.target.browser",
         labelKey: "workspace.tabs.actions.newBrowser",
       },
       {
-        actionId: "paseo.workspace.tab.target.changes",
+        actionId: "agentlink.workspace.tab.target.changes",
         labelKey: "workspace.tabs.actions.changes",
       },
-      { actionId: "paseo.workspace.tab.target.files", labelKey: "workspace.tabs.actions.files" },
       {
-        actionId: "paseo.workspace.tab.close-current",
+        actionId: "agentlink.workspace.tab.target.files",
+        labelKey: "workspace.tabs.actions.files",
+      },
+      {
+        actionId: "agentlink.workspace.tab.close-current",
         labelKey: "settings.shortcuts.help.closeCurrentTab",
       },
       {
-        actionId: "paseo.workspace.tab.reopen-closed",
+        actionId: "agentlink.workspace.tab.reopen-closed",
         labelKey: "settings.shortcuts.help.reopenClosedTab",
       },
       {
-        actionId: "paseo.workspace.tab.navigate.index",
+        actionId: "agentlink.workspace.tab.navigate.index",
         labelKey: "settings.shortcuts.help.jumpToTab",
       },
-      { actionId: "paseo.workspace.tab.previous", labelKey: "settings.shortcuts.help.previousTab" },
-      { actionId: "paseo.workspace.tab.next", labelKey: "settings.shortcuts.help.nextTab" },
       {
-        actionId: "paseo.workspace.pane.split.right",
+        actionId: "agentlink.workspace.tab.previous",
+        labelKey: "settings.shortcuts.help.previousTab",
+      },
+      { actionId: "agentlink.workspace.tab.next", labelKey: "settings.shortcuts.help.nextTab" },
+      {
+        actionId: "agentlink.workspace.pane.split.right",
         labelKey: "settings.shortcuts.help.splitPaneRight",
       },
       {
-        actionId: "paseo.workspace.pane.split.down",
+        actionId: "agentlink.workspace.pane.split.down",
         labelKey: "settings.shortcuts.help.splitPaneDown",
       },
       {
-        actionId: "paseo.workspace.pane.focus.left",
+        actionId: "agentlink.workspace.pane.focus.left",
         labelKey: "settings.shortcuts.help.focusPaneLeft",
       },
       {
-        actionId: "paseo.workspace.pane.focus.right",
+        actionId: "agentlink.workspace.pane.focus.right",
         labelKey: "settings.shortcuts.help.focusPaneRight",
       },
       {
-        actionId: "paseo.workspace.pane.focus.up",
+        actionId: "agentlink.workspace.pane.focus.up",
         labelKey: "settings.shortcuts.help.focusPaneUp",
       },
       {
-        actionId: "paseo.workspace.pane.focus.down",
+        actionId: "agentlink.workspace.pane.focus.down",
         labelKey: "settings.shortcuts.help.focusPaneDown",
       },
       {
-        actionId: "paseo.workspace.pane.move-tab.left",
+        actionId: "agentlink.workspace.pane.move-tab.left",
         labelKey: "settings.shortcuts.help.moveTabLeft",
       },
       {
-        actionId: "paseo.workspace.pane.move-tab.right",
+        actionId: "agentlink.workspace.pane.move-tab.right",
         labelKey: "settings.shortcuts.help.moveTabRight",
       },
       {
-        actionId: "paseo.workspace.pane.move-tab.up",
+        actionId: "agentlink.workspace.pane.move-tab.up",
         labelKey: "settings.shortcuts.help.moveTabUp",
       },
       {
-        actionId: "paseo.workspace.pane.move-tab.down",
+        actionId: "agentlink.workspace.pane.move-tab.down",
         labelKey: "settings.shortcuts.help.moveTabDown",
       },
       {
-        actionId: "paseo.workspace.pane.maximize.toggle",
+        actionId: "agentlink.workspace.pane.maximize.toggle",
         labelKey: "settings.shortcuts.help.toggleMaximizePane",
       },
-      { actionId: "paseo.workspace.pane.close", labelKey: "settings.shortcuts.help.closePane" },
+      { actionId: "agentlink.workspace.pane.close", labelKey: "settings.shortcuts.help.closePane" },
     ],
   },
   {
@@ -158,19 +176,19 @@ const SHORTCUT_SECTIONS: readonly ShortcutSectionDefinition[] = [
     titleKey: "settings.shortcuts.sections.layout",
     rows: [
       {
-        actionId: "paseo.sidebar.toggle.left",
+        actionId: "agentlink.sidebar.toggle.left",
         labelKey: "settings.shortcuts.help.toggleLeftSidebar",
       },
       {
-        actionId: "paseo.sidebar.toggle.right",
+        actionId: "agentlink.sidebar.toggle.right",
         labelKey: "settings.shortcuts.help.toggleRightSidebar",
       },
       {
-        actionId: "paseo.sidebar.toggle.both",
+        actionId: "agentlink.sidebar.toggle.both",
         labelKey: "settings.shortcuts.help.toggleBothSidebars",
       },
       {
-        actionId: "paseo.workspace.focus.toggle",
+        actionId: "agentlink.workspace.focus.toggle",
         labelKey: "settings.shortcuts.help.toggleFocusMode",
       },
     ],
@@ -180,32 +198,32 @@ const SHORTCUT_SECTIONS: readonly ShortcutSectionDefinition[] = [
     titleKey: "settings.shortcuts.sections.agentInput",
     rows: [
       {
-        actionId: "paseo.message-input.focus",
+        actionId: "agentlink.message-input.focus",
         labelKey: "settings.shortcuts.help.focusMessageInput",
       },
       {
-        actionId: "paseo.message-input.model-toggle",
+        actionId: "agentlink.message-input.model-toggle",
         labelKey: "settings.shortcuts.help.toggleModelPicker",
       },
       {
-        actionId: "paseo.message-input.effort-cycle",
+        actionId: "agentlink.message-input.effort-cycle",
         labelKey: "settings.shortcuts.help.cycleEffort",
       },
       {
-        actionId: "paseo.message-input.mode-cycle",
+        actionId: "agentlink.message-input.mode-cycle",
         labelKey: "settings.shortcuts.help.cycleAgentMode",
       },
       {
-        actionId: "paseo.message-input.voice-toggle",
+        actionId: "agentlink.message-input.voice-toggle",
         labelKey: "settings.shortcuts.help.toggleVoiceMode",
       },
       {
-        actionId: "paseo.message-input.dictation-toggle",
+        actionId: "agentlink.message-input.dictation-toggle",
         labelKey: "settings.shortcuts.help.startStopDictation",
       },
-      { actionId: "paseo.agent.interrupt", labelKey: "settings.shortcuts.help.interruptAgent" },
+      { actionId: "agentlink.agent.interrupt", labelKey: "settings.shortcuts.help.interruptAgent" },
       {
-        actionId: "paseo.message-input.voice-mute-toggle",
+        actionId: "agentlink.message-input.voice-mute-toggle",
         labelKey: "settings.shortcuts.help.muteUnmuteVoiceMode",
       },
     ],

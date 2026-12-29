@@ -1,4 +1,4 @@
-import { openExternalUrl, type PluginClientContext } from "@getpaseo/plugin/client";
+import { openExternalUrl, type PluginClientContext } from "@agentlink/plugin/client";
 import { IncidentScreen } from "./client/incident";
 
 export default function contribute(client: PluginClientContext) {

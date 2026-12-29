@@ -1,8 +1,8 @@
-import { validatePort, validateSshHost } from "@getpaseo/protocol/ssh-transport";
-import { readDaemonInstance } from "@getpaseo/server/daemon-files";
+import { validatePort, validateSshHost } from "@agentlink/protocol/ssh-transport";
+import { readDaemonInstance } from "@agentlink/server/daemon-files";
 import { connect } from "node:net";
 import type { WebContents } from "electron";
-import { getPaseoHome } from "../paseo-home.js";
+import { getAgentLinkHome } from "../agentlink-home.js";
 import { onWebContentsDocumentEnd } from "../window/document-lifetime.js";
 import { WebSocket, type RawData } from "ws";
 import {
@@ -167,12 +167,12 @@ export function buildSshArgs(target: SshTransportTarget): string[] {
 
 export { buildSshSpawnEnv, resolveSshFailureDetail };
 
-const WINDOWS_OWNER_PIPE_PREFIX = "\\\\.\\pipe\\paseo-owner-";
+const WINDOWS_OWNER_PIPE_PREFIX = "\\\\.\\pipe\\agentlink-owner-";
 
 /**
  * Windows workers allocate a fresh random owner pipe on each start. When a
  * Desktop client reconnects to a saved owner pipe for this home's daemon,
- * follow the live `ownerEndpoint` published in `paseo.pid` without falling back
+ * follow the live `ownerEndpoint` published in `agentlink.pid` without falling back
  * to TCP. Custom pipes and other daemon identities dial `transportPath` as-is.
  */
 export async function resolveLocalTransportSocketPath(
@@ -180,7 +180,7 @@ export async function resolveLocalTransportSocketPath(
   readCurrentInstance: () => Promise<{
     serverId?: string | null;
     ownerEndpoint?: string;
-  } | null> = async () => readDaemonInstance(await getPaseoHome()),
+  } | null> = async () => readDaemonInstance(await getAgentLinkHome()),
 ): Promise<string> {
   if (
     target.transportType !== "pipe" ||
@@ -489,7 +489,7 @@ export function registerTransportWindow(contents: WebContents): void {
       timeout.unref();
       return () => clearTimeout(timeout);
     },
-    emitEvent: (payload) => contents.send("paseo:event:local-daemon-transport-event", payload),
+    emitEvent: (payload) => contents.send("agentlink:event:local-daemon-transport-event", payload),
   });
   windowTransports.set(id, manager);
 

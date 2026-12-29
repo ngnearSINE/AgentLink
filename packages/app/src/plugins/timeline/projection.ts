@@ -2,7 +2,7 @@ import type {
   AgentTimelineItem,
   ToolCallTimelineItem,
   UploadedImage,
-} from "@getpaseo/protocol/agent-types";
+} from "@agentlink/protocol/agent-types";
 import type {
   AgentToolCallData,
   PluginTimelineStreamItem,

@@ -45,7 +45,7 @@ export async function installLocalDesktopHost(
             openDefaultApp: async () => undefined,
           }
         : undefined;
-      (window as unknown as { paseoDesktop: unknown }).paseoDesktop = {
+      (window as unknown as { agentLinkDesktop: unknown }).agentLinkDesktop = {
         platform: localHost.platform,
         editor,
         invoke: async (command: string) => {

@@ -16,7 +16,7 @@ afterEach(async () => {
 });
 
 it("includes launch.env.PATH in the version cache key", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-agy-cli-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "agentlink-agy-cli-"));
   directories.push(directory);
   const binA = path.join(directory, "bin-a");
   const binB = path.join(directory, "bin-b");
@@ -37,7 +37,7 @@ it("includes launch.env.PATH in the version cache key", async () => {
 });
 
 it("does not let one caller's AbortSignal cancel a shared in-flight version probe", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-agy-cli-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "agentlink-agy-cli-"));
   directories.push(directory);
   const started = path.join(directory, "started");
   const release = path.join(directory, "release");
@@ -82,7 +82,7 @@ it("does not let one caller's AbortSignal cancel a shared in-flight version prob
 });
 
 it("rejects immediately when given an already-aborted signal", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-agy-cli-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "agentlink-agy-cli-"));
   directories.push(directory);
   const calls = path.join(directory, "calls");
   const cli = path.join(directory, "cli.cjs");
@@ -103,7 +103,7 @@ it("rejects immediately when given an already-aborted signal", async () => {
 });
 
 it("returns the runtime cacheKey from inspectAgyLaunch even when version probing fails", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-agy-cli-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "agentlink-agy-cli-"));
   directories.push(directory);
   const cli = path.join(directory, "cli.cjs");
   await writeFile(cli, `process.exit(1);`);
@@ -137,7 +137,7 @@ it("classifies direct agy launches and rejects wrappers or pre-acp flags", () =>
 });
 
 it("invalidates cached and in-flight version probes so stale results are not saved", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-agy-cli-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "agentlink-agy-cli-"));
   directories.push(directory);
   const started = path.join(directory, "started");
   const release = path.join(directory, "release");

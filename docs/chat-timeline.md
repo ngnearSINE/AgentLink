@@ -22,7 +22,7 @@ The native draw distance starts small and expands to 2000 px once the chat is pl
 
 ## Scroll view corrections
 
-`modules/paseo-scroll` subclasses React Native's scroll view on Android and iOS. Each correction, its upstream issue and its removal condition are commented in the source. iOS has no native test harness.
+`modules/agentlink-scroll` subclasses React Native's scroll view on Android and iOS. Each correction, its upstream issue and its removal condition are commented in the source. iOS has no native test harness.
 
 Delete an upstream workaround, including a LegendList patch hunk, when its fix ships.
 

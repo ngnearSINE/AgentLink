@@ -1,4 +1,4 @@
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@agentlink/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../provider-options.js";
 import {
@@ -18,7 +18,7 @@ import fs from "node:fs/promises";
 import { randomBytes, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { createPathEquivalenceMatcher } from "../../../utils/path.js";
-import { AGENT_IDENTITY_ENV_KEYS } from "../../paseo-env.js";
+import { AGENT_IDENTITY_ENV_KEYS } from "../../agentlink-env.js";
 import pLimit from "p-limit";
 import type { Logger } from "pino";
 import { z } from "zod";
@@ -1466,7 +1466,7 @@ export class OpenCodeAgentClient implements AgentClient {
     this.bridge = deps.bridge;
     this.capabilities = {
       ...OPENCODE_CAPABILITIES,
-      ...(this.bridge ? { supportsNativePaseoTools: true } : {}),
+      ...(this.bridge ? { supportsNativeAgentLinkTools: true } : {}),
     };
     this.runtimeSettings = runtimeSettings;
     this.createOpenCodeClient = deps.createClient ?? createSdkOpenCodeClient;
@@ -1672,7 +1672,7 @@ export class OpenCodeAgentClient implements AgentClient {
     return this.bridge.bindSession({
       sessionId,
       env: launchContext.env ?? {},
-      tools: launchContext.paseoTools,
+      tools: launchContext.agentLinkTools,
     });
   }
 
@@ -3730,7 +3730,7 @@ class OpenCodeAgentSession implements AgentSession {
   }
 
   /**
-   * The OpenCode session outlives the server process that served it, and Paseo starts the
+   * The OpenCode session outlives the server process that served it, and AgentLink starts the
    * next server on a new port. Move to the current server before talking to OpenCode again,
    * so the session does not keep calling a port nothing listens on.
    */

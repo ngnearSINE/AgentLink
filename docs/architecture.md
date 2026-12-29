@@ -1,10 +1,10 @@
 # Architecture
 
-Cross-package invariants for Paseo's daemon, protocol, client, app, CLI, relay, and desktop wrapper. See [connected-hosts.md](connected-hosts.md), [hub.md](hub.md), [relay-endpoint-security.md](relay-endpoint-security.md), and [SECURITY.md](../SECURITY.md) for boundary details.
+Cross-package invariants for AgentLink's daemon, protocol, client, app, CLI, relay, and desktop wrapper. See [connected-hosts.md](connected-hosts.md), [hub.md](hub.md), [relay-endpoint-security.md](relay-endpoint-security.md), and [SECURITY.md](../SECURITY.md) for boundary details.
 
 ## Package boundaries
 
-- **Server subpath imports:** Desktop and CLI must import `@getpaseo/server/daemon-control`, `/configuration`, or `/process`, never the root export. The root export loads daemon bootstrap and wire schemas eagerly. Shared configuration schemas belong in protocol leaf modules.
+- **Server subpath imports:** Desktop and CLI must import `@agentlink/server/daemon-control`, `/configuration`, or `/process`, never the root export. The root export loads daemon bootstrap and wire schemas eagerly. Shared configuration schemas belong in protocol leaf modules.
 - **Terminal worker:** PTYs run in a detached worker process that survives daemon restarts, crashes, and upgrades. See [terminal.md](terminal.md).
 - **Project Git observer vs checkout watcher:** The daemon keeps one global non-recursive watch on each active project root's `.git` entry (including empty projects, with no clients connected). It is deliberately separate from the recursive working-tree watcher, which intentionally drops non-Git directories.
 - **Workspace git and forge runtime store:** In-memory and keyed by directory. Refcounted watches control refresh only; session cleanup and archive retain snapshots. Only removing the final active workspace for a directory clears it.
@@ -36,15 +36,15 @@ Do not "fix" same-`cwd` sharing away. Re-keying directory-backed queries by `wor
 
 ## Desktop and supervisor invariants
 
-- **`desktopManaged` flag:** Only Desktop launch writes `desktopManaged: true` to `paseo.pid`; CLI strips it. Bundled CLIs before v0.9.0 exported it, so Desktop replaces those daemons on update. Quit, Settings, and host removal stop only daemons launched by the current session, matched by `{pid, startedAt}`.
-- **Supervisor `paseo.pid` trust boundary:** Only the supervisor publishes its ready worker's endpoint in `paseo.pid`, clearing it before respawn. `config.json` expresses desired state, never an endpoint fallback. This metadata is not cryptographic listener ownership (edited endpoints, PID reuse, and address takeover races remain outside it). A stale heartbeat never reclaims a live lock.
-- **In-app browser partitions and ownership:** Partition names `(route, profile)` are identity (`persist:paseo-browser` and `persist:paseo-browser-host-<16hex>` predate profiles; never rename them). Active browser state is keyed by `(host window, workspace)`. Agent keys use `skipIfUnhandled` so unhandled Enter stops in the guest instead of reaching the host composer.
+- **`desktopManaged` flag:** Only Desktop launch writes `desktopManaged: true` to `agentlink.pid`; CLI strips it. Bundled CLIs before v0.9.0 exported it, so Desktop replaces those daemons on update. Quit, Settings, and host removal stop only daemons launched by the current session, matched by `{pid, startedAt}`.
+- **Supervisor `agentlink.pid` trust boundary:** Only the supervisor publishes its ready worker's endpoint in `agentlink.pid`, clearing it before respawn. `config.json` expresses desired state, never an endpoint fallback. This metadata is not cryptographic listener ownership (edited endpoints, PID reuse, and address takeover races remain outside it). A stale heartbeat never reclaims a live lock.
+- **In-app browser partitions and ownership:** Partition names `(route, profile)` are identity (`persist:agentlink-browser` and `persist:agentlink-browser-host-<16hex>` predate profiles; never rename them). Active browser state is keyed by `(host window, workspace)`. Agent keys use `skipIfUnhandled` so unhandled Enter stops in the guest instead of reaching the host composer.
 - **Multi-window geometry:** Only the first window persists saved geometry. Additional windows cascade at default size to avoid overwriting the single window-state store.
 
 ## Relay
 
 - `packages/protocol/src/relay-endpoints.ts` is the only module that parses relay addresses and chooses their default TLS setting.
-- `relay-runtime.ts` alone starts, stops, or moves the outbound transport for `daemon.relay.set`, config patches, and `paseo reload`. Leaving a relay revokes its tunnel tickets and ends its client sessions immediately, without the reconnect grace window.
+- `relay-runtime.ts` alone starts, stops, or moves the outbound transport for `daemon.relay.set`, config patches, and `agentlink reload`. Leaving a relay revokes its tunnel tickets and ends its client sessions immediately, without the reconnect grace window.
 - A relay switch runs on `setImmediate` so the response leaves before a caller on the old relay disconnects. `daemon.relay.set` requires `confirmed: true` before applying a change that disconnects active relay clients.
 
 ## Outbound networking

@@ -7,8 +7,8 @@ import type {
   SyncResponseMeta,
   SyncResponsePayload,
   SyncUpdatePayload,
-} from "@getpaseo/protocol/sync/descriptor";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/sync/descriptor";
+import type { SessionOutboundMessage } from "@agentlink/protocol/messages";
 import type { OwnedSubscription, SessionDelivery } from "../session/owned-subscriptions/index.js";
 
 /** `authorize` throws this to refuse a partition. A client retries any other failure. */

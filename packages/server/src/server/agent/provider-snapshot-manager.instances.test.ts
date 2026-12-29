@@ -3,8 +3,11 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
-import { DirectoryFieldValueSchema } from "@getpaseo/plugin/server/provider";
-import type { ProviderInstanceHooks, ProviderRegistration } from "@getpaseo/plugin/server/provider";
+import { DirectoryFieldValueSchema } from "@agentlink/plugin/server/provider";
+import type {
+  ProviderInstanceHooks,
+  ProviderRegistration,
+} from "@agentlink/plugin/server/provider";
 
 import { isPlatform } from "../../test-utils/platform.js";
 import { createTempDir } from "../../test-utils/temp-dir.js";
@@ -103,11 +106,11 @@ describe("provider snapshot manager instances", () => {
   beforeEach(async () => {
     vi.stubEnv("INSTANCE_AMBIENT", "ambient-login");
     home = await createTempDir("snapshot-instances-");
-    database = openProviderInstanceTestDatabase(path.join(home, "paseo.db"));
+    database = openProviderInstanceTestDatabase(path.join(home, "agentlink.db"));
     cleaned = [];
     manager = new ProviderSnapshotManager({
       logger: createTestLogger(),
-      instanceStorage: createProviderInstanceStorage({ paseoHome: home, database }),
+      instanceStorage: createProviderInstanceStorage({ agentLinkHome: home, database }),
     });
   });
 
@@ -556,7 +559,7 @@ describe("provider snapshot manager instances", () => {
     beforeStatus?: (id: string) => Promise<void>;
     afterSecrets?: (id: string) => void;
   }) {
-    const storage = createProviderInstanceStorage({ paseoHome: home, database });
+    const storage = createProviderInstanceStorage({ agentLinkHome: home, database });
     manager.destroy();
     manager = new ProviderSnapshotManager({
       logger: createTestLogger(),
@@ -744,7 +747,7 @@ describe("provider snapshot manager instances", () => {
     manager.destroy();
     manager = new ProviderSnapshotManager({
       logger: createTestLogger(),
-      instanceStorage: createProviderInstanceStorage({ paseoHome: home, database }),
+      instanceStorage: createProviderInstanceStorage({ agentLinkHome: home, database }),
       builtinInstanceHooks: { codex: hooks() },
     });
     manager.applyMutableProviderConfig({ codex: { enabled: false } });
@@ -996,7 +999,7 @@ describe("provider snapshot manager instances", () => {
       manager.destroy();
       manager = new ProviderSnapshotManager({
         logger: createTestLogger(),
-        instanceStorage: createProviderInstanceStorage({ paseoHome: home, database }),
+        instanceStorage: createProviderInstanceStorage({ agentLinkHome: home, database }),
         catalogCachePath,
       });
       manager.replacePluginProviders([keyed]);
@@ -1095,10 +1098,10 @@ describe("built-in Claude and Codex instances", () => {
 
   beforeEach(async () => {
     home = await createTempDir("snapshot-builtin-instances-");
-    database = openProviderInstanceTestDatabase(path.join(home, "paseo.db"));
+    database = openProviderInstanceTestDatabase(path.join(home, "agentlink.db"));
     manager = new ProviderSnapshotManager({
       logger: createTestLogger(),
-      instanceStorage: createProviderInstanceStorage({ paseoHome: home, database }),
+      instanceStorage: createProviderInstanceStorage({ agentLinkHome: home, database }),
       builtinInstanceHooks: {
         // Removing an instance on macOS would otherwise reach the developer's Keychain.
         claude: createClaudeInstanceHooks({ runSecurity: async () => {} }),
@@ -1149,12 +1152,16 @@ describe("built-in Claude and Codex instances", () => {
     await expect
       .poll(async () => (await entries())["claude-work"].signInCommand, settles)
       .toContain(
-        createProviderInstanceStorage({ paseoHome: home, database }).directoryPath("claude-work"),
+        createProviderInstanceStorage({ agentLinkHome: home, database }).directoryPath(
+          "claude-work",
+        ),
       );
     await expect
       .poll(async () => (await entries())["codex-work"].signInCommand, settles)
       .toContain(
-        createProviderInstanceStorage({ paseoHome: home, database }).directoryPath("codex-work"),
+        createProviderInstanceStorage({ agentLinkHome: home, database }).directoryPath(
+          "codex-work",
+        ),
       );
 
     const { clients } = manager.getAgentManagerProviderState();
@@ -1217,7 +1224,9 @@ describe("built-in Claude and Codex instances", () => {
     expect(JSON.stringify([listed, manager.getSnapshot()])).not.toContain(SECRET);
     const files = await filesHoldingSecret();
     expect(files.length).toBeGreaterThan(0);
-    expect(files.every((file) => file === "paseo.db" || file === "paseo.db-wal")).toBe(true);
+    expect(files.every((file) => file === "agentlink.db" || file === "agentlink.db-wal")).toBe(
+      true,
+    );
     expect(existsSync(path.join(home, "provider-secrets.json"))).toBe(false);
   });
 
@@ -1226,7 +1235,7 @@ describe("built-in Claude and Codex instances", () => {
     const { clients } = manager.getAgentManagerProviderState();
     await clients["codex-work"].resolveUsageLaunch?.();
     await clients["claude-work"].resolveUsageLaunch?.();
-    const storage = createProviderInstanceStorage({ paseoHome: home, database });
+    const storage = createProviderInstanceStorage({ agentLinkHome: home, database });
     const directories = ["claude-work", "codex-work"].map((id) => storage.directoryPath(id));
     const existing = () => directories.filter((directory) => existsSync(directory));
     expect(existing()).toEqual(directories);

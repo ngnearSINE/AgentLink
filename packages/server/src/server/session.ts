@@ -36,25 +36,25 @@ import {
 } from "./access/session.js";
 import { AccessPolicyError } from "./plugins/access-policy.js";
 import type { ConnectedHosts } from "./connected-hosts/index.js";
-import type { PaseoMcpServer } from "./mcp-server/index.js";
+import type { AgentLinkMcpServer } from "./mcp-server/index.js";
 import { McpServerSession } from "./mcp-server/session.js";
 import {
   createWorkspaceBaseBranchService,
   type WorkspaceBaseBranchService,
 } from "./session/workspace-base-branch/service.js";
-import type { WorkspaceBaseBranchSetRequest } from "@getpaseo/protocol/messages";
+import type { WorkspaceBaseBranchSetRequest } from "@agentlink/protocol/messages";
 import {
   AuthenticationSession,
   createAuthenticationSession,
   isAuthenticationRequest,
 } from "./authentication/index.js";
 import type { BrowserToolsBroker } from "./browser-tools/broker.js";
-import { BrowserAutomationHostCapabilitySchema } from "@getpaseo/protocol/browser-automation/capabilities";
+import { BrowserAutomationHostCapabilitySchema } from "@agentlink/protocol/browser-automation/capabilities";
 import type {
   SessionEventSubscription,
   UsageReportEntry,
   ProviderUsage,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import { relative } from "node:path";
 import { isAbsolute } from "node:path";
 import { CreationService, type CreatedAgent } from "./creation/index.js";
@@ -62,7 +62,7 @@ import type {
   AgentActiveTurnBehavior,
   CreationSnapshot,
   AgentCreateRequest,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import { fingerprintRequest, type MessageReceipts } from "./message-receipts/index.js";
 import { switchProviderAndSend } from "./agent/provider-switch-turn.js";
 import {
@@ -83,8 +83,8 @@ import { v4 as uuidv4 } from "uuid";
 import { lstat, mkdtemp, rename, rm, stat } from "node:fs/promises";
 import { basename, join, resolve, sep } from "path";
 import { homedir } from "node:os";
-import { CLIENT_CAPS, type ClientCapability } from "@getpaseo/protocol/client-capabilities";
-import { formatPluginSourceReference } from "@getpaseo/protocol/plugin-source-reference";
+import { CLIENT_CAPS, type ClientCapability } from "@agentlink/protocol/client-capabilities";
+import { formatPluginSourceReference } from "@agentlink/protocol/plugin-source-reference";
 import {
   AgentQueueCollection,
   ArchivedAgentHead,
@@ -116,12 +116,12 @@ import type {
 } from "../terminal/terminal-manager.js";
 import type { TerminalSession } from "../terminal/terminal.js";
 import { TerminalSessionController } from "../terminal/terminal-session-controller.js";
-import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalActivity } from "@agentlink/protocol/terminal-activity";
 import {
   type BinaryFrame,
   encodePluginEventFrame,
   encodePluginOutputFrame,
-} from "@getpaseo/protocol/binary-frames/index";
+} from "@agentlink/protocol/binary-frames/index";
 import { CursorError } from "./pagination/cursor.js";
 import { type SortSpec } from "./pagination/sortable-pager.js";
 import { prepareAgentHistoryQuery } from "./agent-history-search.js";
@@ -162,14 +162,14 @@ import {
 } from "./session/workspace-scripts/workspace-scripts-service.js";
 import { toWireDaemonConfig, type DaemonConfigStore } from "./daemon-config-store.js";
 import { releaseWorkspaceServicePortPlan } from "./workspace-service-port-registry.js";
-import { getErrorMessage, getErrorMessageOr } from "@getpaseo/protocol/error-utils";
+import { getErrorMessage, getErrorMessageOr } from "@agentlink/protocol/error-utils";
 import { workspaceStatusForClient } from "./workspace-waiting-status-compat.js";
 import { workspaceProjectlessForClient } from "./workspace-projectless-compat.js";
 import {
   resolveManagedWorkspaceScope,
   resolveManagedWorkspaceScopeAsync,
 } from "../utils/managed-workspace.js";
-import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
+import { getParentAgentIdFromLabels } from "@agentlink/protocol/agent-labels";
 import { applyRecordPatch } from "./record-patch.js";
 import type {
   WorkspaceGitRuntimeSnapshot,
@@ -253,7 +253,7 @@ import {
   listImportableProviderSessions,
   normalizeImportAgentRequest,
 } from "./agent/import-sessions.js";
-import { resolvePaseoWorktreesBaseRoot } from "../utils/worktree.js";
+import { resolveAgentLinkWorktreesBaseRoot } from "../utils/worktree.js";
 import { listProjectSuggestions, ProjectSuggestionsRequestError } from "./project-suggestions.js";
 import { DaemonStateGuard } from "./daemon-state-guard.js";
 import { checkoutFromPersistedWorkspacePlacement } from "./workspace-registry-model.js";
@@ -293,7 +293,7 @@ import {
   type SpeechModelsSessionOptions,
 } from "./session/speech/speech-models-session.js";
 import type { FileObserver } from "./file-explorer/observer.js";
-import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import type { ProjectConfigStore } from "../utils/agentlink-config-file.js";
 import { WorkspaceFilesSession } from "./session/files/workspace-files-session.js";
 import { AgentConfigSession } from "./session/agent-config/agent-config-session.js";
 import { ProjectConfigSession } from "./session/project-config/project-config-session.js";
@@ -307,7 +307,7 @@ import type { HubRelationshipManagement } from "./hub/relationship-controller.js
 import { HubExecutionController } from "./hub/execution-controller.js";
 import type { HubExecutionAgents } from "./hub/daemon-executions.js";
 import { DownloadTokenStore } from "./file-download/token-store.js";
-import type { NotificationPreferencesInput } from "@getpaseo/protocol/notification-preferences";
+import type { NotificationPreferencesInput } from "@agentlink/protocol/notification-preferences";
 import type { PushRegistrar } from "./notifications/index.js";
 import {
   archivePersistedWorkspaceRecord,
@@ -321,8 +321,8 @@ import {
   type WorkspaceArchive,
   type WorkspaceArchiveFactory,
 } from "./workspace-archive/index.js";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
-import type { SyncCollectionDelta } from "@getpaseo/protocol/sync/descriptor";
+import type { ScheduleSummary } from "@agentlink/protocol/schedule/types";
+import type { SyncCollectionDelta } from "@agentlink/protocol/sync/descriptor";
 import { createArchiveHeads, listArchivedWorkspaces, type ArchiveHeads } from "./archive/index.js";
 import type { LiveHeartbeatsBackend } from "./schedule/live-heartbeats.js";
 import { renameCurrentBranch as renameCurrentBranchDefault } from "../utils/checkout-git.js";
@@ -370,17 +370,17 @@ import {
   WorkspaceDirectory,
 } from "./workspace-directory.js";
 import {
-  createPaseoWorktree,
-  type CreatePaseoWorktreeInput,
-  type CreatePaseoWorktreeResult,
-} from "./paseo-worktree-service.js";
+  createAgentLinkWorktree,
+  type CreateAgentLinkWorktreeInput,
+  type CreateAgentLinkWorktreeResult,
+} from "./agentlink-worktree-service.js";
 import { WorkspaceAutoName } from "./workspace-auto-name.js";
 import {
-  createPaseoWorktreeWorkflow as createWorktreeWorkflow,
-  type CreatePaseoWorktreeWorkflowResult,
-  handleCreatePaseoWorktreeRequest as handleCreateWorktreeRequest,
-  handlePaseoWorktreeArchiveRequest as handleWorktreeArchiveRequest,
-  handlePaseoWorktreeListRequest as handleWorktreeListRequest,
+  createAgentLinkWorktreeWorkflow as createWorktreeWorkflow,
+  type CreateAgentLinkWorktreeWorkflowResult,
+  handleCreateAgentLinkWorktreeRequest as handleCreateWorktreeRequest,
+  handleAgentLinkWorktreeArchiveRequest as handleWorktreeArchiveRequest,
+  handleAgentLinkWorktreeListRequest as handleWorktreeListRequest,
   handleWorkspaceSetupStatusRequest as handleWorkspaceSetupStatusRequestMessage,
   handleWorkspaceSetupRunRequest as handleWorkspaceSetupRunRequestMessage,
 } from "./worktree-session.js";
@@ -409,8 +409,8 @@ import {
   type SessionScopeResolver,
 } from "./session/session-scope-guard.js";
 import type { PermissionRequirement } from "./authorization/operation-permissions.js";
-import type { UserMessageAuthor } from "@getpaseo/protocol/agent-types";
-import type { PluginAccessRequirement, PluginCallOrigin } from "@getpaseo/plugin/server";
+import type { UserMessageAuthor } from "@agentlink/protocol/agent-types";
+import type { PluginAccessRequirement, PluginCallOrigin } from "@agentlink/plugin/server";
 import { PluginAccessDeniedError } from "./plugins/runtime.js";
 import type { PluginRpcCaller } from "./plugins/index.js";
 import { resolvePluginActorAccount } from "./plugins/access-audit.js";
@@ -439,7 +439,7 @@ function resolveWorkspaceArchiveFactory(
 }
 import { WorktreeRequestError } from "./worktree-errors.js";
 import { toWireError } from "./wire-error.js";
-import { parseGitRemoteLocation } from "@getpaseo/protocol/git-remote";
+import { parseGitRemoteLocation } from "@agentlink/protocol/git-remote";
 import {
   createProjectDirectory,
   ProjectDirectoryRequestError,
@@ -652,7 +652,7 @@ export interface SessionOptions {
   beforeAccessInvitationCreate?: AccessSessionOptions["beforeInvitationCreate"];
   connectedHosts?: ConnectedHosts;
   tunnelManager?: TunnelManager;
-  mcpServer?: PaseoMcpServer;
+  mcpServer?: AgentLinkMcpServer;
   sourceId?: string;
   routed?: boolean;
   principalId?: string;
@@ -679,7 +679,7 @@ export interface SessionOptions {
     expiresAtMs: number;
   };
   pushNotifications: PushRegistrar;
-  paseoHome: string;
+  agentLinkHome: string;
   worktreesRoot?: string;
   agentManager: AgentManager;
   agentProjector?: Pick<AgentProjector, "projectStored">;
@@ -724,47 +724,47 @@ export interface SessionOptions {
     createWorktree: import("./plugins/runtime.js").PluginWorktreeManagerRuntime["createWorktree"];
     removeWorktree: import("./plugins/runtime.js").PluginWorktreeManagerRuntime["removeWorktree"];
     restoreWorktree: import("./plugins/runtime.js").PluginWorktreeManagerRuntime["restoreWorktree"];
-    listPlugins(): Promise<import("@getpaseo/protocol/messages").PluginListItem[]>;
-    getLogs(pluginId: string): import("@getpaseo/protocol/messages").PluginLogEntry[];
+    listPlugins(): Promise<import("@agentlink/protocol/messages").PluginListItem[]>;
+    getLogs(pluginId: string): import("@agentlink/protocol/messages").PluginLogEntry[];
     installDirectory(input: {
       path: string;
       id?: string;
-    }): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
+    }): Promise<import("@agentlink/protocol/messages").PluginListItem>;
     inspectDirectory(path: string): Promise<{ id: string }>;
     installSource(input: {
       source: string;
       id?: string;
       ref?: string;
-    }): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
+    }): Promise<import("@agentlink/protocol/messages").PluginListItem>;
     statusSources(
       pluginId?: string,
-    ): Promise<import("@getpaseo/protocol/messages").PluginSourceStatusItem[]>;
-    listRegistry(): Promise<import("@getpaseo/protocol/plugin-registry").PluginRegistryIndex>;
+    ): Promise<import("@agentlink/protocol/messages").PluginSourceStatusItem[]>;
+    listRegistry(): Promise<import("@agentlink/protocol/plugin-registry").PluginRegistryIndex>;
     getRegistryPlugin(
       id: string,
-    ): Promise<import("@getpaseo/protocol/plugin-registry").PublishedPluginDetail>;
+    ): Promise<import("@agentlink/protocol/plugin-registry").PublishedPluginDetail>;
     previewUpdates(input: {
       pluginId?: string;
-      target?: import("@getpaseo/protocol/messages").PluginUpdateSelection;
-    }): Promise<import("@getpaseo/protocol/messages").PluginUpdatePreview[]>;
+      target?: import("@agentlink/protocol/messages").PluginUpdateSelection;
+    }): Promise<import("@agentlink/protocol/messages").PluginUpdatePreview[]>;
     applyUpdates(
-      proposals: import("@getpaseo/protocol/messages").PluginUpdateProposal[],
-    ): Promise<import("@getpaseo/protocol/messages").PluginUpdateResult[]>;
+      proposals: import("@agentlink/protocol/messages").PluginUpdateProposal[],
+    ): Promise<import("@agentlink/protocol/messages").PluginUpdateResult[]>;
     updateSources(
       pluginId?: string,
-    ): Promise<import("@getpaseo/protocol/messages").PluginSourceUpdateItem[]>;
-    reloadPlugin(pluginId: string): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
-    enablePlugin(pluginId: string): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
-    disablePlugin(pluginId: string): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
+    ): Promise<import("@agentlink/protocol/messages").PluginSourceUpdateItem[]>;
+    reloadPlugin(pluginId: string): Promise<import("@agentlink/protocol/messages").PluginListItem>;
+    enablePlugin(pluginId: string): Promise<import("@agentlink/protocol/messages").PluginListItem>;
+    disablePlugin(pluginId: string): Promise<import("@agentlink/protocol/messages").PluginListItem>;
     setPluginRequired?(
       pluginId: string,
       required: boolean,
-    ): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
+    ): Promise<import("@agentlink/protocol/messages").PluginListItem>;
     removePlugin(pluginId: string): Promise<void>;
     subscribe(listener: (pluginId: string) => void): () => void;
     subscribeSettings?(listener: (pluginId: string, settingsId: string) => void): () => void;
     subscribeUsageReports?(
-      listener: (report: import("@getpaseo/protocol/messages").UsageReportEntry) => void,
+      listener: (report: import("@agentlink/protocol/messages").UsageReportEntry) => void,
     ): () => void;
     catalog(): Array<{ id: string; clientBundle: string; clientBundleHash?: string }>;
     invokePluginRpc: import("./plugins/index.js").PluginService["invokePluginRpc"];
@@ -826,7 +826,7 @@ export interface SessionOptions {
   getWebSocketRuntimeMetrics?: () => DaemonWebSocketRuntimeDiagnosticSnapshot | null;
   listConnectedClients?: (options?: {
     includeInternal?: boolean;
-  }) => import("@getpaseo/protocol/messages").DaemonClientsSnapshot;
+  }) => import("@agentlink/protocol/messages").DaemonClientsSnapshot;
   observeConnectedClients?: (listener: () => void) => () => void;
   getPasswordStatus?: () => { configured: boolean; managedByEnv: boolean };
   setDaemonPassword?: (input: {
@@ -1040,7 +1040,7 @@ export class Session {
     | ((workspace: PersistedWorkspaceRecord) => Promise<void>)
     | null;
   private readonly sessionLogger: pino.Logger;
-  private readonly paseoHome: string;
+  private readonly agentLinkHome: string;
   private readonly projectIconStore: ProjectIconStore;
   private readonly projectIcons: ProjectIconReader;
   private readonly worktreesRoot: string | undefined;
@@ -1165,7 +1165,7 @@ export class Session {
       downloadTokenStore,
       createNetworkTunnelTicket,
       pushNotifications,
-      paseoHome,
+      agentLinkHome,
       worktreesRoot,
       agentManager,
       agentStorage,
@@ -1239,7 +1239,7 @@ export class Session {
     this.onWorkspaceArchiveUpdate = options.publishWorkspaceArchiveUpdates;
     this.onWorkspaceRecovered = onWorkspaceRecovered ?? null;
     this.pushNotifications = pushNotifications;
-    this.paseoHome = paseoHome;
+    this.agentLinkHome = agentLinkHome;
     this.messageReceipts = options.messageReceipts;
     this.agentMessages = options.agentMessages;
     this.ownsAgentQueue = !options.agentQueue;
@@ -1261,7 +1261,7 @@ export class Session {
       this.authorization.allowsPermission("daemon.manage") &&
       this.authorization.allowsPermission("access.manage");
     this.daemonState = new DaemonStateGuard({
-      paseoHome,
+      agentLinkHome,
       worktreesRoot,
       canAccessDaemonState,
     });
@@ -1288,7 +1288,7 @@ export class Session {
           !this.authorization.hasScope() || this.scopeResolver.allowsFileRead(cwd, relPath),
       },
       downloadTokenStore,
-      paseoHome,
+      agentLinkHome,
       daemonState: this.daemonState,
       fileObserver: this.workspaceFileObserver,
       logger: this.sessionLogger,
@@ -1308,7 +1308,7 @@ export class Session {
     this.workspaceBaseBranch =
       options.workspaceBaseBranch ??
       createWorkspaceBaseBranchService({
-        paseoHome: this.paseoHome,
+        agentLinkHome: this.agentLinkHome,
         worktreesRoot: this.worktreesRoot,
         workspaceRegistry: this.workspaceRegistry,
         workspaceGitService: this.workspaceGitService,
@@ -1317,7 +1317,7 @@ export class Session {
     this.gitMutation = createGitMutationService({
       workspaceGitService: this.workspaceGitService,
       logger: this.sessionLogger,
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       onGitMutation: (cwd) => {
         void this.workspaceObservation.noteCwdDemand(cwd);
       },
@@ -1325,7 +1325,7 @@ export class Session {
     this.workspaceAutoName = workspaceAutoName;
     this.workspaceProvisioning = createWorkspaceProvisioningService({
       getArchivingAt: (id) => this.workspaceArchiveOperations.getArchivingAt(id),
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       unarchiveWorkspaceAgents: (request) =>
         unarchiveWorkspaceAgents({
           ...request,
@@ -1343,7 +1343,7 @@ export class Session {
       logger: this.sessionLogger,
     });
     this.workspaceRecovery = createWorkspaceRecoveryService({
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       worktreesRoot: this.worktreesRoot,
       worktreeManagers: this.pluginRuntime,
       getWorkspace: (workspaceId) => this.workspaceRegistry.get(workspaceId),
@@ -1396,9 +1396,9 @@ export class Session {
         isPathAllowed: (cwd) =>
           !this.authorization.hasScope() || this.scopeResolver.allowsRawPath(cwd),
         renameCurrentBranch: async (cwd, branch) =>
-          (await resolveManagedWorkspaceScopeAsync(cwd, this.paseoHome))
+          (await resolveManagedWorkspaceScopeAsync(cwd, this.agentLinkHome))
             ? this.renameCurrentBranch(cwd, branch, {
-                paseoHome: this.paseoHome,
+                agentLinkHome: this.agentLinkHome,
                 worktreesRoot: this.worktreesRoot,
               })
             : this.renameCurrentBranch(cwd, branch),
@@ -1421,7 +1421,7 @@ export class Session {
         }),
         logger: this.sessionLogger,
       }),
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       worktreesRoot: this.worktreesRoot,
       logger: this.sessionLogger,
     });
@@ -1594,7 +1594,7 @@ export class Session {
         emitLifecycleIntent: (intent) => this.emitLifecycleIntent(intent),
       },
       clientId: this.clientId,
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       serverId,
       daemonVersion,
       daemonRuntimeConfig,
@@ -1713,11 +1713,11 @@ export class Session {
     this.workspaceArchiveOperations = resolveWorkspaceArchiveOperations(workspaceArchiveOperations);
     this.workspaceArchiveFactory = resolveWorkspaceArchiveFactory(workspaceArchiveFactory);
     this.createAgentLifecycleDispatch = new CreateAgentLifecycleDispatch({
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       worktreesRoot: this.worktreesRoot,
       agentManager: this.agentManager,
       workspaceArchive: this.createWorkspaceArchive(),
-      createPaseoWorktreeWorkflow: (input) => this.createPaseoWorktreeWorkflow(input),
+      createAgentLinkWorktreeWorkflow: (input) => this.createAgentLinkWorktreeWorkflow(input),
       archiveAgentForClose: (agentId) => this.archiveAgentForClose(agentId),
       emit: (message) => this.emit(message),
       emitAgentRemove: (agentId) => this.agentUpdates.removeAgent(agentId),
@@ -2493,7 +2493,7 @@ export class Session {
         .catch((error) =>
           this.sessionLogger.warn(
             { err: error, cwd: repoRoot },
-            "Failed to emit workspace update after shared paseo.json change",
+            "Failed to emit workspace update after shared agentlink.json change",
           ),
         );
     });
@@ -3337,7 +3337,7 @@ export class Session {
   private createScopeResolver(): SessionScopeResolver {
     return createDaemonScopeResolver({
       authorization: this.authorization,
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       projectRegistry: this.projectRegistry,
       workspaceRegistry: this.workspaceRegistry,
       agentManager: this.agentManager,
@@ -3758,7 +3758,7 @@ export class Session {
       | "plugin.disable.response"
       | "plugin.set_required.response",
     requestId: string,
-    action: Promise<import("@getpaseo/protocol/messages").PluginListItem>,
+    action: Promise<import("@agentlink/protocol/messages").PluginListItem>,
   ): Promise<void> {
     return action.then((plugin) => {
       this.emit({ type, payload: { requestId, plugin } });
@@ -3882,7 +3882,7 @@ export class Session {
     }
     if (!this.supports(CLIENT_CAPS.pluginBinaryPayloads) || this.onBinaryMessage === null)
       throw new Error(
-        `Update Paseo to receive the binary output of plugin RPC ${request.pluginId}.${request.method}`,
+        `Update AgentLink to receive the binary output of plugin RPC ${request.pluginId}.${request.method}`,
       );
     await this.emitBinaryReply(
       encodePluginOutputFrame(request.requestId, output),
@@ -4482,12 +4482,12 @@ export class Session {
         return this.handleProjectListRequest(msg);
       case "project.suggestions.request":
         return this.handleProjectSuggestionsRequest(msg);
-      case "paseo_worktree_list_request":
-        return this.handlePaseoWorktreeListRequest(msg);
-      case "paseo_worktree_archive_request":
-        return this.handlePaseoWorktreeArchiveRequest(msg);
-      case "create_paseo_worktree_request":
-        return this.handleCreatePaseoWorktreeRequest(msg);
+      case "agentlink_worktree_list_request":
+        return this.handleAgentLinkWorktreeListRequest(msg);
+      case "agentlink_worktree_archive_request":
+        return this.handleAgentLinkWorktreeArchiveRequest(msg);
+      case "create_agentlink_worktree_request":
+        return this.handleCreateAgentLinkWorktreeRequest(msg);
       // COMPAT(desktopEditorBridge): added in v0.1.88, remove after 2026-12-03 once old clients no longer call daemon editor RPCs.
       case "list_available_editors_request":
         return this.handleLegacyListAvailableEditorsRequest(msg);
@@ -5696,7 +5696,7 @@ export class Session {
   ): Promise<void> {
     try {
       this.workspaceBaseBranch ??= createWorkspaceBaseBranchService({
-        paseoHome: this.paseoHome,
+        agentLinkHome: this.agentLinkHome,
         worktreesRoot: this.worktreesRoot,
         workspaceRegistry: this.workspaceRegistry,
         workspaceGitService: this.workspaceGitService,
@@ -6093,7 +6093,7 @@ export class Session {
       const agentInput = request.agent;
       const preResolvedAgentPrompt = agentInput
         ? await resolveAgentPrompt({
-            paseoHome: this.paseoHome,
+            agentLinkHome: this.agentLinkHome,
             text: agentInput.initialPrompt?.trim() ?? "",
             images: agentInput.images,
             attachments: agentInput.attachments,
@@ -6302,7 +6302,7 @@ export class Session {
       }`,
     );
 
-    let createdWorktreeForCleanup: CreatePaseoWorktreeWorkflowResult | null = null;
+    let createdWorktreeForCleanup: CreateAgentLinkWorktreeWorkflowResult | null = null;
     let createdAgentId: string | null = null;
     try {
       const requestedCwd = resolve(config.cwd);
@@ -6318,7 +6318,7 @@ export class Session {
       const resolvedPrompt =
         preResolvedPrompt ??
         (await resolveAgentPrompt({
-          paseoHome: this.paseoHome,
+          agentLinkHome: this.agentLinkHome,
           text: trimmedPrompt ?? "",
           images,
           attachments,
@@ -6357,7 +6357,7 @@ export class Session {
           agentManager: this.agentManager,
           agentStorage: this.agentStorage,
           logger: this.sessionLogger,
-          paseoHome: this.paseoHome,
+          agentLinkHome: this.agentLinkHome,
           worktreesRoot: this.worktreesRoot,
           providerSnapshotManager: this.providerSnapshotManager,
         },
@@ -6430,7 +6430,7 @@ export class Session {
 
   private async resolveSessionCreateAgentIntent(input: {
     request: CreateAgentRequestMessage;
-    createdWorktree: CreatePaseoWorktreeWorkflowResult | null;
+    createdWorktree: CreateAgentLinkWorktreeWorkflowResult | null;
     workspacePromptTitle: string | null;
   }): Promise<ResolvedSessionCreateAgentIntent> {
     const { request, createdWorktree } = input;
@@ -7283,21 +7283,21 @@ export class Session {
     }
   }
 
-  private async handlePaseoWorktreeListRequest(
-    msg: Extract<SessionInboundMessage, { type: "paseo_worktree_list_request" }>,
+  private async handleAgentLinkWorktreeListRequest(
+    msg: Extract<SessionInboundMessage, { type: "agentlink_worktree_list_request" }>,
   ): Promise<void> {
     return handleWorktreeListRequest(
       {
         emit: (message) => this.emit(message),
-        paseoHome: this.paseoHome,
+        agentLinkHome: this.agentLinkHome,
         workspaceGitService: this.workspaceGitService,
       },
       msg,
     );
   }
 
-  private async handlePaseoWorktreeArchiveRequest(
-    msg: Extract<SessionInboundMessage, { type: "paseo_worktree_archive_request" }>,
+  private async handleAgentLinkWorktreeArchiveRequest(
+    msg: Extract<SessionInboundMessage, { type: "agentlink_worktree_archive_request" }>,
   ): Promise<void> {
     return handleWorktreeArchiveRequest(
       {
@@ -8066,7 +8066,7 @@ export class Session {
   }
 
   private async describeCreatedWorktreeWorkspace(
-    result: CreatePaseoWorktreeResult,
+    result: CreateAgentLinkWorktreeResult,
   ): Promise<WorkspaceDescriptorPayload> {
     const projectRecord = result.workspace.projectId
       ? await this.projectRegistry.get(result.workspace.projectId)
@@ -8108,7 +8108,7 @@ export class Session {
       gitRuntime: {
         currentBranch: result.worktree.branchName || null,
         remoteUrl: null,
-        isPaseoOwnedWorktree: true,
+        isAgentLinkOwnedWorktree: true,
         isDirty: false,
         aheadBehind: null,
         aheadOfOrigin: null,
@@ -8223,8 +8223,8 @@ export class Session {
       return run(null);
     }
     const checkoutPath = await resolveWorkspaceBackingPath(workspace, {
-      paseoHome: this.paseoHome,
-      paseoWorktreesBaseRoot: this.worktreesRoot,
+      agentLinkHome: this.agentLinkHome,
+      agentLinkWorktreesBaseRoot: this.worktreesRoot,
     });
     return this.workspaceArchiveOperations.withCheckout(checkoutPath, () => run(checkoutPath));
   }
@@ -8235,8 +8235,8 @@ export class Session {
     let checkoutPath = normalizedCwd;
     if (matchingWorkspace) {
       checkoutPath = await resolveWorkspaceBackingPath(matchingWorkspace, {
-        paseoHome: this.paseoHome,
-        paseoWorktreesBaseRoot: this.worktreesRoot,
+        agentLinkHome: this.agentLinkHome,
+        agentLinkWorktreesBaseRoot: this.worktreesRoot,
       });
     } else {
       const checkout = await this.workspaceGitService.getCheckout(normalizedCwd);
@@ -8292,10 +8292,10 @@ export class Session {
     await this.restoreWorkspaceAndEmit(record.workspaceId);
   }
 
-  private async createPaseoWorktree(
-    input: CreatePaseoWorktreeInput,
-  ): Promise<CreatePaseoWorktreeResult> {
-    const result = await createPaseoWorktree(input, {
+  private async createAgentLinkWorktree(
+    input: CreateAgentLinkWorktreeInput,
+  ): Promise<CreateAgentLinkWorktreeResult> {
+    const result = await createAgentLinkWorktree(input, {
       lifecycle: this.pluginRuntime,
       worktreeManagers: this.pluginRuntime,
       github: this.github,
@@ -8323,8 +8323,8 @@ export class Session {
         cwd: workspace.cwd,
         kind: workspace.kind,
         worktreeRoot: workspace.worktreeRoot,
-        isPaseoOwnedWorktree: workspace.isPaseoOwnedWorktree,
-        isPaseoOwnedDirectory: workspace.isPaseoOwnedDirectory,
+        isAgentLinkOwnedWorktree: workspace.isAgentLinkOwnedWorktree,
+        isAgentLinkOwnedDirectory: workspace.isAgentLinkOwnedDirectory,
         mainRepoRoot: workspace.mainRepoRoot,
         worktreeManagerPluginId: workspace.worktreeManagerPluginId,
         untrustedSource: workspace.untrustedSource,
@@ -8714,8 +8714,8 @@ export class Session {
         agentManager: this.agentManager,
         projectRegistry: this.projectRegistry,
         workspaceGitService: this.workspaceGitService,
-        paseoWorktreesRoot: resolvePaseoWorktreesBaseRoot({
-          paseoHome: this.paseoHome,
+        agentLinkWorktreesRoot: resolveAgentLinkWorktreesBaseRoot({
+          agentLinkHome: this.agentLinkHome,
           worktreesRoot: this.worktreesRoot,
         }),
       });
@@ -9184,7 +9184,7 @@ export class Session {
 
     const sourceCwd = await resolveWorktreeSourceCwd(source, this.projectRegistry);
 
-    const result = await this.createPaseoWorktreeWorkflow({
+    const result = await this.createAgentLinkWorktreeWorkflow({
       cwd: sourceCwd,
       workspaceId,
       projectId: source.projectId,
@@ -9219,7 +9219,7 @@ export class Session {
 
     if (
       !this.supports(CLIENT_CAPS.projectlessWorkspaces) &&
-      resolveManagedWorkspaceScope(cwd, this.paseoHome)
+      resolveManagedWorkspaceScope(cwd, this.agentLinkHome)
     ) {
       this.emit({
         type: "open_project_response",
@@ -9541,7 +9541,7 @@ export class Session {
         }
       }
 
-      const cloneStagingPath = await mkdtemp(resolve(targetParent, ".paseo-clone-"));
+      const cloneStagingPath = await mkdtemp(resolve(targetParent, ".agentlink-clone-"));
       try {
         await runGitCommand(["clone", repo.cloneUrl, cloneStagingPath], {
           cwd: targetParent,
@@ -9778,31 +9778,31 @@ export class Session {
     });
   }
 
-  private async handleCreatePaseoWorktreeRequest(
-    request: Extract<SessionInboundMessage, { type: "create_paseo_worktree_request" }>,
+  private async handleCreateAgentLinkWorktreeRequest(
+    request: Extract<SessionInboundMessage, { type: "create_agentlink_worktree_request" }>,
   ): Promise<void> {
     return handleCreateWorktreeRequest(
       {
-        paseoHome: this.paseoHome,
+        agentLinkHome: this.agentLinkHome,
         worktreesRoot: this.worktreesRoot,
         describeWorkspaceRecord: (result) => this.describeCreatedWorktreeWorkspace(result),
         emit: (message) => this.emit(message),
         sessionLogger: this.sessionLogger,
-        createPaseoWorktreeWorkflow: (input) => this.createPaseoWorktreeWorkflow(input),
+        createAgentLinkWorktreeWorkflow: (input) => this.createAgentLinkWorktreeWorkflow(input),
       },
       request,
     );
   }
 
-  private async createPaseoWorktreeWorkflow(
-    input: CreatePaseoWorktreeInput,
-  ): Promise<CreatePaseoWorktreeWorkflowResult> {
+  private async createAgentLinkWorktreeWorkflow(
+    input: CreateAgentLinkWorktreeInput,
+  ): Promise<CreateAgentLinkWorktreeWorkflowResult> {
     return createWorktreeWorkflow(
       {
         lifecycle: this.commandLifecycle,
-        paseoHome: this.paseoHome,
+        agentLinkHome: this.agentLinkHome,
         worktreesRoot: this.worktreesRoot,
-        createPaseoWorktree: (workflowInput) => this.createPaseoWorktree(workflowInput),
+        createAgentLinkWorktree: (workflowInput) => this.createAgentLinkWorktree(workflowInput),
         warmWorkspaceGitData: (workspace) => this.warmWorkspaceGitDataForWorkspace(workspace),
         autoNameWorkspaceBranchForFirstAgent: (autoNameInput) =>
           this.workspaceAutoName.scheduleForWorktree(autoNameInput, {
@@ -9867,7 +9867,7 @@ export class Session {
           }),
         startWorkspaceSetup: (workspaceId, operation) =>
           this.workspaceSetupRuntime.start(workspaceId, operation),
-        paseoHome: this.paseoHome,
+        agentLinkHome: this.agentLinkHome,
         worktreesRoot: this.worktreesRoot,
         emitWorkspaceUpdateForWorkspaceId: (workspaceId) =>
           this.emitWorkspaceUpdateForWorkspaceId(workspaceId),
@@ -9890,8 +9890,8 @@ export class Session {
   private buildWorkspaceArchiveDependencies(): ArchiveDependencies {
     return {
       lifecycle: this.commandLifecycle,
-      paseoHome: this.paseoHome,
-      paseoWorktreesBaseRoot: this.worktreesRoot,
+      agentLinkHome: this.agentLinkHome,
+      agentLinkWorktreesBaseRoot: this.worktreesRoot,
       worktreeManagers: this.pluginRuntime,
       workspaceArchiveOperations: this.workspaceArchiveOperations,
       github: this.github,
@@ -11116,7 +11116,7 @@ export class Session {
                     timestamp: new Date().toISOString(),
                     item: {
                       type: "assistant_message",
-                      text: "Please upgrade the Paseo app to view this subagent conversation.",
+                      text: "Please upgrade the AgentLink app to view this subagent conversation.",
                     },
                   },
                 ],
@@ -11391,7 +11391,7 @@ export class Session {
   ): Promise<{ deliveryStatus: "queued"; messageId: string } | undefined> {
     const messageId = msg.messageId ?? uuidv4();
     const { prompt, uploadedImages, clientUploadedImages, attachments } = await resolveAgentPrompt({
-      paseoHome: this.paseoHome,
+      agentLinkHome: this.agentLinkHome,
       text: msg.text,
       images: msg.images,
       attachments: msg.attachments,
@@ -11593,7 +11593,7 @@ export class Session {
 
       const { prompt, uploadedImages, clientUploadedImages, attachments } =
         await resolveAgentPrompt({
-          paseoHome: this.paseoHome,
+          agentLinkHome: this.agentLinkHome,
           text: msg.text,
           images: msg.images,
           attachments: msg.attachments,
@@ -12171,7 +12171,7 @@ export class Session {
       ...snapshot,
       status: "failed" as const,
       error:
-        "Workspace setup is blocked pending approval of code from a fork pull request. Update Paseo to review and run setup.",
+        "Workspace setup is blocked pending approval of code from a fork pull request. Update AgentLink to review and run setup.",
     };
     return message.type === "workspace_setup_progress"
       ? { ...message, payload: { ...message.payload, ...legacySnapshot } }

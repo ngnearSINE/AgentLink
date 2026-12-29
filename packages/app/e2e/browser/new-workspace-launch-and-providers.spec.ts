@@ -1,7 +1,7 @@
 import { mkdtemp, rename, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import type { FormPreferences } from "@/create-agent-preferences/preferences";
 import { expect, type Page } from "../support/fixtures";
 import { test } from "../support/creation-fixtures";
@@ -87,7 +87,7 @@ test.use({
   },
 });
 
-const PREFERENCES_KEY = "@paseo:create-agent-preferences";
+const PREFERENCES_KEY = "@agentlink:create-agent-preferences";
 
 // The sentinel becomes `$0` (a positional shell parameter, not string interpolation into the
 // script), so the prompt reaches a real process exactly as typed. `cat` waits until project
@@ -289,7 +289,7 @@ async function setRecoveryProviderAvailability(
   await client.patchDaemonConfig({
     providers: {
       [RECOVERY_PROVIDER]: {
-        command: [available ? process.execPath : "/missing-paseo-diagnostic-provider"],
+        command: [available ? process.execPath : "/missing-agentlink-diagnostic-provider"],
       },
     },
   });
@@ -702,7 +702,7 @@ test.describe("New workspace provider defaults", () => {
       page,
     }) => {
       const workspace = await seedWorkspace({ repoPrefix: "model-memory-scope-" });
-      const binDir = await mkdtemp(path.join(tmpdir(), "paseo-model-memory-bin-"));
+      const binDir = await mkdtemp(path.join(tmpdir(), "agentlink-model-memory-bin-"));
       const executable = path.join(binDir, "provider-node");
       await symlink(process.execPath, executable);
       const provider = await seedModelProvider({

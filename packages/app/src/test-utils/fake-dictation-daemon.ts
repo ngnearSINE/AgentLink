@@ -1,6 +1,6 @@
-import type { ConnectionState } from "@getpaseo/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { ConnectionState } from "@agentlink/client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { SessionOutboundMessage } from "@agentlink/protocol/messages";
 import type { DaemonDictationClientSource } from "@/dictation";
 
 export interface FakeDictationDaemonOptions {

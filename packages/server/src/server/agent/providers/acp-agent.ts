@@ -1,11 +1,11 @@
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
-import { parseMcpToolName } from "@getpaseo/protocol/mcp-tool-name";
+import type { ProviderOptions } from "@agentlink/protocol/agent-types";
+import { parseMcpToolName } from "@agentlink/protocol/mcp-tool-name";
 import { readFileStamp } from "../../../utils/file-stamp.js";
 import { isWebUrl } from "./tool-call-detail-primitives.js";
 import {
   createBoundedNdJsonStream,
   type ProviderStreamLimitError,
-} from "@getpaseo/protocol/provider-line-reader";
+} from "@agentlink/protocol/provider-line-reader";
 import { ACPProviderOptionsSchema } from "./acp-options.js";
 import { applyProviderOptionsPatch } from "../option-controls.js";
 import { assertChangesAreLive } from "../provider-options.js";
@@ -19,7 +19,7 @@ import path from "node:path";
 import { Readable, Writable } from "node:stream";
 import { setImmediate } from "node:timers/promises";
 
-import type { ProviderCatalogRefreshMode, ProviderLaunch } from "@getpaseo/plugin/server/provider";
+import type { ProviderCatalogRefreshMode, ProviderLaunch } from "@agentlink/plugin/server/provider";
 import { resolveDaemonVersion } from "../../daemon-version.js";
 import { terminateWithTreeKill } from "../../../utils/tree-kill.js";
 import type { ProcessTerminator } from "../../../utils/tree-kill.js";
@@ -445,7 +445,7 @@ export function createLoggedNdJsonStream(
 
 // Lets a provider that publishes its slash commands through a vendor-specific
 // ACP extension notification (rather than the standard
-// `available_commands_update` session update) translate that payload into Paseo
+// `available_commands_update` session update) translate that payload into AgentLink
 // slash commands, without the generic ACP session/client carrying any vendor
 // knowledge. Return the parsed commands (possibly empty) for a notification this
 // provider owns, or null to ignore notifications it does not handle.
@@ -1080,8 +1080,8 @@ let cachedAcpClientInfo: { name: string; title: string; version: string } | null
 function resolveAcpClientInfo(): { name: string; title: string; version: string } {
   if (!cachedAcpClientInfo) {
     cachedAcpClientInfo = {
-      name: "paseo",
-      title: "Paseo",
+      name: "agentlink",
+      title: "AgentLink",
       version: resolveDaemonVersion(import.meta.url),
     };
   }
@@ -2155,7 +2155,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
   private configOptions: SessionConfigOption[] = [];
   /** How the opened session differs from the options it was given. */
   openOptionsPatch: Record<string, unknown> = {};
-  /** Selects the provider moves while Paseo is opening or applying options belong to that result, not to events. */
+  /** Selects the provider moves while AgentLink is opening or applying options belong to that result, not to events. */
   private optionsTransactionDepth = 0;
   private cachedCommands: AgentSlashCommand[] = [];
   /** When the last command batch arrived; null while nothing has been published. */
@@ -2917,7 +2917,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       this.reportFeatureChanges(before);
       throw error;
     }
-    // Auto Accept is Paseo's own setting, so it changes only once every write has been accepted.
+    // Auto Accept is AgentLink's own setting, so it changes only once every write has been accepted.
     if (ACP_AUTO_ACCEPT_FEATURE_ID in options) {
       this.config.providerOptions = {
         ...this.config.providerOptions,
@@ -3317,7 +3317,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       }
     }
 
-    // Match Zed acp.rs:3189-3220 when Paseo is not handling the request locally.
+    // Match Zed acp.rs:3189-3220 when AgentLink is not handling the request locally.
     const requestId = randomUUID();
     const toolSnapshot = this.transformToolSnapshot(
       this.toolCalls.get(params.toolCall.toolCallId) ??
@@ -3861,9 +3861,9 @@ export class ACPAgentSession implements AgentSession, ACPClient {
 
   /**
    * A stored feature value is a preference carried over from whichever model the user
-   * last configured, so the session it lands on may have no such option. Paseo's own
+   * last configured, so the session it lands on may have no such option. AgentLink's own
    * guard says so when the session's options are accurate. A model switch answers with
-   * an empty response, leaving Paseo holding the previous model's options, and then the
+   * an empty response, leaving AgentLink holding the previous model's options, and then the
    * provider is the one that rejects the write as invalid params. Outside those two
    * cases the write failed for a reason the user needs to see.
    */

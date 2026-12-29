@@ -1,15 +1,18 @@
 import { TerminalIdInUseError } from "./terminal-id-in-use-error.js";
-import { createTerminalId } from "@getpaseo/protocol/terminal-id";
+import { createTerminalId } from "@agentlink/protocol/terminal-id";
 import type { TerminalReplaySink, TerminalReplayMetadata } from "./terminal-replay.js";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import type { Logger } from "pino";
-import { createExternalProcessEnv } from "../server/paseo-env.js";
+import { createExternalProcessEnv } from "../server/agentlink-env.js";
 import { assertAbsolutePath, isSameOrDescendantPath } from "../server/path-utils.js";
 import { writtenDuringThisBoot } from "../server/pid-lock.js";
 import type { WorkerTerminalState } from "./terminal-worker-protocol.js";
-import type { TerminalActivity, TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
-import { deriveTerminalActivityStatusBucket } from "@getpaseo/protocol/terminal-activity";
+import type {
+  TerminalActivity,
+  TerminalActivityState,
+} from "@agentlink/protocol/terminal-activity";
+import { deriveTerminalActivityStatusBucket } from "@agentlink/protocol/terminal-activity";
 import type {
   ClientMessage,
   ServerMessage,
@@ -18,7 +21,7 @@ import type {
   TerminalExitInfo,
   TerminalSession,
 } from "./terminal.js";
-import { resolvePaseoCliExecutablePath } from "./paseo-cli-path.js";
+import { resolveAgentLinkCliExecutablePath } from "./agentlink-cli-path.js";
 import type { CaptureTerminalLinesResult } from "./terminal-capture.js";
 import { connectTerminalWorker, type TerminalWorkerConnection } from "./terminal-worker-client.js";
 import { launchTerminalWorker } from "./terminal-worker-launch.js";
@@ -111,7 +114,7 @@ interface WorkerTerminalRecord {
 
 export interface TerminalCreateEnvironment {
   baseEnv: Record<string, string>;
-  paseoCliPath: string | null;
+  agentLinkCliPath: string | null;
 }
 
 interface WorkerTerminalManagerOptions {
@@ -141,7 +144,7 @@ export interface DaemonTerminalManager extends TerminalManager {
 function resolveDaemonTerminalCreateEnvironment(): TerminalCreateEnvironment {
   return {
     baseEnv: createExternalProcessEnv(process.env),
-    paseoCliPath: resolvePaseoCliExecutablePath(),
+    agentLinkCliPath: resolveAgentLinkCliExecutablePath(),
   };
 }
 
@@ -868,7 +871,7 @@ export function createWorkerTerminalManager(
             ...options,
             id: terminalId,
             baseEnv: environment.baseEnv,
-            paseoCliPath: environment.paseoCliPath,
+            agentLinkCliPath: environment.agentLinkCliPath,
           },
         },
         { onFinished: release },
@@ -999,8 +1002,8 @@ export function createWorkerTerminalManager(
 }
 
 export interface StartWorkerTerminalManagerOptions {
-  paseoHome: string;
-  paseoVersion: string;
+  agentLinkHome: string;
+  agentLinkVersion: string;
   logger: Logger;
   requestTimeoutMs?: number;
   /** Probes whether a drained worker's record is still there. Defaults to `fs.access`. */
@@ -1022,7 +1025,7 @@ interface LiveWorkerRecord {
 /**
  * Connects the daemon to its terminal workers. A worker of this daemon's protocol is adopted
  * (restart, crash, `stop --keep-terminals`); one a protocol older is adopted to drain; anything
- * older is shut down, its terminals closed; one from a newer Paseo is left running and the
+ * older is shut down, its terminals closed; one from a newer AgentLink is left running and the
  * terminal service reports it as incompatible. Starting adopts only: `launchWorker` or the first
  * terminal creation launches a worker, when none is current, none is incompatible and fewer than
  * two run; when two run, the first terminal created after one of them exits launches it. Records
@@ -1037,7 +1040,7 @@ export async function startWorkerTerminalManager(
   const log = (message: string, fields?: Record<string, unknown>) => logger.info(fields, message);
   const live: LiveWorkerRecord[] = [];
   const toReap: string[] = [];
-  for (const file of await listTerminalWorkerRecords(options.paseoHome)) {
+  for (const file of await listTerminalWorkerRecords(options.agentLinkHome)) {
     if ("error" in file) {
       logger.warn({ recordPath: file.path, err: file.error }, "Unreadable terminal worker record");
       continue;
@@ -1073,7 +1076,7 @@ export async function startWorkerTerminalManager(
 
   if (toReap.length > 0) {
     await reapTerminalWorkers({
-      paseoHome: options.paseoHome,
+      agentLinkHome: options.agentLinkHome,
       gracefulMs: 0,
       recordPaths: toReap,
       inspector,
@@ -1090,14 +1093,14 @@ export async function startWorkerTerminalManager(
         {
           pid: entry.record.pid,
           protocolVersion: entry.record.protocolVersion,
-          paseoVersion: entry.record.paseoVersion,
+          agentLinkVersion: entry.record.agentLinkVersion,
           terminals: entry.record.terminals.length,
         },
         "Closing a terminal worker two or more protocol versions old; its terminals close",
       );
     }
     await reapTerminalWorkers({
-      paseoHome: options.paseoHome,
+      agentLinkHome: options.agentLinkHome,
       recordPaths: obsolete.map((entry) => entry.path),
       inspector,
       log,
@@ -1107,11 +1110,15 @@ export async function startWorkerTerminalManager(
   }
 
   const closeAll = async () => {
-    const result = await reapTerminalWorkers({ paseoHome: options.paseoHome, inspector, log });
+    const result = await reapTerminalWorkers({
+      agentLinkHome: options.agentLinkHome,
+      inspector,
+      log,
+    });
     logger.info(result, "Terminals closed");
   };
   const prune = async () => {
-    const result = await pruneTerminalWorkerRuntimes(options.paseoHome);
+    const result = await pruneTerminalWorkerRuntimes(options.agentLinkHome);
     if (result.removed.length > 0)
       log("Removed terminal worker copies", { removed: result.removed });
     for (const failure of result.failed) {
@@ -1121,7 +1128,7 @@ export async function startWorkerTerminalManager(
 
   const pruneAfterExit = async (workerPid: number) => {
     const removed = await waitForTerminalWorkerRecordRemoval({
-      recordPath: terminalWorkerRecordPath(options.paseoHome, workerPid),
+      recordPath: terminalWorkerRecordPath(options.agentLinkHome, workerPid),
       timeoutMs: DRAINED_WORKER_EXIT_TIMEOUT_MS,
       checkRecordAccess: options.checkRecordAccess,
     });
@@ -1135,7 +1142,7 @@ export async function startWorkerTerminalManager(
   const newer = live.find((entry) => entry.fit === "newer");
   if (newer) {
     const incompatible = new TerminalWorkerIncompatibleError({
-      paseoVersion: newer.record.paseoVersion,
+      agentLinkVersion: newer.record.agentLinkVersion,
       protocolVersion: newer.record.protocolVersion,
     });
     logger.error({ pid: newer.record.pid }, incompatible.message);
@@ -1170,8 +1177,8 @@ export async function startWorkerTerminalManager(
             ownership.status === "unverified"
           ) {
             await reapTerminalWorkers({
-              paseoHome: options.paseoHome,
-              recordPaths: [terminalWorkerRecordPath(options.paseoHome, record.pid)],
+              agentLinkHome: options.agentLinkHome,
+              recordPaths: [terminalWorkerRecordPath(options.agentLinkHome, record.pid)],
               inspector,
               log,
               gracefulMs: 0,
@@ -1262,15 +1269,15 @@ export async function startWorkerTerminalManager(
   // Counted from the records rather than from what startup drove: a worker a cleanup could not
   // confirm gone keeps running, and a draining one exits on its own.
   const startCurrent = async (): Promise<TerminalWorkerPoolMember> => {
-    const running = await countRunningTerminalWorkers(options.paseoHome, inspector);
+    const running = await countRunningTerminalWorkers(options.agentLinkHome, inspector);
     if (running >= MAX_TERMINAL_WORKERS) {
       throw new NoTerminalWorkerAvailableError(
-        `${running} terminal workers are already running in ${options.paseoHome}; new terminals can open once one of them exits`,
+        `${running} terminal workers are already running in ${options.agentLinkHome}; new terminals can open once one of them exits`,
       );
     }
     const launched = await launchTerminalWorker({
-      paseoHome: options.paseoHome,
-      paseoVersion: options.paseoVersion,
+      agentLinkHome: options.agentLinkHome,
+      agentLinkVersion: options.agentLinkVersion,
     });
     const connection = await connectTerminalWorker({
       socketPath: launched.record.socketPath,
@@ -1319,11 +1326,11 @@ export async function startWorkerTerminalManager(
 // whose socket probe was inconclusive count; a worker confirmed gone, a pid proven to belong to
 // another process, or an unverified refused-socket record does not.
 async function countRunningTerminalWorkers(
-  paseoHome: string,
+  agentLinkHome: string,
   inspector: TerminalWorkerProcessInspector,
 ): Promise<number> {
   let running = 0;
-  for (const file of await listTerminalWorkerRecords(paseoHome)) {
+  for (const file of await listTerminalWorkerRecords(agentLinkHome)) {
     if ("error" in file) {
       running += 1;
       continue;

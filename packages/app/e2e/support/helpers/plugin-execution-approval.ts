@@ -16,9 +16,9 @@ export async function createClientProbePlugin(spec: ClientProbePluginSpec): Prom
   directory: string;
   cleanup: () => Promise<void>;
 }> {
-  const directory = await mkdtemp(path.join(tmpdir(), `paseo-plugin-approval-${spec.id}-`));
+  const directory = await mkdtemp(path.join(tmpdir(), `agentlink-plugin-approval-${spec.id}-`));
   await writeFile(
-    path.join(directory, "paseo-plugin.json"),
+    path.join(directory, "agentlink-plugin.json"),
     JSON.stringify({
       id: spec.id,
       name: spec.name,
@@ -45,9 +45,9 @@ async function writeClientProbeSource(
     path.join(directory, "index.client.tsx"),
     `import React from "react";
 import { Text, View } from "react-native";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+import { SidebarRow } from "@agentlink/plugin/client/ui";
 
-const executed = (globalThis.__paseoPluginExecutions = globalThis.__paseoPluginExecutions || []);
+const executed = (globalThis.__agentLinkPluginExecutions = globalThis.__agentLinkPluginExecutions || []);
 executed.push(${JSON.stringify(spec.markerKey)});
 
 function ProbeScreen({ theme }) {
@@ -205,7 +205,7 @@ export async function expectChangedPluginCodePrompt(
   ).toBeVisible();
   await expect(
     page.getByText(
-      "The app code this host sends for this plugin is different from what you allowed. This happens when the plugin is updated, and sometimes when Paseo is updated on the host.",
+      "The app code this host sends for this plugin is different from what you allowed. This happens when the plugin is updated, and sometimes when AgentLink is updated on the host.",
       { exact: true },
     ),
   ).toBeVisible();
@@ -282,7 +282,8 @@ export async function approveClientPluginsInUi(
 
 export async function getExecutedPluginMarkers(page: Page): Promise<string[]> {
   return page.evaluate(() => {
-    const raw = (globalThis as { __paseoPluginExecutions?: unknown }).__paseoPluginExecutions;
+    const raw = (globalThis as { __agentLinkPluginExecutions?: unknown })
+      .__agentLinkPluginExecutions;
     return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
   });
 }
@@ -303,9 +304,9 @@ export async function expectExecutedPluginMarkersContain(
 
 export async function reloadKeepingPersistedState(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const nonce = localStorage.getItem("@paseo:e2e-seed-nonce");
+    const nonce = localStorage.getItem("@agentlink:e2e-seed-nonce");
     if (!nonce) throw new Error("Expected e2e seed nonce before reload");
-    localStorage.setItem("@paseo:e2e-disable-default-seed-once", nonce);
+    localStorage.setItem("@agentlink:e2e-disable-default-seed-once", nonce);
   });
   await page.reload();
 }

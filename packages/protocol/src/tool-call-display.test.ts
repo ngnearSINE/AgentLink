@@ -59,19 +59,19 @@ describe("shared tool-call display mapping", () => {
 
   it("builds display model for worktree setup detail", () => {
     const display = buildToolCallDisplayModel({
-      name: "paseo_worktree_setup",
+      name: "agentlink_worktree_setup",
       status: "running",
       error: null,
       detail: {
         type: "worktree_setup",
-        worktreePath: "/tmp/repo/.paseo/worktrees/repo/branch",
+        worktreePath: "/tmp/repo/.agentlink/worktrees/repo/branch",
         branchName: "feature-branch",
         log: "==> [1/1] Running: npm install\n",
         commands: [
           {
             index: 1,
             command: "npm install",
-            cwd: "/tmp/repo/.paseo/worktrees/repo/branch",
+            cwd: "/tmp/repo/.agentlink/worktrees/repo/branch",
             log: "==> [1/1] Running: npm install\n",
             status: "running",
             exitCode: null,
@@ -135,9 +135,9 @@ describe("shared tool-call display mapping", () => {
     });
   });
 
-  it("humanizes Paseo MCP tool names (Claude Code format)", () => {
+  it("humanizes AgentLink MCP tool names (Claude Code format)", () => {
     const display = buildToolCallDisplayModel({
-      name: "mcp__paseo__create_agent",
+      name: "mcp__agentlink__create_agent",
       status: "running",
       error: null,
       detail: { type: "unknown", input: null, output: null },
@@ -145,9 +145,9 @@ describe("shared tool-call display mapping", () => {
     expect(display.displayName).toBe("Create agent");
   });
 
-  it("humanizes Paseo MCP tool names (Codex format)", () => {
+  it("humanizes AgentLink MCP tool names (Codex format)", () => {
     const display = buildToolCallDisplayModel({
-      name: "paseo.create_agent",
+      name: "agentlink.create_agent",
       status: "running",
       error: null,
       detail: { type: "unknown", input: null, output: null },
@@ -155,9 +155,9 @@ describe("shared tool-call display mapping", () => {
     expect(display.displayName).toBe("Create agent");
   });
 
-  it("humanizes list_agents Paseo tool", () => {
+  it("humanizes list_agents AgentLink tool", () => {
     const display = buildToolCallDisplayModel({
-      name: "mcp__paseo__list_agents",
+      name: "mcp__agentlink__list_agents",
       status: "running",
       error: null,
       detail: { type: "unknown", input: null, output: null },
@@ -213,21 +213,21 @@ describe("MCP tool-call display", () => {
     expect(display.displayName).toBe("test_mcp.echo_ping");
   });
 
-  it("recognizes a Paseo tool whose name does not spell it", () => {
+  it("recognizes an AgentLink tool whose name does not spell it", () => {
     const display = buildToolCallDisplayModel({
       ...base,
       name: "other",
-      mcp: { server: "paseo", tool: "list_agents" },
+      mcp: { server: "agentlink", tool: "list_agents" },
       detail: unknown,
     });
 
     expect(display.displayName).toBe("List agents");
   });
 
-  it("does not treat another server's tool as Paseo's because of its name", () => {
+  it("does not treat another server's tool as AgentLink's because of its name", () => {
     const display = buildToolCallDisplayModel({
       ...base,
-      name: "paseo_tools.list_agents",
+      name: "agentlink_tools.list_agents",
       mcp: { server: "acme", tool: "list_agents" },
       detail: unknown,
     });
@@ -239,7 +239,7 @@ describe("MCP tool-call display", () => {
     const display = buildToolCallDisplayModel({
       ...base,
       name: "speak",
-      mcp: { server: "paseo", tool: "speak" },
+      mcp: { server: "agentlink", tool: "speak" },
       detail: unknown,
     });
 

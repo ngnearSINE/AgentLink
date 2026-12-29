@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CoreRegistriesProvider } from "@/core-actions/testing";
 import type { AccessControlEffects } from "./access-control-effects";
 import { AccessControlSheet } from "./access-control-sheet";
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
+import type { DaemonSessionSummary } from "@agentlink/protocol/daemon-clients";
 import type { RelayDisconnects } from "@/devices/relay-disconnects";
 import type { SheetOutcome } from "./change-lock";
 import { RelayTurnOffSheet } from "./relay-turn-off-sheet";

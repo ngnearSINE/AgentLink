@@ -4,7 +4,7 @@
 import appPackage from "../../../package.json";
 import { router } from "expo-router";
 import { buildHostAgentDetailRoute } from "@/utils/host-routes";
-import { DaemonClient, type DaemonTransport } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient, type DaemonTransport } from "@agentlink/client/internal/daemon-client";
 import React, { act, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,7 +26,7 @@ vi.mock("../navigation", async (importOriginal) => ({
 }));
 vi.mock("../client-runtime", () => ({
   createPluginClientRuntime: () => ({
-    paseo: {},
+    agentlink: {},
     dispose: () => {},
     rpc: async () => undefined,
     openSurface: () => undefined,
@@ -177,7 +177,7 @@ async function mountWorkspaceCard(initial: WorkspaceCardProps) {
     [
       catalogFixture({
         id: "reports",
-        requirements: { paseo: `>=${appPackage.version}` },
+        requirements: { agentlink: `>=${appPackage.version}` },
         clientBundle: workspaceBundle,
       }),
     ],
@@ -212,7 +212,7 @@ describe("PluginTimelineItemView", () => {
       [
         catalogFixture({
           id: "reports",
-          requirements: { paseo: `>=${appPackage.version}` },
+          requirements: { agentlink: `>=${appPackage.version}` },
           clientBundle: bundle,
         }),
       ],
@@ -241,7 +241,7 @@ describe("PluginTimelineItemView", () => {
       [
         catalogFixture({
           id: "reports",
-          requirements: { paseo: `>=${appPackage.version}` },
+          requirements: { agentlink: `>=${appPackage.version}` },
           clientBundle: navigatingBundle,
         }),
       ],
@@ -290,7 +290,7 @@ describe("PluginTimelineItemView", () => {
       [
         catalogFixture({
           id: "reports",
-          requirements: { paseo: `>=${appPackage.version}` },
+          requirements: { agentlink: `>=${appPackage.version}` },
           clientBundle: failingBundle,
         }),
       ],
@@ -328,7 +328,7 @@ describe("PluginTimelineItemView", () => {
       [
         catalogFixture({
           id: "reports",
-          requirements: { paseo: `>=${appPackage.version}` },
+          requirements: { agentlink: `>=${appPackage.version}` },
           clientBundle: recoveringBundle,
         }),
       ],
@@ -429,14 +429,14 @@ it("a renderer releases its observation on the plugin's client when it crashes, 
   selectedHost.client = client;
   const liveBundle = `(function(require) {
     const React = require("react");
-    const { usePaseo } = require("@getpaseo/plugin/client");
+    const { useAgentLink } = require("@agentlink/plugin/client");
     return { default(plugin) {
       function Card(props) {
-        const paseo = usePaseo();
+        const agentlink = useAgentLink();
         React.useEffect(() => {
-          const owner = paseo.observeEvents(["project.update"]);
+          const owner = agentlink.observeEvents(["project.update"]);
           return () => { void owner.release(); };
-        }, [paseo]);
+        }, [agentlink]);
         if (props.item.data.label === "explode") throw new Error("owned renderer failed");
         return React.createElement("span", null, props.item.data.label);
       }
@@ -453,7 +453,7 @@ it("a renderer releases its observation on the plugin's client when it crashes, 
     [
       catalogFixture({
         id: "reports",
-        requirements: { paseo: `>=${appPackage.version}` },
+        requirements: { agentlink: `>=${appPackage.version}` },
         clientBundle: liveBundle,
       }),
     ],

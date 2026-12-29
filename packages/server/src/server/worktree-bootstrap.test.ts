@@ -28,7 +28,7 @@ interface CreateAgentWorktreeTestOptions {
   branchName: string;
   baseBranch: string;
   worktreeSlug: string;
-  paseoHome?: string;
+  agentLinkHome?: string;
 }
 
 interface CreateAgentWorktreeTestResult {
@@ -64,7 +64,7 @@ async function createBootstrapWorktreeForTest(
       branchName: options.branchName,
     },
 
-    paseoHome: options.paseoHome,
+    agentLinkHome: options.agentLinkHome,
   });
   return { worktree, shouldBootstrap: true };
 }
@@ -117,14 +117,14 @@ describe("workspace setup detail", () => {
 describe("runWorktreeAutoTerminals", () => {
   let tempDir: string;
   let repoDir: string;
-  let paseoHome: string;
+  let agentLinkHome: string;
   let realTerminalManagers: TerminalManager[];
 
   beforeEach(() => {
     realTerminalManagers = [];
     tempDir = realpathSync(mkdtempSync(join(tmpdir(), "worktree-bootstrap-test-")));
     repoDir = join(tempDir, "repo");
-    paseoHome = join(tempDir, "paseo-home");
+    agentLinkHome = join(tempDir, "agentlink-home");
 
     mkdirSync(repoDir, { recursive: true });
     execFileSync("git", ["init", "-b", "main"], { cwd: repoDir, stdio: "pipe" });
@@ -145,7 +145,7 @@ describe("runWorktreeAutoTerminals", () => {
 
   it("waits for terminal output before sending bootstrap commands", async () => {
     writeFileSync(
-      join(repoDir, "paseo.json"),
+      join(repoDir, "agentlink.json"),
       JSON.stringify({
         worktree: {
           terminals: [
@@ -157,7 +157,7 @@ describe("runWorktreeAutoTerminals", () => {
         },
       }),
     );
-    execFileSync("git", ["add", "paseo.json"], { cwd: repoDir, stdio: "pipe" });
+    execFileSync("git", ["add", "agentlink.json"], { cwd: repoDir, stdio: "pipe" });
     execFileSync(
       "git",
       ["-c", "commit.gpgsign=false", "commit", "-m", "add terminal bootstrap config"],
@@ -172,7 +172,7 @@ describe("runWorktreeAutoTerminals", () => {
       branchName: "feature-terminal-readiness",
       baseBranch: "main",
       worktreeSlug: "feature-terminal-readiness",
-      paseoHome,
+      agentLinkHome,
     });
 
     let readyAt = 0;
@@ -368,12 +368,14 @@ describe("runWorktreeAutoTerminals", () => {
     expect(createTerminalCalls[0]?.name).toBe("api");
     expect(terminalRecords[0]?.sentInputs).toEqual(["npm run api\r"]);
     expect(createTerminalCalls[0]?.env).not.toHaveProperty("PORT");
-    const apiPort = createTerminalCalls[0]?.env?.PASEO_PORT;
+    const apiPort = createTerminalCalls[0]?.env?.AGENTLINK_PORT;
     expect(apiPort).toEqual(expect.stringMatching(/^\d+$/));
     expect(createTerminalCalls[0]?.env?.HOST).toBe("127.0.0.1");
-    expect(createTerminalCalls[0]?.env?.PASEO_URL).toBe(`http://localhost:${apiPort}`);
-    expect(createTerminalCalls[0]?.env?.PASEO_SERVICE_API_PORT).toBe(apiPort);
-    expect(createTerminalCalls[0]?.env?.PASEO_SERVICE_API_URL).toBe(`http://localhost:${apiPort}`);
+    expect(createTerminalCalls[0]?.env?.AGENTLINK_URL).toBe(`http://localhost:${apiPort}`);
+    expect(createTerminalCalls[0]?.env?.AGENTLINK_SERVICE_API_PORT).toBe(apiPort);
+    expect(createTerminalCalls[0]?.env?.AGENTLINK_SERVICE_API_URL).toBe(
+      `http://localhost:${apiPort}`,
+    );
   }
 
   async function assertServiceTerminalCallPeerEnv(params: {
@@ -392,10 +394,10 @@ describe("runWorktreeAutoTerminals", () => {
     if (plannedAppServerPort === undefined) {
       throw new Error("Expected app-server to be present in the service port plan");
     }
-    expect(createTerminalCalls[0]?.env?.PASEO_SERVICE_APP_SERVER_PORT).toBe(
+    expect(createTerminalCalls[0]?.env?.AGENTLINK_SERVICE_APP_SERVER_PORT).toBe(
       String(plannedAppServerPort),
     );
-    expect(createTerminalCalls[0]?.env?.PASEO_SERVICE_APP_SERVER_URL).toBe(
+    expect(createTerminalCalls[0]?.env?.AGENTLINK_SERVICE_APP_SERVER_URL).toBe(
       `http://localhost:${plannedAppServerPort}`,
     );
   }
@@ -412,12 +414,12 @@ describe("runWorktreeAutoTerminals", () => {
     });
   }
 
-  function commitPaseoScripts(
+  function commitAgentLinkScripts(
     scripts: Record<string, { command: string; type?: "script" | "service" }>,
     message = "add script config",
   ): void {
-    writeFileSync(join(repoDir, "paseo.json"), JSON.stringify({ scripts }));
-    execFileSync("git", ["add", "paseo.json"], { cwd: repoDir, stdio: "pipe" });
+    writeFileSync(join(repoDir, "agentlink.json"), JSON.stringify({ scripts }));
+    execFileSync("git", ["add", "agentlink.json"], { cwd: repoDir, stdio: "pipe" });
     execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", message], {
       cwd: repoDir,
       stdio: "pipe",
@@ -425,7 +427,7 @@ describe("runWorktreeAutoTerminals", () => {
   }
 
   it("spawns plain scripts in persistent shell terminals without env injection", async () => {
-    commitPaseoScripts({
+    commitAgentLinkScripts({
       web: {
         command: "npm run dev",
       },
@@ -462,7 +464,7 @@ describe("runWorktreeAutoTerminals", () => {
   });
 
   it("records plain script exit codes from shell command completion without terminal exit", async () => {
-    commitPaseoScripts(
+    commitAgentLinkScripts(
       {
         typecheck: {
           command: 'node -e "process.exit(7)"',
@@ -498,7 +500,7 @@ describe("runWorktreeAutoTerminals", () => {
   });
 
   it("reuses a live terminal when rerunning after plain script completion", async () => {
-    commitPaseoScripts(
+    commitAgentLinkScripts(
       {
         typecheck: {
           command: "npm run typecheck",
@@ -559,7 +561,7 @@ describe("runWorktreeAutoTerminals", () => {
   });
 
   it("tracks command completion when reusing a live terminal from a stopped plain script entry", async () => {
-    commitPaseoScripts(
+    commitAgentLinkScripts(
       {
         typecheck: {
           command: "npm run typecheck",
@@ -611,7 +613,7 @@ describe("runWorktreeAutoTerminals", () => {
   });
 
   it("uses terminal exit as a fallback before shell command completion", async () => {
-    commitPaseoScripts(
+    commitAgentLinkScripts(
       {
         typecheck: {
           command: "npm run typecheck",
@@ -646,7 +648,7 @@ describe("runWorktreeAutoTerminals", () => {
   });
 
   it("rejects duplicate plain script starts while running", async () => {
-    commitPaseoScripts(
+    commitAgentLinkScripts(
       {
         typecheck: {
           command: 'node -e "setTimeout(() => {}, 30000)"',
@@ -684,7 +686,7 @@ describe("runWorktreeAutoTerminals", () => {
   });
 
   it("spawns services with allocated ports and injected peer service env vars", async () => {
-    commitPaseoScripts(
+    commitAgentLinkScripts(
       {
         api: {
           type: "service",
@@ -727,12 +729,12 @@ describe("runWorktreeAutoTerminals", () => {
     });
   });
 
-  it("starts a service added to paseo.json without restarting the daemon", async () => {
+  it("starts a service added to agentlink.json without restarting the daemon", async () => {
     const backend = {
       type: "service" as const,
-      command: "uv run uvicorn app.main:app --reload --port $PASEO_PORT",
+      command: "uv run uvicorn app.main:app --reload --port $AGENTLINK_PORT",
     };
-    commitPaseoScripts({ "backend-dev": backend });
+    commitAgentLinkScripts({ "backend-dev": backend });
 
     const runtimeStore = new WorkspaceScriptRuntimeStore();
     const createTerminalCalls: CreateTerminalCall[] = [];
@@ -748,11 +750,11 @@ describe("runWorktreeAutoTerminals", () => {
     const backendResult = await spawnWorkspaceScript({ ...options, scriptName: "backend-dev" });
 
     writeFileSync(
-      join(repoDir, "paseo.json"),
+      join(repoDir, "agentlink.json"),
       JSON.stringify({
         scripts: {
           "backend-dev": backend,
-          web: { type: "service", command: "pnpm run dev -- --port $PASEO_PORT" },
+          web: { type: "service", command: "pnpm run dev -- --port $AGENTLINK_PORT" },
         },
       }),
     );
@@ -760,9 +762,9 @@ describe("runWorktreeAutoTerminals", () => {
 
     expect(webResult.port).toEqual(expect.any(Number));
     expect(webResult.port).not.toBe(backendResult.port);
-    expect(terminalRecords[1]?.sentInputs).toEqual(["pnpm run dev -- --port $PASEO_PORT\r"]);
-    expect(createTerminalCalls[1]?.env?.PASEO_PORT).toBe(String(webResult.port));
-    expect(createTerminalCalls[1]?.env?.PASEO_SERVICE_BACKEND_DEV_PORT).toBe(
+    expect(terminalRecords[1]?.sentInputs).toEqual(["pnpm run dev -- --port $AGENTLINK_PORT\r"]);
+    expect(createTerminalCalls[1]?.env?.AGENTLINK_PORT).toBe(String(webResult.port));
+    expect(createTerminalCalls[1]?.env?.AGENTLINK_SERVICE_BACKEND_DEV_PORT).toBe(
       String(backendResult.port),
     );
     expect(runtimeStore.listRunningServices()).toHaveLength(2);
@@ -775,7 +777,7 @@ describe("runWorktreeAutoTerminals", () => {
 
   it("refreshes a stopped service port on respawn and closes any active tunnel on exit and respawn", async () => {
     writeFileSync(
-      join(repoDir, "paseo.json"),
+      join(repoDir, "agentlink.json"),
       JSON.stringify({
         scripts: {
           api: {
@@ -789,7 +791,7 @@ describe("runWorktreeAutoTerminals", () => {
         },
       }),
     );
-    execFileSync("git", ["add", "paseo.json"], { cwd: repoDir, stdio: "pipe" });
+    execFileSync("git", ["add", "agentlink.json"], { cwd: repoDir, stdio: "pipe" });
     execFileSync(
       "git",
       ["-c", "commit.gpgsign=false", "commit", "-m", "add respawn service script config"],
@@ -917,9 +919,9 @@ describe("runWorktreeAutoTerminals", () => {
       throw new Error("Expected second service spawn to return a port");
     }
     expect(secondPort).not.toBe(firstPort);
-    expect(createTerminalCalls[2]?.env?.PASEO_PORT).toBe(String(secondPort));
-    expect(createTerminalCalls[2]?.env?.PASEO_URL).toBe(`http://localhost:${secondPort}`);
-    expect(createTerminalCalls[2]?.env?.PASEO_SERVICE_WORKER_PORT).toBe(String(workerPort));
+    expect(createTerminalCalls[2]?.env?.AGENTLINK_PORT).toBe(String(secondPort));
+    expect(createTerminalCalls[2]?.env?.AGENTLINK_URL).toBe(`http://localhost:${secondPort}`);
+    expect(createTerminalCalls[2]?.env?.AGENTLINK_SERVICE_WORKER_PORT).toBe(String(workerPort));
     expect(runtimeStore.get({ workspaceId: repoDir, scriptName: "api" })).toMatchObject({
       lifecycle: "running",
       port: secondPort,
@@ -928,7 +930,7 @@ describe("runWorktreeAutoTerminals", () => {
 
   it("fails normalized service env name collisions before terminal creation", async () => {
     writeFileSync(
-      join(repoDir, "paseo.json"),
+      join(repoDir, "agentlink.json"),
       JSON.stringify({
         scripts: {
           "app-server": {
@@ -942,7 +944,7 @@ describe("runWorktreeAutoTerminals", () => {
         },
       }),
     );
-    execFileSync("git", ["add", "paseo.json"], { cwd: repoDir, stdio: "pipe" });
+    execFileSync("git", ["add", "agentlink.json"], { cwd: repoDir, stdio: "pipe" });
     execFileSync(
       "git",
       ["-c", "commit.gpgsign=false", "commit", "-m", "add colliding service config"],
@@ -970,7 +972,7 @@ describe("runWorktreeAutoTerminals", () => {
     expect(createTerminalCalls).toHaveLength(0);
 
     writeFileSync(
-      join(repoDir, "paseo.json"),
+      join(repoDir, "agentlink.json"),
       JSON.stringify({
         scripts: {
           "app-server": {
@@ -1005,13 +1007,13 @@ describe("runWorktreeAutoTerminals", () => {
 
     expect(Array.from(plan.keys())).toEqual(["app-server", "worker"]);
     expect(createTerminalCalls).toHaveLength(1);
-    expect(createTerminalCalls[0]?.env).toHaveProperty("PASEO_SERVICE_APP_SERVER_PORT");
-    expect(createTerminalCalls[0]?.env).toHaveProperty("PASEO_SERVICE_WORKER_PORT");
+    expect(createTerminalCalls[0]?.env).toHaveProperty("AGENTLINK_SERVICE_APP_SERVER_PORT");
+    expect(createTerminalCalls[0]?.env).toHaveProperty("AGENTLINK_SERVICE_WORKER_PORT");
   });
 
   it("binds services to the network when the daemon listens on a non-loopback host", async () => {
     writeFileSync(
-      join(repoDir, "paseo.json"),
+      join(repoDir, "agentlink.json"),
       JSON.stringify({
         scripts: {
           web: {
@@ -1021,7 +1023,7 @@ describe("runWorktreeAutoTerminals", () => {
         },
       }),
     );
-    execFileSync("git", ["add", "paseo.json"], { cwd: repoDir, stdio: "pipe" });
+    execFileSync("git", ["add", "agentlink.json"], { cwd: repoDir, stdio: "pipe" });
     execFileSync(
       "git",
       ["-c", "commit.gpgsign=false", "commit", "-m", "add remote service script config"],
@@ -1047,6 +1049,6 @@ describe("runWorktreeAutoTerminals", () => {
 
     expect(createTerminalCalls).toHaveLength(1);
     expect(createTerminalCalls[0]?.env?.HOST).toBe("0.0.0.0");
-    expect(createTerminalCalls[0]?.env?.PASEO_URL).toBe(`http://localhost:${result.port}`);
+    expect(createTerminalCalls[0]?.env?.AGENTLINK_URL).toBe(`http://localhost:${result.port}`);
   });
 });

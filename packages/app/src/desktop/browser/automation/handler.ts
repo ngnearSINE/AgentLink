@@ -1,6 +1,6 @@
-import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@getpaseo/protocol/browser-automation/rpc-schemas";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@agentlink/protocol/browser-automation/rpc-schemas";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@agentlink/protocol/messages";
 import {
   getDesktopHost,
   type DesktopAutomationExecutionContext,

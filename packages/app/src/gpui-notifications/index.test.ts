@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { normalizeNotificationPreferences } from "@getpaseo/protocol/notification-preferences";
+import { normalizeNotificationPreferences } from "@agentlink/protocol/notification-preferences";
 import { deliverAgentAttentionOsNotification } from "@/contexts/session-notifications";
 import {
   createNotificationOpenRouter,

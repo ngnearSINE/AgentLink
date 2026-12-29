@@ -22,7 +22,7 @@ import {
   windowFromReportedDuration,
   type UsageReport,
   type UsageWindow,
-} from "@getpaseo/plugin/server/usage";
+} from "@agentlink/plugin/server/usage";
 import { z } from "zod";
 import type { CodexUsageInput } from "../shared/input.js";
 import type { CodexKeyringLogins, CodexLaunch, KeyringUsage } from "./keyring-login.js";

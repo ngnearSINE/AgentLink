@@ -2,7 +2,7 @@ import {
   parseSyncPartitionKey,
   type PersistedSyncState,
   type SyncPersistence,
-} from "@getpaseo/client";
+} from "@agentlink/client";
 import {
   AgentQueueCollection,
   AgentQueueMetaSchema,
@@ -13,14 +13,14 @@ import {
   ArchiveHeadMetaSchema,
   LiveHeartbeatCollection,
   QueuedAgentMessagePayloadSchema,
-} from "@getpaseo/protocol/messages";
-import { ScheduleSummarySchema } from "@getpaseo/protocol/schedule/types";
+} from "@agentlink/protocol/messages";
+import { ScheduleSummarySchema } from "@agentlink/protocol/schedule/types";
 import type {
   SyncCollectionSnapshot,
   SyncCursor,
   VersionedItem,
-} from "@getpaseo/protocol/sync/descriptor";
-import { SyncCursorSchema, versionedItemSchema } from "@getpaseo/protocol/sync/schemas";
+} from "@agentlink/protocol/sync/descriptor";
+import { SyncCursorSchema, versionedItemSchema } from "@agentlink/protocol/sync/schemas";
 import { z } from "zod";
 import { replicaPayloadBytes } from "./payload-bytes";
 import type { ReplicaCache } from "./index";
@@ -196,7 +196,7 @@ function isCollectionSnapshot(value: unknown): value is SyncCollectionSnapshot<u
   );
 }
 
-/** Projects a cached `"sync"` entry into `@getpaseo/client`'s persisted hydration envelope. */
+/** Projects a cached `"sync"` entry into `@agentlink/client`'s persisted hydration envelope. */
 export function toPersistedSyncState(entry: CachedSyncEntry): PersistedSyncState<unknown> {
   return {
     cursor: entry.cursor,
@@ -206,7 +206,7 @@ export function toPersistedSyncState(entry: CachedSyncEntry): PersistedSyncState
 }
 
 /**
- * Adapts `ReplicaCache` to `@getpaseo/client`'s `SyncPersistence` interface for one host.
+ * Adapts `ReplicaCache` to `@agentlink/client`'s `SyncPersistence` interface for one host.
  * `save` and `delete` enqueue synchronously onto `ReplicaCache` so call order per key is preserved
  * before the debounced persist timer flushes.
  */

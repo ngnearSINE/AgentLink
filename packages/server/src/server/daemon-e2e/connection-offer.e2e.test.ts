@@ -8,7 +8,7 @@ import { spawn } from "node:child_process";
 import { waitForProcessExit } from "../../test-utils/process-probe.js";
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { generateLocalPairingOffer } from "../pairing-offer.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "../test-utils/agentlink-daemon.js";
 
 function createCapturingLogger() {
   const lines: string[] = [];
@@ -23,14 +23,14 @@ function createCapturingLogger() {
 }
 
 async function getPairingOfferUrl(args: {
-  paseoHome: string;
+  agentLinkHome: string;
   relayEnabled?: boolean;
   relayEndpoint?: string;
   relayPublicEndpoint?: string;
   appBaseUrl?: string;
 }): Promise<string> {
   const pairing = await generateLocalPairingOffer({
-    paseoHome: args.paseoHome,
+    agentLinkHome: args.agentLinkHome,
     relayEnabled: args.relayEnabled,
     relayEndpoint: args.relayEndpoint,
     relayPublicEndpoint: args.relayPublicEndpoint,
@@ -77,11 +77,11 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
   });
 
   test("emits relay-only offer URL with stable serverId", async () => {
-    process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.AGENTLINK_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger } = createCapturingLogger();
 
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAgentLinkDaemon({
       listen: "0.0.0.0",
       logger,
       relayEnabled: true,
@@ -89,13 +89,13 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
 
     try {
       const offerUrl = await getPairingOfferUrl({
-        paseoHome: daemon.paseoHome,
+        agentLinkHome: daemon.agentLinkHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
         appBaseUrl: daemon.config.appBaseUrl,
       });
-      expect(offerUrl.startsWith("https://app.paseo.sh/#offer=")).toBe(true);
+      expect(offerUrl.startsWith("https://agentlink.ngnear.dev/#offer=")).toBe(true);
 
       const offer = decodeOfferFromFragmentUrl(offerUrl) as {
         v: number;
@@ -108,7 +108,7 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
       expect(typeof offer.serverId).toBe("string");
       expect(offer.serverId.length).toBeGreaterThan(0);
       expect(offer.serverId.startsWith("srv_")).toBe(true);
-      expect(offer.relay.endpoint).toBe("relay.paseo.sh:443");
+      expect(offer.relay.endpoint).toBe("agentlink.ngnear.dev:443");
       expect(typeof offer.daemonPublicKeyB64).toBe("string");
       expect(offer.daemonPublicKeyB64.length).toBeGreaterThan(0);
       expect(() => Buffer.from(offer.daemonPublicKeyB64, "base64")).not.toThrow();
@@ -120,17 +120,17 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
   });
 
   test("persists serverId and daemon keypair across daemon restarts", async () => {
-    process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.AGENTLINK_PRIMARY_LAN_IP = "192.168.1.12";
 
-    const tempHomeRoot = await createTempDir("paseo-offer-home-");
-    const workDir = await createTempDir("paseo-offer-work-");
+    const tempHomeRoot = await createTempDir("agentlink-offer-home-");
+    const workDir = await createTempDir("agentlink-offer-work-");
 
     const { logger: logger1 } = createCapturingLogger();
-    const daemon1 = await createTestPaseoDaemon({
+    const daemon1 = await createTestAgentLinkDaemon({
       listen: "0.0.0.0",
       logger: logger1,
       relayEnabled: true,
-      paseoHomeRoot: tempHomeRoot,
+      agentLinkHomeRoot: tempHomeRoot,
       workDir,
       cleanup: false,
     });
@@ -142,7 +142,7 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
     };
     try {
       const offerUrl1 = await getPairingOfferUrl({
-        paseoHome: daemon1.paseoHome,
+        agentLinkHome: daemon1.agentLinkHome,
         relayEnabled: daemon1.config.relayEnabled,
         relayEndpoint: daemon1.config.relayEndpoint,
         relayPublicEndpoint: daemon1.config.relayPublicEndpoint,
@@ -158,18 +158,18 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
     }
 
     const { logger: logger2 } = createCapturingLogger();
-    const daemon2 = await createTestPaseoDaemon({
+    const daemon2 = await createTestAgentLinkDaemon({
       listen: "0.0.0.0",
       logger: logger2,
       relayEnabled: true,
-      paseoHomeRoot: tempHomeRoot,
+      agentLinkHomeRoot: tempHomeRoot,
       workDir,
       cleanup: false,
     });
 
     try {
       const offerUrl2 = await getPairingOfferUrl({
-        paseoHome: daemon2.paseoHome,
+        agentLinkHome: daemon2.agentLinkHome,
         relayEnabled: daemon2.config.relayEnabled,
         relayEndpoint: daemon2.config.relayEndpoint,
         relayPublicEndpoint: daemon2.config.relayPublicEndpoint,
@@ -190,9 +190,9 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
   });
 
   test("respects --no-relay (CLI) by not emitting a pairing offer", async () => {
-    process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.AGENTLINK_PRIMARY_LAN_IP = "192.168.1.12";
 
-    const tempHome = await createTempDir("paseo-offer-e2e-");
+    const tempHome = await createTempDir("agentlink-offer-e2e-");
     const port = await getAvailablePort();
 
     const serverRoot = path.resolve(import.meta.dirname, "../../..");
@@ -201,12 +201,12 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
 
     const env = {
       ...process.env,
-      PASEO_HOME: tempHome,
-      PASEO_LISTEN: `0.0.0.0:${port}`,
+      AGENTLINK_HOME: tempHome,
+      AGENTLINK_LISTEN: `0.0.0.0:${port}`,
       OPENAI_API_KEY: "",
-      PASEO_DICTATION_ENABLED: "0",
-      PASEO_VOICE_MODE_ENABLED: "0",
-      PASEO_LOG_FORMAT: "json",
+      AGENTLINK_DICTATION_ENABLED: "0",
+      AGENTLINK_VOICE_MODE_ENABLED: "0",
+      AGENTLINK_LOG_FORMAT: "json",
     };
 
     const stdoutLines: string[] = [];

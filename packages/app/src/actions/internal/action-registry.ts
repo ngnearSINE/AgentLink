@@ -4,7 +4,7 @@ import type {
   ScopeVisibilityOptions,
 } from "./action-scope-store";
 
-/** `<author>.<name>`, where the author is `paseo` or a plugin id and the name may have more dots. */
+/** `<author>.<name>`, where the author is `agentlink` or a plugin id and the name may have more dots. */
 const ACTION_ID_RE = /^[a-z][a-z0-9-]*(?:\.[a-z0-9_-]+)+$/i;
 
 export class InvalidActionIdError extends Error {

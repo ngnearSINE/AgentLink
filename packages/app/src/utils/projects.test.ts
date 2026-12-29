@@ -164,7 +164,7 @@ describe("buildProjects", () => {
 
   test("lists workspaces with no project on their host, apart from every project", () => {
     const scratch: WorkspaceDescriptor = {
-      ...workspace("ws-scratch", "prj_a", "/home/me/.paseo/workspaces/ws-scratch"),
+      ...workspace("ws-scratch", "prj_a", "/home/me/.agentlink/workspaces/ws-scratch"),
       projectId: null,
       projectDisplayName: null,
       projectCustomName: null,

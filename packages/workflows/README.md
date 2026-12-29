@@ -1,14 +1,14 @@
-# @getpaseo/workflows
+# @agentlink/workflows
 
-The workflow engine library behind Paseo automations. You write a workflow in TypeScript or YAML, and the engine runs it against a store, runner and gate sink that your host supplies.
+The workflow engine library behind AgentLink automations. You write a workflow in TypeScript or YAML, and the engine runs it against a store, runner and gate sink that your host supplies.
 
-| Entry point                   | What it holds                                          |
-| ----------------------------- | ------------------------------------------------------ |
-| `@getpaseo/workflows`         | The engine and the host interfaces                     |
-| `@getpaseo/workflows/dsl`     | TypeScript workflows: `defineWorkflow`, `step`         |
-| `@getpaseo/workflows/yaml`    | Workflow files: `compileWorkflowYaml`                  |
-| `@getpaseo/workflows/ir`      | The compiled workflow and `validateWorkflowIR`         |
-| `@getpaseo/workflows/testing` | In-memory store, fake runner, fake gate sink and clock |
+| Entry point                    | What it holds                                          |
+| ------------------------------ | ------------------------------------------------------ |
+| `@agentlink/workflows`         | The engine and the host interfaces                     |
+| `@agentlink/workflows/dsl`     | TypeScript workflows: `defineWorkflow`, `step`         |
+| `@agentlink/workflows/yaml`    | Workflow files: `compileWorkflowYaml`                  |
+| `@agentlink/workflows/ir`      | The compiled workflow and `validateWorkflowIR`         |
+| `@agentlink/workflows/testing` | In-memory store, fake runner, fake gate sink and clock |
 
 ## Outcomes and routes
 

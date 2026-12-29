@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { AgentSkillSelection } from "@getpaseo/protocol/messages";
+import type { AgentSkillSelection } from "@agentlink/protocol/messages";
 import {
   isLegacyCodexCopy,
   listFilesRecursive,
@@ -47,11 +47,11 @@ export interface SkillTargets {
 // Names the bundle used to ship. They are never selectable, but every scan still
 // covers them so an older install's copies get cleaned up.
 export const LEGACY_SKILL_NAMES = [
-  "paseo-chat",
-  "paseo-epic",
-  "paseo-loop",
-  "paseo-orchestrate",
-  "paseo-orchestrator",
+  "agentlink-chat",
+  "agentlink-epic",
+  "agentlink-loop",
+  "agentlink-orchestrate",
+  "agentlink-orchestrator",
 ] as const;
 
 type SkillFiles = Map<string, string>;
@@ -69,7 +69,7 @@ async function listBundledSkills(sourceDir: string): Promise<string[]> {
     .sort(compareStrings);
 }
 
-/** Every name Paseo owns on disk: what it ships now plus what it used to ship. */
+/** Every name AgentLink owns on disk: what it ships now plus what it used to ship. */
 function managedSkillNames(available: readonly string[]): string[] {
   return [...new Set([...available, ...LEGACY_SKILL_NAMES])].sort(compareStrings);
 }

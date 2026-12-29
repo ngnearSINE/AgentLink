@@ -1,5 +1,5 @@
 import * as pty from "node-pty";
-import { createTerminalId } from "@getpaseo/protocol/terminal-id";
+import { createTerminalId } from "@agentlink/protocol/terminal-id";
 import {
   accessSync,
   chmodSync,
@@ -17,13 +17,13 @@ import {
   isWindowsCommandScript,
   windowsCommandLine,
   windowsCommandShell,
-} from "@getpaseo/plugin/internal/windows-command";
-import { createExternalProcessEnv } from "../server/paseo-env.js";
+} from "@agentlink/plugin/internal/windows-command";
+import { createExternalProcessEnv } from "../server/agentlink-env.js";
 import {
   resolveExternalProcessPath,
-  resolvePaseoCliBinDir,
-  resolvePaseoCliExecutablePath,
-} from "./paseo-cli-path.js";
+  resolveAgentLinkCliBinDir,
+  resolveAgentLinkCliExecutablePath,
+} from "./agentlink-cli-path.js";
 import { writePrivateFileAtomicSync } from "../server/private-files.js";
 import {
   findExecutable,
@@ -40,10 +40,13 @@ import {
   type CaptureTerminalLinesResult,
 } from "./terminal-capture.js";
 import type { TerminalReplayOptions, TerminalReplayMetadata } from "./terminal-replay.js";
-import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
+import type { TerminalDefaultColors } from "@agentlink/protocol/messages";
 import { TerminalActivityTracker } from "./activity/terminal-activity-tracker.js";
 import { resolveDefaultTerminalShell } from "./default-terminal-shell.js";
-import type { TerminalActivity, TerminalActivityState } from "@getpaseo/protocol/terminal-activity";
+import type {
+  TerminalActivity,
+  TerminalActivityState,
+} from "@agentlink/protocol/terminal-activity";
 import { resolveTerminalPalette } from "./terminal-palette.js";
 
 const require = createRequire(import.meta.url);
@@ -142,9 +145,9 @@ export interface CreateTerminalOptions {
   args?: string[];
   // Environment the terminal starts from instead of this process's own. A detached terminal
   // worker outlives the daemon that launched it, so each create carries the controlling
-  // daemon's environment and its resolved Paseo CLI path.
+  // daemon's environment and its resolved AgentLink CLI path.
   baseEnv?: Record<string, string>;
-  paseoCliPath?: string | null;
+  agentLinkCliPath?: string | null;
 }
 
 function toTerminalActivity(snapshot: {
@@ -178,7 +181,7 @@ interface BuildTerminalEnvironmentInput {
   defaultColors?: TerminalDefaultColors;
   baseEnv?: Record<string, string>;
   zshShellIntegrationDir?: string;
-  paseoCliBinDir?: string | null;
+  agentLinkCliBinDir?: string | null;
 }
 
 interface EnsureNodePtySpawnHelperExecutableOptions {
@@ -326,7 +329,7 @@ export async function resolveTerminalSpawnCommand(
   return { command: resolved, args };
 }
 
-export { resolvePaseoCliBinDir, resolvePaseoCliExecutablePath };
+export { resolveAgentLinkCliBinDir, resolveAgentLinkCliExecutablePath };
 
 export function resolveZshShellIntegrationDir(): string {
   return fileURLToPath(new URL("./shell-integration/zsh", import.meta.url));
@@ -339,7 +342,7 @@ function resolveZshShellIntegrationRuntimeDir(): string {
   } catch {
     // keep fallback
   }
-  return join(tmpdir(), `${username}-paseo-zsh-${process.pid}`);
+  return join(tmpdir(), `${username}-agentlink-zsh-${process.pid}`);
 }
 
 function prepareZshShellIntegrationRuntimeDir(sourceDir = resolveZshShellIntegrationDir()): string {
@@ -352,8 +355,8 @@ function prepareZshShellIntegrationRuntimeDir(sourceDir = resolveZshShellIntegra
     readFileSync(join(readableSourceDir, ".zshenv")),
   );
   writePrivateFileAtomicSync(
-    join(runtimeDir, "paseo-integration.zsh"),
-    readFileSync(join(readableSourceDir, "paseo-integration.zsh")),
+    join(runtimeDir, "agentlink-integration.zsh"),
+    readFileSync(join(readableSourceDir, "agentlink-integration.zsh")),
   );
   return runtimeDir;
 }
@@ -376,19 +379,19 @@ export function buildTerminalEnvironment(
     input.env,
     terminalOverrides,
   );
-  const envWithPaseoCli = prependPaseoCliToPath(
+  const envWithAgentLinkCli = prependAgentLinkCliToPath(
     baseEnv,
-    input.paseoCliBinDir === undefined ? resolvePaseoCliBinDir() : input.paseoCliBinDir,
+    input.agentLinkCliBinDir === undefined ? resolveAgentLinkCliBinDir() : input.agentLinkCliBinDir,
   );
 
   if (basename(input.shell) !== "zsh") {
-    return envWithPaseoCli;
+    return envWithAgentLinkCli;
   }
 
-  const originalZdotdir = envWithPaseoCli.ZDOTDIR ?? "";
+  const originalZdotdir = envWithAgentLinkCli.ZDOTDIR ?? "";
   return {
-    ...envWithPaseoCli,
-    PASEO_ZSH_ZDOTDIR: originalZdotdir,
+    ...envWithAgentLinkCli,
+    AGENTLINK_ZSH_ZDOTDIR: originalZdotdir,
     ZDOTDIR: prepareZshShellIntegrationRuntimeDir(input.zshShellIntegrationDir),
   };
 }
@@ -396,17 +399,17 @@ export function buildTerminalEnvironment(
 // The environment and CLI path a terminal starts from: the caller's when it sends them (the
 // daemon controlling a detached worker does), this process's otherwise.
 function resolveTerminalEnvironmentSource(
-  input: Pick<CreateTerminalOptions, "baseEnv" | "paseoCliPath">,
-): Pick<BuildTerminalEnvironmentInput, "baseEnv" | "paseoCliBinDir"> {
-  const source: Pick<BuildTerminalEnvironmentInput, "baseEnv" | "paseoCliBinDir"> = {};
+  input: Pick<CreateTerminalOptions, "baseEnv" | "agentLinkCliPath">,
+): Pick<BuildTerminalEnvironmentInput, "baseEnv" | "agentLinkCliBinDir"> {
+  const source: Pick<BuildTerminalEnvironmentInput, "baseEnv" | "agentLinkCliBinDir"> = {};
   if (input.baseEnv) source.baseEnv = input.baseEnv;
-  if (input.paseoCliPath !== undefined) {
-    source.paseoCliBinDir = input.paseoCliPath ? dirname(input.paseoCliPath) : null;
+  if (input.agentLinkCliPath !== undefined) {
+    source.agentLinkCliBinDir = input.agentLinkCliPath ? dirname(input.agentLinkCliPath) : null;
   }
   return source;
 }
 
-function prependPaseoCliToPath(
+function prependAgentLinkCliToPath(
   env: Record<string, string>,
   cliBinDir: string | null,
 ): Record<string, string> {
@@ -647,7 +650,7 @@ export async function createTerminal(
     command,
     args = [],
     baseEnv,
-    paseoCliPath,
+    agentLinkCliPath,
   } = options;
   const resolvedShell = shell ?? resolveDefaultTerminalShell({ env: baseEnv });
 
@@ -689,11 +692,11 @@ export async function createTerminal(
     shell: spawnCommand,
     env: {
       ...env,
-      PASEO_TERMINAL_ID: id,
-      PASEO_WORKSPACE_ID: workspaceId,
+      AGENTLINK_TERMINAL_ID: id,
+      AGENTLINK_WORKSPACE_ID: workspaceId,
     },
     ...(defaultColors ? { defaultColors } : {}),
-    ...resolveTerminalEnvironmentSource({ baseEnv, paseoCliPath }),
+    ...resolveTerminalEnvironmentSource({ baseEnv, agentLinkCliPath }),
   });
 
   await assertTerminalCommandCanStart({ command, cwd, env: terminalEnv });

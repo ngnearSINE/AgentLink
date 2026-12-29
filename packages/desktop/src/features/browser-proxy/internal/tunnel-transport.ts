@@ -3,11 +3,11 @@ import {
   parseHostTarget,
   type DaemonTransport,
   type HostTransportSpec,
-} from "@getpaseo/client/node/lean";
+} from "@agentlink/client/node/lean";
 import {
   WSTunnelHandshakeResponseSchema,
   type WSTunnelHandshakeResponse,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import { resolveLocalTransportSocketPath } from "../../../daemon/local-transport.js";
 import { resolveSshSpawnEnv } from "../../../daemon/ssh-proxy.js";
 

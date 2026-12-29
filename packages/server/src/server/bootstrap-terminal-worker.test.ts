@@ -4,10 +4,13 @@ import pino from "pino";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { listTerminalWorkerRecords } from "../terminal/terminal-worker-record.js";
 import { createTempDirSync, removeTempDir } from "../test-utils/temp-dir.js";
-import { createPaseoDaemon } from "./bootstrap.js";
+import { createAgentLinkDaemon } from "./bootstrap.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "./test-utils/agentlink-daemon.js";
 
 // A real daemon launching a real terminal worker. The launcher process is held at its first
 // instruction, so each test decides when the worker comes up.
@@ -86,7 +89,7 @@ async function expectLaunchInFlight(launches: HeldLaunches): Promise<void> {
 }
 
 let launches: HeldLaunches;
-let daemon: TestPaseoDaemon | null = null;
+let daemon: TestAgentLinkDaemon | null = null;
 const clients: DaemonClient[] = [];
 const unhandledRejections: unknown[] = [];
 const onUnhandledRejection = (reason: unknown) => unhandledRejections.push(reason);
@@ -126,7 +129,7 @@ async function createWorkspace(client: DaemonClient, directory: string): Promise
 }
 
 test("listens while the terminal worker is still starting, and an early terminal waits for it", async () => {
-  daemon = await createTestPaseoDaemon({ lazyTerminalWorker: false });
+  daemon = await createTestAgentLinkDaemon({ lazyTerminalWorker: false });
   await expectLaunchInFlight(launches);
   const client = await connect(daemon.port);
   const workspaceId = await createWorkspace(client, daemon.workDir);
@@ -153,7 +156,7 @@ test("keeps serving when the background launch fails, and the next terminal star
     { level: "error" },
     { write: (line: string) => errors.push((JSON.parse(line) as { msg: string }).msg) },
   );
-  daemon = await createTestPaseoDaemon({ lazyTerminalWorker: false, logger });
+  daemon = await createTestAgentLinkDaemon({ lazyTerminalWorker: false, logger });
   await expectLaunchInFlight(launches);
   launches.fail();
   await expect
@@ -175,7 +178,7 @@ test("keeps serving when the background launch fails, and the next terminal star
 test.each([{ keepTerminals: false }, { keepTerminals: true }])(
   "stops cleanly while the terminal worker is still starting (keepTerminals: $keepTerminals)",
   async ({ keepTerminals }) => {
-    daemon = await createTestPaseoDaemon({ lazyTerminalWorker: false });
+    daemon = await createTestAgentLinkDaemon({ lazyTerminalWorker: false });
     await expectLaunchInFlight(launches);
     const { terminalManager } = daemon.daemon;
 
@@ -204,7 +207,7 @@ test.each([{ keepTerminals: false }, { keepTerminals: true }])(
 
     // A worker left without a controller or terminals exits, and takes its record with it.
     await expect
-      .poll(() => listTerminalWorkerRecords(daemon!.paseoHome), { timeout: 10_000 })
+      .poll(() => listTerminalWorkerRecords(daemon!.agentLinkHome), { timeout: 10_000 })
       .toEqual([]);
     expect(unhandledRejections).toEqual([]);
   },
@@ -212,14 +215,14 @@ test.each([{ keepTerminals: false }, { keepTerminals: true }])(
 
 test("adopts terminals kept across a restart before it listens", async () => {
   launches.release();
-  daemon = await createTestPaseoDaemon({ lazyTerminalWorker: false });
+  daemon = await createTestAgentLinkDaemon({ lazyTerminalWorker: false });
   const client = await connect(daemon.port);
   const workspaceId = await createWorkspace(client, daemon.workDir);
   const created = await client.createTerminal(daemon.workDir, "kept", undefined, { workspaceId });
   const terminalId = created.terminal!.id;
   await daemon.daemon.stop({ keepTerminals: true });
 
-  const restarted = await createPaseoDaemon(daemon.config, pino({ level: "silent" }), {
+  const restarted = await createAgentLinkDaemon(daemon.config, pino({ level: "silent" }), {
     builtinPlugins: new BuiltinPluginLoader(undefined, []),
   });
   try {

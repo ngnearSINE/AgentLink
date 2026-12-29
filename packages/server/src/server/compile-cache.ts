@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import * as nodeModule from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolvePaseoHome } from "./paseo-home.js";
+import { resolveAgentLinkHome } from "./agentlink-home.js";
 
 export type CompileCacheRuntime = Partial<
   Pick<typeof nodeModule, "enableCompileCache" | "flushCompileCache">
@@ -13,7 +13,7 @@ export type CompileCacheRuntime = Partial<
 const FLUSH_DELAY_MS = 10_000;
 
 /**
- * Keeps this process's compiled JavaScript in `<paseoHome>/cache/compile`. Only modules loaded
+ * Keeps this process's compiled JavaScript in `<agentLinkHome>/cache/compile`. Only modules loaded
  * after the call are cached, so call it before a dynamic import of the program.
  *
  * Set through the API rather than NODE_COMPILE_CACHE, which agents and other child processes
@@ -30,11 +30,11 @@ export function enableCompileCache(
   // cache would grow each time and never be read.
   if (isRunningFromAppImageMount()) return;
 
-  const paseoHome = resolvePaseoHome(env);
+  const agentLinkHome = resolveAgentLinkHome(env);
   // Read-only commands must leave no home behind, and the daemon creates it owner-only.
-  if (!existsSync(paseoHome)) return;
+  if (!existsSync(agentLinkHome)) return;
   // Reports an unwritable directory in its result instead of throwing.
-  runtime.enableCompileCache?.(path.join(paseoHome, "cache", "compile"));
+  runtime.enableCompileCache?.(path.join(agentLinkHome, "cache", "compile"));
 }
 
 // On Windows (NTFS, Microsoft Defender) the cache costs more than it saves: Defender scans its
@@ -57,7 +57,7 @@ export function flushCompileCacheAfterReady(
   runtime: CompileCacheRuntime = nodeModule,
   options: { platform?: NodeJS.Platform } = {},
 ): void {
-  // A NODE_COMPILE_CACHE from the shell has a cache on without Paseo; writing it would still stall.
+  // A NODE_COMPILE_CACHE from the shell has a cache on without AgentLink; writing it would still stall.
   if (isExcludedPlatform(options.platform)) return;
   setTimeout(() => {
     try {

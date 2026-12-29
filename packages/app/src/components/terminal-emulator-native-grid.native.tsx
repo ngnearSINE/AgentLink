@@ -15,7 +15,7 @@ import {
   TerminalInputModeTracker,
   terminalInputModeStatesEqual,
   type TerminalInputModeState,
-} from "@getpaseo/protocol/terminal-input-mode";
+} from "@agentlink/protocol/terminal-input-mode";
 import type {
   TerminalClipboardWriter,
   TerminalEmulatorHandle,

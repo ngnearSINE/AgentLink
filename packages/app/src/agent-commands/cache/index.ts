@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { AgentProvider } from "@getpaseo/protocol/agent-types";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { AgentProvider } from "@agentlink/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@agentlink/protocol/agent-types";
 import equal from "fast-deep-equal";
 import { normalizeWorkspacePath } from "@/utils/workspace-identity";
 

@@ -1,6 +1,6 @@
-import type { TerminalReplayEvent } from "@getpaseo/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { SubscribeTerminalRequest } from "@getpaseo/protocol/messages";
+import type { TerminalReplayEvent } from "@agentlink/client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { SubscribeTerminalRequest } from "@agentlink/protocol/messages";
 import type {
   TerminalOutputData,
   TerminalReplayCommitResult,

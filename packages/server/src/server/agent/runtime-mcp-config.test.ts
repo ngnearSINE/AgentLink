@@ -2,9 +2,9 @@ import { describe, expect, test } from "vitest";
 
 import type { AgentSessionConfig } from "./agent-sdk-types.js";
 import {
-  hasInternalPaseoMcpServer,
-  stripInternalPaseoMcpServer,
-  withRuntimePaseoMcpServer,
+  hasInternalAgentLinkMcpServer,
+  stripInternalAgentLinkMcpServer,
+  withRuntimeAgentLinkMcpServer,
 } from "./runtime-mcp-config.js";
 
 const BASE_CONFIG: AgentSessionConfig = {
@@ -12,53 +12,53 @@ const BASE_CONFIG: AgentSessionConfig = {
   cwd: "/tmp/agent",
 };
 
-describe("withRuntimePaseoMcpServer", () => {
-  test("injects the paseo MCP server without callerAgentId in the URL and with a bearer header", () => {
-    const result = withRuntimePaseoMcpServer({
+describe("withRuntimeAgentLinkMcpServer", () => {
+  test("injects the agentlink MCP server without callerAgentId in the URL and with a bearer header", () => {
+    const result = withRuntimeAgentLinkMcpServer({
       config: BASE_CONFIG,
-      mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
+      mcpBaseUrl: "http://127.0.0.1:6797/_internal/mcp/agents",
       mcpAuthToken: "cap-token",
     });
 
-    expect(result.mcpServers?.paseo).toEqual({
+    expect(result.mcpServers?.agentlink).toEqual({
       type: "http",
-      url: "http://127.0.0.1:6767/_internal/mcp/agents",
+      url: "http://127.0.0.1:6797/_internal/mcp/agents",
       headers: { Authorization: "Bearer cap-token" },
     });
-    expect(hasInternalPaseoMcpServer(result)).toBe(true);
+    expect(hasInternalAgentLinkMcpServer(result)).toBe(true);
   });
 
   test("omits the header when no token is available", () => {
-    const result = withRuntimePaseoMcpServer({
+    const result = withRuntimeAgentLinkMcpServer({
       config: BASE_CONFIG,
-      mcpBaseUrl: "http://127.0.0.1:6767/_internal/mcp/agents",
+      mcpBaseUrl: "http://127.0.0.1:6797/_internal/mcp/agents",
       mcpAuthToken: null,
     });
 
-    expect(result.mcpServers?.paseo).toEqual({
+    expect(result.mcpServers?.agentlink).toEqual({
       type: "http",
-      url: "http://127.0.0.1:6767/_internal/mcp/agents",
+      url: "http://127.0.0.1:6797/_internal/mcp/agents",
     });
   });
 
   test("does not inject when no MCP base URL is configured", () => {
-    const result = withRuntimePaseoMcpServer({
+    const result = withRuntimeAgentLinkMcpServer({
       config: BASE_CONFIG,
       mcpBaseUrl: null,
       mcpAuthToken: "cap-token",
     });
 
     expect(result.mcpServers).toBeUndefined();
-    expect(hasInternalPaseoMcpServer(result)).toBe(false);
+    expect(hasInternalAgentLinkMcpServer(result)).toBe(false);
   });
 
-  test("strips internal paseo MCP servers with or without query params and bearer headers", () => {
-    const strippedNew = stripInternalPaseoMcpServer({
+  test("strips internal agentlink MCP servers with or without query params and bearer headers", () => {
+    const strippedNew = stripInternalAgentLinkMcpServer({
       ...BASE_CONFIG,
       mcpServers: {
-        paseo: {
+        agentlink: {
           type: "http",
-          url: "http://127.0.0.1:6767/_internal/mcp/agents",
+          url: "http://127.0.0.1:6797/_internal/mcp/agents",
           headers: { Authorization: "Bearer secret-agent-token" },
         },
         custom: {
@@ -71,12 +71,12 @@ describe("withRuntimePaseoMcpServer", () => {
       custom: { type: "stdio", command: "custom-mcp" },
     });
 
-    const strippedLegacy = stripInternalPaseoMcpServer({
+    const strippedLegacy = stripInternalAgentLinkMcpServer({
       ...BASE_CONFIG,
       mcpServers: {
-        paseo: {
+        agentlink: {
           type: "http",
-          url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+          url: "http://127.0.0.1:6797/mcp/agents?callerAgentId=agent-1",
           headers: { Authorization: "Bearer legacy-token" },
         },
       },

@@ -4,15 +4,15 @@ import { join } from "node:path";
 import { readImportedStore } from "./read-imported-store.mjs";
 
 /**
- * Completes a copy of a Paseo home's JSON metadata. A daemon that has moved workspaces into
- * `paseo.db` leaves only a placeholder in their JSON file, so the copy is given the stored records
+ * Completes a copy of an AgentLink home's JSON metadata. A daemon that has moved workspaces into
+ * `agentlink.db` leaves only a placeholder in their JSON file, so the copy is given the stored records
  * as the file the target daemon imports. Leaves the copy alone if the source has not moved them.
  *
  * COMPAT(workspaceRegistryJsonImport): added in v0.23.0, remove after 2027-06-22. Without the import,
- * the target's `paseo.db` has to be given the rows directly.
+ * the target's `agentlink.db` has to be given the rows directly.
  */
 export function copyStoredWorkspaces(sourceHome, targetHome) {
-  const records = readStoredWorkspaceJson(join(sourceHome, "paseo.db"));
+  const records = readStoredWorkspaceJson(join(sourceHome, "agentlink.db"));
   if (records === null) {
     return;
   }

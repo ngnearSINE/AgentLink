@@ -1,4 +1,4 @@
-import type { PluginMarkdownMatcherStyle } from "@getpaseo/plugin/client";
+import type { PluginMarkdownMatcherStyle } from "@agentlink/plugin/client";
 import type { MarkdownMatcherPattern } from "../pattern";
 
 /** One Markdown matcher a plugin registered on a host. */

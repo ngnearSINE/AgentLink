@@ -1,9 +1,9 @@
-import type { PaseoAgentQueueItem } from "@getpaseo/client";
+import type { AgentLinkAgentQueueItem } from "@agentlink/client";
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { presentQueue } from "./view";
 
-function item(id: string, patch: Partial<PaseoAgentQueueItem> = {}): PaseoAgentQueueItem {
+function item(id: string, patch: Partial<AgentLinkAgentQueueItem> = {}): AgentLinkAgentQueueItem {
   return {
     id,
     seq: 1,
@@ -17,7 +17,7 @@ function item(id: string, patch: Partial<PaseoAgentQueueItem> = {}): PaseoAgentQ
 }
 
 function present(
-  items: PaseoAgentQueueItem[],
+  items: AgentLinkAgentQueueItem[],
   options: { held?: boolean; busy?: string[]; titles?: Record<string, string> } = {},
 ) {
   return presentQueue(

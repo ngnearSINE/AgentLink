@@ -26,7 +26,7 @@ describe("connection offer", () => {
       v: 2,
       serverId: "server-123",
       daemonPublicKeyB64: "pubkey",
-      relay: { endpoint: "relay.paseo.sh:443" },
+      relay: { endpoint: "agentlink.ngnear.dev:443" },
     };
 
     expect(decodeOfferFragmentPayload(encodeBase64UrlNoPadUtf8(JSON.stringify(payload)))).toEqual(
@@ -39,11 +39,13 @@ describe("connection offer", () => {
       v: 2,
       serverId: "server-123",
       daemonPublicKeyB64: "pubkey",
-      relay: { endpoint: "relay.paseo.sh:443" },
+      relay: { endpoint: "agentlink.ngnear.dev:443" },
     });
     const encoded = encodeBase64UrlNoPadUtf8(JSON.stringify(offer));
 
-    expect(parseConnectionOfferFromUrl(`https://app.paseo.sh/#offer=${encoded}`)).toEqual(offer);
+    expect(parseConnectionOfferFromUrl(`https://agentlink.ngnear.dev/#offer=${encoded}`)).toEqual(
+      offer,
+    );
   });
 
   it("leaves relay TLS unset when absent", () => {
@@ -71,7 +73,7 @@ describe("connection offer", () => {
     });
     const encoded = encodeBase64UrlNoPadUtf8(JSON.stringify(offer));
 
-    expect(parseConnectionOfferFromUrl(`https://app.paseo.sh/#offer=${encoded}`)).toEqual({
+    expect(parseConnectionOfferFromUrl(`https://agentlink.ngnear.dev/#offer=${encoded}`)).toEqual({
       v: 2,
       serverId: "server-123",
       daemonPublicKeyB64: "pubkey",
@@ -80,7 +82,7 @@ describe("connection offer", () => {
   });
 
   it("returns null when the URL has no offer fragment", () => {
-    expect(parseConnectionOfferFromUrl("https://app.paseo.sh/pair")).toBeNull();
+    expect(parseConnectionOfferFromUrl("https://agentlink.ngnear.dev/pair")).toBeNull();
   });
 
   it("keeps v: 2 encoding byte-identical to JSON base64url", () => {
@@ -88,7 +90,7 @@ describe("connection offer", () => {
       v: 2,
       serverId: "srv_legacy",
       daemonPublicKeyB64: "pubkey",
-      relay: { endpoint: "relay.paseo.sh:443", useTls: true },
+      relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true },
       minimumSecurityMode: "protected",
     });
 
@@ -102,12 +104,14 @@ describe("connection offer", () => {
       v: 3,
       serverId: "srv_123",
       daemonPublicKeyB64: "pubkey",
-      relay: { endpoint: "relay.paseo.sh:443", useTls: true, routeId: VALID_ROUTE_ID },
+      relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true, routeId: VALID_ROUTE_ID },
       minimumSecurityMode: "protected",
     });
 
     const encoded = encodeConnectionOffer(v3);
-    expect(parseConnectionOfferFromUrl(`https://app.paseo.sh/#offer=${encoded}`)).toEqual(v3);
+    expect(parseConnectionOfferFromUrl(`https://agentlink.ngnear.dev/#offer=${encoded}`)).toEqual(
+      v3,
+    );
     expect(ConnectionOfferSchema.parse(decodeOfferFragmentPayload(encoded))).toEqual(v3);
   });
 
@@ -116,12 +120,12 @@ describe("connection offer", () => {
       v: 2,
       serverId: "srv_123",
       daemonPublicKeyB64: "pubkey",
-      relay: { endpoint: "relay.paseo.sh:443", useTls: true },
+      relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true },
       invite: "inv_token_v2",
     });
     expect(v2WithInvite.invite).toBe("inv_token_v2");
     const encodedV2 = encodeConnectionOffer(v2WithInvite);
-    expect(parseConnectionOfferFromUrl(`https://app.paseo.sh/#offer=${encodedV2}`)).toEqual(
+    expect(parseConnectionOfferFromUrl(`https://agentlink.ngnear.dev/#offer=${encodedV2}`)).toEqual(
       v2WithInvite,
     );
 
@@ -129,13 +133,13 @@ describe("connection offer", () => {
       v: 3,
       serverId: "srv_123",
       daemonPublicKeyB64: "pubkey",
-      relay: { endpoint: "relay.paseo.sh:443", useTls: true, routeId: VALID_ROUTE_ID },
+      relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true, routeId: VALID_ROUTE_ID },
       minimumSecurityMode: "protected",
       invite: "inv_token_v3",
     });
     expect(v3WithInvite.invite).toBe("inv_token_v3");
     const encodedV3 = encodeConnectionOffer(v3WithInvite);
-    expect(parseConnectionOfferFromUrl(`https://app.paseo.sh/#offer=${encodedV3}`)).toEqual(
+    expect(parseConnectionOfferFromUrl(`https://agentlink.ngnear.dev/#offer=${encodedV3}`)).toEqual(
       v3WithInvite,
     );
   });
@@ -147,7 +151,7 @@ describe("connection offer", () => {
         v: 3,
         serverId: "srv_123",
         daemonPublicKeyB64: "pubkey",
-        relay: { endpoint: "relay.paseo.sh:443", routeId: badRouteId },
+        relay: { endpoint: "agentlink.ngnear.dev:443", routeId: badRouteId },
       };
       expect(() => ConnectionOfferSchema.parse(invalid)).toThrow();
       expect(() => parseConnectionOffer(invalid)).toThrow();

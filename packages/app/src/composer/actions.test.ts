@@ -10,7 +10,7 @@ import type {
   AgentAttachment,
   ForgeSearchItem,
   UploadedFileAttachment,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import type { StagedProviderSwitch } from "@/composer/provider-switch";
 import type {
   AttachmentMetadata,
@@ -61,7 +61,7 @@ const issueItem: ForgeSearchItem = {
   kind: "issue",
   number: 101,
   title: "Fix composer attachments",
-  url: "https://github.com/acme/paseo/issues/101",
+  url: "https://github.com/acme/agentlink/issues/101",
   state: "open",
   body: "Issue body",
   labels: ["composer"],
@@ -73,7 +73,7 @@ const prItem: ForgeSearchItem = {
   kind: "change_request",
   number: 202,
   title: "Refactor composer attachments",
-  url: "https://github.com/acme/paseo/pull/202",
+  url: "https://github.com/acme/agentlink/pull/202",
   state: "open",
   body: "PR body",
   labels: ["composer"],
@@ -90,7 +90,7 @@ function reviewWorkspaceAttachment(
 ): Extract<WorkspaceComposerAttachment, { kind: "review" }> {
   const attachment: Extract<AgentAttachment, { type: "review" }> = {
     type: "review",
-    mimeType: "application/paseo-review",
+    mimeType: "application/agentlink-review",
     cwd: "/repo",
     mode: "uncommitted",
     baseRef: null,
@@ -235,7 +235,7 @@ function createFakeSendClient(
           fileName: input.fileName,
           mimeType: input.mimeType,
           size: input.bytes.byteLength,
-          path: `/home/user/.paseo/uploads/upload_${uploadCalls.length}/${input.fileName}`,
+          path: `/home/user/.agentlink/uploads/upload_${uploadCalls.length}/${input.fileName}`,
         },
         error: null,
       };
@@ -324,7 +324,7 @@ const passthroughUploadImages = async (
     fileName: image.fileName ?? `${image.id}.png`,
     mimeType: image.mimeType,
     size: image.byteSize ?? 0,
-    path: `/home/user/.paseo/uploads/upload_${image.id}/${image.fileName ?? `${image.id}.png`}`,
+    path: `/home/user/.agentlink/uploads/upload_${image.id}/${image.fileName ?? `${image.id}.png`}`,
     role: "image",
   }));
 
@@ -671,11 +671,11 @@ describe("dispatchComposerAgentMessage", () => {
     expect(call.options.images).toBeUndefined();
     const expectedPrAttachment = {
       type: "forge_change_request",
-      mimeType: "application/paseo-forge-change-request",
+      mimeType: "application/agentlink-forge-change-request",
       forge: "github",
       number: 202,
       title: "Refactor composer attachments",
-      url: "https://github.com/acme/paseo/pull/202",
+      url: "https://github.com/acme/agentlink/pull/202",
       body: "PR body",
       baseRefName: "main",
       headRefName: "composer-attachments",
@@ -688,7 +688,7 @@ describe("dispatchComposerAgentMessage", () => {
         fileName: "img-2.png",
         mimeType: "image/png",
         size: 42,
-        path: "/home/user/.paseo/uploads/upload_img-2/img-2.png",
+        path: "/home/user/.agentlink/uploads/upload_img-2/img-2.png",
         role: "image",
       },
     ]);
@@ -726,7 +726,7 @@ describe("dispatchComposerAgentMessage", () => {
         mimeType: "application/github-pr",
         number: 202,
         title: "Refactor composer attachments",
-        url: "https://github.com/acme/paseo/pull/202",
+        url: "https://github.com/acme/agentlink/pull/202",
         body: "PR body",
         baseRefName: "main",
         headRefName: "composer-attachments",
@@ -1095,7 +1095,7 @@ describe("attachments restored from a queued message", () => {
     fileName: "photo.png",
     mimeType: "image/png",
     size: 42,
-    path: "/home/user/.paseo/uploads/upload_restored/photo.png",
+    path: "/home/user/.agentlink/uploads/upload_restored/photo.png",
     role: "image",
   };
   const restoredImage: UserComposerAttachment = {
@@ -1106,7 +1106,7 @@ describe("attachments restored from a queued message", () => {
     kind: "agent_attachment",
     attachment: {
       type: "forge_issue",
-      mimeType: "application/paseo-forge-issue",
+      mimeType: "application/agentlink-forge-issue",
       forge: "github",
       number: issueItem.number,
       title: issueItem.title,

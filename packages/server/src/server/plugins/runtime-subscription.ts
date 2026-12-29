@@ -1,4 +1,4 @@
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
+import type { DaemonPermission } from "@agentlink/protocol/daemon-permissions";
 
 /** Receives a plugin subscription's events once its owner attached. */
 export interface PluginSubscriptionSink {

@@ -10,7 +10,7 @@ import { copyFileSync, existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
+import { parentAddressLabels } from "@agentlink/protocol/agent-labels";
 import { startDemoHost } from "../../store-screenshots/demo/demo-host.mjs";
 import type { ScriptStep } from "../../store-screenshots/demo/scripted-agents.mjs";
 
@@ -44,10 +44,14 @@ function setClock(minutesAgo: number): void {
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function git(cwd: string, ...args: string[]): string {
-  return execFileSync("git", ["-c", "user.name=Mo", "-c", "user.email=mo@paseo.sh", ...args], {
-    cwd,
-    encoding: "utf8",
-  });
+  return execFileSync(
+    "git",
+    ["-c", "user.name=Mo", "-c", "user.email=mo@agentlink.ngnear.dev", ...args],
+    {
+      cwd,
+      encoding: "utf8",
+    },
+  );
 }
 
 /** Looks like a checkout of a GitHub repository, but fetches and pushes go nowhere. */
@@ -65,16 +69,16 @@ function markPushed(cwd: string, branch: string): void {
   git(cwd, "config", `branch.${branch}.merge`, `refs/heads/${branch}`);
 }
 
-async function preparePaseo(root: string): Promise<string> {
-  const repo = path.join(root, "paseo");
+async function prepareAgentLink(root: string): Promise<string> {
+  const repo = path.join(root, "agentlink");
   execFileSync("git", ["clone", "-q", "--shared", process.env.DEMO_SOURCE ?? repoRoot, repo]);
   git(repo, "checkout", "-q", "-B", "main", `${HOMEPAGE_COMMIT}^`);
   // Worktree setup (npm ci, builds) is dropped so new worktrees open instantly.
-  const config = JSON.parse(await readFile(path.join(repo, "paseo.json"), "utf8"));
+  const config = JSON.parse(await readFile(path.join(repo, "agentlink.json"), "utf8"));
   delete config.worktree;
-  await writeFile(path.join(repo, "paseo.json"), `${JSON.stringify(config, null, 2)}\n`);
+  await writeFile(path.join(repo, "agentlink.json"), `${JSON.stringify(config, null, 2)}\n`);
   git(repo, "commit", "-qam", "chore: skip worktree setup in demo");
-  pretendRemote(repo, "getpaseo/paseo");
+  pretendRemote(repo, "ngnearSINE/AgentLink");
   return repo;
 }
 
@@ -124,9 +128,9 @@ const edit = (filePath: string, oldString: string, newString: string): ScriptSte
   name: "Edit",
   detail: { type: "edit", filePath, oldString, newString },
 });
-const paseoTool = (name: string, input: Record<string, string> = {}): ScriptStep => ({
+const agentLinkTool = (name: string, input: Record<string, string> = {}): ScriptStep => ({
   kind: "tool",
-  name: `mcp__paseo__${name}`,
+  name: `mcp__agentlink__${name}`,
   detail: { type: "unknown", input, output: null },
 });
 const say = (text: string): ScriptStep => ({ kind: "say", text });
@@ -153,9 +157,9 @@ async function main(): Promise<void> {
   const code = (host: { name: string }) => path.join(demoRoot, host.name, "code");
   for (const host of [macbook, devbox, macMini]) await mkdir(code(host), { recursive: true });
 
-  const paseoOnDevbox = await devbox.addProject(await preparePaseo(code(devbox)));
-  const paseoOnMacMini = await macMini.addProject(await preparePaseo(code(macMini)));
-  const paseoOnMacbook = await macbook.addProject(await preparePaseo(code(macbook)));
+  const agentLinkOnDevbox = await devbox.addProject(await prepareAgentLink(code(devbox)));
+  const agentLinkOnMacMini = await macMini.addProject(await prepareAgentLink(code(macMini)));
+  const agentLinkOnMacbook = await macbook.addProject(await prepareAgentLink(code(macbook)));
   const storefront = await macbook.addProject(
     await prepareProject(
       code(macbook),
@@ -179,7 +183,7 @@ async function main(): Promise<void> {
   const done: { host: typeof macbook; id: string }[] = [];
   setClock(26 * 60);
   const permissions = await devbox.worktree(
-    paseoOnDevbox,
+    agentLinkOnDevbox,
     "Design semantic permission system",
     "feat/semantic-permissions",
   );
@@ -226,7 +230,7 @@ async function main(): Promise<void> {
     ).id,
   });
   setClock(3 * 60);
-  const release = await macbook.worktree(paseoOnMacbook, "Release v0.22.4", "release/0.22.4");
+  const release = await macbook.worktree(agentLinkOnMacbook, "Release v0.22.4", "release/0.22.4");
   done.push({
     host: macbook,
     id: (
@@ -285,7 +289,7 @@ async function main(): Promise<void> {
   // Working and Needs input, outside the hero's own agents.
   setClock(28);
   const safeArea = await macMini.worktree(
-    paseoOnMacMini,
+    agentLinkOnMacMini,
     "Fix commit safe area in emulators",
     "fix/commit-safe-area",
   );
@@ -302,7 +306,7 @@ async function main(): Promise<void> {
   });
   setClock(23);
   const korean = await macbook.worktree(
-    paseoOnMacbook,
+    agentLinkOnMacbook,
     "Korean translations for Settings",
     "i18n/ko-settings",
   );
@@ -327,7 +331,7 @@ async function main(): Promise<void> {
 
   // Hero: the homepage workspace, with the real change on its branch.
   setClock(19);
-  const homepage = await devbox.worktree(paseoOnDevbox, "Paseo homepage", "feat/homepage");
+  const homepage = await devbox.worktree(agentLinkOnDevbox, "AgentLink homepage", "feat/homepage");
   git(homepage.cwd, "cherry-pick", HOMEPAGE_COMMIT);
   markPushed(homepage.cwd, "feat/homepage");
   // Vite serves files from the workspace only, so it gets its own copy of the installed packages.
@@ -406,7 +410,7 @@ async function main(): Promise<void> {
           "The homepage is in [#3981](https://github.com/getpaseo/paseo/pull/3981) and all checks have passed. Next, the ready issues.",
         ),
         shell("gh issue list --label ready", "412\n417\n421\n"),
-        paseoTool("list_profiles"),
+        agentLinkTool("list_profiles"),
         say(
           [
             "Three issues are ready. I picked an agent for each from your profiles:",
@@ -416,10 +420,10 @@ async function main(): Promise<void> {
             "- **#421** stale Docker docs: Pi with GLM-5.2",
           ].join("\n"),
         ),
-        paseoTool("create_agent", { title: RELAY, provider: "codex/gpt-5.6-sol" }),
-        paseoTool("create_agent", { title: MENU_BAR, provider: "opencode/moonshot/kimi-k3" }),
-        paseoTool("create_agent", { title: DOCKER, provider: "pi/zai/glm-5.2" }),
-        say("All three are running. Paseo will notify me when each one finishes."),
+        agentLinkTool("create_agent", { title: RELAY, provider: "codex/gpt-5.6-sol" }),
+        agentLinkTool("create_agent", { title: MENU_BAR, provider: "opencode/moonshot/kimi-k3" }),
+        agentLinkTool("create_agent", { title: DOCKER, provider: "pi/zai/glm-5.2" }),
+        say("All three are running. AgentLink will notify me when each one finishes."),
       ],
     },
   });
@@ -431,7 +435,7 @@ async function main(): Promise<void> {
   // The three agents the hero agent started, each in its own worktree.
   const labels = parentAddressLabels({ serverId: devbox.serverId, agentId: orchestrator.id });
   setClock(7);
-  const relay = await devbox.worktree(paseoOnDevbox, RELAY, "fix/relay-handshake-race");
+  const relay = await devbox.worktree(agentLinkOnDevbox, RELAY, "fix/relay-handshake-race");
   await devbox.agent({
     provider: "codex",
     workspace: relay,
@@ -444,7 +448,7 @@ async function main(): Promise<void> {
     },
   });
   setClock(6);
-  const menuBar = await macMini.worktree(paseoOnMacMini, MENU_BAR, "fix/menu-bar-icon");
+  const menuBar = await macMini.worktree(agentLinkOnMacMini, MENU_BAR, "fix/menu-bar-icon");
   await macMini.agent({
     provider: "opencode",
     workspace: menuBar,
@@ -457,7 +461,7 @@ async function main(): Promise<void> {
     },
   });
   setClock(5);
-  const docker = await devbox.worktree(paseoOnDevbox, DOCKER, "docs/docker-setup");
+  const docker = await devbox.worktree(agentLinkOnDevbox, DOCKER, "docs/docker-setup");
   await devbox.agent({
     provider: "pi",
     workspace: docker,

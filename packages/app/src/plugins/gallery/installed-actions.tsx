@@ -7,7 +7,7 @@ import ShieldAlert from "lucide-react-native/icons/shield-alert";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
 import ShieldOff from "lucide-react-native/icons/shield-off";
 import Trash2 from "lucide-react-native/icons/trash";
-import type { PluginListItem } from "@getpaseo/protocol/messages";
+import type { PluginListItem } from "@agentlink/protocol/messages";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { mutedIconColorMapping } from "@/components/ui/icon-color";
 import { useToast } from "@/contexts/toast-api-context";

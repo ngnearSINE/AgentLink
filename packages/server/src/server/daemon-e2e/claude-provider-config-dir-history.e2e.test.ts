@@ -5,7 +5,10 @@ import path from "node:path";
 import { createTempDirSync } from "../../test-utils/temp-dir.js";
 import { claudeProjectDirSync } from "../agent/providers/claude/project-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "../test-utils/agentlink-daemon.js";
 
 const PROVIDER_ID = "claude-secondary";
 const SESSION_ID = "provider-config-dir-session";
@@ -22,21 +25,21 @@ function timelineText(entries: ReadonlyArray<{ item: { type: string; text?: stri
 
 describe("daemon E2E - Claude history lives in the provider's CLAUDE_CONFIG_DIR", () => {
   let tempRoot: string;
-  let paseoHomeRoot: string;
+  let agentLinkHomeRoot: string;
   let workDir: string;
   let providerConfigDir: string;
   let cwd: string;
   let prevClaudeConfigDir: string | undefined;
-  let daemon: TestPaseoDaemon | undefined;
+  let daemon: TestAgentLinkDaemon | undefined;
   let client: DaemonClient | undefined;
 
   beforeEach(() => {
     tempRoot = createTempDirSync("claude-provider-config-dir-");
-    paseoHomeRoot = path.join(tempRoot, "paseo-home");
+    agentLinkHomeRoot = path.join(tempRoot, "agentlink-home");
     workDir = path.join(tempRoot, "work");
     providerConfigDir = path.join(tempRoot, "custom-claude-dir");
     cwd = path.join(tempRoot, "repo");
-    mkdirSync(paseoHomeRoot, { recursive: true });
+    mkdirSync(agentLinkHomeRoot, { recursive: true });
     mkdirSync(workDir, { recursive: true });
     mkdirSync(cwd, { recursive: true });
 
@@ -83,8 +86,8 @@ describe("daemon E2E - Claude history lives in the provider's CLAUDE_CONFIG_DIR"
   }, 60_000);
 
   async function startDaemon(): Promise<DaemonClient> {
-    daemon = await createTestPaseoDaemon({
-      paseoHomeRoot,
+    daemon = await createTestAgentLinkDaemon({
+      agentLinkHomeRoot,
       workDir,
       cleanup: false,
       providerOverrides: {

@@ -40,7 +40,7 @@ export function ChangesRow({
 }) {
   const { baseRef } = comparison;
   // Only a worktree is measured against a base of its own, and uncommitted changes against none.
-  const comparesToBase = checkout.isPaseoOwnedWorktree && comparison.mode !== "uncommitted";
+  const comparesToBase = checkout.isAgentLinkOwnedWorktree && comparison.mode !== "uncommitted";
   const controls = (
     <>
       {baseRef && comparesToBase ? (

@@ -1,4 +1,4 @@
-import { DEFAULT_TERMINAL_INPUT_MODE_STATE } from "@getpaseo/protocol/terminal-input-mode";
+import { DEFAULT_TERMINAL_INPUT_MODE_STATE } from "@agentlink/protocol/terminal-input-mode";
 import React, { act, createRef, useImperativeHandle, useLayoutEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,7 +16,7 @@ import type {
   InputModeChange,
   SearchResult,
   SessionConfig,
-} from "../../../../paseo-ghostty-terminal/src";
+} from "../../../../agentlink-ghostty-terminal/src";
 import {
   createGpuiTerminalEmulator,
   type GhosttySurfaceHandle,
@@ -725,12 +725,15 @@ describe("GPUI terminal emulator", () => {
 
   it("links the URLs of a line, without the punctuation around them", async () => {
     const line = await hover(
-      "👉 see https://paseo.sh/docs?q=1#a, (http://localhost:8081/x) and http:// nothing.",
+      "👉 see https://agentlink.ngnear.dev/docs?q=1#a, (http://localhost:8081/x) and http:// nothing.",
     );
 
-    expect(line.links()).toEqual(["http://localhost:8081/x", "https://paseo.sh/docs?q=1#a"]);
-    await line.click("https://paseo.sh", true);
-    expect(line.opened).toEqual([["url", "https://paseo.sh/docs?q=1#a"]]);
+    expect(line.links()).toEqual([
+      "http://localhost:8081/x",
+      "https://agentlink.ngnear.dev/docs?q=1#a",
+    ]);
+    await line.click("https://agentlink.ngnear.dev", true);
+    expect(line.opened).toEqual([["url", "https://agentlink.ngnear.dev/docs?q=1#a"]]);
   });
 
   it("opens the target of an OSC 8 link, whatever its text says", async () => {
@@ -751,18 +754,18 @@ describe("GPUI terminal emulator", () => {
   });
 
   it("ignores an OSC 8 link that is not to the web", async () => {
-    const line = await hover("run this or https://paseo.sh", {
+    const line = await hover("run this or https://agentlink.ngnear.dev", {
       hyperlinks: [
         ["javascript:alert(1)", "run"],
         ["file:///etc/passwd", "this"],
-        ["mailto:a@b.c", "https://paseo.sh"],
+        ["mailto:a@b.c", "https://agentlink.ngnear.dev"],
       ],
     });
 
     // The text is still a link if it is one by itself.
-    expect(line.links()).toEqual(["https://paseo.sh"]);
+    expect(line.links()).toEqual(["https://agentlink.ngnear.dev"]);
     await line.click("https://");
-    expect(line.opened).toEqual([["url", "https://paseo.sh"]]);
+    expect(line.opened).toEqual([["url", "https://agentlink.ngnear.dev"]]);
   });
 
   it("links the files the workspace resolves, and opens them beside on request", async () => {
@@ -786,11 +789,11 @@ describe("GPUI terminal emulator", () => {
   });
 
   it("shows URLs while files are still being looked for", async () => {
-    const line = await hover("src/app.ts https://paseo.sh", {
+    const line = await hover("src/app.ts https://agentlink.ngnear.dev", {
       onResolveLocalFileLink: () => new Promise(() => {}),
     });
 
-    expect(line.links()).toEqual(["https://paseo.sh"]);
+    expect(line.links()).toEqual(["https://agentlink.ngnear.dev"]);
   });
 
   /** A workspace that answers about a file only when released. */
@@ -839,22 +842,22 @@ describe("GPUI terminal emulator", () => {
   });
 
   it("keeps the other links of a line when resolving a file fails", async () => {
-    const line = await hover("src/app.ts https://paseo.sh", {
+    const line = await hover("src/app.ts https://agentlink.ngnear.dev", {
       onResolveLocalFileLink: async () => {
         throw new Error("the daemon is gone");
       },
     });
 
-    expect(line.links()).toEqual(["https://paseo.sh"]);
+    expect(line.links()).toEqual(["https://agentlink.ngnear.dev"]);
   });
 
   it("opens a URL in the browser when the app gives no opener", async () => {
-    const line = await hover("https://paseo.sh", { onOpenExternalUrl: undefined });
+    const line = await hover("https://agentlink.ngnear.dev", { onOpenExternalUrl: undefined });
 
     await line.click("https://");
 
     expect(line.terminal.host.named("openInBrowser")).toEqual([
-      ["openInBrowser", "https://paseo.sh"],
+      ["openInBrowser", "https://agentlink.ngnear.dev"],
     ]);
   });
 

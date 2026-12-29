@@ -1,4 +1,4 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import type { Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
@@ -63,9 +63,11 @@ async function sampleClosingFenceFrames(page: Page): Promise<ClosingFenceFrameRe
 
         for (const message of messages) {
           for (const block of message.querySelectorAll<HTMLElement>(
-            'pre, [data-paseo-markdown-tag="pre"]',
+            'pre, [data-agentlink-markdown-tag="pre"]',
           )) {
-            const code = block.querySelector<HTMLElement>('code, [data-paseo-markdown-tag="code"]');
+            const code = block.querySelector<HTMLElement>(
+              'code, [data-agentlink-markdown-tag="code"]',
+            );
             const codeText = code?.textContent ?? block.textContent ?? "";
             sample.codeBlockTexts.push(codeText.trimEnd());
             // Opening fence prefixes render as prose; closing artifacts live inside code blocks.
@@ -176,7 +178,7 @@ test("shows the complete reasoning after a streamed turn finishes", async ({ pag
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@agentlink:app-settings",
       JSON.stringify({ toolCallDetailLevel: "detailed", autoExpandReasoning: true }),
     );
   });
@@ -241,7 +243,7 @@ test("manually expands complete reasoning after leaving output following", async
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@agentlink:app-settings",
       JSON.stringify({ chatDisplay: "full", autoExpandReasoning: false }),
     );
   });

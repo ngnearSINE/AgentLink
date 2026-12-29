@@ -1,10 +1,10 @@
-import type { OwnedSubscription } from "@getpaseo/client";
+import type { OwnedSubscription } from "@agentlink/client";
 import type {
   DaemonClient,
   FetchAgentsEntry,
   FetchAgentsOptions,
-} from "@getpaseo/client/internal/daemon-client";
-import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+} from "@agentlink/client/internal/daemon-client";
+import type { AgentSnapshotPayload, SessionOutboundMessage } from "@agentlink/protocol/messages";
 import {
   fetchAgentTimelineOnce,
   type TimelineReadOptions,

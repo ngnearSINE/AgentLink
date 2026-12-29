@@ -1,4 +1,4 @@
-import { continuesTimelineTurn } from "@getpaseo/protocol/timeline-turn";
+import { continuesTimelineTurn } from "@agentlink/protocol/timeline-turn";
 import {
   coalesceTimelineRetirements,
   type ProjectedTimelineRow,

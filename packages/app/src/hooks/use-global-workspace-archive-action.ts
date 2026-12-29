@@ -63,7 +63,7 @@ export function useGlobalWorkspaceArchiveAction() {
     [getRouteLocation],
   );
 
-  useActionHandler("paseo.workspace.archive", handle, {
+  useActionHandler("agentlink.workspace.archive", handle, {
     enabled: isEnabled,
   });
 }

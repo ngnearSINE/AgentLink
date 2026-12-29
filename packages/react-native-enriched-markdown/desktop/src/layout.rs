@@ -2114,7 +2114,7 @@ mod tests {
                             { "type": "Code", "content": "inline_code" },
                             {
                                 "type": "Link",
-                                "attributes": { "url": "https://paseo.sh/docs" },
+                                "attributes": { "url": "https://agentlink.ngnear.dev/docs" },
                                 "children": [{ "type": "Text", "content": "docs" }]
                             },
                             {

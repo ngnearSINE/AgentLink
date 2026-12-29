@@ -61,8 +61,8 @@ import type {
   AgentMode,
   AgentModelDefinition,
   AgentProvider,
-} from "@getpaseo/protocol/agent-types";
-import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
+} from "@agentlink/protocol/agent-types";
+import type { AgentProviderDefinition } from "@agentlink/protocol/provider-manifest";
 import {
   getAgentControlHintKey,
   resolveAgentModelSelection,
@@ -1986,7 +1986,9 @@ function CompactAgentControlsToolbar({
 
   const disabled = !triggerData.client;
   const effortKeys = useShortcutKeys(
-    triggerData.thinkingOptions.length > 1 && !disabled ? "paseo.message-input.effort-cycle" : null,
+    triggerData.thinkingOptions.length > 1 && !disabled
+      ? "agentlink.message-input.effort-cycle"
+      : null,
   );
   const presentation = useMemo(() => resolveComposerControlPresentation(density), [density]);
   const layoutContextValue = useMemo(

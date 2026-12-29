@@ -72,15 +72,15 @@ describe("NightlyDownloadContent mobile card", () => {
     expect(html).toContain(">iOS<");
 
     const expectedApkHref = thanksPageHref(
-      "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-0.21.5-nightly.20261215.1-android.apk",
+      "https://github.com/ngnearSINE/AgentLink/releases/download/v0.21.5-nightly.20261215.1/AgentLink-0.21.5-nightly.20261215.1-android.apk",
       "en",
     ).replaceAll("&", "&amp;");
     expect(html).toContain(`href="${expectedApkHref}"`);
     expect(html).toContain(
-      'href="https://github.com/getpaseo/paseo/releases/tag/v0.21.5-nightly.20261215.1"',
+      'href="https://github.com/ngnearSINE/AgentLink/releases/tag/v0.21.5-nightly.20261215.1"',
     );
     expect(html).toContain(">APK<");
-    expect(html).toContain("Paseo Nightly");
+    expect(html).toContain("AgentLink Nightly");
 
     expect(html).toContain(`href="${testFlightBetaUrl}"`);
     expect(html).toContain(">TestFlight<");
@@ -140,8 +140,8 @@ describe("NightlyDownloadContent mobile card", () => {
     );
 
     expect(html).toContain(">移动端<");
-    expect(html).toContain("作为 Paseo Nightly 并行安装");
-    expect(html).toContain("会覆盖 App Store 版 Paseo");
+    expect(html).toContain("作为 AgentLink Nightly 并行安装");
+    expect(html).toContain("会覆盖 App Store 版 AgentLink");
     expect(html).toContain("/zh-CN/download/thanks?");
   });
 });
@@ -152,7 +152,7 @@ function visibleText(html: string) {
 }
 
 function thanksLinkTo(file: string) {
-  const url = `https://github.com/getpaseo/paseo/releases/download/${file}`;
+  const url = `https://github.com/ngnearSINE/AgentLink/releases/download/${file}`;
   return `href="${thanksPageHref(url, "en").replaceAll("&", "&amp;")}"`;
 }
 
@@ -165,13 +165,13 @@ describe("NativeDesktopSection", () => {
     expect(visibleText(macRow)).toContain("v0.21.5-nightly.20261215.1");
     expect(macRow).toContain(
       thanksLinkTo(
-        "v0.21.5-nightly.20261215.1/Paseo-GPUI-NATIVE-EXPERIMENTAL-macOS-arm64-0.21.5-nightly.20261215.1.dmg",
+        "v0.21.5-nightly.20261215.1/AgentLink-GPUI-NATIVE-EXPERIMENTAL-macOS-arm64-0.21.5-nightly.20261215.1.dmg",
       ),
     );
     expect(visibleText(linuxRow)).toContain("v0.21.5-nightly.20261214.1");
     expect(linuxRow).toContain(
       thanksLinkTo(
-        "v0.21.5-nightly.20261214.1/Paseo-GPUI-NATIVE-EXPERIMENTAL-Linux-x64-0.21.5-nightly.20261214.1.tar.gz",
+        "v0.21.5-nightly.20261214.1/AgentLink-GPUI-NATIVE-EXPERIMENTAL-Linux-x64-0.21.5-nightly.20261214.1.tar.gz",
       ),
     );
   });

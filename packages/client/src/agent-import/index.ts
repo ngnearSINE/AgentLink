@@ -1,19 +1,19 @@
 import type {
   AgentSnapshotPayload,
   RecentProviderSessionDescriptorPayload,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import type { DaemonClient } from "../daemon-client.js";
 import { requireHostFeature } from "../host-features/index.js";
-import type { PaseoAgentProvider } from "../index.js";
-import { toRequestOptions, type PaseoRequestOptions } from "../request-options/index.js";
+import type { AgentLinkAgentProvider } from "../index.js";
+import { toRequestOptions, type AgentLinkRequestOptions } from "../request-options/index.js";
 
 /** A session a provider saved that no agent holds. */
-export type PaseoRecentProviderSession = RecentProviderSessionDescriptorPayload;
+export type AgentLinkRecentProviderSession = RecentProviderSessionDescriptorPayload;
 
-export interface PaseoRecentProviderSessionsOptions extends PaseoRequestOptions {
+export interface AgentLinkRecentProviderSessionsOptions extends AgentLinkRequestOptions {
   /** Only sessions of this directory. */
   cwd?: string;
-  providers?: PaseoAgentProvider[];
+  providers?: AgentLinkAgentProvider[];
   /** Only sessions active at or after this ISO 8601 time. */
   since?: string;
   /** At most 200. Defaults to 20. */
@@ -22,16 +22,16 @@ export interface PaseoRecentProviderSessionsOptions extends PaseoRequestOptions 
   query?: string;
 }
 
-export interface PaseoRecentProviderSessionsResult {
+export interface AgentLinkRecentProviderSessionsResult {
   /** Latest activity first. */
-  entries: PaseoRecentProviderSession[];
+  entries: AgentLinkRecentProviderSession[];
   /** Sessions left out because an agent holds them. */
   filteredAlreadyImportedCount?: number;
   /** Providers that could not list their sessions. */
   providerErrors?: Array<{ provider: string; message: string }>;
 }
 
-interface PaseoAgentImportBaseOptions extends PaseoRequestOptions {
+interface AgentLinkAgentImportBaseOptions extends AgentLinkRequestOptions {
   providerId: string;
   providerHandleId: string;
   /** Required by the daemon. */
@@ -44,14 +44,14 @@ interface PaseoAgentImportBaseOptions extends PaseoRequestOptions {
  * on `cwd`, or the host creates one. `workspaceId` needs a host with
  * `importSessionWorkspaceTarget`; a host that predates `newWorkspace` ignores it.
  */
-export type PaseoAgentImportOptions = PaseoAgentImportBaseOptions &
+export type AgentLinkAgentImportOptions = AgentLinkAgentImportBaseOptions &
   ({ workspaceId?: string; newWorkspace?: never } | { workspaceId?: never; newWorkspace?: true });
 
 /** @package */
 export async function listRecentProviderSessions(
   client: DaemonClient,
-  options: PaseoRecentProviderSessionsOptions = {},
-): Promise<PaseoRecentProviderSessionsResult> {
+  options: AgentLinkRecentProviderSessionsOptions = {},
+): Promise<AgentLinkRecentProviderSessionsResult> {
   const { cwd, providers, since, limit } = options;
   const query = options.query?.trim();
   if (query) {
@@ -78,7 +78,7 @@ export async function listRecentProviderSessions(
 /** @package */
 export async function importAgentSession(
   client: DaemonClient,
-  options: PaseoAgentImportOptions,
+  options: AgentLinkAgentImportOptions,
 ): Promise<AgentSnapshotPayload> {
   const { providerId, providerHandleId, cwd, labels, workspaceId, newWorkspace } = options;
   if (workspaceId !== undefined && newWorkspace === true) {

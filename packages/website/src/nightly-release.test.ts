@@ -39,23 +39,23 @@ function githubNightly(
   const assets: { name: string }[] = [];
   if (desktop) {
     assets.push(
-      { name: `Paseo-${version}-arm64.dmg` },
-      { name: `Paseo-${version}-x64.dmg` },
-      { name: `Paseo-Setup-${version}-x64.exe` },
-      { name: `Paseo-Setup-${version}-arm64.exe` },
-      { name: "Paseo-x86_64.AppImage" },
-      { name: `Paseo-${version}-amd64.deb` },
-      { name: `Paseo-${version}-x86_64.rpm` },
+      { name: `AgentLink-${version}-arm64.dmg` },
+      { name: `AgentLink-${version}-x64.dmg` },
+      { name: `AgentLink-Setup-${version}-x64.exe` },
+      { name: `AgentLink-Setup-${version}-arm64.exe` },
+      { name: "AgentLink-x86_64.AppImage" },
+      { name: `AgentLink-${version}-amd64.deb` },
+      { name: `AgentLink-${version}-x86_64.rpm` },
     );
   }
   if (android) {
-    assets.push({ name: `Paseo-${version}-android.apk` });
+    assets.push({ name: `AgentLink-${version}-android.apk` });
   }
   if (gpuiMacos) {
-    assets.push({ name: `Paseo-GPUI-NATIVE-EXPERIMENTAL-macOS-arm64-${version}.dmg` });
+    assets.push({ name: `AgentLink-GPUI-NATIVE-EXPERIMENTAL-macOS-arm64-${version}.dmg` });
   }
   if (gpuiLinux) {
-    assets.push({ name: `Paseo-GPUI-NATIVE-EXPERIMENTAL-Linux-x64-${version}.tar.gz` });
+    assets.push({ name: `AgentLink-GPUI-NATIVE-EXPERIMENTAL-Linux-x64-${version}.tar.gz` });
   }
   return { tag_name: `v${version}`, assets, prerelease, draft };
 }
@@ -89,30 +89,30 @@ describe("selectNightlyRelease", () => {
       ios: "0.21.5-nightly.20261215.1",
       gpuiMacos: null,
       gpuiLinux: null,
-      windowsX64Asset: "Paseo-Setup-0.21.5-nightly.20261215.1-x64.exe",
-      windowsArm64Asset: "Paseo-Setup-0.21.5-nightly.20261215.1-arm64.exe",
+      windowsX64Asset: "AgentLink-Setup-0.21.5-nightly.20261215.1-x64.exe",
+      windowsArm64Asset: "AgentLink-Setup-0.21.5-nightly.20261215.1-arm64.exe",
     });
     expect(isNightlyRelease(release)).toBe(true);
     expect(nightlyChangesUrl(release!.newest)).toBe(
-      "https://github.com/getpaseo/paseo/releases/tag/v0.21.5-nightly.20261215.1",
+      "https://github.com/ngnearSINE/AgentLink/releases/tag/v0.21.5-nightly.20261215.1",
     );
     expect(nightlyDownloadUrls(release!)).toEqual({
       macAppleSilicon:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-0.21.5-nightly.20261215.1-arm64.dmg",
+        "https://github.com/ngnearSINE/AgentLink/releases/download/v0.21.5-nightly.20261215.1/AgentLink-0.21.5-nightly.20261215.1-arm64.dmg",
       macIntel:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-0.21.5-nightly.20261215.1-x64.dmg",
+        "https://github.com/ngnearSINE/AgentLink/releases/download/v0.21.5-nightly.20261215.1/AgentLink-0.21.5-nightly.20261215.1-x64.dmg",
       windowsExeX64:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-Setup-0.21.5-nightly.20261215.1-x64.exe",
+        "https://github.com/ngnearSINE/AgentLink/releases/download/v0.21.5-nightly.20261215.1/AgentLink-Setup-0.21.5-nightly.20261215.1-x64.exe",
       windowsExeArm64:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-Setup-0.21.5-nightly.20261215.1-arm64.exe",
+        "https://github.com/ngnearSINE/AgentLink/releases/download/v0.21.5-nightly.20261215.1/AgentLink-Setup-0.21.5-nightly.20261215.1-arm64.exe",
       linuxAppImage:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-x86_64.AppImage",
+        "https://github.com/ngnearSINE/AgentLink/releases/download/v0.21.5-nightly.20261215.1/AgentLink-x86_64.AppImage",
       linuxDeb:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-0.21.5-nightly.20261215.1-amd64.deb",
+        "https://github.com/ngnearSINE/AgentLink/releases/download/v0.21.5-nightly.20261215.1/AgentLink-0.21.5-nightly.20261215.1-amd64.deb",
       linuxRpm:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-0.21.5-nightly.20261215.1-x86_64.rpm",
+        "https://github.com/ngnearSINE/AgentLink/releases/download/v0.21.5-nightly.20261215.1/AgentLink-0.21.5-nightly.20261215.1-x86_64.rpm",
       androidApk:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.4-nightly.20261214.1/Paseo-0.21.4-nightly.20261214.1-android.apk",
+        "https://github.com/ngnearSINE/AgentLink/releases/download/v0.21.4-nightly.20261214.1/AgentLink-0.21.4-nightly.20261214.1-android.apk",
       gpuiMacAppleSilicon: null,
       gpuiLinuxX64: null,
     });
@@ -133,9 +133,9 @@ describe("selectNightlyRelease", () => {
     expect(isNightlyRelease(release)).toBe(true);
     expect(nightlyDownloadUrls(release!)).toMatchObject({
       gpuiMacAppleSilicon:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261215.1/Paseo-GPUI-NATIVE-EXPERIMENTAL-macOS-arm64-0.21.5-nightly.20261215.1.dmg",
+        "https://github.com/ngnearSINE/AgentLink/releases/download/v0.21.5-nightly.20261215.1/AgentLink-GPUI-NATIVE-EXPERIMENTAL-macOS-arm64-0.21.5-nightly.20261215.1.dmg",
       gpuiLinuxX64:
-        "https://github.com/getpaseo/paseo/releases/download/v0.21.5-nightly.20261214.1/Paseo-GPUI-NATIVE-EXPERIMENTAL-Linux-x64-0.21.5-nightly.20261214.1.tar.gz",
+        "https://github.com/ngnearSINE/AgentLink/releases/download/v0.21.5-nightly.20261214.1/AgentLink-GPUI-NATIVE-EXPERIMENTAL-Linux-x64-0.21.5-nightly.20261214.1.tar.gz",
     });
   });
 
@@ -152,8 +152,8 @@ describe("selectNightlyRelease", () => {
       ios: null,
       gpuiMacos: null,
       gpuiLinux: null,
-      windowsX64Asset: "Paseo-Setup-0.21.5-nightly.20261215.1-x64.exe",
-      windowsArm64Asset: "Paseo-Setup-0.21.5-nightly.20261215.1-arm64.exe",
+      windowsX64Asset: "AgentLink-Setup-0.21.5-nightly.20261215.1-x64.exe",
+      windowsArm64Asset: "AgentLink-Setup-0.21.5-nightly.20261215.1-arm64.exe",
     });
   });
 
@@ -166,12 +166,12 @@ describe("selectNightlyRelease", () => {
           prerelease: true,
           draft: false,
           assets: [
-            { name: `Paseo-${version}-arm64.dmg` },
-            { name: `Paseo-${version}-x64.dmg` },
-            { name: `Paseo-Setup-${version}.exe` },
-            { name: "Paseo-x86_64.AppImage" },
-            { name: `Paseo-${version}-amd64.deb` },
-            { name: `Paseo-${version}-x86_64.rpm` },
+            { name: `AgentLink-${version}-arm64.dmg` },
+            { name: `AgentLink-${version}-x64.dmg` },
+            { name: `AgentLink-Setup-${version}.exe` },
+            { name: "AgentLink-x86_64.AppImage" },
+            { name: `AgentLink-${version}-amd64.deb` },
+            { name: `AgentLink-${version}-x86_64.rpm` },
           ],
         },
       ],
@@ -179,15 +179,15 @@ describe("selectNightlyRelease", () => {
     );
 
     expect(release?.windows).toBe(version);
-    expect(release?.windowsX64Asset).toBe(`Paseo-Setup-${version}.exe`);
-    expect(release?.windowsArm64Asset).toBe(`Paseo-Setup-${version}.exe`);
+    expect(release?.windowsX64Asset).toBe(`AgentLink-Setup-${version}.exe`);
+    expect(release?.windowsArm64Asset).toBe(`AgentLink-Setup-${version}.exe`);
     expect(isNightlyRelease(release)).toBe(true);
     const urls = nightlyDownloadUrls(release!);
     expect(urls.windowsExeX64).toBe(
-      `https://github.com/getpaseo/paseo/releases/download/v${version}/Paseo-Setup-${version}.exe`,
+      `https://github.com/ngnearSINE/AgentLink/releases/download/v${version}/AgentLink-Setup-${version}.exe`,
     );
     expect(urls.windowsExeArm64).toBe(
-      `https://github.com/getpaseo/paseo/releases/download/v${version}/Paseo-Setup-${version}.exe`,
+      `https://github.com/ngnearSINE/AgentLink/releases/download/v${version}/AgentLink-Setup-${version}.exe`,
     );
   });
 

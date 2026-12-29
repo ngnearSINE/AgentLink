@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 function makeRootWithKoreanSegment(): string {
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-worker-runtime-"));
+  const root = mkdtempSync(path.join(tmpdir(), "agentlink-worker-runtime-"));
   tempDirs.push(root);
   return root;
 }
@@ -86,7 +86,7 @@ describe("LocalSpeechWorkerRuntime", () => {
   it("chdirs into non-ASCII modelsDir and passes pure ASCII relative paths for STT, VAD, and TTS", async () => {
     const parentCwdBefore = process.cwd();
     const root = makeRootWithKoreanSegment();
-    const modelsDir = path.join(root, "한글사용자", ".paseo", "models", "local-speech");
+    const modelsDir = path.join(root, "한글사용자", ".agentlink", "models", "local-speech");
     populateDummyModel(modelsDir, "parakeet-tdt-0.6b-v2-int8");
     populateDummyModel(modelsDir, "piper-en-us-libritts-r");
 

@@ -1,6 +1,6 @@
 import type { Logger } from "pino";
 
-import type { PaseoSpeechConfig } from "../../../bootstrap.js";
+import type { AgentLinkSpeechConfig } from "../../../bootstrap.js";
 import type { SpeechToTextProvider, TextToSpeechProvider } from "../../speech-provider.js";
 import type { RequestedSpeechProviders } from "../../speech-types.js";
 import type { TurnDetectionProvider } from "../../turn-detection-provider.js";
@@ -44,7 +44,9 @@ export interface InitializedLocalSpeech {
   cleanup: () => void;
 }
 
-function resolveConfiguredLocalModels(speechConfig: PaseoSpeechConfig | null): ResolvedLocalModels {
+function resolveConfiguredLocalModels(
+  speechConfig: AgentLinkSpeechConfig | null,
+): ResolvedLocalModels {
   return {
     dictationLocalSttModel: LocalSttModelIdSchema.parse(
       speechConfig?.local?.models.dictationStt ?? DEFAULT_LOCAL_STT_MODEL,
@@ -59,7 +61,7 @@ function resolveConfiguredLocalModels(speechConfig: PaseoSpeechConfig | null): R
 }
 
 export function getLocalSpeechAvailability(
-  speechConfig: PaseoSpeechConfig | null,
+  speechConfig: AgentLinkSpeechConfig | null,
 ): LocalSpeechAvailability {
   const localConfig = speechConfig?.local ?? null;
   return {
@@ -135,7 +137,7 @@ function initializeLocalVoiceTts(params: {
 
 export async function initializeLocalSpeechServices(params: {
   providers: RequestedSpeechProviders;
-  speechConfig: PaseoSpeechConfig | null;
+  speechConfig: AgentLinkSpeechConfig | null;
   logger: Logger;
 }): Promise<InitializedLocalSpeech> {
   const { providers, logger, speechConfig } = params;

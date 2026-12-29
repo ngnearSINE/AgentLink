@@ -159,7 +159,7 @@ const patchedPackages = [
     patchPrefix: "@mattermost+react-native-paste-input+",
   },
   // GPUI's V8 has no streams, and the highlight engine extends TransformStream as soon as it is
-  // imported. Paseo pushes code into the tokenizer and never pipes through it. Remove when GPUI
+  // imported. AgentLink pushes code into the tokenizer and never pipes through it. Remove when GPUI
   // provides TransformStream or the engine no longer requires it at import.
   {
     nodeModulesPath: "node_modules/@pierre/highlights",
@@ -173,7 +173,7 @@ const patchedPackages = [
   },
   // Windows installer: the NSIS check for a running app counted a single matching process as none
   // in Windows PowerShell 5.1, so a silent update installed over the running app and failed
-  // (getpaseo/paseo#13138). Wraps the process query in @(...).
+  // (ngnearSINE/AgentLink#13138). Wraps the process query in @(...).
   // Remove when the installed electron-builder includes electron-userland/electron-builder#10454.
   {
     nodeModulesPath: "node_modules/app-builder-lib",

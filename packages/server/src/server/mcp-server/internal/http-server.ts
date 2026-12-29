@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import express from "express";
 import type { Logger } from "pino";
 import type { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
-import type { DaemonPermission, McpServerAuthKind } from "@getpaseo/protocol/messages";
+import type { DaemonPermission, McpServerAuthKind } from "@agentlink/protocol/messages";
 import { ApprovalLimitError, type Approvals } from "./approvals.js";
 import { CredentialLimitError, type CredentialStore } from "./credential-store.js";
 import {
@@ -25,7 +25,7 @@ const CODE_PATH = "/oauth/authorize/code";
 
 /** How requests get their permissions. Read per request, so a change applies to the next one. */
 export interface McpServerAuth {
-  /** Tokens the owner created in Paseo work. */
+  /** Tokens the owner created in AgentLink work. */
   bearerTokens: boolean;
   /** Apps can sign in over OAuth, and the tokens they were issued work. */
   oauth: boolean;
@@ -126,9 +126,9 @@ function resolveAccess(req: IncomingMessage, deps: McpServerHttpDependencies): R
 }
 
 function deniedDescription(auth: McpServerAuth): string {
-  if (!auth.oauth) return "Provide a valid MCP Server token from Paseo Settings.";
-  if (!auth.bearerTokens) return "Sign in to Paseo first.";
-  return "Sign in to Paseo, or provide a valid MCP Server token from Paseo Settings.";
+  if (!auth.oauth) return "Provide a valid MCP Server token from AgentLink Settings.";
+  if (!auth.bearerTokens) return "Sign in to AgentLink first.";
+  return "Sign in to AgentLink, or provide a valid MCP Server token from AgentLink Settings.";
 }
 
 /**
@@ -267,7 +267,7 @@ export function createMcpServerRoutes(
       sendJson(res, 421, {
         error: "misdirected_request",
         error_description:
-          "This address is not one Paseo knows. Add it as a custom URL in Paseo's MCP Server settings.",
+          "This address is not one AgentLink knows. Add it as a custom URL in AgentLink's MCP Server settings.",
       });
       return;
     }
@@ -364,7 +364,7 @@ export function createMcpServerRoutes(
       // Anyone who reaches the server can fill the waiting slots. An approval code still works.
       renderCodePage(res, request, {
         status: 200,
-        notice: "Too many sign-ins are waiting in Paseo. Use an approval code instead.",
+        notice: "Too many sign-ins are waiting in AgentLink. Use an approval code instead.",
         error: null,
       });
     }

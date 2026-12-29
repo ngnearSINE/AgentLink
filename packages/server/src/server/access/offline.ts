@@ -7,7 +7,7 @@ import type {
   AccessInvitationRequest,
   AccessInvitationSummary,
   AccessPolicy,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import { OWNER_PERMISSIONS } from "../authorization/index.js";
 import { openDaemonDatabase } from "../database/index.js";
 import { exists } from "../file-backup.js";
@@ -47,23 +47,23 @@ export function isAccessError(error: unknown): error is AccessError {
 }
 
 // A damaged config file must not block recovery; the daemon reports it on its next start.
-function hasSavedPassword(paseoHome: string): boolean {
+function hasSavedPassword(agentLinkHome: string): boolean {
   try {
-    return Boolean(readPersistedConfig(paseoHome).daemon?.auth?.password);
+    return Boolean(readPersistedConfig(agentLinkHome).daemon?.auth?.password);
   } catch {
     return false;
   }
 }
 
-function databasePath(paseoHome: string): string {
-  return path.join(paseoHome, "paseo.db");
+function databasePath(agentLinkHome: string): string {
+  return path.join(agentLinkHome, "agentlink.db");
 }
 
 /** The access control a stopped daemon's home has stored. Creates nothing where none is stored. */
 export async function readOfflinePolicy(input: {
-  paseoHome: string;
+  agentLinkHome: string;
 }): Promise<Pick<AccessPolicy, "mode" | "relayRequiresAuth">> {
-  if (!(await exists(databasePath(input.paseoHome)))) {
+  if (!(await exists(databasePath(input.agentLinkHome)))) {
     return UNSTORED_POLICY;
   }
   const access = await openOfflineAccess(input);
@@ -75,7 +75,7 @@ export async function readOfflinePolicy(input: {
 }
 
 /**
- * Opens the access state in `$PASEO_HOME/paseo.db` for a daemon that is not running, so the
+ * Opens the access state in `$AGENTLINK_HOME/agentlink.db` for a daemon that is not running, so the
  * owner can recover from a lockout. The next daemon start reads whatever this wrote.
  * Callers must not use it while a daemon owns the home.
  *
@@ -83,11 +83,11 @@ export async function readOfflinePolicy(input: {
  * which an offline home never does, so a damaged key or server id file cannot block recovery.
  * A password is reported from config.json alone: the stopped daemon's environment is not known.
  */
-export async function openOfflineAccess(input: { paseoHome: string }): Promise<OfflineAccess> {
-  await mkdir(input.paseoHome, { recursive: true });
+export async function openOfflineAccess(input: { agentLinkHome: string }): Promise<OfflineAccess> {
+  await mkdir(input.agentLinkHome, { recursive: true });
   const logger = pino({ level: "silent" });
   const database = openDaemonDatabase({
-    path: databasePath(input.paseoHome),
+    path: databasePath(input.agentLinkHome),
     modules: [accessSchema],
     logger,
   });
@@ -95,7 +95,7 @@ export async function openOfflineAccess(input: { paseoHome: string }): Promise<O
   try {
     service = new AccessService({
       database,
-      paseoHome: input.paseoHome,
+      agentLinkHome: input.agentLinkHome,
       serverId: "",
       daemonPublicKeyB64: "",
       logger,
@@ -115,7 +115,7 @@ export async function openOfflineAccess(input: { paseoHome: string }): Promise<O
       return {
         policy: status.policy,
         account: status.currentAccount,
-        passwordConfigured: hasSavedPassword(input.paseoHome),
+        passwordConfigured: hasSavedPassword(input.agentLinkHome),
       };
     },
     setPolicy: (change) => ({ policy: service.setPolicy(owner, change).policy }),

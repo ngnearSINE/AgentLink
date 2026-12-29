@@ -36,7 +36,7 @@ Terminal frames share the daemon's main event loop with all agent traffic. Add n
 Measure before and after a change to the pipeline:
 
 - Server: `npx tsx scripts/benchmark-terminal-latency.ts`. Baseline (2026-06): echo p50 about 2.3 ms, p95 about 3.3 ms.
-- Browser: the `terminal-performance` and `terminal-keystroke-stress` specs in `packages/app/e2e/browser`, with `PASEO_TERMINAL_PERF_E2E=1`.
+- Browser: the `terminal-performance` and `terminal-keystroke-stress` specs in `packages/app/e2e/browser`, with `AGENTLINK_TERMINAL_PERF_E2E=1`.
 - Production: `eventLoopDelay` and `bufferedAmount` in the `ws_runtime_metrics` line of `daemon.log`.
 
 For native rendering, use the scripts in `packages/app/e2e/mobile/terminal-rendering`. Focus the terminal first on iOS. In a debug build, the dev client's gear button covers some ruler cells and fails them.

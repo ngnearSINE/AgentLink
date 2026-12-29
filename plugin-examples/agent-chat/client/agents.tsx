@@ -1,6 +1,6 @@
-import type { PluginTheme } from "@getpaseo/plugin";
-import { type PluginScreenProps, usePaseo } from "@getpaseo/plugin/client";
-import { AgentChat, type AgentChatComposer } from "@getpaseo/plugin/client/ui";
+import type { PluginTheme } from "@agentlink/plugin";
+import { type PluginScreenProps, useAgentLink } from "@agentlink/plugin/client";
+import { AgentChat, type AgentChatComposer } from "@agentlink/plugin/client/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
@@ -117,13 +117,13 @@ function ChoiceChip({
 }
 
 export function Agents({ theme, layout, navigation }: PluginScreenProps) {
-  const paseo = usePaseo();
+  const agentlink = useAgentLink();
   const [selected, setSelected] = useState<string | null>(null);
   const [choice, setChoice] = useState<ComposerChoice>("simple");
   const agents = useQuery({
     queryKey: ["agents"],
     async queryFn(): Promise<AgentRow[]> {
-      const { entries } = await paseo.agents.list();
+      const { entries } = await agentlink.agents.list();
       return entries.map(({ agent }) => ({ id: agent.id, title: agent.title ?? agent.id }));
     },
   });

@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 
-import type { WorkspaceArchiveWarning } from "@getpaseo/protocol/messages";
+import type { WorkspaceArchiveWarning } from "@agentlink/protocol/messages";
 
 import { getRelativePathInsideRoot, normalizePathForIdentity } from "../utils/path.js";
 import {

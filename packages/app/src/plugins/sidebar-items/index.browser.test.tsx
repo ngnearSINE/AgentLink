@@ -26,7 +26,7 @@ const CLIENT_BUNDLE = `(function(require) {
       React.createElement(Text, null, label),
     );
   }
-  const { Markdown } = require("@getpaseo/plugin/client/ui");
+  const { Markdown } = require("@agentlink/plugin/client/ui");
   function fileLink(label) {
     return React.createElement(Markdown, { workspace: "ws-a" }, "[" + label + "](src/index.ts)");
   }

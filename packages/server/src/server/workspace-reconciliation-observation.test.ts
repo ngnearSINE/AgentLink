@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { ProjectCheckoutLitePayload } from "@getpaseo/protocol/messages";
+import type { ProjectCheckoutLitePayload } from "@agentlink/protocol/messages";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../test-utils/test-logger.js";
@@ -204,12 +204,12 @@ class ObservedPlacements {
     cleanupPaths.push(this.home);
     const logger = createTestLogger();
     this.gitService = realGit
-      ? new WorkspaceGitServiceImpl({ logger, paseoHome: this.absolute("paseo-home") })
+      ? new WorkspaceGitServiceImpl({ logger, agentLinkHome: this.absolute("agentlink-home") })
       : null;
     this.projects = new ObservedProjectRegistry(path.join(this.home, "projects.json"), logger);
     this.workspaces = new ObservedWorkspaceRegistry({
       database: openTestWorkspaceDatabase(),
-      paseoHome: this.home,
+      agentLinkHome: this.home,
       logger,
     });
     const watchProjectRoot: ProjectRootWatch = (rootPath, _options, onChange, onError) => {
@@ -260,7 +260,7 @@ class ObservedPlacements {
     await this.projects.archive(projectId, TIMESTAMP);
   }
 
-  /** Creates a workspace in its own managed directory, the way `paseo workspace create` does with no project. */
+  /** Creates a workspace in its own managed directory, the way `agentlink workspace create` does with no project. */
   async addWorkspaceWithoutProject(workspace: { id: string; cwd: string }): Promise<void> {
     const cwd = this.absolute(workspace.cwd);
     mkdirSync(cwd, { recursive: true });
@@ -270,7 +270,7 @@ class ObservedPlacements {
         projectId: null,
         cwd,
         kind: "directory",
-        isPaseoOwnedDirectory: true,
+        isAgentLinkOwnedDirectory: true,
         displayName: `Durable ${workspace.id}`,
         createdAt: TIMESTAMP,
         updatedAt: TIMESTAMP,
@@ -351,7 +351,7 @@ class ObservedPlacements {
       currentBranch: branch,
       remoteUrl: null,
       worktreeRoot: rootPath,
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
       mainRepoRoot: null,
     });
   }
@@ -493,7 +493,7 @@ class ObservedPlacements {
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
+        isAgentLinkOwnedWorktree: false,
         mainRepoRoot: null,
       }
     );

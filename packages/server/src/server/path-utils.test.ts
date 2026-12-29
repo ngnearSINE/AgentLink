@@ -4,9 +4,9 @@ import { expect, test } from "vitest";
 import { expandUserPath, isSameOrDescendantPath, resolvePathFromBase } from "./path-utils.js";
 
 test("expandUserPath and resolvePathFromBase expand ~/ everywhere and ~\\ only on win32", () => {
-  expect(expandUserPath("~/dev/paseo")).toBe(resolve(homedir(), "dev/paseo"));
-  expect(expandUserPath("~\\dev\\paseo", { platform: "win32" })).toBe(
-    resolve(homedir(), "dev/paseo"),
+  expect(expandUserPath("~/dev/agentlink")).toBe(resolve(homedir(), "dev/agentlink"));
+  expect(expandUserPath("~\\dev\\agentlink", { platform: "win32" })).toBe(
+    resolve(homedir(), "dev/agentlink"),
   );
 
   const workspaceRoot = resolve("/tmp/posix-workspace");

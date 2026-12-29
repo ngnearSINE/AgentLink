@@ -30,7 +30,7 @@ let GIT_WORKTREE: string;
 
 describe("bootstrapWorkspaceRegistries", () => {
   let tmpDir: string;
-  let paseoHome: string;
+  let agentLinkHome: string;
   let agentStorage: AgentStorage;
   let projectRegistry: FileBackedProjectRegistry;
   let workspaceDatabase: DaemonDatabase;
@@ -44,15 +44,15 @@ describe("bootstrapWorkspaceRegistries", () => {
     ARCHIVED_PROJECT = path.join(tmpDir, "archived-project");
     GIT_PROJECT = path.join(tmpDir, "legacy-git-project");
     GIT_WORKTREE = path.join(tmpDir, "legacy-git-project-feature");
-    paseoHome = path.join(tmpDir, ".paseo");
-    agentStorage = new AgentStorage(path.join(paseoHome, "agents"), logger);
+    agentLinkHome = path.join(tmpDir, ".agentlink");
+    agentStorage = new AgentStorage(path.join(agentLinkHome, "agents"), logger);
     projectRegistry = new FileBackedProjectRegistry(
-      path.join(paseoHome, "projects", "projects.json"),
+      path.join(agentLinkHome, "projects", "projects.json"),
       logger,
     );
     workspaceDatabase = openTestWorkspaceDatabase();
     workspaceRegistry = createTestWorkspaceRegistry({
-      paseoHome,
+      agentLinkHome,
       logger,
       database: workspaceDatabase,
     });
@@ -91,7 +91,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      agentLinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -131,7 +131,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      agentLinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -171,7 +171,7 @@ describe("bootstrapWorkspaceRegistries", () => {
 
     await expect(
       bootstrapWorkspaceRegistries({
-        paseoHome,
+        agentLinkHome,
         agentStorage,
         projectRegistry,
         workspaceRegistry,
@@ -236,7 +236,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      agentLinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -309,7 +309,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      agentLinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -330,7 +330,7 @@ describe("bootstrapWorkspaceRegistries", () => {
         currentBranch: cwd === GIT_PROJECT ? "main" : "feature/plain",
         remoteUrl: "git@github.com:acme/legacy-project.git",
         worktreeRoot: cwd,
-        isPaseoOwnedWorktree: false,
+        isAgentLinkOwnedWorktree: false,
         mainRepoRoot: cwd === GIT_PROJECT ? null : GIT_PROJECT,
       }),
     });
@@ -359,7 +359,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     }
 
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      agentLinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -451,7 +451,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      agentLinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -506,7 +506,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      agentLinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -524,7 +524,7 @@ describe("bootstrapWorkspaceRegistries", () => {
       archivedAt: null,
     });
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      agentLinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -571,7 +571,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      agentLinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -591,7 +591,7 @@ describe("bootstrapWorkspaceRegistries", () => {
 
   test("preserves projectless managed workspaces and creates zero projects across daemon restarts when projects.json does not exist", async () => {
     const managedId = "wks_1111111111111111";
-    const managedCwd = path.join(paseoHome, "workspaces", managedId);
+    const managedCwd = path.join(agentLinkHome, "workspaces", managedId);
     mkdirSync(managedCwd, { recursive: true });
 
     await workspaceRegistry.initialize();
@@ -603,7 +603,7 @@ describe("bootstrapWorkspaceRegistries", () => {
       displayName: "New workspace",
       title: "Standalone task",
       metadata: { notes: "keep-me" },
-      isPaseoOwnedDirectory: true,
+      isAgentLinkOwnedDirectory: true,
       createdAt: "2026-07-01T00:00:00.000Z",
       updatedAt: "2026-07-01T00:00:00.000Z",
       archivedAt: null,
@@ -631,19 +631,19 @@ describe("bootstrapWorkspaceRegistries", () => {
 
     // Simulate a fresh daemon boot reloading from disk with no projects.json.
     const rebootProjects = new FileBackedProjectRegistry(
-      path.join(paseoHome, "projects", "projects.json"),
+      path.join(agentLinkHome, "projects", "projects.json"),
       logger,
     );
     const rebootWorkspaces = createTestWorkspaceRegistry({
-      paseoHome,
+      agentLinkHome,
       logger,
       database: workspaceDatabase,
     });
-    const rebootAgents = new AgentStorage(path.join(paseoHome, "agents"), logger);
+    const rebootAgents = new AgentStorage(path.join(agentLinkHome, "agents"), logger);
     await rebootAgents.initialize();
 
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      agentLinkHome,
       agentStorage: rebootAgents,
       projectRegistry: rebootProjects,
       workspaceRegistry: rebootWorkspaces,
@@ -657,15 +657,15 @@ describe("bootstrapWorkspaceRegistries", () => {
       workspaceId: managedId,
       projectId: null,
       cwd: managedCwd,
-      isPaseoOwnedDirectory: true,
+      isAgentLinkOwnedDirectory: true,
       title: "Standalone task",
       metadata: { notes: "keep-me" },
     });
   });
 
-  test("never fabricates a project or overwrites managed workspaces for unstamped agents inside PASEO_HOME/workspaces", async () => {
+  test("never fabricates a project or overwrites managed workspaces for unstamped agents inside AGENTLINK_HOME/workspaces", async () => {
     const managedId = "wks_2222222222222222";
-    const managedCwd = path.join(paseoHome, "workspaces", managedId);
+    const managedCwd = path.join(agentLinkHome, "workspaces", managedId);
     mkdirSync(managedCwd, { recursive: true });
     await agentStorage.initialize();
     await agentStorage.upsert({
@@ -687,7 +687,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      agentLinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -734,7 +734,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      agentLinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -752,7 +752,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
   });
 
-  test("does not rebuild workspaces from agents when they are stored in paseo.db only", async () => {
+  test("does not rebuild workspaces from agents when they are stored in agentlink.db only", async () => {
     await projectRegistry.upsert(
       createPersistedProjectRecord({
         projectId: "prj_stored",
@@ -784,17 +784,17 @@ describe("bootstrapWorkspaceRegistries", () => {
       labels: {},
       lastStatus: "idle",
     });
-    const { filePath, legacyFilePath } = workspaceRegistryFiles(paseoHome);
+    const { filePath, legacyFilePath } = workspaceRegistryFiles(agentLinkHome);
     rmSync(`${filePath}.sqlite-migrated`);
     expect([filePath, legacyFilePath].filter((file) => existsSync(file))).toEqual([]);
     const restarted = createTestWorkspaceRegistry({
-      paseoHome,
+      agentLinkHome,
       logger,
       database: workspaceDatabase,
     });
 
     await bootstrapWorkspaceRegistries({
-      paseoHome,
+      agentLinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry: restarted,

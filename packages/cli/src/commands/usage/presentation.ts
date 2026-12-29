@@ -4,7 +4,7 @@ import type {
   UsageProblem,
   ProviderUsageWindow,
   ProviderUsageBalance,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import type { OutputSchema } from "../../output/index.js";
 import { renderTable } from "../../output/table.js";
 

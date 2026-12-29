@@ -91,7 +91,7 @@ export async function showConnectAnotherDevice(page: Page): Promise<string> {
   return readPairingLink(page);
 }
 
-/** Who the host itself still holds an unredeemed invite for, as `paseo access ls` reports it. */
+/** Who the host itself still holds an unredeemed invite for, as `agentlink access ls` reports it. */
 export async function listPendingInvitees(daemon: IsolatedHostDaemon): Promise<string[]> {
   const view = await readAccessList(daemon);
   return view.invitations.map((invitation) => invitation.target);
@@ -181,12 +181,12 @@ export async function joinFromAnotherBrowser(
   await connectToConfirmedHost(invitee);
 }
 
-/** Revokes the invite waiting for `invitee` from outside the app, as `paseo access revoke` does. */
+/** Revokes the invite waiting for `invitee` from outside the app, as `agentlink access revoke` does. */
 export async function revokeInviteFor(daemon: IsolatedHostDaemon, invitee: string): Promise<void> {
   const { invitations } = await readAccessList(daemon);
   const invite = invitations.find((pending) => pending.target === invitee);
   if (!invite) throw new Error(`No pending invite for ${invitee}`);
-  await runBuiltCli(["access", "revoke", invite.id, "--home", daemon.paseoHome, "--json"]);
+  await runBuiltCli(["access", "revoke", invite.id, "--home", daemon.agentLinkHome, "--json"]);
 }
 
 export async function openPasteLink(page: Page): Promise<void> {

@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { readPersistedConfig } from "@getpaseo/server/configuration";
+import { readPersistedConfig } from "@agentlink/server/configuration";
 
 const daemonTarget = { kind: "endpoint" as const, host: "example.test:12345" };
 
@@ -29,7 +29,7 @@ const listPlugins = vi.fn(async () => [
     path: "/plugins/legacy-plugin",
     enabled: true,
     status: "failed" as const,
-    error: "This plugin was made for an older version of Paseo",
+    error: "This plugin was made for an older version of AgentLink",
   },
 ]);
 const getPluginLogs = vi.fn(async () => [
@@ -136,7 +136,7 @@ describe("plugin management commands", () => {
     expect(output).toContain("REVISION");
     expect(output).not.toContain("LATEST");
     expect(output).toContain("1557a34c91e2");
-    expect(output).toContain("This plugin was made for an older version of Paseo");
+    expect(output).toContain("This plugin was made for an older version of AgentLink");
   });
 
   it("filters the shared ls and status command by plugin ID", async () => {
@@ -318,7 +318,7 @@ import type {
   PluginUpdatePreview,
   PluginUpdateProposal,
   PluginUpdateResult,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 function reviewFixture(answer = true, outcome: "update" | "installed-newer" = "update") {
   const proposal: PluginUpdateProposal = {
     id: "review",
@@ -444,7 +444,7 @@ describe("plugin require and unrequire commands", () => {
   });
 
   it("updates config.json offline when the local daemon is stopped", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-offline-"));
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-plugin-offline-"));
     try {
       await writeFile(
         path.join(home, "config.json"),
@@ -487,7 +487,7 @@ describe("plugin require and unrequire commands", () => {
   });
 
   it("rejects --offline when a daemon instance is running without a listen address", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-offline-starting-"));
+    const home = await mkdtemp(path.join(tmpdir(), "agentlink-plugin-offline-starting-"));
     try {
       await writeFile(
         path.join(home, "config.json"),
@@ -500,7 +500,7 @@ describe("plugin require and unrequire commands", () => {
         }),
       );
       await writeFile(
-        path.join(home, "paseo.pid"),
+        path.join(home, "agentlink.pid"),
         JSON.stringify({
           pid: process.pid,
           startedAt: new Date().toISOString(),

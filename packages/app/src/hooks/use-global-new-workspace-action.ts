@@ -24,5 +24,5 @@ export function useGlobalNewWorkspaceAction() {
     );
   }, [getRouteLocation, hosts.length]);
 
-  useActionHandler("paseo.workspace.new", handle, { enabled: hosts.length > 0 });
+  useActionHandler("agentlink.workspace.new", handle, { enabled: hosts.length > 0 });
 }

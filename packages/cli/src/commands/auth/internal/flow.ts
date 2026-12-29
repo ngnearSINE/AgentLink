@@ -1,7 +1,7 @@
 import { isCancel, password, text } from "@clack/prompts";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { isAuthAttemptInProgress, readAuthStep } from "@getpaseo/protocol/authentication";
-import type { AuthAttempt } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import { isAuthAttemptInProgress, readAuthStep } from "@agentlink/protocol/authentication";
+import type { AuthAttempt } from "@agentlink/protocol/messages";
 import { SystemBrowser, type BrowserOpener } from "../../../utils/browser.js";
 
 export interface AttemptReceipt {
@@ -18,11 +18,11 @@ export function receipt(attempt: AuthAttempt, outcome?: AttemptReceipt["outcome"
     attempt,
     ...(outcome ? { outcome } : {}),
     next: {
-      observe: `paseo auth observe ${attempt.id} --wait`,
+      observe: `agentlink auth observe ${attempt.id} --wait`,
       ...(attempt.prompt
-        ? { input: `paseo auth input ${attempt.id} --prompt ${attempt.prompt.id} --stdin` }
+        ? { input: `agentlink auth input ${attempt.id} --prompt ${attempt.prompt.id} --stdin` }
         : {}),
-      cancel: `paseo auth cancel ${attempt.id}`,
+      cancel: `agentlink auth cancel ${attempt.id}`,
     },
   };
 }
@@ -121,7 +121,10 @@ export async function observeFlow(
       ? receipt(current)
       : {
           attemptId: id,
-          next: { observe: `paseo auth observe ${id} --wait`, cancel: `paseo auth cancel ${id}` },
+          next: {
+            observe: `agentlink auth observe ${id} --wait`,
+            cancel: `agentlink auth cancel ${id}`,
+          },
         };
   // Capture the change signal before starting work. A change wins even when the
   // operation also settles in that turn; only the next loop decides what to do.

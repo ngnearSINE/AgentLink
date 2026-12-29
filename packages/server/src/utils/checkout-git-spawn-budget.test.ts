@@ -35,8 +35,8 @@ import {
   stopGitCommandMetrics,
   waitForGitCommandMetricsIdle,
 } from "./run-git-command.js";
-import { createWorktree, isPaseoOwnedWorktreeCwd } from "./worktree.js";
-import { writePaseoWorktreeMetadata } from "./worktree-metadata.js";
+import { createWorktree, isAgentLinkOwnedWorktreeCwd } from "./worktree.js";
+import { writeAgentLinkWorktreeMetadata } from "./worktree-metadata.js";
 
 function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", ["-c", "commit.gpgsign=false", ...args], {
@@ -164,8 +164,8 @@ async function waitForObservationReady(
 }
 
 describe("withManagedGitDiscoveryCeiling", () => {
-  it("avoids double-wrapping for the same paseoHome", () => {
-    const tempDir = createTempDirSync("paseo-ceiling-wrap-", { cleanup: "manual" });
+  it("avoids double-wrapping for the same agentLinkHome", () => {
+    const tempDir = createTempDirSync("agentlink-ceiling-wrap-", { cleanup: "manual" });
     try {
       const wrappedOnce = withManagedGitDiscoveryCeiling(runGitCommand, tempDir);
       const wrappedTwice = withManagedGitDiscoveryCeiling(wrappedOnce, tempDir);
@@ -178,15 +178,15 @@ describe("withManagedGitDiscoveryCeiling", () => {
 
 describe("Checkout Git spawn budgets", () => {
   let tempDir: string;
-  let paseoHome: string;
+  let agentLinkHome: string;
   let restoreAmbientGitEnv: (() => void) | null = null;
   const cleanups: Array<() => Promise<void> | void> = [];
 
   beforeEach(() => {
-    tempDir = createTempDirSync("paseo-git-spawn-metrics-", { cleanup: "manual" });
+    tempDir = createTempDirSync("agentlink-git-spawn-metrics-", { cleanup: "manual" });
     restoreAmbientGitEnv = isolateTestGitEnv();
-    paseoHome = join(tempDir, "paseo-home");
-    mkdirSync(paseoHome, { recursive: true });
+    agentLinkHome = join(tempDir, "agentlink-home");
+    mkdirSync(agentLinkHome, { recursive: true });
   });
 
   afterEach(async () => {
@@ -199,20 +199,20 @@ describe("Checkout Git spawn budgets", () => {
     await removeTempDir(tempDir);
   });
 
-  it("stays within budget on full Paseo worktree refresh (<= 7 clean, <= 8 with untracked files)", async () => {
+  it("stays within budget on full AgentLink worktree refresh (<= 7 clean, <= 8 with untracked files)", async () => {
     const { repoDir } = await initTrackedRepo();
     const created = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "feature-spawn-count",
       source: { kind: "branch-off", baseBranch: "main", branchName: "feature/spawn-count" },
-      paseoHome,
+      agentLinkHome,
     });
     writeFileSync(join(created.worktreePath, "feature.txt"), "line1\nline2\n");
     git(created.worktreePath, "add", "feature.txt");
     git(created.worktreePath, "commit", "-m", "add feature");
     git(created.worktreePath, "push", "-u", "origin", "feature/spawn-count");
 
-    const context = { paseoHome };
+    const context = { agentLinkHome };
 
     startGitCommandMetrics();
     const facts = await getCheckoutSnapshotFacts(created.worktreePath, context);
@@ -229,7 +229,7 @@ describe("Checkout Git spawn budgets", () => {
 
     expect(status).toMatchObject({
       isGit: true,
-      isPaseoOwnedWorktree: true,
+      isAgentLinkOwnedWorktree: true,
       currentBranch: "feature/spawn-count",
       isDirty: false,
       comparisonBaseRef: "refs/remotes/origin/main",
@@ -285,11 +285,11 @@ describe("Checkout Git spawn budgets", () => {
 
     startGitCommandMetrics();
     const facts = await getCheckoutSnapshotFacts(repoDir, {
-      paseoHome,
+      agentLinkHome,
       preservedWorktreeDirty: true,
     });
     const status = await getCheckoutStatus(repoDir, {
-      paseoHome,
+      agentLinkHome,
       preservedWorktreeDirty: true,
       facts,
     });
@@ -316,10 +316,10 @@ describe("Checkout Git spawn budgets", () => {
     const { repoDir } = await initTrackedRepo();
     git(repoDir, "checkout", "-b", "feature/wt-edit");
     writeFileSync(join(repoDir, "README.md"), "modified\n");
-    const facts = await getCheckoutSnapshotFacts(repoDir, { paseoHome });
+    const facts = await getCheckoutSnapshotFacts(repoDir, { agentLinkHome });
 
     startGitCommandMetrics();
-    const trackedOnly = await getCheckoutWorktreeState(repoDir, { paseoHome, facts });
+    const trackedOnly = await getCheckoutWorktreeState(repoDir, { agentLinkHome, facts });
     const trackedMetrics = stopGitCommandMetrics();
     expect(trackedOnly).toEqual({
       isDirty: true,
@@ -331,7 +331,7 @@ describe("Checkout Git spawn budgets", () => {
 
     writeFileSync(join(repoDir, "new-untracked.txt"), "hello\nworld\n");
     startGitCommandMetrics();
-    const withUntracked = await getCheckoutWorktreeState(repoDir, { paseoHome, facts });
+    const withUntracked = await getCheckoutWorktreeState(repoDir, { agentLinkHome, facts });
     const untrackedMetrics = stopGitCommandMetrics();
     expect(withUntracked).toEqual({
       isDirty: true,
@@ -346,7 +346,7 @@ describe("Checkout Git spawn budgets", () => {
     const { repoDir, remoteDir } = await initTrackedRepo();
     const service = new WorkspaceGitServiceImpl({
       logger: pino({ enabled: false }),
-      paseoHome,
+      agentLinkHome,
     });
     cleanups.push(() => service.dispose());
 
@@ -388,7 +388,7 @@ describe("Checkout Git spawn budgets", () => {
     const observer = createFileObserver();
     const service = new WorkspaceGitServiceImpl({
       logger: pino({ enabled: false }),
-      paseoHome,
+      agentLinkHome,
       fileObserver: observer,
     });
 
@@ -418,7 +418,7 @@ describe("Checkout Git spawn budgets", () => {
     const unbornDir = join(tempDir, "unborn");
     mkdirSync(unbornDir, { recursive: true });
     git(unbornDir, "init", "-b", "main");
-    const unbornStatus = await getCheckoutStatus(unbornDir, { paseoHome });
+    const unbornStatus = await getCheckoutStatus(unbornDir, { agentLinkHome });
     expect(unbornStatus).toMatchObject({
       isGit: true,
       currentBranch: null,
@@ -438,7 +438,7 @@ describe("Checkout Git spawn budgets", () => {
     git(repoDir, "commit", "-m", "r2");
 
     startGitCommandMetrics();
-    const ambiguousStatus = await getCheckoutStatus(repoDir, { paseoHome });
+    const ambiguousStatus = await getCheckoutStatus(repoDir, { agentLinkHome });
     const ambiguousMetrics = stopGitCommandMetrics();
     expect(ambiguousStatus).toMatchObject({
       isGit: true,
@@ -452,7 +452,7 @@ describe("Checkout Git spawn budgets", () => {
     writeFileSync(join(repoDir, "literal-prefix.txt"), "lp1\n");
     git(repoDir, "add", "literal-prefix.txt");
     git(repoDir, "commit", "-m", "literal prefix branch commit");
-    const literalPrefixStatus = await getCheckoutStatus(repoDir, { paseoHome });
+    const literalPrefixStatus = await getCheckoutStatus(repoDir, { agentLinkHome });
     expect(literalPrefixStatus).toMatchObject({
       isGit: true,
       currentBranch: "refs/heads/main",
@@ -467,7 +467,7 @@ describe("Checkout Git spawn budgets", () => {
     writeFileSync(join(repoDir, "lt.txt"), "lt\n");
     git(repoDir, "add", "lt.txt");
     git(repoDir, "commit", "-m", "lt");
-    const localUpstreamStatus = await getCheckoutStatus(repoDir, { paseoHome });
+    const localUpstreamStatus = await getCheckoutStatus(repoDir, { agentLinkHome });
     expect(localUpstreamStatus).toMatchObject({
       isGit: true,
       currentBranch: "local-tracked",
@@ -485,7 +485,7 @@ describe("Checkout Git spawn budgets", () => {
     writeFileSync(join(rebaseMergeDir, "head-name"), "refs/heads/local-tracked\n");
 
     startGitCommandMetrics();
-    const rebaseStatus = await getCheckoutStatus(repoDir, { paseoHome });
+    const rebaseStatus = await getCheckoutStatus(repoDir, { agentLinkHome });
     const rebaseMetrics = stopGitCommandMetrics();
     expect(rebaseStatus).toMatchObject({
       isGit: true,
@@ -505,16 +505,16 @@ describe("Checkout Git spawn budgets", () => {
       cwd: repoDir,
       worktreeSlug: "legacy-bare",
       source: { kind: "branch-off", baseBranch: "main", branchName: "feature/legacy-bare" },
-      paseoHome,
+      agentLinkHome,
     });
-    await writePaseoWorktreeMetadata(legacyWt.worktreePath, { baseRefName: "main" });
+    await writeAgentLinkWorktreeMetadata(legacyWt.worktreePath, { baseRefName: "main" });
 
     startGitCommandMetrics();
-    const legacyStatus = await getCheckoutStatus(legacyWt.worktreePath, { paseoHome });
+    const legacyStatus = await getCheckoutStatus(legacyWt.worktreePath, { agentLinkHome });
     const legacyMetrics = stopGitCommandMetrics();
     expect(legacyStatus).toMatchObject({
       isGit: true,
-      isPaseoOwnedWorktree: true,
+      isAgentLinkOwnedWorktree: true,
       baseRef: "main",
       comparisonBaseRef: "refs/remotes/origin/main",
     });
@@ -528,12 +528,14 @@ describe("Checkout Git spawn budgets", () => {
       cwd: repoDir,
       worktreeSlug: "default-layout",
       source: { kind: "branch-off", baseBranch: "main", branchName: "feature/default-layout" },
-      paseoHome,
+      agentLinkHome,
     });
 
     // Default `<worktreesRoot>/<hash>/<slug>` resolves by path shape with 0 `git worktree list` spawns.
     startGitCommandMetrics();
-    const ownedDefault = await isPaseoOwnedWorktreeCwd(defaultWt.worktreePath, { paseoHome });
+    const ownedDefault = await isAgentLinkOwnedWorktreeCwd(defaultWt.worktreePath, {
+      agentLinkHome,
+    });
     const defaultMetrics = stopGitCommandMetrics();
     expect(ownedDefault).toMatchObject({
       allowed: true,
@@ -543,17 +545,19 @@ describe("Checkout Git spawn budgets", () => {
 
     // A registered plugin worktree nested deeper beneath `<worktreesRoot>/<hash>/<slug>/...`
     // must still be recognized as owned without collapsing onto the outer path-shape directory.
-    const nestedDir = join(paseoHome, "worktrees", "plugin-vendor", "nested", "topic");
-    mkdirSync(join(paseoHome, "worktrees", "plugin-vendor", "nested"), { recursive: true });
+    const nestedDir = join(agentLinkHome, "worktrees", "plugin-vendor", "nested", "topic");
+    mkdirSync(join(agentLinkHome, "worktrees", "plugin-vendor", "nested"), { recursive: true });
     git(repoDir, "worktree", "add", "-b", "feature/nested-plugin", nestedDir, "main");
-    await writePaseoWorktreeMetadata(nestedDir, { baseRefName: "refs/remotes/origin/main" });
+    await writeAgentLinkWorktreeMetadata(nestedDir, { baseRefName: "refs/remotes/origin/main" });
     mkdirSync(join(nestedDir, "sub"), { recursive: true });
 
-    expect(await isPaseoOwnedWorktreeCwd(nestedDir, { paseoHome })).toMatchObject({
+    expect(await isAgentLinkOwnedWorktreeCwd(nestedDir, { agentLinkHome })).toMatchObject({
       allowed: true,
       worktreePath: nestedDir,
     });
-    expect(await isPaseoOwnedWorktreeCwd(join(nestedDir, "sub"), { paseoHome })).toMatchObject({
+    expect(
+      await isAgentLinkOwnedWorktreeCwd(join(nestedDir, "sub"), { agentLinkHome }),
+    ).toMatchObject({
       allowed: true,
       worktreePath: nestedDir,
     });
@@ -576,7 +580,7 @@ describe("Checkout Git spawn budgets", () => {
       runner: fakeGh.runner,
     });
     const service = new WorkspaceGitServiceImpl({
-      paseoHome,
+      agentLinkHome,
       logger: pino({ level: "silent" }),
       deps: {
         forgeOverrides: { github: githubService },
@@ -704,7 +708,7 @@ describe("Checkout Git spawn budgets", () => {
     git(repoDir, "commit", "-m", "add gitignore");
 
     const service = new WorkspaceGitServiceImpl({
-      paseoHome,
+      agentLinkHome,
       logger: pino({ level: "silent" }),
     });
     cleanups.push(() => service.dispose());
@@ -744,7 +748,7 @@ describe("Checkout Git spawn budgets", () => {
       Array.from({ length: 6 }, async () => (await initTrackedRepo()).repoDir),
     );
     const service = new WorkspaceGitServiceImpl({
-      paseoHome,
+      agentLinkHome,
       logger: pino({ level: "silent" }),
     });
     cleanups.push(() => service.dispose());
@@ -774,11 +778,11 @@ describe("Checkout Git spawn budgets", () => {
 
   it("cuts cold getCheckoutIdentity to 1 rev-parse and warm getCheckoutIdentity + getCheckoutSnapshotFacts to 0 rev-parse spawns", async () => {
     const { repoDir, remoteDir } = await initTrackedRepo();
-    const metadataReader = createGitMetadataReader({ paseoHome });
+    const metadataReader = createGitMetadataReader({ agentLinkHome });
 
     // Cold getCheckoutIdentity: 1 rev-parse (topology), 0 rev-parse --abbrev-ref HEAD.
     startGitCommandMetrics();
-    const coldIdentity = await getCheckoutIdentity(repoDir, { paseoHome, metadataReader });
+    const coldIdentity = await getCheckoutIdentity(repoDir, { agentLinkHome, metadataReader });
     const coldMetrics = stopGitCommandMetrics();
 
     expect(coldIdentity).toMatchObject({
@@ -793,7 +797,7 @@ describe("Checkout Git spawn budgets", () => {
     // Warm getCheckoutIdentity after a branch switch: 0 rev-parse spawns, fresh branch read from .git/HEAD.
     git(repoDir, "checkout", "-b", "feature/zero-rev-parse");
     startGitCommandMetrics();
-    const warmIdentity = await getCheckoutIdentity(repoDir, { paseoHome, metadataReader });
+    const warmIdentity = await getCheckoutIdentity(repoDir, { agentLinkHome, metadataReader });
     const warmIdentityMetrics = stopGitCommandMetrics();
 
     expect(warmIdentity).toMatchObject({
@@ -805,7 +809,7 @@ describe("Checkout Git spawn budgets", () => {
     // Warm getCheckoutSnapshotFacts reuses cached topology: 0 rev-parse spawns (and 0 symbolic-ref on structure-only).
     startGitCommandMetrics();
     const warmFacts = await getCheckoutSnapshotFacts(repoDir, {
-      paseoHome,
+      agentLinkHome,
       metadataReader,
       preservedWorktreeDirty: false,
     });
@@ -820,7 +824,7 @@ describe("Checkout Git spawn budgets", () => {
 
     // End-to-end WorkspaceGitService: getCheckout warms topology, so subsequent getSnapshot runs 0 rev-parse spawns.
     const service = new WorkspaceGitServiceImpl({
-      paseoHome,
+      agentLinkHome,
       logger: pino({ level: "silent" }),
     });
     cleanups.push(() => service.dispose());
@@ -851,20 +855,20 @@ describe("Checkout Git spawn budgets", () => {
         cwd: repoDir,
         worktreeSlug: `wt-${index}`,
         source: { kind: "branch-off", baseBranch: "main", branchName: `feature/p3-${index}` },
-        paseoHome,
+        agentLinkHome,
       });
       writeFileSync(join(created.worktreePath, `wt-${index}.txt`), `change ${index}\n`);
       git(created.worktreePath, "add", `wt-${index}.txt`);
       git(created.worktreePath, "commit", "-m", `commit ${index}`);
       worktreePaths.push(created.worktreePath);
     }
-    // Remove paseo/worktree.json from worktree 1 to exercise the legacy-worktree default-branch path
+    // Remove agentlink/worktree.json from worktree 1 to exercise the legacy-worktree default-branch path
     // in getCheckoutIdentity and verify 0 `git remote` spawns.
     const legacyGitDir = git(worktreePaths[0]!, "rev-parse", "--absolute-git-dir").trim();
-    unlinkSync(join(legacyGitDir, "paseo", "worktree.json"));
+    unlinkSync(join(legacyGitDir, "agentlink", "worktree.json"));
 
     const service = new WorkspaceGitServiceImpl({
-      paseoHome,
+      agentLinkHome,
       logger: pino({ level: "silent" }),
     });
     cleanups.push(() => service.dispose());
@@ -888,12 +892,12 @@ describe("Checkout Git spawn budgets", () => {
     for (let index = 0; index < worktreePaths.length; index += 1) {
       expect(checkouts[index]).toMatchObject({
         isGit: true,
-        isPaseoOwnedWorktree: true,
+        isAgentLinkOwnedWorktree: true,
         currentBranch: `feature/p3-${index + 1}`,
       });
       expect(snapshots[index]?.git).toMatchObject({
         isGit: true,
-        isPaseoOwnedWorktree: true,
+        isAgentLinkOwnedWorktree: true,
         currentBranch: `feature/p3-${index + 1}`,
         aheadBehind: { ahead: 1, behind: 0 },
       });
@@ -920,16 +924,16 @@ describe("Checkout Git spawn budgets", () => {
         cwd: repoDir,
         worktreeSlug: `rec-${index}`,
         source: { kind: "branch-off", baseBranch: "main", branchName: `feature/rec-${index}` },
-        paseoHome,
+        agentLinkHome,
       });
       worktreePaths.push(created.worktreePath);
     }
-    // Include one legacy worktree without paseo/worktree.json so reconciliation exercises refs lookup too.
+    // Include one legacy worktree without agentlink/worktree.json so reconciliation exercises refs lookup too.
     const legacyRecGitDir = git(worktreePaths[0]!, "rev-parse", "--absolute-git-dir").trim();
-    unlinkSync(join(legacyRecGitDir, "paseo", "worktree.json"));
+    unlinkSync(join(legacyRecGitDir, "agentlink", "worktree.json"));
 
     const service = new WorkspaceGitServiceImpl({
-      paseoHome,
+      agentLinkHome,
       logger: pino({ level: "silent" }),
     });
     cleanups.push(() => service.dispose());
@@ -956,7 +960,7 @@ describe("Checkout Git spawn budgets", () => {
           branch: `feature/rec-${index + 1}`,
           worktreeRoot: worktreePaths[index]!,
           mainRepoRoot: repoDir,
-          isPaseoOwnedWorktree: true,
+          isAgentLinkOwnedWorktree: true,
           baseBranch: "main",
           createdAt: nowIso,
           updatedAt: nowIso,
@@ -965,7 +969,7 @@ describe("Checkout Git spawn budgets", () => {
     }
 
     const reconciliation = new WorkspaceReconciliationService({
-      paseoHome,
+      agentLinkHome,
       projectRegistry,
       workspaceRegistry,
       workspaceGitService: service,
@@ -989,26 +993,26 @@ describe("Checkout Git spawn budgets", () => {
       cwd: repoDir,
       worktreeSlug: "clean-at-base",
       source: { kind: "branch-off", baseBranch: "main", branchName: "feature/clean-at-base" },
-      paseoHome,
+      agentLinkHome,
     });
-    const metadataReader = createGitMetadataReader({ paseoHome });
+    const metadataReader = createGitMetadataReader({ agentLinkHome });
 
     // Warm topology/config/refs via primary checkout first so sibling worktree starts warm.
-    await getCheckoutSnapshotFacts(repoDir, { paseoHome, metadataReader });
+    await getCheckoutSnapshotFacts(repoDir, { agentLinkHome, metadataReader });
 
     startGitCommandMetrics();
     const facts = await getCheckoutSnapshotFacts(created.worktreePath, {
-      paseoHome,
+      agentLinkHome,
       metadataReader,
     });
     const status = await getCheckoutStatus(created.worktreePath, {
-      paseoHome,
+      agentLinkHome,
       metadataReader,
       facts,
     });
     const shortstat = await getCheckoutShortstat(
       created.worktreePath,
-      { paseoHome, metadataReader, facts },
+      { agentLinkHome, metadataReader, facts },
       {
         force: true,
         isDirty: status.isGit ? status.isDirty : undefined,
@@ -1033,7 +1037,7 @@ describe("Checkout Git spawn budgets", () => {
     writeFileSync(join(created.worktreePath, "README.md"), "edited\nline2\n");
     startGitCommandMetrics();
     const dirtyWorktree = await getCheckoutWorktreeState(created.worktreePath, {
-      paseoHome,
+      agentLinkHome,
       metadataReader,
       facts,
     });
@@ -1055,13 +1059,13 @@ describe("Checkout Git spawn budgets", () => {
     git(repoDir, "add", "committed.txt");
     git(repoDir, "commit", "-m", "committed feature");
 
-    const metadataReader = createGitMetadataReader({ paseoHome });
-    const facts = await getCheckoutSnapshotFacts(repoDir, { paseoHome, metadataReader });
+    const metadataReader = createGitMetadataReader({ agentLinkHome });
+    const facts = await getCheckoutSnapshotFacts(repoDir, { agentLinkHome, metadataReader });
     let resolvedMergeBase: KnownMergeBase | null = null;
     await getCheckoutShortstat(
       repoDir,
       {
-        paseoHome,
+        agentLinkHome,
         metadataReader,
         facts,
         onMergeBaseResolved: (resolved) => {
@@ -1081,7 +1085,7 @@ describe("Checkout Git spawn budgets", () => {
     writeFileSync(join(repoDir, "committed.txt"), "c1\nc2\nc3\n");
     startGitCommandMetrics();
     const trackedEdit = await getCheckoutWorktreeState(repoDir, {
-      paseoHome,
+      agentLinkHome,
       metadataReader,
       facts,
     });
@@ -1099,7 +1103,7 @@ describe("Checkout Git spawn budgets", () => {
     writeFileSync(join(repoDir, "untracked.txt"), "u1\nu2\n");
     startGitCommandMetrics();
     const untrackedEdit = await getCheckoutWorktreeState(repoDir, {
-      paseoHome,
+      agentLinkHome,
       metadataReader,
       facts,
     });
@@ -1115,10 +1119,10 @@ describe("Checkout Git spawn budgets", () => {
 
     // Cold metadataReader recomputes merge-base once (proving the 0-spawn fast path comes from
     // metadataReader.readMergeBase with its commit-graph immutability guards).
-    const coldReader = createGitMetadataReader({ paseoHome });
+    const coldReader = createGitMetadataReader({ agentLinkHome });
     startGitCommandMetrics();
     const coldEdit = await getCheckoutWorktreeState(repoDir, {
-      paseoHome,
+      agentLinkHome,
       metadataReader: coldReader,
       facts,
     });
@@ -1133,10 +1137,10 @@ describe("Checkout Git spawn budgets", () => {
 
   it("does not skip diff --shortstat in getCheckoutWorktreeState when HEAD commits race ahead of stale facts", async () => {
     const { repoDir } = await initTrackedRepo();
-    const metadataReader = createGitMetadataReader({ paseoHome });
+    const metadataReader = createGitMetadataReader({ agentLinkHome });
 
     // Clean checkout at base: HEAD === origin/main.
-    const staleFacts = await getCheckoutSnapshotFacts(repoDir, { paseoHome, metadataReader });
+    const staleFacts = await getCheckoutSnapshotFacts(repoDir, { agentLinkHome, metadataReader });
     expect(staleFacts.isGit).toBe(true);
     if (!staleFacts.isGit) {
       throw new Error("expected git facts");
@@ -1150,7 +1154,7 @@ describe("Checkout Git spawn budgets", () => {
     // Working tree is clean now, but `# branch.oid` differs from `staleFacts.headSha`,
     // so getCheckoutWorktreeState must still run `diff --shortstat` and count the commit.
     const state = await getCheckoutWorktreeState(repoDir, {
-      paseoHome,
+      agentLinkHome,
       metadataReader,
       facts: staleFacts,
     });
@@ -1172,7 +1176,7 @@ describe("Checkout Git spawn budgets", () => {
         cwd: repoDir,
         worktreeSlug: "ff-feature",
         source: { kind: "branch-off", baseBranch: "main", branchName: "feature/ff-feature" },
-        paseoHome,
+        agentLinkHome,
       });
       writeFileSync(join(wt.worktreePath, "feat.txt"), "f1\nf2\n");
       git(wt.worktreePath, "add", "feat.txt");
@@ -1181,7 +1185,7 @@ describe("Checkout Git spawn budgets", () => {
       let scheduledFetchCallback: (() => void) | null = null;
       const observer = createFileObserver();
       const service = new WorkspaceGitServiceImpl({
-        paseoHome,
+        agentLinkHome,
         logger: pino({ level: "silent" }),
         fileObserver: observer,
         deps: {

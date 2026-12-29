@@ -70,7 +70,7 @@ describe("relay endpoint input", () => {
 });
 
 describe("relay endpoint settings", () => {
-  const hosted = { endpoint: "relay.paseo.sh:443", useTls: true };
+  const hosted = { endpoint: "agentlink.ngnear.dev:443", useTls: true };
 
   test("default to the hosted relay on both sides", () => {
     expect(resolveRelayEndpoints({})).toEqual({

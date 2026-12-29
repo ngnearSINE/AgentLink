@@ -1,8 +1,8 @@
-import { defineTranslations } from "@getpaseo/plugin/client";
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
+import { defineTranslations } from "@agentlink/plugin/client";
+import { PluginTranslationRuntime } from "@agentlink/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
-import type { PluginButton } from "@getpaseo/plugin/client";
+import type { PluginButton } from "@agentlink/plugin/client";
 import type { InstalledPlugin } from "../types";
 import { PluginButtonStore, buttonMatches } from "./model";
 import { buttonPageId } from "./validation";
@@ -18,7 +18,7 @@ function installation(): InstalledPlugin {
     serverId: "host-a",
     clientBundle: "bundle",
     queryClient: new QueryClient(),
-    paseo: {} as InstalledPlugin["paseo"],
+    agentlink: {} as InstalledPlugin["agentlink"],
     invoke: async () => undefined,
     subscribe: () => {
       throw new Error("Subscriptions are not used here");

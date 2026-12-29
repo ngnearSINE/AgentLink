@@ -135,7 +135,7 @@ export async function primeAdditionalPage(page: Page): Promise<void> {
   await blockDeveloperDaemon(page);
   await page.addInitScript(
     ({ daemon: seededDaemon, preferences: seededPreferences, seedNonce: nonce }) => {
-      const disableOnceKey = "@paseo:e2e-disable-default-seed-once";
+      const disableOnceKey = "@agentlink:e2e-disable-default-seed-once";
       const disableValue = localStorage.getItem(disableOnceKey);
       if (disableValue) {
         localStorage.removeItem(disableOnceKey);
@@ -144,11 +144,14 @@ export async function primeAdditionalPage(page: Page): Promise<void> {
         }
       }
 
-      localStorage.setItem("@paseo:e2e", "1");
-      localStorage.setItem("@paseo:e2e-seed-nonce", nonce);
-      localStorage.setItem("@paseo:daemon-registry", JSON.stringify([seededDaemon]));
-      localStorage.removeItem("@paseo:settings");
-      localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(seededPreferences));
+      localStorage.setItem("@agentlink:e2e", "1");
+      localStorage.setItem("@agentlink:e2e-seed-nonce", nonce);
+      localStorage.setItem("@agentlink:daemon-registry", JSON.stringify([seededDaemon]));
+      localStorage.removeItem("@agentlink:settings");
+      localStorage.setItem(
+        "@agentlink:create-agent-preferences",
+        JSON.stringify(seededPreferences),
+      );
     },
     { daemon, preferences, seedNonce },
   );
@@ -161,10 +164,13 @@ export async function resetSeededPageState(page: Page): Promise<void> {
   await page.evaluate(
     ({ daemon: seededDaemon, preferences: seededPreferences }) => {
       localStorage.clear();
-      localStorage.setItem("@paseo:e2e", "1");
-      localStorage.setItem("@paseo:daemon-registry", JSON.stringify([seededDaemon]));
-      localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(seededPreferences));
-      localStorage.removeItem("@paseo:settings");
+      localStorage.setItem("@agentlink:e2e", "1");
+      localStorage.setItem("@agentlink:daemon-registry", JSON.stringify([seededDaemon]));
+      localStorage.setItem(
+        "@agentlink:create-agent-preferences",
+        JSON.stringify(seededPreferences),
+      );
+      localStorage.removeItem("@agentlink:settings");
     },
     { daemon, preferences },
   );

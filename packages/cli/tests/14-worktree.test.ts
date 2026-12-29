@@ -3,14 +3,14 @@
 /**
  * Phase 14: Worktree Command Tests
  *
- * Tests the worktree commands for managing Paseo-managed git worktrees.
+ * Tests the worktree commands for managing AgentLink-managed git worktrees.
  */
 
 import assert from "node:assert";
 import { mkdtemp, rm, mkdir, realpath, writeFile } from "fs/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { runPaseoCli, startTestDaemon, type TestDaemonContext } from "./helpers/test-daemon.ts";
+import { runAgentLinkCli, startTestDaemon, type TestDaemonContext } from "./helpers/test-daemon.ts";
 import { tmpdir } from "os";
 import { join } from "path";
 
@@ -18,7 +18,7 @@ console.log("=== Worktree Command Tests ===\n");
 
 // Exercise repository selection through the real CLI and daemon. An empty
 // request used to fail before Git could inspect even a valid repository.
-const fixtureDir = await mkdtemp(join(tmpdir(), "paseo-worktree-test-"));
+const fixtureDir = await mkdtemp(join(tmpdir(), "agentlink-worktree-test-"));
 const repo = join(fixtureDir, "repository");
 const git = promisify(execFile);
 let daemon: TestDaemonContext | undefined;
@@ -45,15 +45,19 @@ try {
     JSON.stringify({ version: 1, worktrees: { root: home + "-worktrees" } }),
   );
   // With an explicit endpoint, relative paths resolve from the daemon cwd.
-  daemon = await startTestDaemon({ cwd: repo, paseoHome: home, workDir: repo });
+  daemon = await startTestDaemon({ cwd: repo, agentLinkHome: home, workDir: repo });
 
-  const initial = await runPaseoCli(daemon, ["worktree", "ls", "--cwd", "./repository", "--json"], {
-    cwd: fixtureDir,
-  });
+  const initial = await runAgentLinkCli(
+    daemon,
+    ["worktree", "ls", "--cwd", "./repository", "--json"],
+    {
+      cwd: fixtureDir,
+    },
+  );
   assert.strictEqual(initial.exitCode, 0, initial.stderr);
   assert.deepStrictEqual(JSON.parse(initial.stdout), []);
 
-  const created = await runPaseoCli(
+  const created = await runAgentLinkCli(
     daemon,
     [
       "worktree",
@@ -83,7 +87,7 @@ try {
     ["worktree", "ls", "--host", `127.0.0.1:${daemon.port}`, "--cwd", ".", "--json"],
   ]) {
     const explicit = args.includes("--cwd");
-    const result = await runPaseoCli(daemon, args, {
+    const result = await runAgentLinkCli(daemon, args, {
       cwd: explicit ? fixtureDir : repo,
       env: { FORCE_COLOR: undefined },
     });
@@ -109,7 +113,7 @@ try {
       "--json",
     ],
   ]) {
-    const result = await runPaseoCli(daemon, args, {
+    const result = await runAgentLinkCli(daemon, args, {
       cwd: args.includes("--cwd") ? fixtureDir : repo,
       env: { FORCE_COLOR: undefined },
     });

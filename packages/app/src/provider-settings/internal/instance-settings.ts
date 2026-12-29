@@ -1,15 +1,15 @@
 // Where an edit to a provider's declared settings goes, and which secret it still needs.
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { MutableDaemonConfig } from "@agentlink/protocol/messages";
 import {
   missingRequiredSecretFields,
   publicProviderSettings,
   type DirectoryFieldValue,
   type ProviderConfigField,
   type ProviderInstanceSettingsSnapshot,
-} from "@getpaseo/protocol/provider-config";
+} from "@agentlink/protocol/provider-config";
 import { MutationObserver, type QueryClient } from "@tanstack/react-query";
-import type { GetProvidersSnapshotResponseMessage } from "@getpaseo/protocol/messages";
+import type { GetProvidersSnapshotResponseMessage } from "@agentlink/protocol/messages";
 import { askProviderInstallationAgain } from "@/data/provider-installation";
 import {
   providersSnapshotQueryKey,

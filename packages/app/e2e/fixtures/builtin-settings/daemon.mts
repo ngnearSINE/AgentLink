@@ -1,14 +1,14 @@
 import { BuiltinPluginLoader } from "../../../../server/src/server/plugins/builtin/index.js";
-import { createTestPaseoDaemon } from "../../../../server/src/server/test-utils/paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "../../../../server/src/server/test-utils/agentlink-daemon.js";
 import { DaemonClient } from "../../../../server/src/server/test-utils/daemon-client.js";
 import assert from "node:assert/strict";
 import pino from "pino";
 
-const [, , root, origin, paseoHomeRoot, daemonVersion] = process.argv;
+const [, , root, origin, agentLinkHomeRoot, daemonVersion] = process.argv;
 
-const daemon = await createTestPaseoDaemon({
+const daemon = await createTestAgentLinkDaemon({
   corsAllowedOrigins: [origin!],
-  paseoHomeRoot,
+  agentLinkHomeRoot,
   daemonVersion,
   logger: pino({ level: "error" }),
   builtinPlugins: new BuiltinPluginLoader(root, ["builtin-settings"]),

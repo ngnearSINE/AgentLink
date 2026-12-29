@@ -1,6 +1,6 @@
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
-import { createPaseoApi } from "@getpaseo/client";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { PluginTranslationRuntime } from "@agentlink/plugin/client/host";
+import { createAgentLinkApi } from "@agentlink/client";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { QueryClient } from "@tanstack/react-query";
 import type { InstalledPlugin } from "@/plugins/types";
 import { emptyPluginContributions } from "@/plugins/empty-contributions";
@@ -14,7 +14,7 @@ export function createInstalledPlugin(serverId: string): InstalledPlugin {
     lifetime: new AbortController(),
     locale: "en",
     i18n: new PluginTranslationRuntime({ getLocale: () => "en", subscribe: () => () => {} }),
-    paseo: createPaseoApi(
+    agentlink: createAgentLinkApi(
       new DaemonClient({
         url: "ws://127.0.0.1:1",
         clientId: "plugin-markdown-test",
@@ -35,7 +35,7 @@ export function createInstalledPlugin(serverId: string): InstalledPlugin {
 export async function disposeInstalledPlugin(plugin: InstalledPlugin): Promise<void> {
   plugin.lifetime.abort();
   try {
-    await plugin.paseo.dispose();
+    await plugin.agentlink.dispose();
   } finally {
     plugin.queryClient.clear();
   }

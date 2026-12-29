@@ -1,5 +1,5 @@
 // How the app makes the ID of a provider it adds to config.
-import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
+import { BUILTIN_PROVIDER_IDS } from "@agentlink/protocol/provider-manifest";
 
 /** The part of a name a provider ID may hold. Empty when the name has none of it. */
 export function slugify(text: string): string {

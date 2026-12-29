@@ -1,4 +1,4 @@
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload } from "@agentlink/protocol/messages";
 import { getAgentStreamEventTurnId, type TurnTerminalEvent } from "../../agent-sdk-types.js";
 import type {
   AgentFrame,

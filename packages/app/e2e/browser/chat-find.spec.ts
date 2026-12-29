@@ -82,7 +82,7 @@ async function closeFind(page: Page) {
   await expect
     .poll(() =>
       page.evaluate(() =>
-        Array.from(CSS.highlights.keys()).filter((key) => key.startsWith("paseo-chat-find-")),
+        Array.from(CSS.highlights.keys()).filter((key) => key.startsWith("agentlink-chat-find-")),
       ),
     )
     .toEqual([]);
@@ -180,7 +180,7 @@ const ACROSS_RESPONSE = "Reply with scope-needle here.\n\nAnd scope-needle again
 async function highlightedMessage(page: Page) {
   return page.evaluate(() => {
     const entry = Array.from(CSS.highlights.entries()).find(([name]) =>
-      name.startsWith("paseo-chat-find-"),
+      name.startsWith("agentlink-chat-find-"),
     );
     const range = entry && Array.from(entry[1])[0];
     if (!(range instanceof Range)) return null;

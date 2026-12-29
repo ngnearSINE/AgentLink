@@ -1,4 +1,4 @@
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act, createRef, useCallback, useEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -167,7 +167,7 @@ function installProbePlugin(c1: DaemonClient) {
   pluginExecutionApprovals.setDecision(SERVER_ID, PLUGIN_ID, "approved");
   const entry = catalogFixture({
     id: PLUGIN_ID,
-    requirements: { paseo: ">=0.8.0" },
+    requirements: { agentlink: ">=0.8.0" },
     clientBundle: `(function(require) {
       const React = require("react");
       const { Text } = require("react-native");
@@ -444,9 +444,9 @@ describe("mounted plugin UI surfaces stay mounted across C1 -> null -> C2", () =
       [
         catalogFixture({
           id: PLUGIN_ID,
-          requirements: { paseo: ">=0.8.0" },
+          requirements: { agentlink: ">=0.8.0" },
           clientBundle: `(function(require) {
-            const { defineRpc } = require("@getpaseo/plugin");
+            const { defineRpc } = require("@agentlink/plugin");
             const { z } = require("zod");
             const search = defineRpc({
               name: "issues.search",
@@ -525,7 +525,7 @@ describe("mounted plugin UI surfaces stay mounted across C1 -> null -> C2", () =
     });
 
     await vi.waitFor(() => {
-      expect(document.body.textContent).toContain(`Paseo host is disconnected: ${SERVER_ID}`);
+      expect(document.body.textContent).toContain(`AgentLink host is disconnected: ${SERVER_ID}`);
     });
 
     act(() => {

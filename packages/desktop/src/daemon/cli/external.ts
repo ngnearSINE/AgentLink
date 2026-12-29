@@ -1,4 +1,4 @@
-import { spawnProcess } from "@getpaseo/server/process";
+import { spawnProcess } from "@agentlink/server/process";
 import log from "electron-log/main";
 import type { NodeEntrypointInvocation } from "../node-entrypoint-launcher.js";
 import { loginShellEnv } from "../../login-shell-env.js";

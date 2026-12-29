@@ -30,7 +30,7 @@ export const NIGHTLY_PLATFORMS = [
   ...MOBILE_NIGHTLY_PLATFORMS,
   ...GPUI_NIGHTLY_PLATFORMS,
 ];
-export const GPUI_EXPERIMENTAL_PREFIX = "Paseo-GPUI-NATIVE-EXPERIMENTAL";
+export const GPUI_EXPERIMENTAL_PREFIX = "AgentLink-GPUI-NATIVE-EXPERIMENTAL";
 export const DESKTOP_PLATFORM_ARTIFACTS = {
   macos: ["desktop-macos-arm64", "desktop-macos-x64"],
   windows: ["desktop-windows"],
@@ -705,7 +705,7 @@ function renderGpuiSection(entry) {
     "",
     "- Features may be missing or broken.",
     "- Updates must be downloaded manually.",
-    "- Requires a running Paseo daemon. Connect with a direct address or a pairing link, because QR scanning is not available yet.",
+    "- Requires a running AgentLink daemon. Connect with a direct address or a pairing link, because QR scanning is not available yet.",
   ];
 }
 
@@ -728,7 +728,7 @@ export function renderNightlyNotes(state, { repository, version }) {
     "Desktop installers and the Android APK are in **Assets** below.",
     "",
     `- **iOS:** [TestFlight](${TESTFLIGHT_JOIN_URL})`,
-    "- **CLI:** `npm install -g @getpaseo/cli@nightly`",
+    "- **CLI:** `npm install -g @agentlink/cli@nightly`",
     ...renderGpuiSection(entry),
   ];
 

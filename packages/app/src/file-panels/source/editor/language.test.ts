@@ -1,6 +1,6 @@
 import { EditorState, type Transaction } from "@codemirror/state";
 import { toggleComment } from "@codemirror/commands";
-import { isLanguageSupported } from "@getpaseo/highlight";
+import { isLanguageSupported } from "@agentlink/highlight";
 import { getEditorExtensions, getLanguageForFile } from "./language";
 import { expect, test } from "vitest";
 
@@ -29,7 +29,7 @@ test.each([...EDITED_EXTENSIONS.map((extension) => `src/file.${extension}`), ...
   },
 );
 
-// The diff and read-only views highlight with `@getpaseo/highlight`, so it must cover whatever the
+// The diff and read-only views highlight with `@agentlink/highlight`, so it must cover whatever the
 // editor opens.
 test.each([...getEditorExtensions().map((extension) => `a.${extension}`), ...SPECIAL_FILES])(
   "highlights %s outside the editor too",

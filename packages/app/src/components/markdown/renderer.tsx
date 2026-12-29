@@ -28,8 +28,8 @@ import { useStableEvent } from "@/hooks/use-stable-event";
 import { useLeavePluginOverlay } from "@/plugins/overlay-leave";
 import { matchCommandLink, useAgentCommandHints, type CommandHints } from "@/agent-commands";
 import { useForgeShorthand } from "@/git/forge-shorthand";
-import { classifyLink } from "@getpaseo/protocol/link-classification";
-import { pluginOverviewUrl } from "@getpaseo/protocol/plugin-overview";
+import { classifyLink } from "@agentlink/protocol/link-classification";
+import { pluginOverviewUrl } from "@agentlink/protocol/plugin-overview";
 import { openExternalUrl } from "@/utils/open-external-url";
 import type { MarkdownMatcherPattern } from "@/markdown-matchers/pattern";
 import { useOptionalToast } from "@/contexts/toast-context";
@@ -74,7 +74,7 @@ import { LinkModeContext, type LinkMode } from "./link-mode";
 export type { MarkdownDestinations };
 export type MarkdownSoftBreaks = "break" | "join";
 
-/** Extra links in prose, supplied by whoever renders the Markdown. Paseo's own links win. */
+/** Extra links in prose, supplied by whoever renders the Markdown. AgentLink's own links win. */
 export interface MarkdownMatchers {
   /** Recognized in this order. Pass a stable array. */
   readonly patterns: readonly MarkdownMatcherPattern[];
@@ -96,7 +96,7 @@ export interface MarkdownLinkVariantOptions {
   theme: Theme;
   /** The color of the surrounding prose. */
   proseColor: string;
-  /** From the prepared Markdown source. Paseo's own links keep the link look. */
+  /** From the prepared Markdown source. AgentLink's own links keep the link look. */
   builtInLinkPattern: string;
 }
 

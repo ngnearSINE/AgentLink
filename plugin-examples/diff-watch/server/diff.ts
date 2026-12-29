@@ -1,6 +1,6 @@
 import { watch } from "node:fs";
-import type { SubscriptionInput } from "@getpaseo/plugin";
-import { execCommand } from "@getpaseo/plugin/server";
+import type { SubscriptionInput } from "@agentlink/plugin";
+import { execCommand } from "@agentlink/plugin/server";
 import type { ChangedFile, diffWatch } from "../shared/diff";
 
 const SETTLE_MS = 150;

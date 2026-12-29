@@ -5,10 +5,13 @@ import { afterEach, expect, test } from "vitest";
 import { createGitFixture } from "../../test-utils/git-fixture.js";
 import { createTempDirSync } from "../../test-utils/temp-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "../test-utils/agentlink-daemon.js";
 import { type PersistedProjectRecord } from "../workspace-registry.js";
 
-const cleanupDaemons = new Set<TestPaseoDaemon>();
+const cleanupDaemons = new Set<TestAgentLinkDaemon>();
 const cleanupClients = new Set<DaemonClient>();
 
 function restoreEnv(name: string, previous: string | undefined): void {
@@ -27,15 +30,15 @@ afterEach(async () => {
 });
 
 test("project.add creates a project without creating a workspace", async () => {
-  const previousSupervised = process.env.PASEO_SUPERVISED;
-  process.env.PASEO_SUPERVISED = "0";
+  const previousSupervised = process.env.AGENTLINK_SUPERVISED;
+  process.env.AGENTLINK_SUPERVISED = "0";
   try {
     const repoFixture = await createGitFixture();
     const repoRoot = repoFixture.dir;
-    const paseoHomeRoot = createTempDirSync("paseo-add-project-home-");
-    const workDir = createTempDirSync("paseo-add-project-work-");
+    const agentLinkHomeRoot = createTempDirSync("agentlink-add-project-home-");
+    const workDir = createTempDirSync("agentlink-add-project-work-");
 
-    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, workDir, cleanup: false });
+    const daemon = await createTestAgentLinkDaemon({ agentLinkHomeRoot, workDir, cleanup: false });
     cleanupDaemons.add(daemon);
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     cleanupClients.add(client);
@@ -63,23 +66,23 @@ test("project.add creates a project without creating a workspace", async () => {
       }),
     ]);
   } finally {
-    restoreEnv("PASEO_SUPERVISED", previousSupervised);
+    restoreEnv("AGENTLINK_SUPERVISED", previousSupervised);
   }
 }, 30_000);
 
 test("archiving the last workspace leaves the project parent with no workspaces", async () => {
-  const previousSupervised = process.env.PASEO_SUPERVISED;
-  process.env.PASEO_SUPERVISED = "0";
+  const previousSupervised = process.env.AGENTLINK_SUPERVISED;
+  process.env.AGENTLINK_SUPERVISED = "0";
   try {
     const repoFixture = await createGitFixture();
     const repoRoot = repoFixture.dir;
-    const paseoHomeRoot = createTempDirSync("paseo-empty-project-home-");
-    const workDir = createTempDirSync("paseo-empty-project-work-");
+    const agentLinkHomeRoot = createTempDirSync("agentlink-empty-project-home-");
+    const workDir = createTempDirSync("agentlink-empty-project-work-");
 
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const projectsPath = path.join(paseoHome, "projects", "projects.json");
+    const agentLinkHome = path.join(agentLinkHomeRoot, ".agentlink");
+    const projectsPath = path.join(agentLinkHome, "projects", "projects.json");
 
-    const daemon = await createTestPaseoDaemon({ paseoHomeRoot, workDir, cleanup: false });
+    const daemon = await createTestAgentLinkDaemon({ agentLinkHomeRoot, workDir, cleanup: false });
     cleanupDaemons.add(daemon);
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     cleanupClients.add(client);
@@ -113,6 +116,6 @@ test("archiving the last workspace leaves the project parent with no workspaces"
       persistedProjects.find((project) => project.projectId === projectId)?.archivedAt,
     ).toBeNull();
   } finally {
-    restoreEnv("PASEO_SUPERVISED", previousSupervised);
+    restoreEnv("AGENTLINK_SUPERVISED", previousSupervised);
   }
 }, 30_000);

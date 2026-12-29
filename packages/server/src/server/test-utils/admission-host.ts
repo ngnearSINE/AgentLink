@@ -3,7 +3,7 @@ import { request } from "node:http";
 import { connect } from "node:net";
 import path from "node:path";
 import { compare, hashSync } from "bcryptjs";
-import { ACCESS_PERMISSION_PRESETS, type AccessPolicy } from "@getpaseo/protocol/access";
+import { ACCESS_PERMISSION_PRESETS, type AccessPolicy } from "@agentlink/protocol/access";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 import type { DaemonAuthConfig } from "../auth.js";
 import { DaemonPasswordStore } from "../auth/daemon-password-store.js";
@@ -25,7 +25,7 @@ import {
 } from "./admission-client.js";
 import { DaemonClient } from "./daemon-client.js";
 import { startLocalRelayBridge } from "./local-relay.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./paseo-daemon.js";
+import { createTestAgentLinkDaemon, type TestAgentLinkDaemon } from "./agentlink-daemon.js";
 
 export const PASSWORD = "correct-password";
 export const PASSWORD_HASH = hashPassword(PASSWORD);
@@ -79,7 +79,7 @@ export interface HostPlugins {
 }
 
 export type StoredAccess = "off" | "relay only" | "everywhere";
-export type PasswordSource = "none" | "config.json" | "PASEO_PASSWORD";
+export type PasswordSource = "none" | "config.json" | "AGENTLINK_PASSWORD";
 
 const STORED_ACCESS_PATCH: Record<
   Exclude<StoredAccess, "off">,
@@ -96,12 +96,12 @@ export function describePolicy(policy: AccessPolicy): StoredAccess {
 
 function passwordAuth(source: PasswordSource): DaemonAuthConfig | undefined {
   if (source === "none") return undefined;
-  return { password: PASSWORD_HASH, managedByEnv: source === "PASEO_PASSWORD" };
+  return { password: PASSWORD_HASH, managedByEnv: source === "AGENTLINK_PASSWORD" };
 }
 
 export interface RunningHost extends DaemonAddress {
   homeRoot: string;
-  paseoHome: string;
+  agentLinkHome: string;
   /** A client on the local socket, which is always the Owner, to change the host with. */
   operator(): Promise<DaemonClient>;
   connect(route: Route, credentials?: Credentials): Promise<Connection>;
@@ -162,18 +162,18 @@ export interface PasswordInputs {
 }
 
 /** Write a password hash into config.json, as an edit of the file by hand would. */
-function writeConfigPassword(paseoHome: string, hash: string | null): void {
-  const config = loadPersistedConfig(paseoHome);
-  savePersistedConfig(paseoHome, {
+function writeConfigPassword(agentLinkHome: string, hash: string | null): void {
+  const config = loadPersistedConfig(agentLinkHome);
+  savePersistedConfig(agentLinkHome, {
     ...config,
     daemon: { ...config.daemon, auth: hash ? { password: hash } : {} },
   });
 }
 
 /** A reload applies the whole file, so it must name the relay this start of the host runs on. */
-function writeConfigRelay(paseoHome: string, port: number): void {
-  const config = loadPersistedConfig(paseoHome);
-  savePersistedConfig(paseoHome, {
+function writeConfigRelay(agentLinkHome: string, port: number): void {
+  const config = loadPersistedConfig(agentLinkHome);
+  savePersistedConfig(agentLinkHome, {
     ...config,
     daemon: {
       ...config.daemon,
@@ -189,7 +189,7 @@ export function createAdmissionHosts() {
   const running = new Set<RunningHost>();
 
   async function createHome(): Promise<string> {
-    const homeRoot = await createTempDir("paseo-admission-", { cleanup: "manual" });
+    const homeRoot = await createTempDir("agentlink-admission-", { cleanup: "manual" });
     homes.push(homeRoot);
     return homeRoot;
   }
@@ -228,13 +228,13 @@ export function createAdmissionHosts() {
 
   async function startSeeded(
     stored: StoredAccess,
-    resolveAuth: (paseoHome: string) => DaemonAuthConfig | undefined,
+    resolveAuth: (agentLinkHome: string) => DaemonAuthConfig | undefined,
   ): Promise<SeededHost> {
     const home = await seed(stored);
     const homeRoot = await createHome();
-    const paseoHome = path.join(homeRoot, ".paseo");
-    await cp(path.join(home.homeRoot, ".paseo"), paseoHome, { recursive: true });
-    const host = await boot(homeRoot, resolveAuth(paseoHome));
+    const agentLinkHome = path.join(homeRoot, ".agentlink");
+    await cp(path.join(home.homeRoot, ".agentlink"), agentLinkHome, { recursive: true });
+    const host = await boot(homeRoot, resolveAuth(agentLinkHome));
     return Object.assign(host, { seed: home });
   }
 
@@ -256,10 +256,10 @@ export function createAdmissionHosts() {
       inputs: PasswordInputs,
     ): Promise<{ host: SeededHost; managedByEnv: boolean | undefined }> {
       let managedByEnv: boolean | undefined;
-      const host = await startSeeded(stored, (paseoHome) => {
-        writeConfigPassword(paseoHome, inputs.configFileHash);
-        const env = { PASEO_PASSWORD: inputs.environmentPassword };
-        const { auth } = loadConfig(paseoHome, { env });
+      const host = await startSeeded(stored, (agentLinkHome) => {
+        writeConfigPassword(agentLinkHome, inputs.configFileHash);
+        const env = { AGENTLINK_PASSWORD: inputs.environmentPassword };
+        const { auth } = loadConfig(agentLinkHome, { env });
         managedByEnv = auth?.managedByEnv;
         return auth;
       });
@@ -284,7 +284,7 @@ async function startHost(
   plugins: HostPlugins | undefined,
 ): Promise<RunningHost> {
   const relay = await startLocalRelayBridge();
-  let daemon: TestPaseoDaemon | undefined;
+  let daemon: TestAgentLinkDaemon | undefined;
   let address: DaemonAddress;
   const clients: Array<{ close(): unknown }> = [];
 
@@ -303,8 +303,8 @@ async function startHost(
   try {
     const workDir = path.join(homeRoot, "work");
     await mkdir(workDir, { recursive: true });
-    daemon = await createTestPaseoDaemon({
-      paseoHomeRoot: homeRoot,
+    daemon = await createTestAgentLinkDaemon({
+      agentLinkHomeRoot: homeRoot,
       workDir,
       // The home outlives the daemon so it can be restarted; `dispose` removes it.
       cleanup: false,
@@ -315,10 +315,10 @@ async function startHost(
       ...(plugins ? pluginOptions(plugins) : {}),
     });
     await relay.waitForServerControl();
-    const { port, paseoHome, ownerEndpoint: socketPath } = daemon;
+    const { port, agentLinkHome, ownerEndpoint: socketPath } = daemon;
     // Without it the operator would silently use TCP, the path under test.
     if (!socketPath) throw new Error("The test daemon started without its local owner socket");
-    const keyPair = await loadOrCreateDaemonKeyPair(paseoHome);
+    const keyPair = await loadOrCreateDaemonKeyPair(agentLinkHome);
     address = {
       serverId: daemon.daemon.getServerId(),
       port,
@@ -344,7 +344,7 @@ async function startHost(
     return {
       ...address,
       homeRoot,
-      paseoHome,
+      agentLinkHome,
       operator: connectOperator,
       connect: (route, credentials = {}) => connectTracked(route, credentials),
       async admissionOutcome(route, credentials = {}) {
@@ -372,8 +372,8 @@ async function startHost(
         });
       },
       async reloadConfigPassword(hash) {
-        writeConfigRelay(paseoHome, relay.port);
-        writeConfigPassword(paseoHome, hash);
+        writeConfigRelay(agentLinkHome, relay.port);
+        writeConfigPassword(agentLinkHome, hash);
         await (await connectOperator()).reloadDaemonConfig();
       },
       stop,

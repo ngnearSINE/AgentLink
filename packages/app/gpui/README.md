@@ -1,12 +1,12 @@
 # Experimental GPUI client
 
-Paseo's React Native app in a native GPUI window on Linux and macOS. Electron remains the desktop build.
+AgentLink's React Native app in a native GPUI window on Linux and macOS. Electron remains the desktop build.
 
 ## Nightly experimental downloads
 
-Tester builds (`Paseo-GPUI-NATIVE-EXPERIMENTAL-*`) ship in each [Paseo Nightly prerelease](https://github.com/getpaseo/paseo/releases). See the [Nightly release notes](../../../docs/release.md#nightly) for asset names.
+Tester builds (`AgentLink-GPUI-NATIVE-EXPERIMENTAL-*`) ship in each [AgentLink Nightly prerelease](https://github.com/ngnearSINE/AgentLink/releases). See the [Nightly release notes](../../../docs/release.md#nightly) for asset names.
 
-Builds need macOS 15+ on Apple silicon, or Linux x64 with Vulkan, and a separately running Paseo daemon. Connect directly or paste a pairing link (there is no QR scanning). Updates are manual.
+Builds need macOS 15+ on Apple silicon, or Linux x64 with Vulkan, and a separately running AgentLink daemon. Connect directly or paste a pairing link (there is no QR scanning). Updates are manual.
 
 ## Run it
 
@@ -16,7 +16,7 @@ From a [development setup](../../../docs/development.md), with a compatible daem
 npm ci
 npm run build:server
 npm run gpui:install
-EXPO_PUBLIC_LOCAL_DAEMON=localhost:6768 npm run dev:gpui
+EXPO_PUBLIC_LOCAL_DAEMON=localhost:6798 npm run dev:gpui
 ```
 
 The daemon address is fixed at bundle time. There is no Fast Refresh, so restart after editing. `npm run build:gpui` builds without opening a window.
@@ -34,7 +34,7 @@ gpui_repo_root="$PWD"
 cd packages/app/gpui
 MACOSX_DEPLOYMENT_TARGET=15.0 NODE_OPTIONS=--max-old-space-size=6144 CARGO_BUILD_JOBS=4 \
   CARGO_TARGET_DIR="$gpui_repo_root/.artifacts/gpui/macos/target" \
-  PASEO_RENDERER=gpui EXPO_PUBLIC_LOCAL_DAEMON=localhost:6767 \
+  AGENTLINK_RENDERER=gpui EXPO_PUBLIC_LOCAL_DAEMON=localhost:6797 \
   node node_modules/react-native/cli.js package-desktop \
     --target app,dmg --out "$gpui_repo_root/.artifacts/gpui/macos/dist"
 ```
@@ -48,8 +48,8 @@ MACOSX_DEPLOYMENT_TARGET=15.0 NODE_OPTIONS=--max-old-space-size=6144 CARGO_BUILD
 The CLI does not apply `infoPlist` from `desktop/desktop.json`, so macOS refuses the microphone without asking. Copy the app out of the DMG, then from the repository root merge the keys, re-sign and verify:
 
 ```sh
-node scripts/gpui.mjs apply-macos-info-plist --adhoc-resign "<path to Paseo GPUI.app>"
-node packages/app/gpui/verify-macos-package.mjs "<path to Paseo GPUI.app>"
+node scripts/gpui.mjs apply-macos-info-plist --adhoc-resign "<path to AgentLink GPUI.app>"
+node packages/app/gpui/verify-macos-package.mjs "<path to AgentLink GPUI.app>"
 ```
 
 The app is ad-hoc signed and not notarized. A launch with SIP disabled does not test library validation, so accept a build for distribution only on a Mac with SIP enabled. Over SSH, GPUI waits for a display until a remote desktop session is active.
@@ -66,15 +66,15 @@ The app is ad-hoc signed and not notarized. A launch with SIP disabled does not 
 Build with the driver, launch the app on an isolated display against a daemon with a workspace, then point the test at the printed `RN_GPUI_TEST_DRIVER_PORT`:
 
 ```sh
-EXPO_PUBLIC_LOCAL_DAEMON=localhost:6768 npm run build:gpui -- --features test-driver,visual-capture
+EXPO_PUBLIC_LOCAL_DAEMON=localhost:6798 npm run build:gpui -- --features test-driver,visual-capture
 RN_GPUI_TEST_DRIVER=1 RN_GPUI_TEST_DRIVER_TOKEN=local-test \
-  RN_GPUI_DEV_MODE=0 RN_GPUI_BUNDLE="$PWD/.artifacts/gpui/paseo.bundle" \
+  RN_GPUI_DEV_MODE=0 RN_GPUI_BUNDLE="$PWD/.artifacts/gpui/agentlink.bundle" \
   RN_GPUI_ASSETS_DIR="$PWD/.artifacts/gpui/assets/assets" \
   xvfb-run -a -s '-screen 0 2560x1600x24' \
-  packages/app/gpui/desktop/target/debug/react-native-gpui-paseo-gpui
+  packages/app/gpui/desktop/target/debug/react-native-gpui-agentlink-gpui
 
-PASEO_GPUI_TEST_URL=ws://127.0.0.1:PORT PASEO_GPUI_TEST_TOKEN=local-test \
+AGENTLINK_GPUI_TEST_URL=ws://127.0.0.1:PORT AGENTLINK_GPUI_TEST_TOKEN=local-test \
   npx vitest run packages/app/gpui/native.test.ts --bail=1
 ```
 
-Tests skip without their environment variables, and each test file's header or source names the rest. `PASEO_GPUI_TEST_ALLOW_SEND=1` sends a real message to the first workspace, so use a disposable one.
+Tests skip without their environment variables, and each test file's header or source names the rest. `AGENTLINK_GPUI_TEST_ALLOW_SEND=1` sends a real message to the first workspace, so use a disposable one.

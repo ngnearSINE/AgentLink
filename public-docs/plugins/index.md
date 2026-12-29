@@ -1,6 +1,6 @@
 ---
 title: Plugin quickstart
-description: Scaffold, install, reload, share, and debug a trusted Paseo plugin.
+description: Scaffold, install, reload, share, and debug a trusted AgentLink plugin.
 nav: Plugin quickstart
 order: 50
 category: Extend
@@ -8,7 +8,7 @@ category: Extend
 
 # Plugin quickstart
 
-A plugin is a TypeScript project installed into one Paseo daemon. It can add
+A plugin is a TypeScript project installed into one AgentLink daemon. It can add
 [screens and sidebar items](/docs/reference/plugins#screens-and-sidebar-items),
 [workspace panels](/docs/reference/plugins#workspace-panels),
 [file panels](/docs/reference/plugins#file-panels),
@@ -24,17 +24,17 @@ A plugin is a TypeScript project installed into one Paseo daemon. It can add
 [lifecycle hooks](/docs/reference/plugins#hooks), and
 [daemon-side RPCs](/docs/reference/plugins#add-plugin-specific-backend-behavior). It can also
 [connect a coding agent as a provider](/docs/plugins/providers) or replace the sidebar with a
-[custom sidebar view](/docs/plugins/sidebar-views). Client contributions run on every Paseo client
+[custom sidebar view](/docs/plugins/sidebar-views). Client contributions run on every AgentLink client
 connected to that daemon, including mobile.
 
 Browse [published plugins](https://paseo.sh/plugins), then install one on your daemon:
 
 ```bash
-paseo plugin add owner/slug
+agentlink plugin add owner/slug
 ```
 
 Or paste `owner/slug` into **Settings → Plugins → Plugin source** and select **Install plugin**.
-Paseo installs the registry's reviewed artifact. Use `git:owner/repository` or a full Git URL
+AgentLink installs the registry's reviewed artifact. Use `git:owner/repository` or a full Git URL
 when you want to install directly from a Git repository.
 
 ## Create a plugin
@@ -42,13 +42,13 @@ when you want to install directly from a Git repository.
 Use an absolute path on the daemon machine:
 
 ```bash
-paseo plugin init /absolute/path/to/workspace-plugin
+agentlink plugin init /absolute/path/to/workspace-plugin
 cd /absolute/path/to/workspace-plugin
 npm install
 ```
 
 `init` writes a strict TypeScript project and does not run the package manager. `npm install` adds
-development dependencies for typechecking and tests only; Paseo supplies the plugin SDK, React,
+development dependencies for typechecking and tests only; AgentLink supplies the plugin SDK, React,
 React Native, TanStack Query, and Zod at runtime.
 
 The scaffold is a working plugin: a screen, opened from the sidebar, with a button that asks the
@@ -56,8 +56,8 @@ daemon for a greeting through an RPC.
 
 ```text
 workspace-plugin/
-  paseo-plugin.json      # plugin ID and supported Paseo versions
-  index.client.tsx       # runs in the Paseo app
+  agentlink-plugin.json      # plugin ID and supported AgentLink versions
+  index.client.tsx       # runs in the AgentLink app
   index.server.ts        # runs in a daemon subprocess
   client/greeting.tsx    # the screen component
   client/web.ts          # the only file allowed to touch browser APIs
@@ -71,8 +71,8 @@ Each entry default-exports one function that registers contributions and returns
 function. `index.client.tsx` registers the screen and the sidebar item that opens it:
 
 ```tsx
-import type { PluginClientContext, PluginSidebarItemProps } from "@getpaseo/plugin/client";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+import type { PluginClientContext, PluginSidebarItemProps } from "@agentlink/plugin/client";
+import { SidebarRow } from "@agentlink/plugin/client/ui";
 import { GreetingScreen } from "./client/greeting";
 
 function GreetingItem({ currentScreen, openScreen }: PluginSidebarItemProps) {
@@ -95,7 +95,7 @@ export default function contribute(client: PluginClientContext) {
 `index.server.ts` registers the handler for the contract in `shared/greeting.ts`:
 
 ```ts
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { createGreeting } from "./server/greeting";
 import { greetingRpc } from "./shared/greeting";
 
@@ -105,7 +105,7 @@ export default function contribute(server: PluginServerContext) {
 }
 ```
 
-> **Plugin RPCs and subscriptions are Owner-only by default.** Any `defineRpc` or `defineSubscription` that omits `permissions` requires `["daemon.manage"]`. Collaborators still see the plugin UI, then get denied on every call unless you declare a permission they hold (such as `permissions: ["workspace.read"]` or `["workspace.write"]`). Inside handlers, use `context.paseo` so Paseo enforces the caller's live permissions instead of the Owner-level `server.paseo` service account. See [daemon-side RPCs](/docs/reference/plugins#add-plugin-specific-backend-behavior).
+> **Plugin RPCs and subscriptions are Owner-only by default.** Any `defineRpc` or `defineSubscription` that omits `permissions` requires `["daemon.manage"]`. Collaborators still see the plugin UI, then get denied on every call unless you declare a permission they hold (such as `permissions: ["workspace.read"]` or `["workspace.write"]`). Inside handlers, use `context.agentlink` so AgentLink enforces the caller's live permissions instead of the Owner-level `server.agentlink` service account. See [daemon-side RPCs](/docs/reference/plugins#add-plugin-specific-backend-behavior).
 
 The directory is the boundary. Code under `client/` compiles only into the app bundle, code under
 `server/` only into the daemon bundle, and `shared/` into both. Importing across that line, adding
@@ -121,27 +121,27 @@ API behind `Platform.OS` with a native fallback. See
 ## Install and try it
 
 Plugins are trusted, unsandboxed code: server code and preparation commands run with the daemon
-user's access on the daemon machine, and client code runs inside the Paseo app. Installing a plugin
+user's access on the daemon machine, and client code runs inside the AgentLink app. Installing a plugin
 means you trust that codebase, its dependencies, and its future updates.
 
 Turn on **Enable plugins** under **Settings → Plugins** on the daemon you are installing into. It is
 the global switch for every plugin on that daemon. It is also the root `pluginsEnabled` field in the
-daemon's `config.json`; after editing the file, apply it with `paseo reload --json`. An automated
+daemon's `config.json`; after editing the file, apply it with `agentlink reload --json`. An automated
 tool must read the current value and get your explicit permission before turning it on.
 
 Then typecheck and install:
 
 ```bash
 npm run typecheck
-paseo plugin install /absolute/path/to/workspace-plugin
-paseo plugin ls
+agentlink plugin install /absolute/path/to/workspace-plugin
+agentlink plugin ls
 ```
 
 Or install the directory from the app:
 
 1. Open **Settings → Plugins** on the target host.
 2. Paste `/absolute/path/to/workspace-plugin` into **Plugin source**.
-3. Select **Install plugin**. The app uses the plugin ID from `paseo-plugin.json`.
+3. Select **Install plugin**. The app uses the plugin ID from `agentlink-plugin.json`.
 
 The source field also accepts Git repositories, npm packages, and plugin subdirectories. See
 [Plugin sources](/docs/reference/plugins#plugin-sources) for the accepted syntax and resolution
@@ -151,12 +151,12 @@ management actions remain available.
 Each installed plugin row shows its status and description. Use its switch to enable or disable it,
 and open its three-dot menu for settings, logs, reload, and removal.
 
-`paseo plugin ls` should report the plugin as `running`. Open Paseo, choose **Greeting** in the
+`agentlink plugin ls` should report the plugin as `running`. Open AgentLink, choose **Greeting** in the
 sidebar, and press **Create greeting**. The message comes back from the daemon subprocess through
 the RPC.
 
 If the sidebar item is missing, check that **Enable plugins** is on, the plugin is `running`, and
-the client is viewing the host you installed into. `paseo plugin logs workspace-plugin` shows the
+the client is viewing the host you installed into. `agentlink plugin logs workspace-plugin` shows the
 daemon-side output, including load errors.
 
 ## Add a workspace panel
@@ -164,7 +164,7 @@ daemon-side output, including load errors.
 A workspace panel opens as a tab next to agents, terminals, and files. Create `client/overview.tsx`:
 
 ```tsx
-import { type PluginWorkspacePanelProps, useWorkspace } from "@getpaseo/plugin/client";
+import { type PluginWorkspacePanelProps, useWorkspace } from "@agentlink/plugin/client";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 
@@ -200,7 +200,7 @@ export function WorkspaceOverview({ theme, layout, workspaceId }: PluginWorkspac
 
 `useWorkspace` reads the fields the panel renders from the app's cached state, without an RPC and
 without re-rendering when unrelated fields change. Every `Text` takes its color from
-`theme.colors`, and `layout.compact` drives spacing, so the panel works in every Paseo theme and on
+`theme.colors`, and `layout.compact` drives spacing, so the panel works in every AgentLink theme and on
 phones. See [Theme and layout](/docs/reference/plugins#theme-and-layout) for the token list.
 
 Register the panel and a Command Center item that opens it by adding to `index.client.tsx`:
@@ -237,11 +237,11 @@ Source changes take effect only when you reload the plugin:
 
 ```bash
 npm run typecheck
-paseo plugin reload workspace-plugin
+agentlink plugin reload workspace-plugin
 ```
 
 A reload stops the old plugin, runs its cleanup, compiles the current source, and starts it again.
-A failed reload stays failed and reports its error in `paseo plugin ls`; fix the source and reload
+A failed reload stays failed and reports its error in `agentlink plugin ls`; fix the source and reload
 again.
 
 Open a workspace, press **⌘K** on macOS or **Ctrl+K** on Windows and Linux, and choose **Open
@@ -252,7 +252,7 @@ workspace overview**. The panel opens as a workspace tab.
 Install a trusted npm plugin using npm on the daemon host:
 
 ```bash
-paseo plugin install npm:@acme/paseo-review@1.2.0
+agentlink plugin install npm:@acme/agentlink-review@1.2.0
 ```
 
 Or paste the same identifier into **Settings → Plugins → Plugin source** and select **Install
@@ -266,10 +266,10 @@ own plugin, follow [Publishing plugins](/docs/plugins/publishing).
 Plugins published in a Git repository install by explicit Git shorthand or URL:
 
 ```bash
-paseo plugin add git:owner/repository
-paseo plugin add https://gitlab.com/group/repository.git
-paseo plugin add git:owner/monorepo:plugins/workspace
-paseo plugin add git:owner/repository --ref main
+agentlink plugin add git:owner/repository
+agentlink plugin add https://gitlab.com/group/repository.git
+agentlink plugin add git:owner/monorepo:plugins/workspace
+agentlink plugin add git:owner/repository --ref main
 ```
 
 Append `:relative/path` when the plugin lives below the repository root. `--ref` selects the initial
@@ -277,9 +277,9 @@ Git content once; omitting it installs the default HEAD. See the
 [source reference](/docs/reference/plugins#plugin-sources) for exact syntax.
 
 ```bash
-paseo plugin ls
-paseo plugin update workspace-plugin
-paseo plugin update --all
+agentlink plugin ls
+agentlink plugin update workspace-plugin
+agentlink plugin update --all
 ```
 
 `ls` reports source identity and the current installed revision without contacting the remote.
@@ -302,11 +302,11 @@ Read the recent output by opening the plugin's three-dot menu under **Settings �
 selecting **Logs**, or use the CLI:
 
 ```bash
-paseo plugin logs workspace-plugin
-paseo plugin logs workspace-plugin --json
+agentlink plugin logs workspace-plugin
+agentlink plugin logs workspace-plugin --json
 ```
 
-The tail includes `[paseo]` loading, ready, stopping, and stopped entries, plus compilation and load
+The tail includes `[agentlink]` loading, ready, stopping, and stopped entries, plus compilation and load
 failures, and it survives reloads and crashes. Client-side output stays in the app. See
 [Debug backend output](/docs/reference/plugins#debug-backend-output) for retention and what not to
 log.
@@ -315,11 +315,11 @@ log.
 
 - [Provider plugins](/docs/plugins/providers): connect an agent directly or through ACP, render
   provider-owned timeline items, test it, and publish it.
-- [Sidebar views](/docs/plugins/sidebar-views): replace Paseo's sidebar content with a custom React
+- [Sidebar views](/docs/plugins/sidebar-views): replace AgentLink's sidebar content with a custom React
   Native view.
 - [Publishing plugins](/docs/plugins/publishing): share through npm, a private registry, Git, or
-  the Paseo plugin registry.
+  the AgentLink plugin registry.
 - [Plugin API](/docs/reference/plugins): every contribution type, its fields, lifecycle hooks, the
   runtime modules, hosts, and the CLI.
 - [TypeScript SDK](/docs/sdk): the workspace, agent, provider, and configuration API available as
-  `paseo` in client and server code.
+  `agentlink` in client and server code.

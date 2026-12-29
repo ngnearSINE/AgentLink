@@ -8,7 +8,7 @@ import { PiFirstTokenTimer, piReplayedTurns, piReplyStep, piSessionMetrics } fro
 import type { PiAgentMessage } from "./rpc-types.js";
 import { FakePi } from "./test-utils/fake-pi.js";
 
-// The fields Pi records on an assistant message, which Paseo's message type leaves out.
+// The fields Pi records on an assistant message, which AgentLink's message type leaves out.
 function reply(fields: Record<string, unknown> = {}): PiAgentMessage {
   return {
     role: "assistant",

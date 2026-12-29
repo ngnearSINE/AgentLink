@@ -433,7 +433,9 @@ describe("OpenCode v2 metrics through the session", () => {
         id: "long-user",
         type: "user",
         text: "solve everything",
-        metadata: { paseoOutputSchema: { type: "object", properties: { ok: { const: true } } } },
+        metadata: {
+          agentLinkOutputSchema: { type: "object", properties: { ok: { const: true } } },
+        },
         time: { created: 100 },
       },
       ...Array.from(
@@ -460,7 +462,7 @@ describe("OpenCode v2 metrics through the session", () => {
                       status: "completed",
                       input: { ok: true },
                       content: [{ type: "text", text: "ok" }],
-                      metadata: { paseoStructuredOutput: { ok: true } },
+                      metadata: { agentLinkStructuredOutput: { ok: true } },
                     },
                     time: {
                       created: 102 + stepIndex * 10,

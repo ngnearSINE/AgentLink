@@ -2,7 +2,7 @@
 // screenshots both build their scenes on it.
 import { mkdir } from "node:fs/promises";
 import { DaemonClient } from "../../../packages/server/src/server/test-utils/daemon-client.js";
-import { createTestPaseoDaemon } from "../../../packages/server/src/server/test-utils/paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "../../../packages/server/src/server/test-utils/agentlink-daemon.js";
 import { type AgentScript, ScriptedAgentClient } from "./scripted-agents.mjs";
 
 export interface DemoWorkspace {
@@ -28,13 +28,13 @@ export async function startDemoHost<Provider extends string>(options: {
   // Each host and provider has its own scripts, so the same prompt can appear on two hosts.
   const scripts = new Map<Provider, AgentScript[]>(options.providers.map((name) => [name, []]));
   await mkdir(options.home, { recursive: true });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     agentClients: Object.fromEntries(
       [...scripts].map(([name, queue]) => [name, new ScriptedAgentClient(name, queue)]),
     ),
     listen: "127.0.0.1",
     listenPort: options.port,
-    paseoHomeRoot: options.home,
+    agentLinkHomeRoot: options.home,
     mcpEnabled: false,
     cleanup: false,
     pluginsEnabled: true,
@@ -58,7 +58,7 @@ export async function startDemoHost<Provider extends string>(options: {
     client,
     serverId,
     port: daemon.port,
-    paseoHome: daemon.paseoHome,
+    agentLinkHome: daemon.agentLinkHome,
 
     async addProject(directory: string): Promise<DemoProject> {
       const { project, error } = await client.addProject(directory);

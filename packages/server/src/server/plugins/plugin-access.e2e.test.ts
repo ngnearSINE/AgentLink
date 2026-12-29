@@ -1,21 +1,21 @@
 import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import {
   createMemoryDeviceKeyStore,
-  createPaseoApi,
-  createPaseoClient,
+  createAgentLinkApi,
+  createAgentLinkClient,
   generateDeviceKeypair,
-} from "@getpaseo/client";
-import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/daemon-permissions";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+} from "@agentlink/client";
+import { DAEMON_PERMISSIONS } from "@agentlink/protocol/daemon-permissions";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 import { expect, test } from "vitest";
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { gate } from "../test-utils/gate.js";
 import { createTestAgentClient, createTestAgentClients } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "../test-utils/agentlink-daemon.js";
 import { BuiltinPluginLoader } from "./builtin/index.js";
 import {
   makeTestDaemonClient,
@@ -55,21 +55,21 @@ function makeDeviceClient(input: {
   });
 }
 
-test("enforces caller-scoped ctx.paseo, per-RPC permissions, service server.paseo, and access.*.after audit hooks", async () => {
-  const pluginDirectory = await createTempDir("paseo-access-plugin-");
-  const workspaceDirectory = await createTempDir("paseo-access-workspace-");
+test("enforces caller-scoped ctx.agentlink, per-RPC permissions, service server.agentlink, and access.*.after audit hooks", async () => {
+  const pluginDirectory = await createTempDir("agentlink-access-plugin-");
+  const workspaceDirectory = await createTempDir("agentlink-access-workspace-");
   const version = resolveDaemonVersion(import.meta.url);
   await writeFile(
-    path.join(pluginDirectory, "paseo-plugin.json"),
+    path.join(pluginDirectory, "agentlink-plugin.json"),
     JSON.stringify({
       id: "access-guard",
-      requirements: { paseo: `>=${version}` },
+      requirements: { agentlink: `>=${version}` },
     }),
   );
   await writeFile(
     path.join(pluginDirectory, "index.server.ts"),
-    `import { defineRpc, defineSubscription } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc, defineSubscription } from "@agentlink/plugin";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { z } from "zod";
 
 const sendAsCaller = defineRpc({
@@ -191,16 +191,16 @@ export default function contribute(server: PluginServerContext) {
   }
 
   server.handle(sendAsCaller, async ({ agentId, prompt }, ctx) => {
-    await ctx.paseo.agents.ref(agentId).send(prompt);
+    await ctx.agentlink.agents.ref(agentId).send(prompt);
     let daemonManageError: string | null = null;
     try {
-      await ctx.paseo.config.patch({ pluginsEnabled: false });
+      await ctx.agentlink.config.patch({ pluginsEnabled: false });
     } catch (error) {
       daemonManageError = error instanceof Error ? error.message : String(error);
     }
     let accessManageError: string | null = null;
     try {
-      await ctx.paseo.access.accounts.upsertExternal({
+      await ctx.agentlink.access.accounts.upsertExternal({
         provider: "scim",
         subject: "escalate",
         label: "Escalate",
@@ -222,12 +222,12 @@ export default function contribute(server: PluginServerContext) {
   server.handle(sendAsService, async ({ agentId, prompt }) => {
     // Creating an invitation ensures plugin:<id> exists in the accounts table and exercises
     // human attribution skipping for service accounts that issued invitations.
-    await server.paseo.access.invitations.create({
+    await server.agentlink.access.invitations.create({
       targetKind: "new_account",
       targetLabel: "Temp Invite",
       targetPermissions: ["workspace.read"],
     });
-    await server.paseo.agents.ref(agentId).send(prompt);
+    await server.agentlink.agents.ref(agentId).send(prompt);
     return { invited: true };
   });
 
@@ -235,7 +235,7 @@ export default function contribute(server: PluginServerContext) {
 
   server.handle(manageExternal, async (input) => {
     if (input.op === "upsert") {
-      const res = await server.paseo.access.accounts.upsertExternal({
+      const res = await server.agentlink.access.accounts.upsertExternal({
         provider: "scim",
         subject: input.subject,
         label: "External User",
@@ -244,14 +244,14 @@ export default function contribute(server: PluginServerContext) {
       return { accountId: res.id };
     }
     if (input.op === "revoke") {
-      const res = await server.paseo.access.accounts.revoke(input.accountId);
+      const res = await server.agentlink.access.accounts.revoke(input.accountId);
       return { revoked: res.revoked };
     }
     if (input.op === "evict-session") {
-      const res = await server.paseo.access.sessions.evict({ sessionId: input.sessionId });
+      const res = await server.agentlink.access.sessions.evict({ sessionId: input.sessionId });
       return { evicted: res.evicted };
     }
-    const res = await server.paseo.access.sessions.evict({ accountId: input.accountId });
+    const res = await server.agentlink.access.sessions.evict({ accountId: input.accountId });
     return { evicted: res.evicted };
   });
 
@@ -262,7 +262,7 @@ export default function contribute(server: PluginServerContext) {
       seq += 1;
       let writeError: string | null = null;
       try {
-        await ctx.paseo.agents.ref(agentId).send("Should fail after narrowing");
+        await ctx.agentlink.agents.ref(agentId).send("Should fail after narrowing");
       } catch (error) {
         writeError = error instanceof Error ? error.message : String(error);
       }
@@ -301,7 +301,7 @@ export default function contribute(server: PluginServerContext) {
 `,
   );
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     agentClients: { ...createTestAgentClients(), pi: createTestAgentClient("pi") },
   });
   const url = `ws://127.0.0.1:${daemon.port}/ws`;
@@ -323,7 +323,7 @@ export default function contribute(server: PluginServerContext) {
       targetPermissions: ["workspace.read", "workspace.write"],
     });
 
-    badInviteClient = makeDeviceClient({ url, version, invite: "paseo_inv_invalid" });
+    badInviteClient = makeDeviceClient({ url, version, invite: "agentlink_inv_invalid" });
     await expect(badInviteClient.connect()).rejects.toThrow();
 
     await owner.setDaemonPassword({ password: "correct password" });
@@ -353,7 +353,7 @@ export default function contribute(server: PluginServerContext) {
       collaborator.invokePluginRpc("access-guard", "does-not-exist", {}),
     ).rejects.toMatchObject({ code: "access_denied" });
 
-    // 3. No confused deputy + automatic caller attribution stamp through ctx.paseo.
+    // 3. No confused deputy + automatic caller attribution stamp through ctx.agentlink.
     const aliceStatus = await collaborator.getAccessStatus();
     const result = (await collaborator.invokePluginRpc("access-guard", "send-as-caller", {
       agentId,
@@ -469,7 +469,7 @@ export default function contribute(server: PluginServerContext) {
         }),
       );
 
-    // 6. Explicit service account (server.paseo): upsert external, evict Alice, revoke external.
+    // 6. Explicit service account (server.agentlink): upsert external, evict Alice, revoke external.
     const upserted = (await owner.invokePluginRpc("access-guard", "manage-external", {
       op: "upsert",
       subject: "scim-42",
@@ -606,14 +606,14 @@ export default function contribute(server: PluginServerContext) {
 }, 90_000);
 
 test("agent handle control and timeline reads stay within the permissions and scope of every plugin context", async () => {
-  const workspaceDirectory = await createTempDir("paseo-control-workspace-");
-  const otherDirectory = await createTempDir("paseo-control-other-");
+  const workspaceDirectory = await createTempDir("agentlink-control-workspace-");
+  const otherDirectory = await createTempDir("agentlink-control-other-");
   const version = resolveDaemonVersion(import.meta.url);
   const pluginDirectory = await writeTestPlugin(
     "control-guard",
     version,
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@agentlink/plugin";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { z } from "zod";
 import { probeAgentControl } from "./server/probe";
 
@@ -634,9 +634,9 @@ const probeService = defineRpc({
 export default function contribute(server: PluginServerContext) {
   server.handle(probeCaller, async ({ agentId }, ctx) => ({
     sessionId: ctx.origin.sessionId ?? "",
-    outcomes: await probeAgentControl(ctx.paseo, agentId),
+    outcomes: await probeAgentControl(ctx.agentlink, agentId),
   }));
-  server.handle(probeService, ({ agentId }) => probeAgentControl(server.paseo, agentId));
+  server.handle(probeService, ({ agentId }) => probeAgentControl(server.agentlink, agentId));
   return () => undefined;
 }
 `,
@@ -647,7 +647,7 @@ export default function contribute(server: PluginServerContext) {
     path.join(pluginDirectory, "server", "probe.ts"),
   );
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     agentClients: { ...createTestAgentClients(), pi: createTestAgentClient("pi") },
   });
   const url = `ws://127.0.0.1:${daemon.port}/ws`;
@@ -700,7 +700,7 @@ export default function contribute(server: PluginServerContext) {
     await owner.waitForFinish(disposableAgentId);
 
     // The handle reports what the daemon stored, including its own title and model rules.
-    const handle = createPaseoApi(owner).agents.ref(agentId);
+    const handle = createAgentLinkApi(owner).agents.ref(agentId);
     await handle.refresh();
     await handle.update({ title: "  Renamed  ", labels: { team: "core" } });
     expect(handle.title).toBe("Renamed");
@@ -708,7 +708,7 @@ export default function contribute(server: PluginServerContext) {
     await handle.applyConfig({ model: "other" });
     expect(handle.model).toBe("other");
 
-    // server.paseo starts as an unrestricted service account.
+    // server.agentlink starts as an unrestricted service account.
     await expect(
       owner.invokePluginRpc("control-guard", "probe-service", { agentId: disposableAgentId }),
     ).resolves.toEqual(allowed);
@@ -720,14 +720,14 @@ export default function contribute(server: PluginServerContext) {
     });
     collaborator = makeDeviceClient({ url, version, invite: invite.token });
     await collaborator.connect();
-    const client = createPaseoApi(collaborator);
+    const client = createAgentLinkApi(collaborator);
     const probeAsCaller = () =>
       collaborator!.invokePluginRpc("control-guard", "probe-caller", { agentId }) as Promise<{
         sessionId: string;
         outcomes: Record<string, string>;
       }>;
 
-    // A read-only account, from the client SDK and from ctx.paseo.
+    // A read-only account, from the client SDK and from ctx.agentlink.
     await expect(probeAgentControl(client, agentId)).resolves.toEqual(readOnly);
     const caller = await probeAsCaller();
     expect(caller.outcomes).toEqual(readOnly);
@@ -745,7 +745,7 @@ export default function contribute(server: PluginServerContext) {
     await expect(probeAgentControl(client, agentId)).resolves.toEqual(unreachable);
     expect((await probeAsCaller()).outcomes).toEqual(unreachable);
 
-    // A narrowed service account limits server.paseo too.
+    // A narrowed service account limits server.agentlink too.
     await owner.updateAccessAccount({
       accountId: "plugin:control-guard",
       permissions: ["workspace.read"],
@@ -763,8 +763,8 @@ export default function contribute(server: PluginServerContext) {
   }
 }, 90_000);
 
-test("paseo.schedules needs automation.manage in every plugin context", async () => {
-  const workspaceDirectory = await createTempDir("paseo-schedules-workspace-");
+test("agentlink.schedules needs automation.manage in every plugin context", async () => {
+  const workspaceDirectory = await createTempDir("agentlink-schedules-workspace-");
   const version = resolveDaemonVersion(import.meta.url);
   const pluginDirectory = await writeProbePlugin({
     id: "schedule-guard",
@@ -774,7 +774,7 @@ test("paseo.schedules needs automation.manage in every plugin context", async ()
     inputSchema: "z.object({ scheduleId: z.string(), agentId: z.string() })",
   });
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     agentClients: { ...createTestAgentClients(), pi: createTestAgentClient("pi") },
   });
   const url = `ws://127.0.0.1:${daemon.port}/ws`;
@@ -815,7 +815,7 @@ test("paseo.schedules needs automation.manage in every plugin context", async ()
     await owner.waitForFinish(agentId);
 
     // The daemon stores what the SDK's agent config shape describes.
-    const schedules = createPaseoApi(owner).schedules;
+    const schedules = createAgentLinkApi(owner).schedules;
     const kept = await schedules.create({
       prompt: "Nightly triage",
       name: "Triage",
@@ -844,12 +844,12 @@ test("paseo.schedules needs automation.manage in every plugin context", async ()
     collaborator = makeDeviceClient({ url, version, invite: invite.token });
     await collaborator.connect();
     const accountId = (await collaborator.getAccessStatus()).currentAccount.id;
-    const client = createPaseoApi(collaborator);
+    const client = createAgentLinkApi(collaborator);
     const probeAsCaller = () =>
       collaborator!.invokePluginRpc("schedule-guard", "probe-caller", target);
     const probeAsService = () => owner.invokePluginRpc("schedule-guard", "probe-service", target);
 
-    // Without automation.manage, from the client SDK and from ctx.paseo.
+    // Without automation.manage, from the client SDK and from ctx.agentlink.
     await expect(probeScheduleAccess(client, target)).resolves.toEqual(denied);
     await expect(probeAsCaller()).resolves.toEqual(denied);
     await expect(schedules.inspect(kept.id)).resolves.toMatchObject({ name: "Triage" });
@@ -862,7 +862,7 @@ test("paseo.schedules needs automation.manage in every plugin context", async ()
     await expect(probeScheduleAccess(client, target)).resolves.toEqual(allowed);
     await expect(probeAsCaller()).resolves.toEqual(allowed);
 
-    // server.paseo starts as an unrestricted service account; removing that one permission
+    // server.agentlink starts as an unrestricted service account; removing that one permission
     // from it is enough to refuse every call.
     await expect(probeAsService()).resolves.toEqual(allowed);
     await owner.updateAccessAccount({
@@ -879,13 +879,13 @@ test("paseo.schedules needs automation.manage in every plugin context", async ()
 }, 90_000);
 
 test("agent attention needs workspace.read in every plugin context", async () => {
-  const workspaceDirectory = await createTempDir("paseo-attention-workspace-");
+  const workspaceDirectory = await createTempDir("agentlink-attention-workspace-");
   const version = resolveDaemonVersion(import.meta.url);
   const pluginDirectory = await writeTestPlugin(
     "attention-guard",
     version,
-    `import { defineRpc, defineSubscription } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc, defineSubscription } from "@agentlink/plugin";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { z } from "zod";
 import { createAttentionLog } from "./server/attention-log";
 
@@ -913,10 +913,10 @@ const heardByService = defineRpc({
 
 export default async function contribute(server: PluginServerContext) {
   const log = createAttentionLog();
-  await server.paseo.agents.subscribeAttention(log.record).ready;
+  await server.agentlink.agents.subscribeAttention(log.record).ready;
   server.handle(heardByService, async ({ through }) => ({ agentIds: await log.through(through) }));
   server.handle(followAsCaller, async (_input, ctx) => {
-    const subscription = ctx.paseo.agents.subscribeAttention((event) => void ctx.push(event));
+    const subscription = ctx.agentlink.agents.subscribeAttention((event) => void ctx.push(event));
     await subscription.ready;
     await ctx.push({ type: "following" });
     await new Promise<void>((resolve) => {
@@ -934,7 +934,7 @@ export default async function contribute(server: PluginServerContext) {
     path.join(pluginDirectory, "server", "attention-log.ts"),
   );
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     agentClients: { ...createTestAgentClients(), pi: createTestAgentClient("pi") },
   });
   const url = `ws://127.0.0.1:${daemon.port}/ws`;
@@ -949,7 +949,7 @@ export default async function contribute(server: PluginServerContext) {
     if (!opened.workspace) throw new Error(opened.error ?? "Workspace did not open");
     const workspaceId = opened.workspace.id;
     const heardByOwner = createAttentionLog();
-    await createPaseoApi(owner).agents.subscribeAttention(heardByOwner.record).ready;
+    await createAgentLinkApi(owner).agents.subscribeAttention(heardByOwner.record).ready;
     /** Finishes an agent and returns once the daemon has sent its alert to every recipient. */
     const finishAgent = async () => {
       const { id } = await owner.createAgent({
@@ -971,7 +971,7 @@ export default async function contribute(server: PluginServerContext) {
     collaborator = makeDeviceClient({ url, version, invite: invite.token });
     await collaborator.connect();
     const accountId = (await collaborator.getAccessStatus()).currentAccount.id;
-    const client = createPaseoApi(collaborator);
+    const client = createAgentLinkApi(collaborator);
 
     // With no read permission the host refuses the subscription itself.
     const heardWhenRefused = createAttentionLog();
@@ -980,7 +980,7 @@ export default async function contribute(server: PluginServerContext) {
     ).rejects.toMatchObject({ code: "access_denied" });
     expect(heardWhenRefused.events).toEqual([{ type: "error", error: expect.any(String) }]);
 
-    // daemon.read may subscribe, from the client SDK and from ctx.paseo, but hears no agent.
+    // daemon.read may subscribe, from the client SDK and from ctx.agentlink, but hears no agent.
     await owner.updateAccessAccount({ accountId, permissions: ["daemon.read"] });
     const heardBySdk = createAttentionLog();
     await client.agents.subscribeAttention(heardBySdk.record).ready;
@@ -1009,7 +1009,7 @@ export default async function contribute(server: PluginServerContext) {
       });
     });
 
-    // server.paseo starts as an unrestricted service account.
+    // server.agentlink starts as an unrestricted service account.
     const first = await finishAgent();
     await expect(heardByService(first)).resolves.toEqual({ agentIds: [first] });
     await owner.updateAccessAccount({
@@ -1045,7 +1045,7 @@ export default async function contribute(server: PluginServerContext) {
 }, 90_000);
 
 test("listing provider sessions needs workspace.read and importing one workspace.write", async () => {
-  const workspaceDirectory = await createTempDir("paseo-import-workspace-");
+  const workspaceDirectory = await createTempDir("agentlink-import-workspace-");
   const version = resolveDaemonVersion(import.meta.url);
   const pluginDirectory = await writeProbePlugin({
     id: "import-guard",
@@ -1057,7 +1057,7 @@ test("listing provider sessions needs workspace.read and importing one workspace
   });
 
   const handles = ["from-sdk", "from-caller", "from-service"];
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     agentClients: {
       ...createTestAgentClients(),
       pi: createImportableAgentClient(
@@ -1093,13 +1093,13 @@ test("listing provider sessions needs workspace.read and importing one workspace
     collaborator = makeDeviceClient({ url, version, invite: invite.token });
     await collaborator.connect();
     const accountId = (await collaborator.getAccessStatus()).currentAccount.id;
-    const client = createPaseoApi(collaborator);
+    const client = createAgentLinkApi(collaborator);
     const probeAsCaller = (handle: string) =>
       collaborator!.invokePluginRpc("import-guard", "probe-caller", target(handle));
     const probeAsService = (handle: string) =>
       owner.invokePluginRpc("import-guard", "probe-service", target(handle));
 
-    // workspace.read lists but does not import, from the client SDK and from ctx.paseo.
+    // workspace.read lists but does not import, from the client SDK and from ctx.agentlink.
     const everyHandle = [...handles].sort().join(",");
     const listedOnly = { list: everyHandle, import: denied };
     await expect(probeSessionImport(client, target("from-sdk"))).resolves.toEqual(listedOnly);
@@ -1119,7 +1119,7 @@ test("listing provider sessions needs workspace.read and importing one workspace
       import: "ok",
     });
 
-    // server.paseo starts unrestricted; narrowed, it is held to the same two permissions.
+    // server.agentlink starts unrestricted; narrowed, it is held to the same two permissions.
     await owner.updateAccessAccount({
       accountId: "plugin:import-guard",
       permissions: ["workspace.read"],
@@ -1164,7 +1164,7 @@ test("listing usage needs daemon.read in every plugin context", async () => {
     probeName: "probeUsage",
     inputSchema: "z.object({})",
   });
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     builtinPlugins: new BuiltinPluginLoader(
       fileURLToPath(new URL("./test-fixtures/", import.meta.url)),
       ["usage-source"],
@@ -1195,11 +1195,11 @@ test("listing usage needs daemon.read in every plugin context", async () => {
     collaborator = makeDeviceClient({ url, version, invite: invite.token });
     await collaborator.connect();
     const accountId = (await collaborator.getAccessStatus()).currentAccount.id;
-    const client = createPaseoApi(collaborator);
+    const client = createAgentLinkApi(collaborator);
     const probeAsCaller = () => collaborator!.invokePluginRpc("usage-guard", "probe-caller", {});
     const probeAsService = () => owner.invokePluginRpc("usage-guard", "probe-service", {});
 
-    // Without daemon.read, neither the client SDK nor ctx.paseo lists anything.
+    // Without daemon.read, neither the client SDK nor ctx.agentlink lists anything.
     await expect(probeUsage(client)).resolves.toEqual(denied);
     await expect(probeAsCaller()).resolves.toEqual(denied);
 
@@ -1207,14 +1207,14 @@ test("listing usage needs daemon.read in every plugin context", async () => {
     await owner.updateAccessAccount({ accountId, permissions: ["daemon.read"] });
     await expect(probeUsage(client)).resolves.toEqual(listed);
 
-    // ctx.paseo needs the same; workspace.read only lets the caller reach the probe.
+    // ctx.agentlink needs the same; workspace.read only lets the caller reach the probe.
     await owner.updateAccessAccount({
       accountId,
       permissions: ["workspace.read", "daemon.read"],
     });
     await expect(probeAsCaller()).resolves.toEqual(listed);
 
-    // server.paseo starts unrestricted; every other permission together lists nothing.
+    // server.agentlink starts unrestricted; every other permission together lists nothing.
     await expect(probeAsService()).resolves.toEqual(listed);
     await owner.updateAccessAccount({
       accountId: "plugin:usage-guard",
@@ -1234,8 +1234,8 @@ test("listing usage needs daemon.read in every plugin context", async () => {
 }, 90_000);
 
 test("writing projects needs workspace.manage in every plugin context", async () => {
-  const workspaceDirectory = await createTempDir("paseo-projects-workspace-");
-  const newDirectory = await createTempDir("paseo-projects-new-");
+  const workspaceDirectory = await createTempDir("agentlink-projects-workspace-");
+  const newDirectory = await createTempDir("agentlink-projects-new-");
   const version = resolveDaemonVersion(import.meta.url);
   const pluginDirectory = await writeProbePlugin({
     id: "project-guard",
@@ -1246,7 +1246,7 @@ test("writing projects needs workspace.manage in every plugin context", async ()
   });
 
   const heldTurn = gate();
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     agentClients: {
       ...createTestAgentClients(),
       pi: createTestAgentClient("pi", { beforeTurnComplete: () => heldTurn.pass() }),
@@ -1254,7 +1254,11 @@ test("writing projects needs workspace.manage in every plugin context", async ()
   });
   const url = `ws://127.0.0.1:${daemon.port}/ws`;
   const owner = makeDeviceClient({ url, version });
-  const ownerSdk = createPaseoClient({ url, appVersion: version, reconnect: { enabled: false } });
+  const ownerSdk = createAgentLinkClient({
+    url,
+    appVersion: version,
+    reconnect: { enabled: false },
+  });
   let collaborator: DaemonClient | null = null;
 
   const denied = expect.stringMatching(/not authorized|access_denied/i);
@@ -1280,7 +1284,7 @@ test("writing projects needs workspace.manage in every plugin context", async ()
     collaborator = makeDeviceClient({ url, version, invite: invite.token });
     await collaborator.connect();
     const accountId = (await collaborator.getAccessStatus()).currentAccount.id;
-    const client = createPaseoApi(collaborator);
+    const client = createAgentLinkApi(collaborator);
     const target = { directory: newDirectory, projectId };
     const probeAsCaller = () =>
       collaborator!.invokePluginRpc("project-guard", "probe-caller", target);
@@ -1288,8 +1292,8 @@ test("writing projects needs workspace.manage in every plugin context", async ()
     const grant = (id: string, permissions: (typeof DAEMON_PERMISSIONS)[number][]) =>
       owner.updateAccessAccount({ accountId: id, permissions });
 
-    // Every other permission together writes nothing, from the client SDK, ctx.paseo and a
-    // narrowed server.paseo.
+    // Every other permission together writes nothing, from the client SDK, ctx.agentlink and a
+    // narrowed server.agentlink.
     await grant("plugin:project-guard", everyOtherPermission);
     await expect(probeProjectWrites(client, target)).resolves.toEqual(refused);
     await expect(probeAsCaller()).resolves.toEqual(refused);

@@ -1,7 +1,7 @@
 {
-  "name": "@getpaseo/workflows",
+  "name": "@agentlink/workflows",
   "version": "0.4.0",
-  "description": "Durable, subject-keyed workflow state machine, IR, DSL, and YAML compiler for Paseo",
+  "description": "Durable, subject-keyed workflow state machine, IR, DSL, and YAML compiler for AgentLink",
   "license": "Apache-2.0",
   "files": [
     "dist",

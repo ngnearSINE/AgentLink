@@ -4,7 +4,7 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import { AgentManager } from "../../agent-manager.js";
 import type { AgentStreamEvent, AgentTimelineItem } from "../../agent-sdk-types.js";
 import { projectTimelineRows } from "../../timeline-projection.js";
-import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { isolateAgentLinkHome } from "../../../../test-utils/isolated-agentlink-home.js";
 import { PiRpcAgentClient } from "./agent.js";
 import type { PiAgentSessionEvent } from "./rpc-types.js";
 import {
@@ -15,7 +15,7 @@ import {
 } from "./test-utils/capture-playback.js";
 import { FakePi } from "./test-utils/fake-pi.js";
 
-isolatePaseoHome();
+isolateAgentLinkHome();
 
 const PNG =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=";

@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
-import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload, SessionOutboundMessage } from "@agentlink/protocol/messages";
 import {
   deriveAgentStateBucket,
   getWorkspaceStateBucketPriority,
-} from "@getpaseo/protocol/agent-state-bucket";
+} from "@agentlink/protocol/agent-state-bucket";
 import { LegacyWorkspaces } from "./legacy-workspaces.js";
 
 type AgentEntry = Extract<
@@ -30,7 +30,7 @@ type AgentProject = NonNullable<AgentEntry["project"]>;
 
 function baselineWorkspaceKind(checkout: AgentProject["checkout"]): Workspace["workspaceKind"] {
   if (!checkout.isGit) return "directory";
-  if (checkout.isPaseoOwnedWorktree) return "worktree";
+  if (checkout.isAgentLinkOwnedWorktree) return "worktree";
   return "checkout";
 }
 
@@ -47,7 +47,7 @@ function baselineGitRuntime(checkout: AgentProject["checkout"]): Workspace["gitR
   return {
     currentBranch: checkout.currentBranch,
     remoteUrl: checkout.remoteUrl,
-    isPaseoOwnedWorktree: checkout.isPaseoOwnedWorktree,
+    isAgentLinkOwnedWorktree: checkout.isAgentLinkOwnedWorktree,
     isDirty: null,
     aheadBehind: null,
     aheadOfOrigin: null,
@@ -147,7 +147,7 @@ function makeProject(input: {
   isGit?: boolean;
   currentBranch?: string | null;
   remoteUrl?: string | null;
-  isPaseoOwnedWorktree?: boolean;
+  isAgentLinkOwnedWorktree?: boolean;
   mainRepoRoot?: string | null;
 }): AgentProject {
   if (input.isGit === false) {
@@ -161,12 +161,12 @@ function makeProject(input: {
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isPaseoOwnedWorktree: false,
+        isAgentLinkOwnedWorktree: false,
         mainRepoRoot: null,
       },
     };
   }
-  if (input.isPaseoOwnedWorktree) {
+  if (input.isAgentLinkOwnedWorktree) {
     return {
       projectKey: input.projectKey ?? "/repo",
       projectName: input.projectName ?? "repo",
@@ -177,7 +177,7 @@ function makeProject(input: {
         currentBranch: input.currentBranch === undefined ? "feat" : input.currentBranch,
         remoteUrl: input.remoteUrl === undefined ? "git@example.com:org/repo.git" : input.remoteUrl,
         worktreeRoot: input.cwd,
-        isPaseoOwnedWorktree: true,
+        isAgentLinkOwnedWorktree: true,
         mainRepoRoot: input.mainRepoRoot ?? "/repo",
       },
     };
@@ -192,7 +192,7 @@ function makeProject(input: {
       currentBranch: input.currentBranch === undefined ? "main" : input.currentBranch,
       remoteUrl: input.remoteUrl === undefined ? "git@example.com:org/repo.git" : input.remoteUrl,
       worktreeRoot: input.cwd,
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
       mainRepoRoot: input.mainRepoRoot === undefined ? "/repo" : input.mainRepoRoot,
     },
   };
@@ -629,7 +629,7 @@ describe("LegacyWorkspaces", () => {
         workspaceName: nextInt(3) === 0 ? `custom-${wsIdx}` : null,
         isGit,
         currentBranch,
-        isPaseoOwnedWorktree: isWorktree,
+        isAgentLinkOwnedWorktree: isWorktree,
       });
       return makeEntry({
         id,

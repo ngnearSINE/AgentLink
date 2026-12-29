@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@agentlink/protocol/notification-preferences";
 
 import { OWNER_PUSH_AUTH } from "../test-utils/recording-push-notifications.js";
 import { PRIVATE_FILE_MODE } from "../private-files.js";
@@ -37,7 +37,7 @@ function modeOf(filePath: string): number {
 
 describe.skipIf(process.platform === "win32")("PushTokenStore file permissions", () => {
   test("persists push tokens with private permissions", () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-tokens-"));
+    const home = mkdtempSync(path.join(tmpdir(), "agentlink-push-tokens-"));
     const tokenPath = path.join(home, "push-tokens.json");
     try {
       const pushNotifications = createPushNotifications({
@@ -54,7 +54,7 @@ describe.skipIf(process.platform === "win32")("PushTokenStore file permissions",
   });
 
   test("repairs existing push token file permissions when loading", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-tokens-"));
+    const home = mkdtempSync(path.join(tmpdir(), "agentlink-push-tokens-"));
     const tokenPath = path.join(home, "push-tokens.json");
     try {
       writeFileSync(tokenPath, JSON.stringify({ tokens: ["ExponentPushToken[test]"] }));
@@ -116,7 +116,7 @@ describe("PushTokenStore persistence", () => {
   });
 
   test("persists preference updates immediately even within the half-lease throttle window and reloads them from disk", () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-token-prefs-"));
+    const home = mkdtempSync(path.join(tmpdir(), "agentlink-push-token-prefs-"));
     const tokenPath = path.join(home, "push-tokens.json");
     let now = Date.parse("2026-08-10T00:00:00.000Z");
     const leaseMs = 48 * 60 * 60 * 1000;
@@ -277,7 +277,7 @@ describe("PushTokenStore ownership", () => {
   let now: number;
 
   beforeEach(() => {
-    home = mkdtempSync(path.join(tmpdir(), "paseo-push-token-auth-"));
+    home = mkdtempSync(path.join(tmpdir(), "agentlink-push-token-auth-"));
     tokenPath = path.join(home, "push-tokens.json");
     now = Date.parse("2026-08-10T00:00:00.000Z");
   });

@@ -1,13 +1,13 @@
-import { PluginIdSchema } from "@getpaseo/protocol/plugin-config";
+import { PluginIdSchema } from "@agentlink/protocol/plugin-config";
 
 /**
  * A plugin's action, keybinding and scope ids are bare (`"decision.next"`). In
  * the app's registries they are prefixed with their author, so two plugins never
- * share an id and core's `paseo.*` ids stay core's.
+ * share an id and core's `agentlink.*` ids stay core's.
  */
 const BARE_ID = /^[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)*$/;
 /** The author segment of core's ids. Reserved, so no plugin can have it. */
-const CORE_AUTHOR = "paseo";
+const CORE_AUTHOR = "agentlink";
 
 /** Throws unless `value` is a bare id such as `"open"` or `"decision.next"`. */
 export function requireBareId(value: unknown, label: string): string {
@@ -40,4 +40,4 @@ export function pluginIdOfAction(actionId: string): string | null {
 }
 
 /** The scope every mounted plugin surface activates, so its handlers follow its focus. */
-export const PLUGIN_SURFACE_SCOPE = "paseo.plugin-surface";
+export const PLUGIN_SURFACE_SCOPE = "agentlink.plugin-surface";

@@ -93,7 +93,7 @@ function buildService(gitOptions: FakeGitOptions = {}) {
 function buildCachedService(dir: string) {
   const git = new WorkspaceGitServiceImpl({
     logger,
-    paseoHome: join(dir, ".git", "paseo-home"),
+    agentLinkHome: join(dir, ".git", "agentlink-home"),
     // Keep every switch inside the lifetime of the first branch lookup.
     deps: { now: () => new Date(0) },
   });
@@ -108,7 +108,7 @@ function initRepo(extraBranch?: string): string {
   const run = (...args: string[]) => execFileSync("git", args, { cwd: dir, stdio: "pipe" });
   run("init", "-b", "main");
   run("config", "user.email", "test@example.com");
-  run("config", "user.name", "Paseo Test");
+  run("config", "user.name", "AgentLink Test");
   writeFileSync(join(dir, "README.md"), "hello\n");
   run("add", "-A");
   run("commit", "-m", "init");
@@ -136,14 +136,14 @@ function initClonedRepo(): string {
   execFileSync("git", ["init", "--bare", "-b", "main", remote], { cwd: root, stdio: "pipe" });
   execFileSync("git", ["clone", "--quiet", remote, seed], { cwd: root, stdio: "pipe" });
   run(seed, "config", "user.email", "test@example.com");
-  run(seed, "config", "user.name", "Paseo Test");
+  run(seed, "config", "user.name", "AgentLink Test");
   writeFileSync(join(seed, "README.md"), "hello\n");
   run(seed, "add", "-A");
   run(seed, "commit", "-m", "init");
   run(seed, "push", "--quiet", "-u", "origin", "main");
   execFileSync("git", ["clone", "--quiet", remote, work], { cwd: root, stdio: "pipe" });
   run(work, "config", "user.email", "test@example.com");
-  run(work, "config", "user.name", "Paseo Test");
+  run(work, "config", "user.name", "AgentLink Test");
   return work;
 }
 
@@ -270,17 +270,17 @@ describe("checkoutExistingBranch", () => {
     }
   });
 
-  test("rejects branch switches inside a non-git managed workspace even when PASEO_HOME sits inside an enclosing git repo", async () => {
+  test("rejects branch switches inside a non-git managed workspace even when AGENTLINK_HOME sits inside an enclosing git repo", async () => {
     const enclosingRepo = initRepo("feature");
-    const paseoHome = join(enclosingRepo, ".dev", "paseo-home");
-    const managedDir = join(paseoHome, "workspaces", "wks_1111111111111111");
+    const agentLinkHome = join(enclosingRepo, ".dev", "agentlink-home");
+    const managedDir = join(agentLinkHome, "workspaces", "wks_1111111111111111");
     mkdirSync(managedDir, { recursive: true });
-    const gitService = new WorkspaceGitServiceImpl({ logger, paseoHome });
+    const gitService = new WorkspaceGitServiceImpl({ logger, agentLinkHome });
     try {
       const service = createGitMutationService({
         workspaceGitService: gitService,
         logger,
-        paseoHome,
+        agentLinkHome,
       });
       await expect(service.checkoutExistingBranch(managedDir, "feature")).rejects.toThrow(
         /Branch not found|Not a git repository/i,
@@ -349,9 +349,9 @@ describe("createBranchFromBase", () => {
     });
   });
 
-  // https://github.com/getpaseo/paseo/issues/5213 — a branch that tracks origin/main sends the
-  // next push to main: `git push` under push.default=tracking and Paseo's own push both read
-  // branch.<name>.merge. A branch Paseo creates must carry no upstream, exactly as the worktree
+  // https://github.com/ngnearSINE/AgentLink/issues/5213 — a branch that tracks origin/main sends the
+  // next push to main: `git push` under push.default=tracking and AgentLink's own push both read
+  // branch.<name>.merge. A branch AgentLink creates must carry no upstream, exactly as the worktree
   // path already guarantees with `git worktree add -b <branch> --no-track <base>`.
   test("leaves no upstream when the base is a remote-tracking ref (real repo)", async () => {
     const dir = initClonedRepo();
@@ -443,7 +443,7 @@ describe("notifyGitMutation", () => {
     };
     const gitService = new WorkspaceGitServiceImpl({
       logger,
-      paseoHome: join(dir, ".paseo"),
+      agentLinkHome: join(dir, ".agentlink"),
       deps: {
         forgeOverrides: { github: github as never },
         getPullRequestStatus: async () => {

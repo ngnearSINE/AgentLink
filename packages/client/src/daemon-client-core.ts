@@ -10,14 +10,14 @@ import {
   FrameTransportProtocolError,
   selectFrameCodec,
   type FrameCodec,
-} from "@getpaseo/protocol/frame-transport";
-import { WS_CLOSE_DAEMON_AUTH_FAILED } from "@getpaseo/protocol/websocket-close-codes";
+} from "@agentlink/protocol/frame-transport";
+import { WS_CLOSE_DAEMON_AUTH_FAILED } from "@agentlink/protocol/websocket-close-codes";
 import {
   HOST_ROUTE_OPCODE,
   encodeHostRouteFrame,
   decodeHostRouteFrame,
   type HostRouteFrame,
-} from "@getpaseo/protocol/binary-frames/host-route";
+} from "@agentlink/protocol/binary-frames/host-route";
 import { messageTooLargeError } from "./daemon-client-transport-utils.js";
 import {
   PluginClientBundleCache,
@@ -25,8 +25,8 @@ import {
   type PluginClientBundle,
   type PluginClientBundleStore,
 } from "./plugin-client-bundles.js";
-import type { HostAdd, HostUpdate, HostDirectory } from "@getpaseo/protocol/hosts";
-import { parseHelloRejectedAction } from "@getpaseo/protocol/hello-rejected-action";
+import type { HostAdd, HostUpdate, HostDirectory } from "@agentlink/protocol/hosts";
+import { parseHelloRejectedAction } from "@agentlink/protocol/hello-rejected-action";
 import type {
   DaemonPermission,
   HelloRejectedAction,
@@ -35,26 +35,26 @@ import type {
   McpServerCredential,
   McpServerStatus,
   ProjectRemoveBlockedWorkspace,
-} from "@getpaseo/protocol/messages";
-import type { DaemonClientsSnapshot, HelloClientInfo } from "@getpaseo/protocol/daemon-clients";
-import type { PluginListingDetail, PluginListingIndex } from "@getpaseo/protocol/plugin-registry";
+} from "@agentlink/protocol/messages";
+import type { DaemonClientsSnapshot, HelloClientInfo } from "@agentlink/protocol/daemon-clients";
+import type { PluginListingDetail, PluginListingIndex } from "@agentlink/protocol/plugin-registry";
 import { legacyUsageIcon } from "./legacy-usage-icons.js";
 import { toRequestAbortError } from "./request-options/index.js";
 import {
   DEFAULT_TIMELINE_PAGE_LIMIT,
   fetchAllAgentTimeline,
   iterateAgentTimelinePages,
-  type PaseoAgentTimelineFetchAllOptions,
-  type PaseoAgentTimelineFetchAllResult,
-  type PaseoAgentTimelinePagesOptions,
+  type AgentLinkAgentTimelineFetchAllOptions,
+  type AgentLinkAgentTimelineFetchAllResult,
+  type AgentLinkAgentTimelinePagesOptions,
 } from "./timeline-paging/index.js";
 export {
   DEFAULT_TIMELINE_PAGE_LIMIT,
   fetchAllAgentTimeline,
   iterateAgentTimelinePages,
-  type PaseoAgentTimelineFetchAllOptions,
-  type PaseoAgentTimelineFetchAllResult,
-  type PaseoAgentTimelinePagesOptions,
+  type AgentLinkAgentTimelineFetchAllOptions,
+  type AgentLinkAgentTimelineFetchAllResult,
+  type AgentLinkAgentTimelinePagesOptions,
 };
 import { subscribeTimeline, type TimelineMessage } from "./timeline-subscription/index.js";
 import { ProviderSnapshotUpdates } from "./provider-snapshots/index.js";
@@ -65,8 +65,8 @@ import {
   type TimelineSubscription,
 } from "./connection/index.js";
 import { CreationClient } from "./creation/index.js";
-import type { CreationSnapshot, QueuedAgentMessagePayload } from "@getpaseo/protocol/messages";
-import { AgentQueueCollection } from "@getpaseo/protocol/sync/resources";
+import type { CreationSnapshot, QueuedAgentMessagePayload } from "@agentlink/protocol/messages";
+import { AgentQueueCollection } from "@agentlink/protocol/sync/resources";
 import {
   type CollectionState,
   SyncedStoreRegistry,
@@ -77,15 +77,15 @@ import {
   SyncRpcError,
   type SyncStore,
 } from "./sync/index.js";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@agentlink/protocol/agent-types";
 import type { z } from "zod";
-import type { SessionEventSubscription, WSOutboundMessage } from "@getpaseo/protocol/messages";
-import type { WirePath } from "@getpaseo/protocol/validation/unknown-variants";
-import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
-import { CLIENT_CAPS, type ClientCapability } from "@getpaseo/protocol/client-capabilities";
-import type { AgentAttentionNotificationPayload } from "@getpaseo/protocol/agent-attention-notification";
-import type { NotificationPreferences } from "@getpaseo/protocol/notification-preferences";
-import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@getpaseo/protocol/websocket-message-limit";
+import type { SessionEventSubscription, WSOutboundMessage } from "@agentlink/protocol/messages";
+import type { WirePath } from "@agentlink/protocol/validation/unknown-variants";
+import type { LocalSpeechModel } from "@agentlink/protocol/speech/rpc-schemas";
+import { CLIENT_CAPS, type ClientCapability } from "@agentlink/protocol/client-capabilities";
+import type { AgentAttentionNotificationPayload } from "@agentlink/protocol/agent-attention-notification";
+import type { NotificationPreferences } from "@agentlink/protocol/notification-preferences";
+import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@agentlink/protocol/websocket-message-limit";
 import type {
   AgentRefreshedStatusPayloadSchema,
   CheckoutRenameBranchResponseSchema,
@@ -98,7 +98,7 @@ import type {
   AgentMessageDisposition,
   ServerInfoStatusPayload,
   TerminalDefaultColors,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import type { DaemonProtocolCodec, OutboundValidationResult } from "./daemon-protocol-codec.js";
 import { leanProtocolCodec } from "./daemon-protocol-codec-lean.js";
 import type {
@@ -107,7 +107,7 @@ import type {
   ProjectPlacementPayload,
   AgentPermissionResolvedMessage,
   CreateAgentRequestMessage,
-  CreatePaseoWorktreeRequest,
+  CreateAgentLinkWorktreeRequest,
   FileDownloadTokenResponse,
   FileUploadResponse,
   NetworkTunnelCreateTicketPayload,
@@ -147,8 +147,8 @@ import type {
   GitHubSearchResponse,
   GitHubSearchRequest,
   DirectorySuggestionsResponse,
-  PaseoWorktreeListResponse,
-  PaseoWorktreeArchiveResponse,
+  AgentLinkWorktreeListResponse,
+  AgentLinkWorktreeArchiveResponse,
   ProjectIconSource,
   ProjectIconResponse,
   ProjectIconGetResponse,
@@ -196,8 +196,8 @@ import type {
   SessionInboundMessage,
   SessionOutboundMessage,
   SendAgentMessageRequest,
-  PaseoConfigRaw,
-  PaseoConfigRevision,
+  AgentLinkConfigRaw,
+  AgentLinkConfigRevision,
   WorkspaceCreateRequest,
   WorkspaceRecoveryState,
   ArchivedWorkspacePayload,
@@ -234,7 +234,7 @@ import type {
   AccessStatusGetResponse,
   SessionScope,
   WSHelloChallengeMessage,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import { signDeviceAuthChallenge, type DeviceKeypair, type DeviceKeyStore } from "./device-auth.js";
 export {
   buildDeviceAuthTranscript,
@@ -257,32 +257,32 @@ import type {
   AgentProviderNotice,
   AgentProvider,
   AgentSessionConfig,
-} from "@getpaseo/protocol/agent-types";
+} from "@agentlink/protocol/agent-types";
 import type {
   AgentConfigApply,
   MutableDaemonConfig,
   MutableDaemonConfigPatch,
-} from "@getpaseo/protocol/messages";
-import { isReservedRelayRouteId } from "@getpaseo/protocol/connection-offer-wire";
-import { isRelayClientWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
+} from "@agentlink/protocol/messages";
+import { isReservedRelayRouteId } from "@agentlink/protocol/connection-offer-wire";
+import { isRelayClientWebSocketUrl } from "@agentlink/protocol/daemon-endpoints";
 import {
   asUint8Array,
   decodeTerminalStreamFrame,
   TerminalStreamOpcode,
-} from "@getpaseo/protocol/binary-frames/terminal-wire";
+} from "@agentlink/protocol/binary-frames/terminal-wire";
 import {
   decodeFileTransferFrame,
   encodeFileTransferFrame,
   FileTransferOpcode,
   type FileTransferFrame,
-} from "@getpaseo/protocol/binary-frames/file-transfer-wire";
+} from "@agentlink/protocol/binary-frames/file-transfer-wire";
 import {
   assertPluginWireValue,
   decodePluginFrame,
   encodePluginInputFrame,
   isPluginFrameOpcode,
   PluginFrameOpcode,
-} from "@getpaseo/protocol/binary-frames/plugin";
+} from "@agentlink/protocol/binary-frames/plugin";
 import {
   createRelayUpgradeTransportFactory,
   describeEndpointSecurityClose,
@@ -317,7 +317,7 @@ import { TerminalStreamRouter, type TerminalStreamEvent } from "./terminal-strea
 import type {
   BrowserAutomationExecuteRequest,
   BrowserAutomationExecuteResponse,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@agentlink/protocol/browser-automation/rpc-schemas";
 
 export interface Logger {
   debug(obj: object, msg?: string): void;
@@ -631,7 +631,7 @@ function chooseConnectionAuth(config: DaemonClientConfig): {
   return {
     helloAuth,
     headers,
-    ...(compatibleBearer ? { protocols: [`paseo.bearer.${compatibleBearer}`] } : {}),
+    ...(compatibleBearer ? { protocols: [`agentlink.bearer.${compatibleBearer}`] } : {}),
   };
 }
 
@@ -747,7 +747,7 @@ export interface DaemonClientConfig {
   /** Deliver compact bodies/hash references to a caller-owned snapshot cache.
    * The default keeps public SDK snapshot entries expanded. */
   providerSnapshots?: "wire";
-  sessionPermissions?: import("@getpaseo/protocol/messages").DaemonPermission[];
+  sessionPermissions?: import("@agentlink/protocol/messages").DaemonPermission[];
   url: string;
   clientId: string;
   /** Create one cache for the confirmed daemon identity, retained for this client lifetime. */
@@ -1033,8 +1033,8 @@ export interface CreateWorkspaceRequestOptions {
   requestId?: string;
 }
 
-export interface CreatePaseoWorktreeInput extends Pick<
-  CreatePaseoWorktreeRequest,
+export interface CreateAgentLinkWorktreeInput extends Pick<
+  CreateAgentLinkWorktreeRequest,
   | "cwd"
   | "projectId"
   | "worktreeSlug"
@@ -1075,11 +1075,11 @@ type BranchSuggestionsPayload = BranchSuggestionsResponse["payload"];
 type ForgeSearchPayload = ForgeSearchResponse["payload"];
 type GitHubSearchPayload = GitHubSearchResponse["payload"];
 type DirectorySuggestionsPayload = DirectorySuggestionsResponse["payload"];
-type PaseoWorktreeListPayload = PaseoWorktreeListResponse["payload"];
-type PaseoWorktreeArchivePayload = PaseoWorktreeArchiveResponse["payload"];
-type CreatePaseoWorktreePayload = Extract<
+type AgentLinkWorktreeListPayload = AgentLinkWorktreeListResponse["payload"];
+type AgentLinkWorktreeArchivePayload = AgentLinkWorktreeArchiveResponse["payload"];
+type CreateAgentLinkWorktreePayload = Extract<
   SessionOutboundMessage,
-  { type: "create_paseo_worktree_response" }
+  { type: "create_agentlink_worktree_response" }
 >["payload"];
 type WorkspaceCreatePayload = Extract<
   SessionOutboundMessage,
@@ -1161,8 +1161,8 @@ type ListCommandsDraftConfig = Pick<
 >;
 export interface WriteProjectConfigInput {
   repoRoot: string;
-  config: PaseoConfigRaw;
-  expectedRevision: PaseoConfigRevision | null;
+  config: AgentLinkConfigRaw;
+  expectedRevision: AgentLinkConfigRevision | null;
   requestId?: string;
 }
 interface ListCommandsOptions {
@@ -2062,7 +2062,7 @@ export class TerminalKeepUnsupportedError extends Error {
 
   constructor(target: string, version: string | null) {
     super(
-      `The daemon at ${target}${version ? ` (v${version})` : ""} closes terminals when it stops. Update it first, or run \`paseo daemon stop\` to stop it and close them.`,
+      `The daemon at ${target}${version ? ` (v${version})` : ""} closes terminals when it stops. Update it first, or run \`agentlink daemon stop\` to stop it and close them.`,
     );
     this.name = "TerminalKeepUnsupportedError";
     this.version = version;
@@ -2409,7 +2409,7 @@ export class DaemonClientCore {
         if (!daemonPublicKeyB64) {
           throw new Error("daemonPublicKeyB64 is required for relay E2EE");
         }
-        // Load relay E2EE crypto lazily so non-E2EE clients never import @getpaseo/relay.
+        // Load relay E2EE crypto lazily so non-E2EE clients never import @agentlink/relay.
         const { createRelayE2eeTransportFactory } =
           await import("./daemon-client-relay-e2ee-transport.js");
         if (this.connectionAttempt !== attempt) return;
@@ -2448,7 +2448,7 @@ export class DaemonClientCore {
       this.armHandshakeTimeout(attempt);
       this.transportCleanup = [
         transport.onOpen(() => {
-          this.traceInstant("paseo.connection.open");
+          this.traceInstant("agentlink.connection.open");
           if (this.pendingGenericTransportErrorTimeout) {
             clearTimeout(this.pendingGenericTransportErrorTimeout);
             this.pendingGenericTransportErrorTimeout = null;
@@ -2457,7 +2457,7 @@ export class DaemonClientCore {
           void this.sendHelloMessage();
         }),
         transport.onClose((event) => {
-          this.traceInstant("paseo.connection.close", {
+          this.traceInstant("agentlink.connection.close", {
             code: String(
               event && typeof event === "object" && "code" in event ? event.code : "unknown",
             ),
@@ -2503,7 +2503,7 @@ export class DaemonClientCore {
           });
         }),
         transport.onError((event) => {
-          this.traceInstant("paseo.connection.error");
+          this.traceInstant("agentlink.connection.error");
           this.clearConnectionAttempt();
           const reason = describeTransportError(event);
           const isGeneric = reason === "Transport error";
@@ -2985,8 +2985,8 @@ export class DaemonClientCore {
   private beginSessionDispatchTrace(message: SessionOutboundMessage): boolean {
     if (!this.config.trace?.isEnabled()) return false;
     const fields = { messageType: message.type, ...describeRequestIdentity(message) };
-    this.traceInstant("paseo.ws.message.inbound", { envelopeType: "session", ...fields });
-    return this.beginTraceSection("paseo.ws.dispatch", fields);
+    this.traceInstant("agentlink.ws.message.inbound", { envelopeType: "session", ...fields });
+    return this.beginTraceSection("agentlink.ws.dispatch", fields);
   }
 
   private sendJsonMessage(
@@ -2997,7 +2997,7 @@ export class DaemonClientCore {
   ): Promise<void> {
     const isOpen =
       this.config.trace?.isEnabled() === true &&
-      this.beginTraceSection("paseo.ws.message.outbound", {
+      this.beginTraceSection("agentlink.ws.message.outbound", {
         envelopeType,
         messageType,
         ...describeRequestIdentity(message),
@@ -3028,7 +3028,7 @@ export class DaemonClientCore {
     }
     // The daemon closes the connection on an oversized message, and creations resubmit on reconnect.
     assertTransportFrameFits(frame);
-    const isOpen = this.beginTraceSection("paseo.ws.frame.outbound", {
+    const isOpen = this.beginTraceSection("agentlink.ws.frame.outbound", {
       kind: typeof frame === "string" ? "text" : "binary",
       size: String(getTransportFrameSize(frame)),
       sizeUnit: typeof frame === "string" ? "utf16-code-units" : "bytes",
@@ -3075,7 +3075,7 @@ export class DaemonClientCore {
       throw new Error(`Transport not connected (status: ${this.connectionState.status})`);
     }
     try {
-      this.traceInstant("paseo.ws.message.outbound", {
+      this.traceInstant("agentlink.ws.message.outbound", {
         envelopeType: "binary",
         messageType: "binary",
       });
@@ -5118,7 +5118,7 @@ export class DaemonClientCore {
    */
   fetchAgentTimelinePages(
     agentId: string,
-    options?: PaseoAgentTimelinePagesOptions,
+    options?: AgentLinkAgentTimelinePagesOptions,
   ): AsyncIterable<FetchAgentTimelinePayload> {
     return iterateAgentTimelinePages(
       (pageOptions) => this.fetchAgentTimeline(agentId, pageOptions),
@@ -5132,8 +5132,8 @@ export class DaemonClientCore {
    */
   fetchAllAgentTimeline(
     agentId: string,
-    options?: PaseoAgentTimelineFetchAllOptions,
-  ): Promise<PaseoAgentTimelineFetchAllResult> {
+    options?: AgentLinkAgentTimelineFetchAllOptions,
+  ): Promise<AgentLinkAgentTimelineFetchAllResult> {
     return fetchAllAgentTimeline(
       (pageOptions) => this.fetchAgentTimeline(agentId, pageOptions),
       options,
@@ -5142,7 +5142,7 @@ export class DaemonClientCore {
 
   async appendAgentTimelineItem(
     agentId: string,
-    item: Omit<import("@getpaseo/protocol/agent-types").PluginTimelineItem, "pluginId">,
+    item: Omit<import("@agentlink/protocol/agent-types").PluginTimelineItem, "pluginId">,
   ): Promise<{ seq: number; epoch: string }> {
     const requestId = this.createRequestId();
     const payload = await this.sendCorrelatedSessionRequest({
@@ -5635,7 +5635,7 @@ export class DaemonClientCore {
     if (this.hostFeatures()?.imperativeProviderSwitch !== true) {
       throw new HostFeatureUnsupportedError(
         "imperativeProviderSwitch",
-        "Update the Paseo host to switch providers without sending a prompt.",
+        "Update the AgentLink host to switch providers without sending a prompt.",
       );
     }
     const { activeTurnBehavior } = options;
@@ -5667,7 +5667,7 @@ export class DaemonClientCore {
     if (this.hostFeatures()?.providerSwitching !== true) {
       throw new HostFeatureUnsupportedError(
         "providerSwitching",
-        "Update the Paseo host to switch providers in an existing chat.",
+        "Update the AgentLink host to switch providers in an existing chat.",
       );
     }
     // An older host drops the field and switches right away, so require the queue.
@@ -5706,7 +5706,7 @@ export class DaemonClientCore {
     if (this.hostFeatures()?.providerSwitching !== true || !isExpressible) {
       throw new HostFeatureUnsupportedError(
         "imperativeProviderSwitch",
-        "Update the Paseo host to send a message that switches providers.",
+        "Update the AgentLink host to send a message that switches providers.",
       );
     }
     const messageId = options.messageId ?? crypto.randomUUID();
@@ -5757,10 +5757,10 @@ export class DaemonClientCore {
 
   private assertAgentSenderSupported(options: SendMessageOptions): void {
     if (options.sourceAgentId && this.hostFeatures()?.agentMessageProvenance !== true) {
-      throw new Error("Update the Paseo host to send messages with agent provenance.");
+      throw new Error("Update the AgentLink host to send messages with agent provenance.");
     }
     if (options.sourceAgentServerId && this.hostFeatures()?.agentMessageBatching !== true) {
-      throw new Error("Update the Paseo host to send messages with a qualified agent address.");
+      throw new Error("Update the AgentLink host to send messages with a qualified agent address.");
     }
   }
 
@@ -5774,7 +5774,7 @@ export class DaemonClientCore {
       // floor >= v0.18.2. Older hosts reject activeTurnBehavior "queue" without sourceAgentId.
       if (requested === "queue" && this.hostFeatures()?.nonAgentMessageQueue !== true) {
         throw new Error(
-          "Update the Paseo host to queue a message behind a running turn without an agent sender.",
+          "Update the AgentLink host to queue a message behind a running turn without an agent sender.",
         );
       }
       return requested;
@@ -5785,7 +5785,7 @@ export class DaemonClientCore {
     // goes out as the host's own agent default and a real steer needs an update.
     if (requested === "steer")
       throw new Error(
-        "Update the Paseo host to steer a running turn from an agent. Leave the behavior out to queue the message, or use interrupt.",
+        "Update the AgentLink host to steer a running turn from an agent. Leave the behavior out to queue the message, or use interrupt.",
       );
     return requested === "interrupt" ? "interrupt" : undefined;
   }
@@ -7061,7 +7061,7 @@ export class DaemonClientCore {
 
   async stashList(
     cwd: string,
-    options?: { paseoOnly?: boolean },
+    options?: { agentLinkOnly?: boolean },
     requestId?: string,
   ): Promise<StashListPayload> {
     return this.sendCorrelatedSessionRequest({
@@ -7069,28 +7069,28 @@ export class DaemonClientCore {
       message: {
         type: "stash_list_request",
         cwd,
-        paseoOnly: options?.paseoOnly,
+        agentLinkOnly: options?.agentLinkOnly,
       },
       responseType: "stash_list_response",
     });
   }
 
-  async getPaseoWorktreeList(
+  async getAgentLinkWorktreeList(
     input: { cwd?: string; repoRoot?: string },
     requestId?: string,
-  ): Promise<PaseoWorktreeListPayload> {
+  ): Promise<AgentLinkWorktreeListPayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
       message: {
-        type: "paseo_worktree_list_request",
+        type: "agentlink_worktree_list_request",
         cwd: input.cwd,
         repoRoot: input.repoRoot,
       },
-      responseType: "paseo_worktree_list_response",
+      responseType: "agentlink_worktree_list_response",
     });
   }
 
-  async archivePaseoWorktree(
+  async archiveAgentLinkWorktree(
     input: {
       worktreePath?: string;
       repoRoot?: string;
@@ -7100,11 +7100,11 @@ export class DaemonClientCore {
       force?: boolean;
     },
     requestId?: string,
-  ): Promise<PaseoWorktreeArchivePayload> {
+  ): Promise<AgentLinkWorktreeArchivePayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
       message: {
-        type: "paseo_worktree_archive_request",
+        type: "agentlink_worktree_archive_request",
         worktreePath: input.worktreePath,
         repoRoot: input.repoRoot,
         branchName: input.branchName,
@@ -7112,21 +7112,21 @@ export class DaemonClientCore {
         ...(input.scope !== undefined ? { scope: input.scope } : {}),
         ...(input.force ? { force: true } : {}),
       },
-      responseType: "paseo_worktree_archive_response",
+      responseType: "agentlink_worktree_archive_response",
       // Archive may wait for a queued checkout operation and then run teardown/manager removal,
       // each bounded on the daemon; wait for the terminal response or transport disconnect.
       timeout: 0,
     });
   }
 
-  async createPaseoWorktree(
-    input: CreatePaseoWorktreeInput,
+  async createAgentLinkWorktree(
+    input: CreateAgentLinkWorktreeInput,
     requestId?: string,
-  ): Promise<CreatePaseoWorktreePayload> {
+  ): Promise<CreateAgentLinkWorktreePayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
       message: {
-        type: "create_paseo_worktree_request",
+        type: "create_agentlink_worktree_request",
         cwd: input.cwd,
         ...(input.projectId !== undefined ? { projectId: input.projectId } : {}),
         worktreeSlug: input.worktreeSlug,
@@ -7138,7 +7138,7 @@ export class DaemonClientCore {
         ...(input.checkoutSource !== undefined ? { checkoutSource: input.checkoutSource } : {}),
         ...(input.githubPrNumber !== undefined ? { githubPrNumber: input.githubPrNumber } : {}),
       },
-      responseType: "create_paseo_worktree_response",
+      responseType: "create_agentlink_worktree_response",
       // Every daemon stage (before hooks, shared 120s manager budget, Git, after hooks) enforces
       // its own deadline, and transport heartbeats/close reject if the host drops, so wait for the
       // terminal worktree response instead of aborting prematurely mid-workflow.
@@ -10180,7 +10180,7 @@ export class DaemonClientCore {
     }
 
     const isOpen = this.beginTraceSection(
-      "paseo.ws.frame.inbound",
+      "agentlink.ws.frame.inbound",
       describeInboundTransportFrame(rawData),
     );
     try {
@@ -10217,20 +10217,20 @@ export class DaemonClientCore {
     const bytes = rawBytesLength ?? payload.length;
     const startMs = perfNow();
     let parsedJson: unknown;
-    const parseTraceOpen = this.beginTraceSection("paseo.ws.json.parse", {
+    const parseTraceOpen = this.beginTraceSection("agentlink.ws.json.parse", {
       size: String(bytes),
       sizeUnit: rawBytesLength === undefined ? "utf16-code-units" : "bytes",
     });
     try {
       parsedJson = JSON.parse(payload);
     } catch {
-      this.traceInstant("paseo.ws.json.invalid");
+      this.traceInstant("agentlink.ws.json.invalid");
       return;
     } finally {
       this.endTraceSection(parseTraceOpen);
     }
 
-    const validationTrace = this.beginTraceSection("paseo.ws.validate");
+    const validationTrace = this.beginTraceSection("agentlink.ws.validate");
     let parsed: OutboundValidationResult;
     try {
       parsed = this.codec.validateOutbound(parsedJson);
@@ -10238,7 +10238,7 @@ export class DaemonClientCore {
       this.endTraceSection(validationTrace);
     }
     if (!parsed.success) {
-      this.traceInstant("paseo.ws.validation.failed");
+      this.traceInstant("agentlink.ws.validation.failed");
       const responseIdentity = extractCorrelatedResponseIdentity(parsedJson);
       const envelopeType =
         parsedJson != null &&
@@ -10262,7 +10262,7 @@ export class DaemonClientCore {
     this.logSkippedElements(parsed.data, parsed.skipped);
 
     if (parsed.data.type === "pong") {
-      this.traceInstant("paseo.ws.message.inbound", {
+      this.traceInstant("agentlink.ws.message.inbound", {
         envelopeType: "pong",
         messageType: "pong",
       });
@@ -10274,7 +10274,7 @@ export class DaemonClientCore {
 
     if (parsed.data.type === "hello.rejected") {
       const rejection = normalizeHelloRejection(parsed.data);
-      this.traceInstant("paseo.connection.rejected", { reason: rejection.reason });
+      this.traceInstant("agentlink.connection.rejected", { reason: rejection.reason });
       this.helloRejectionValue = rejection;
       this.lastErrorValue = describeHelloRejection(rejection);
       // The same hello gets the same answer, so only a new attempt from the caller can change it.
@@ -10376,7 +10376,7 @@ export class DaemonClientCore {
     }
     const fileFrame = decodeFileTransferFrame(rawBytes);
     if (fileFrame) {
-      this.traceInstant("paseo.ws.message.inbound", {
+      this.traceInstant("agentlink.ws.message.inbound", {
         envelopeType: "binary",
         messageType: "file",
         opcode: String(fileFrame.opcode),
@@ -10392,7 +10392,7 @@ export class DaemonClientCore {
     if (!frame) {
       return false;
     }
-    this.traceInstant("paseo.ws.message.inbound", {
+    this.traceInstant("agentlink.ws.message.inbound", {
       envelopeType: "binary",
       messageType: "terminal",
       opcode: String(frame.opcode),
@@ -10536,7 +10536,7 @@ export class DaemonClientCore {
       next.status === "disconnected" && typeof next.reason === "string" ? next.reason : null;
     const reason = metadata?.reason ?? reasonFromNext;
     const reasonCode = metadata?.reasonCode ?? toReasonCode(reason);
-    this.traceInstant("paseo.connection.state", {
+    this.traceInstant("agentlink.connection.state", {
       from: previous.status,
       to: next.status,
       event: metadata?.event ?? "STATE_UPDATE",
@@ -10676,7 +10676,7 @@ export class DaemonClientCore {
 
   private armReconnectTimer(delayMs: number): void {
     const attempt = this.reconnectAttempt;
-    this.traceInstant("paseo.connection.reconnect", {
+    this.traceInstant("agentlink.connection.reconnect", {
       attempt: String(attempt),
       delayMs: String(delayMs),
     });

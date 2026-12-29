@@ -1,5 +1,5 @@
-import type { AgentSnapshotPayload, ProjectPlacementPayload } from "@getpaseo/protocol/messages";
-import { prepareTextFieldsMatcher } from "@getpaseo/protocol/search/text-match";
+import type { AgentSnapshotPayload, ProjectPlacementPayload } from "@agentlink/protocol/messages";
+import { prepareTextFieldsMatcher } from "@agentlink/protocol/search/text-match";
 import type { PersistedWorkspaceRecord } from "./workspace-registry.js";
 
 export interface AgentHistorySearchCandidate {

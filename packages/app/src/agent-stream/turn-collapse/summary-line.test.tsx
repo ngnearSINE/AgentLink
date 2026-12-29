@@ -27,7 +27,7 @@ function summaryItem(
       searchCount: 0,
       otherToolCount: 0,
       thoughtCount: 0,
-      paseoActions: {},
+      agentLinkActions: {},
       ...tools,
     },
     ...overrides,
@@ -61,7 +61,7 @@ describe("TurnSummaryLine", () => {
 
     rerender(
       <TurnSummaryLine
-        item={summaryItem({ paseoActions: { "Created agent": 1 } }, { isPartial: true })}
+        item={summaryItem({ agentLinkActions: { "Created agent": 1 } }, { isPartial: true })}
         onExpandedChange={onExpandedChange}
       />,
     );

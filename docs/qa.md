@@ -1,6 +1,6 @@
 # QA
 
-QA is the main bottleneck of Paseo's product development. Every pull request needs evidence for the four questions below. Pull requests without evidence get closed.
+QA is the main bottleneck of AgentLink's product development. Every pull request needs evidence for the four questions below. Pull requests without evidence get closed.
 
 1. Does it work well?
 2. Does it regress anything else?

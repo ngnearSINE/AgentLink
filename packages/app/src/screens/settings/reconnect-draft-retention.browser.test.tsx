@@ -1,14 +1,14 @@
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import type {
   AgentProfile,
   AgentSkillsStatus,
   MutableDaemonConfig,
   MutableDaemonConfigPatch,
   TailscaleStatus,
-} from "@getpaseo/protocol/messages";
-import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
+} from "@agentlink/protocol/messages";
+import type { LocalSpeechModel } from "@agentlink/protocol/speech/rpc-schemas";
 import { AgentProfilesListAndItem } from "@/agent-profiles/settings/agent-profiles-section";
 import { SettingsCard } from "@/components/settings";
 import { PairDeviceSection } from "@/devices/pair-device-section";
@@ -78,7 +78,7 @@ function makeDaemonStatus(
     serverId,
     pid: 1,
     nodePath: "/usr/bin/node",
-    listen: "127.0.0.1:6767",
+    listen: "127.0.0.1:6797",
     providers: [],
     tailscale,
   };
@@ -104,8 +104,8 @@ describe("Settings reconnect view gates and draft retention", () => {
     const skillsStatus: AgentSkillsStatus = {
       state: "up-to-date",
       ops: [],
-      available: ["paseo"],
-      installed: ["paseo"],
+      available: ["agentlink"],
+      installed: ["agentlink"],
       selection: { mode: "all" },
     };
 
@@ -553,7 +553,7 @@ describe("Settings reconnect view gates and draft retention", () => {
     const tailscaleStatus: TailscaleStatus = {
       state: "on",
       ip: "100.64.0.10",
-      address: "100.64.0.10:6767",
+      address: "100.64.0.10:6797",
       disconnectsCurrentConnection: false,
     };
 
@@ -587,7 +587,7 @@ describe("Settings reconnect view gates and draft retention", () => {
     // Stays mounted with cached checked value + address, disabled offline (not unmounted to value=null).
     await expect.poll(() => isDisabled(findTailscaleSwitch()!)).toBe(true);
     expect(findTailscaleSwitch()?.getAttribute("aria-checked")).toBe("true");
-    expect(byTestId("devices-tailscale-address").textContent).toContain("100.64.0.10:6767");
+    expect(byTestId("devices-tailscale-address").textContent).toContain("100.64.0.10:6797");
     expect(document.body.textContent).not.toContain(i18n.t("workspace.terminal.hostDisconnected"));
 
     await act(async () => {
@@ -678,7 +678,7 @@ describe("Settings reconnect view gates and draft retention", () => {
         getDaemonPairingOffer: async () => ({
           requestId: "offer-1",
           relayEnabled: true,
-          url: "https://paseo.sh/pair#cached-offer",
+          url: "https://agentlink.ngnear.dev/pair#cached-offer",
         }),
       },
       element: (
@@ -688,7 +688,7 @@ describe("Settings reconnect view gates and draft retention", () => {
 
     await expect.poll(() => queryTestId("pairing-set-password-button")).not.toBeNull();
     expect(resolveInput(byTestId("pair-device-content")).value).toBe(
-      "https://paseo.sh/pair#cached-offer",
+      "https://agentlink.ngnear.dev/pair#cached-offer",
     );
     expect(isDisabled(byTestId("pairing-set-password-button"))).toBe(false);
 
@@ -699,7 +699,7 @@ describe("Settings reconnect view gates and draft retention", () => {
     await expect.poll(() => queryTestId("pair-device-offline-alert")).not.toBeNull();
     expect(byTestId("pair-device-offline-alert").getAttribute("role")).toBe("alert");
     expect(resolveInput(byTestId("pair-device-content")).value).toBe(
-      "https://paseo.sh/pair#cached-offer",
+      "https://agentlink.ngnear.dev/pair#cached-offer",
     );
     expect(isDisabled(byTestId("pairing-set-password-button"))).toBe(true);
 
@@ -711,7 +711,7 @@ describe("Settings reconnect view gates and draft retention", () => {
     await expect.poll(() => store.getSnapshot(serverId)?.connectionStatus).toBe("connecting");
     expect(queryTestId("pair-device-offline-alert")).not.toBeNull();
     expect(resolveInput(byTestId("pair-device-content")).value).toBe(
-      "https://paseo.sh/pair#cached-offer",
+      "https://agentlink.ngnear.dev/pair#cached-offer",
     );
     expect(isDisabled(byTestId("pairing-set-password-button"))).toBe(true);
 

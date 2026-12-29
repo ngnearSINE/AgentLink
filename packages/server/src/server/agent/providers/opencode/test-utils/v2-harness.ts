@@ -169,7 +169,12 @@ export class V2Harness {
       list: async () => ({
         location: { directory: this.info.location.directory },
         data: [
-          { id: "paseo", source: { type: "builtin" }, features: {}, state: { status: "active" } },
+          {
+            id: "agentlink",
+            source: { type: "builtin" },
+            features: {},
+            state: { status: "active" },
+          },
         ],
       }),
     },
@@ -186,7 +191,7 @@ export class V2Harness {
     provider: { list: unexpected },
     command: { list: unexpected },
     skill: { list: unexpected },
-    // Paseo hosts session MCP servers itself; OpenCode's location-wide MCP is never used.
+    // AgentLink hosts session MCP servers itself; OpenCode's location-wide MCP is never used.
     mcp: { add: unexpected, list: unexpected },
     message: {
       list: async (input) => {

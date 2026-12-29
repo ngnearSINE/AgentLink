@@ -130,7 +130,7 @@ async function withLayoutExample(
   }
 }
 
-const OPEN_ELSEWHERE_ENTRY = `import type { PluginClientContext } from "@getpaseo/plugin/client";
+const OPEN_ELSEWHERE_ENTRY = `import type { PluginClientContext } from "@agentlink/plugin/client";
 
 export default function contribute(client: PluginClientContext) {
   client.addSlashCommand({
@@ -140,8 +140,8 @@ export default function contribute(client: PluginClientContext) {
     context: "agent",
     onSubmit({ args, workspaceLayout }) {
       const there = client.workspaceLayout(args.trim());
-      there.open({ panelId: "paseo/file", params: { path: "README.md" } });
-      workspaceLayout.open({ panelId: "paseo/file", params: { path: "notes.md" } });
+      there.open({ panelId: "agentlink/file", params: { path: "README.md" } });
+      workspaceLayout.open({ panelId: "agentlink/file", params: { path: "notes.md" } });
     },
   });
   return () => {};
@@ -238,7 +238,7 @@ const PARAMS_IDENTITY_AND_MIN_WIDTH_ENTRY = `import {
   type PluginWorkspacePanelProps,
   useTabState,
   useWorkspaceLayout,
-} from "@getpaseo/plugin/client";
+} from "@agentlink/plugin/client";
 import { Pressable, Text, View } from "react-native";
 import { z } from "zod";
 
@@ -448,7 +448,7 @@ export default function contribute(client: PluginClientContext) {
     context: "workspace",
     onSelect({ workspaceLayout }) {
       workspaceLayout.open(
-        { panelId: "paseo/file", params: { path: "sample.specfile" } },
+        { panelId: "agentlink/file", params: { path: "sample.specfile" } },
         { placement: { type: "explorer" } },
       );
     },
@@ -477,8 +477,8 @@ function panelsPluginClientSource(input: {
 }): string {
   return `import React, { useRef } from "react";
 import { Pressable, Text, View } from "react-native";
-import { useAgent, useWorkspace, openExternalUrl } from "@getpaseo/plugin/client";
-import { ExternalLink } from "@getpaseo/plugin/client/ui";
+import { useAgent, useWorkspace, openExternalUrl } from "@agentlink/plugin/client";
+import { ExternalLink } from "@agentlink/plugin/client/ui";
 import { recordComposerOpen } from "./shared/rpc";
 
 function WorkspacePanel({ workspaceId, host, layout, openScreen }) {
@@ -571,7 +571,7 @@ function contributeClient(client) {
     pills.set(agent.id, () => pill.remove());
   };
   const lifetime = new AbortController();
-  void client.paseo.agents.list({ subscribe: {}, signal: lifetime.signal }).then(({ subscription }) => {
+  void client.agentlink.agents.list({ subscribe: {}, signal: lifetime.signal }).then(({ subscription }) => {
     subscription.subscribe({
       snapshot({ entries }) {
         for (const removePill of pills.values()) removePill();
@@ -604,7 +604,7 @@ export default function contribute(client) {
 }`;
 }
 
-const PANELS_SHARED_SOURCE = `import { defineRpc } from "@getpaseo/plugin";
+const PANELS_SHARED_SOURCE = `import { defineRpc } from "@agentlink/plugin";
 import { z } from "zod";
 
 export const recordComposerOpen = defineRpc({
@@ -616,8 +616,8 @@ export const recordComposerOpen = defineRpc({
 const PANELS_SERVER_SOURCE = `import { recordComposerOpen } from "./shared/rpc";
 
 export default function contribute(server) {
-  server.handle(recordComposerOpen, async ({ workspaceId }, { paseo }) => {
-    await paseo.workspaces.ref(workspaceId).setTitle("Opened from composer pill");
+  server.handle(recordComposerOpen, async ({ workspaceId }, { agentlink }) => {
+    await agentlink.workspaces.ref(workspaceId).setTitle("Opened from composer pill");
     return { opened: true };
   });
   return () => {};
@@ -717,7 +717,7 @@ import type {
   PluginClientContext,
   PluginFilePanelProps,
   PluginWorkspacePanelProps,
-} from "@getpaseo/plugin/client";
+} from "@agentlink/plugin/client";
 
 const checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="${SVG_PATH}" /></svg>';
 
@@ -859,11 +859,11 @@ export default function contribute(client: PluginClientContext) {
 // Sidebar items & row badges helpers
 // ---------------------------------------------------------------------------
 
-const APP_SETTINGS_KEY = "@paseo:app-settings";
+const APP_SETTINGS_KEY = "@agentlink:app-settings";
 const ROW_BADGES_PLUGIN_ID = "row-badges-e2e";
 const BADGE_TITLE = "Badge host workspace";
 
-const ROW_BADGES_SOURCE = `import { WorkspaceRowBadge } from "@getpaseo/plugin/client/ui";
+const ROW_BADGES_SOURCE = `import { WorkspaceRowBadge } from "@agentlink/plugin/client/ui";
 
 function Review() {
   return <WorkspaceRowBadge icon="Eye" label="In review" tone="warning" />;
@@ -1270,7 +1270,7 @@ test("workspace and agent panels, Command Center, external links, and cross-host
   page,
 }) => {
   test.setTimeout(240_000);
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-workspace-panel-e2e-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "agentlink-plugin-workspace-panel-e2e-"));
   const primary = await seedWorkspace({ repoPrefix: "plugin-panel-primary-" });
   const secondaryDaemon = await startIsolatedHostDaemon("plugin-panel-secondary");
   const secondary = await seedWorkspace({
@@ -1287,7 +1287,7 @@ test("workspace and agent panels, Command Center, external links, and cross-host
       modeId: "load-test",
     });
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "agentlink-plugin.json"),
       JSON.stringify({ id: PANELS_PLUGIN_ID, requirements: pluginRequirements }),
     );
     await writePanelsPluginSources(directory, {

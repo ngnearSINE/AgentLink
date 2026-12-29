@@ -9,8 +9,8 @@ import type { DaemonCaller } from "../authorization/index.js";
 import type { DirectSendResult } from "./agent-messages/delivery.js";
 import type { Logger } from "pino";
 
-import type { UploadedImage, UserMessageAuthor } from "@getpaseo/protocol/agent-types";
-import type { ActiveTurnBehavior, AgentMessageDisposition } from "@getpaseo/protocol/messages";
+import type { UploadedImage, UserMessageAuthor } from "@agentlink/protocol/agent-types";
+import type { ActiveTurnBehavior, AgentMessageDisposition } from "@agentlink/protocol/messages";
 import type { AgentPromptInput, AgentRunOptions } from "./agent-sdk-types.js";
 import type { AgentManager, AgentPromptSubmissionOptions, ManagedAgent } from "./agent-manager.js";
 import { ForegroundPromptStart } from "./agent-run-state.js";

@@ -1,0 +1,6 @@
+{
+  "id": "catppuccin",
+  "requirements": {
+    "agentlink": ">=0.16.0"
+  }
+}

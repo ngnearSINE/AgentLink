@@ -8,9 +8,9 @@ import {
   createMemoryDeviceKeyStore,
   generateDeviceKeypair,
   serializeDeviceKeypairJson,
-} from "@getpaseo/client";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import { DaemonClient, type DaemonClientConfig } from "@getpaseo/client/internal/daemon-client";
+} from "@agentlink/client";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
+import { DaemonClient, type DaemonClientConfig } from "@agentlink/client/internal/daemon-client";
 import { startDaemonBridge } from "../../../server/src/server/test-utils/daemon-bridge";
 import type { DaemonProcessOptions } from "../../../server/src/server/test-utils/daemon-process-contract";
 import {
@@ -37,9 +37,9 @@ import {
 } from "./device-key-store";
 import { changeDaemonPassword } from "./daemon-password-form-model";
 
-const REGISTRY_KEY = "@paseo:daemon-registry";
-const LEGACY_KEY = "@paseo:device-keypair-v1";
-const HOST_KEY_PREFIX = "@paseo:host-device-keypair-v1:";
+const REGISTRY_KEY = "@agentlink:daemon-registry";
+const LEGACY_KEY = "@agentlink:device-keypair-v1";
+const HOST_KEY_PREFIX = "@agentlink:host-device-keypair-v1:";
 const TIMEOUT_MS = 120_000;
 /** Everything a test started, closed newest first. */
 const cleanups: (() => unknown)[] = [];
@@ -47,7 +47,7 @@ const cleanups: (() => unknown)[] = [];
 beforeEach(async () => {
   await AsyncStorage.clear();
   // Boot loads saved hosts without also dialing the developer's own localhost daemon.
-  await AsyncStorage.setItem("@paseo:e2e", "1");
+  await AsyncStorage.setItem("@agentlink:e2e", "1");
 });
 
 afterEach(async () => {

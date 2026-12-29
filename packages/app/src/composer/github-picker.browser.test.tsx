@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import type { ForgeSearchItem, ForgeSearchResponse } from "@getpaseo/protocol/messages";
+import type { ForgeSearchItem, ForgeSearchResponse } from "@agentlink/protocol/messages";
 import type { UserComposerAttachment } from "@/attachments/types";
 import { Button } from "@/components/ui/button";
 import { toggleForgeAttachmentFromPicker } from "@/composer/actions";
@@ -20,7 +20,7 @@ const FORGE_ITEMS: ForgeSearchItem[] = [
     kind: "issue",
     number: 17,
     title: "Fix focus outline",
-    url: "https://github.com/acme/paseo/issues/17",
+    url: "https://github.com/acme/agentlink/issues/17",
     state: "open",
     body: null,
     labels: [],
@@ -31,7 +31,7 @@ const FORGE_ITEMS: ForgeSearchItem[] = [
     kind: "change_request",
     number: 42,
     title: "Wire combobox enter activation",
-    url: "https://github.com/acme/paseo/pull/42",
+    url: "https://github.com/acme/agentlink/pull/42",
     state: "open",
     body: null,
     labels: [],

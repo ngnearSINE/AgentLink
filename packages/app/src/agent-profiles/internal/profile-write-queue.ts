@@ -1,4 +1,4 @@
-import type { AgentProfile } from "@getpaseo/protocol/messages";
+import type { AgentProfile } from "@agentlink/protocol/messages";
 import type { AgentProfileValue } from "./profile-form-model";
 
 export type AgentProfileWriteFailure = "host_unavailable" | "profile_missing";

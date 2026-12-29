@@ -85,7 +85,7 @@ async function writeFakeAgyScript(cli: string, capture: string, options: FakeAgy
 }
 
 async function createFakeAgy(options: FakeAgyOptions = {}) {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-antigravity-usage-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "agentlink-antigravity-usage-"));
   directories.push(directory);
   const cli = path.join(directory, "cli.cjs");
   const capture = path.join(directory, "invocations.ndjson");

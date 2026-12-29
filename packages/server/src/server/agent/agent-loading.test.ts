@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 
-import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
+import type { ProviderInstanceHooks } from "@agentlink/plugin/server/provider";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { AgentManager } from "./agent-manager.js";
 import { AgentNotFoundError, ensureAgentLoaded, loadAgentHistory } from "./agent-loading.js";
@@ -177,7 +177,7 @@ function claudeWorkManager(input: {
   const providers = buildProviderRegistry(logger, {
     builtinInstanceHooks: { claude: input.hooks ?? createClaudeInstanceHooks() },
     instanceStorage: createProviderInstanceStorage({
-      paseoHome: input.root,
+      agentLinkHome: input.root,
       database: openProviderInstanceTestDatabase(),
     }),
     providerOverrides: {
@@ -545,7 +545,7 @@ test.each([
     const agentId = "00000000-0000-4000-8000-000000000602";
     const now = new Date().toISOString();
     try {
-      await withHomeAgentStorage(path.join(root, ".paseo"), (storage) =>
+      await withHomeAgentStorage(path.join(root, ".agentlink"), (storage) =>
         storage.upsert({
           id: agentId,
           provider: "codex",
@@ -559,7 +559,7 @@ test.each([
         }),
       );
       const ctx = await createDaemonTestContext({
-        paseoHomeRoot: root,
+        agentLinkHomeRoot: root,
         agentClients: createTestAgentClients({
           historyEvents: [
             {

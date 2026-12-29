@@ -1,0 +1,6 @@
+{
+  "id": "pdf-panel",
+  "requirements": {
+    "agentlink": ">=0.13.0"
+  }
+}

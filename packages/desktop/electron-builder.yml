@@ -1,11 +1,11 @@
 npmRebuild: false
-appId: sh.paseo.desktop
-productName: Paseo
-executableName: Paseo
+appId: dev.ngnear.agentlink.desktop
+productName: AgentLink
+executableName: AgentLink
 protocols:
-  - name: Paseo agent link
+  - name: AgentLink agent link
     schemes:
-      - paseo
+      - agentlink
 afterPack: ./scripts/after-pack.js
 afterSign: ./scripts/after-sign.js
 directories:
@@ -13,20 +13,20 @@ directories:
 files:
   - dist/**/*
   - "!**/*.map"
-  - "!node_modules/@getpaseo/*/src/**"
-  - "!node_modules/@getpaseo/**/*.test.*"
-  - "!node_modules/@getpaseo/**/*.spec.*"
-  - "!node_modules/@getpaseo/server/dist/server/web-ui/**"
-  - "!node_modules/@getpaseo/server/dist/server/builtin-plugins/**"
+  - "!node_modules/@agentlink/*/src/**"
+  - "!node_modules/@agentlink/**/*.test.*"
+  - "!node_modules/@agentlink/**/*.spec.*"
+  - "!node_modules/@agentlink/server/dist/server/web-ui/**"
+  - "!node_modules/@agentlink/server/dist/server/builtin-plugins/**"
   # Workspace packages are symlinked, so anything a dev generates inside them
   # lands in the asar. CI never has these; a local .debug run adds gigabytes.
-  - "!node_modules/@getpaseo/*/.debug/**"
-  - "!node_modules/@getpaseo/*/.tasks/**"
-  - "!node_modules/@getpaseo/*/conversations/**"
-  - "!node_modules/@getpaseo/*/test-results/**"
+  - "!node_modules/@agentlink/*/.debug/**"
+  - "!node_modules/@agentlink/*/.tasks/**"
+  - "!node_modules/@agentlink/*/conversations/**"
+  - "!node_modules/@agentlink/*/test-results/**"
 asarUnpack:
   - dist/daemon/node-entrypoint-runner.js
-  - node_modules/@getpaseo/server/dist/server/terminal/shell-integration/**/*
+  - node_modules/@agentlink/server/dist/server/terminal/shell-integration/**/*
 extraResources:
   # Preserve physical compiler inputs, including .d.ts files omitted from packaged node_modules.
   - from: ../server/dist/server/builtin-plugins
@@ -37,10 +37,10 @@ extraResources:
     to: editor-target-icons
 publish:
   provider: github
-  owner: getpaseo
-  repo: paseo
+  owner: ngnearSINE
+  repo: AgentLink
 mac:
-  artifactName: "Paseo-${version}-${arch}.${ext}"
+  artifactName: "AgentLink-${version}-${arch}.${ext}"
   minimumSystemVersion: "13.0.0"
   category: public.app-category.developer-tools
   # An Icon Composer document, compiled by Xcode's actool (26 or later) at build time.
@@ -51,8 +51,8 @@ mac:
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.inherit.plist
   extraResources:
-    - from: bin/paseo
-      to: bin/paseo
+    - from: bin/agentlink
+      to: bin/agentlink
     - from: assets/icon.png
       to: icon.png
   target:
@@ -64,12 +64,12 @@ dmg:
 linux:
   category: Development
   icon: assets
-  artifactName: "Paseo-${version}-${arch}.${ext}"
+  artifactName: "AgentLink-${version}-${arch}.${ext}"
   maintainer: "Mohamed Boudra <hello@moboudra.com>"
-  vendor: "Paseo"
+  vendor: "AgentLink"
   extraResources:
-    - from: bin/paseo
-      to: bin/paseo
+    - from: bin/agentlink
+      to: bin/agentlink
     - from: assets/icon.png
       to: icon.png
   target:
@@ -86,19 +86,19 @@ rpm:
     - "--rpm-rpmbuild-define=_build_id_links none"
 appImage:
   # A nonempty argument list replaces builder's hardcoded --no-sandbox default.
-  executableArgs: ["--class=Paseo"]
+  executableArgs: ["--class=AgentLink"]
   # Keep the AppImage filename stable across versions (no ${version}) so
   # electron-updater overwrites the file in place instead of renaming it to a new
   # versioned path. A rename orphans the old binary, breaks desktop shortcuts, and
-  # dangles the ~/.local/bin/paseo CLI symlink, which points at $APPIMAGE. The
+  # dangles the ~/.local/bin/agentlink CLI symlink, which points at $APPIMAGE. The
   # version stays discoverable via the release tag and the in-app version.
-  artifactName: "Paseo-${arch}.${ext}"
+  artifactName: "AgentLink-${arch}.${ext}"
 win:
-  artifactName: "Paseo-Setup-${version}-${arch}.${ext}"
+  artifactName: "AgentLink-Setup-${version}-${arch}.${ext}"
   icon: assets/icon.ico
   extraResources:
-    - from: bin/paseo.cmd
-      to: bin/paseo.cmd
+    - from: bin/agentlink.cmd
+      to: bin/agentlink.cmd
   target:
     - target: nsis
       arch:

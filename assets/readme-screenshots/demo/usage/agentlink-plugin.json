@@ -1,0 +1,4 @@
+{
+  "id": "demo-usage",
+  "requirements": { "agentlink": ">=0.11.0" }
+}

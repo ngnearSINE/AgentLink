@@ -1,4 +1,4 @@
-import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
+import type { ParsedDiffFile } from "@agentlink/protocol/messages";
 import type { InlineReviewActions } from "@/review";
 import type { BuildDiffDocumentModelInput, DiffPalette, TextMeasurer } from "./types";
 

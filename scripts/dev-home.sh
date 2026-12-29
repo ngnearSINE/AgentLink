@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
 
-default_dev_paseo_root() {
+default_dev_agentlink_root() {
   git rev-parse --show-toplevel 2>/dev/null || pwd
 }
 
-seed_worktree_paseo_home() {
+seed_worktree_agentlink_home() {
   local script_dir
   script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  node "$script_dir/seed-dev-home.mjs" "${PASEO_DEV_SEED_HOME:-$HOME/.paseo}" "$1"
+  node "$script_dir/seed-dev-home.mjs" "${AGENTLINK_DEV_SEED_HOME:-$HOME/.agentlink}" "$1"
 }
 
 configure_dev_daemon_config() {
-  if [ -z "${PASEO_LISTEN:-}" ]; then
+  if [ -z "${AGENTLINK_LISTEN:-}" ]; then
     return
   fi
 
-  mkdir -p "$PASEO_HOME"
+  mkdir -p "$AGENTLINK_HOME"
   node -e '
 const fs = require("fs");
 const [path, listen] = [process.argv[1], process.argv[2]];
@@ -27,60 +27,60 @@ cfg.daemon.listen = listen;
 cfg.daemon.cors = cfg.daemon.cors || {};
 cfg.daemon.cors.allowedOrigins = ["*"];
 fs.writeFileSync(path, JSON.stringify(cfg, null, 2));
-' "$PASEO_HOME/config.json" "$PASEO_LISTEN"
+' "$AGENTLINK_HOME/config.json" "$AGENTLINK_LISTEN"
 }
 
 resolve_dev_daemon_endpoint() {
-  if [ -n "${PASEO_DEV_DAEMON_ENDPOINT:-}" ]; then
-    echo "$PASEO_DEV_DAEMON_ENDPOINT"
+  if [ -n "${AGENTLINK_DEV_DAEMON_ENDPOINT:-}" ]; then
+    echo "$AGENTLINK_DEV_DAEMON_ENDPOINT"
     return
   fi
 
-  case "${PASEO_LISTEN:-127.0.0.1:6768}" in
-    0.0.0.0:*) echo "localhost:${PASEO_LISTEN#0.0.0.0:}" ;;
-    127.0.0.1:*) echo "localhost:${PASEO_LISTEN#127.0.0.1:}" ;;
-    *) echo "$PASEO_LISTEN" ;;
+  case "${AGENTLINK_LISTEN:-127.0.0.1:6798}" in
+    0.0.0.0:*) echo "localhost:${AGENTLINK_LISTEN#0.0.0.0:}" ;;
+    127.0.0.1:*) echo "localhost:${AGENTLINK_LISTEN#127.0.0.1:}" ;;
+    *) echo "$AGENTLINK_LISTEN" ;;
   esac
 }
 
-configure_dev_paseo_home() {
+configure_dev_agentlink_home() {
   # A blank value counts as unset, as it does in the daemon's home resolver.
-  if [[ "${PASEO_HOME:-}" =~ [^[:space:]] ]]; then
-    export PASEO_HOME
-    if [ -n "${PASEO_DEV_SEED_HOME:-}" ]; then
-      seed_worktree_paseo_home "$PASEO_HOME"
+  if [[ "${AGENTLINK_HOME:-}" =~ [^[:space:]] ]]; then
+    export AGENTLINK_HOME
+    if [ -n "${AGENTLINK_DEV_SEED_HOME:-}" ]; then
+      seed_worktree_agentlink_home "$AGENTLINK_HOME"
     fi
-    mkdir -p "$PASEO_HOME"
-    if [ "${PASEO_DEV_MANAGED_HOME:-0}" = "1" ] || [ -n "${PASEO_DEV_SEED_HOME:-}" ]; then
+    mkdir -p "$AGENTLINK_HOME"
+    if [ "${AGENTLINK_DEV_MANAGED_HOME:-0}" = "1" ] || [ -n "${AGENTLINK_DEV_SEED_HOME:-}" ]; then
       configure_dev_daemon_config
     fi
     return
   fi
 
-  export PASEO_HOME
+  export AGENTLINK_HOME
   local dev_root
-  dev_root="${PASEO_DEV_ROOT:-$(default_dev_paseo_root)}"
-  PASEO_HOME="$dev_root/.dev/paseo-home"
-  export PASEO_DEV_MANAGED_HOME=1
+  dev_root="${AGENTLINK_DEV_ROOT:-$(default_dev_agentlink_root)}"
+  AGENTLINK_HOME="$dev_root/.dev/agentlink-home"
+  export AGENTLINK_DEV_MANAGED_HOME=1
 
-  if [ -n "${PASEO_DEV_SEED_HOME:-}" ]; then
-    seed_worktree_paseo_home "$PASEO_HOME"
+  if [ -n "${AGENTLINK_DEV_SEED_HOME:-}" ]; then
+    seed_worktree_agentlink_home "$AGENTLINK_HOME"
   fi
 
-  mkdir -p "$PASEO_HOME"
+  mkdir -p "$AGENTLINK_HOME"
   configure_dev_daemon_config
 }
 
 configure_dev_command_env() {
-  if [ -z "${PASEO_LISTEN:-}" ]; then
-    if [ -n "${PASEO_SERVICE_DAEMON_PORT:-}" ]; then
-      export PASEO_LISTEN="0.0.0.0:${PASEO_SERVICE_DAEMON_PORT}"
+  if [ -z "${AGENTLINK_LISTEN:-}" ]; then
+    if [ -n "${AGENTLINK_SERVICE_DAEMON_PORT:-}" ]; then
+      export AGENTLINK_LISTEN="0.0.0.0:${AGENTLINK_SERVICE_DAEMON_PORT}"
     else
-      export PASEO_LISTEN="127.0.0.1:6768"
+      export AGENTLINK_LISTEN="127.0.0.1:6798"
     fi
   fi
 
-  configure_dev_paseo_home
+  configure_dev_agentlink_home
 }
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
@@ -89,5 +89,5 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
     exec "$@"
   fi
 
-  configure_dev_paseo_home
+  configure_dev_agentlink_home
 fi

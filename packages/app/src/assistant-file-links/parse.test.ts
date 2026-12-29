@@ -380,32 +380,32 @@ describe("parseAssistantFileLink", () => {
 
   it("keeps tilde hrefs as direct home-relative file targets", () => {
     expect(
-      parseAssistantFileLink("~/.paseo/plans/file-preview.md", {
+      parseAssistantFileLink("~/.agentlink/plans/file-preview.md", {
         workspaceRoot: "/Users/test/project",
       }),
     ).toEqual({
-      raw: "~/.paseo/plans/file-preview.md",
-      path: "~/.paseo/plans/file-preview.md",
+      raw: "~/.agentlink/plans/file-preview.md",
+      path: "~/.agentlink/plans/file-preview.md",
       lineStart: undefined,
       lineEnd: undefined,
     });
     expect(
-      parseAssistantFileLink("~/.paseo/plans/file-preview.md:12", {
+      parseAssistantFileLink("~/.agentlink/plans/file-preview.md:12", {
         workspaceRoot: "/Users/test/project",
       }),
     ).toEqual({
-      raw: "~/.paseo/plans/file-preview.md:12",
-      path: "~/.paseo/plans/file-preview.md",
+      raw: "~/.agentlink/plans/file-preview.md:12",
+      path: "~/.agentlink/plans/file-preview.md",
       lineStart: 12,
       lineEnd: undefined,
     });
     expect(
-      parseAssistantFileLink("~\\.paseo\\plans\\file-preview.md", {
+      parseAssistantFileLink("~\\.agentlink\\plans\\file-preview.md", {
         workspaceRoot: "/Users/test/project",
       }),
     ).toEqual({
-      raw: "~\\.paseo\\plans\\file-preview.md",
-      path: "~/.paseo/plans/file-preview.md",
+      raw: "~\\.agentlink\\plans\\file-preview.md",
+      path: "~/.agentlink/plans/file-preview.md",
       lineStart: undefined,
       lineEnd: undefined,
     });
@@ -599,10 +599,10 @@ describe("normalizeInlinePathTarget", () => {
 
   it("keeps tilde paths as home-relative file targets", () => {
     expect(
-      normalizeInlinePathTarget("~/.paseo/plans/file-preview.md", "/Users/test/project"),
+      normalizeInlinePathTarget("~/.agentlink/plans/file-preview.md", "/Users/test/project"),
     ).toEqual({
-      directory: "~/.paseo/plans",
-      file: "~/.paseo/plans/file-preview.md",
+      directory: "~/.agentlink/plans",
+      file: "~/.agentlink/plans/file-preview.md",
     });
   });
 

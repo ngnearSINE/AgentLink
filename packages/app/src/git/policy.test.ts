@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { CheckoutPrStatusSchema } from "@getpaseo/protocol/messages";
+import { CheckoutPrStatusSchema } from "@agentlink/protocol/messages";
 import { i18n } from "@/i18n/i18next";
 
 import {
@@ -89,7 +89,7 @@ function createInput(
     hasPullRemote: hasRemote,
     hasPushRemote: hasRemote,
     upstream: "tracked",
-    isPaseoOwnedWorktree: false,
+    isAgentLinkOwnedWorktree: false,
     isOnBaseBranch: true,
     canMergeLocally: true,
     hasUncommittedChanges: false,
@@ -260,7 +260,7 @@ describe("git-actions-policy", () => {
   it("offers no feature actions on a worktree checked out on its default branch", () => {
     const actions = buildGitActions(
       createInput({
-        isPaseoOwnedWorktree: true,
+        isAgentLinkOwnedWorktree: true,
         hasRemote: true,
         ...readBaseBranchRelation({
           currentBranch: "main",
@@ -290,7 +290,7 @@ describe("git-actions-policy", () => {
   it("offers local merge when the selected local base starts with origin slash", () => {
     const actions = buildGitActions(
       createInput({
-        isPaseoOwnedWorktree: true,
+        isAgentLinkOwnedWorktree: true,
         ...readBaseBranchRelation({
           currentBranch: "release",
           baseRef: "refs/heads/origin/release",
@@ -307,7 +307,7 @@ describe("git-actions-policy", () => {
   it("offers update but not local merge for a non-origin remote base", () => {
     const actions = buildGitActions(
       createInput({
-        isPaseoOwnedWorktree: true,
+        isAgentLinkOwnedWorktree: true,
         isOnBaseBranch: false,
         canMergeLocally: readBaseBranchRelation({
           currentBranch: "feature",
@@ -329,7 +329,7 @@ describe("git-actions-policy", () => {
   it("does not offer merging into the current local branch when the remote base shares its name", () => {
     const actions = buildGitActions(
       createInput({
-        isPaseoOwnedWorktree: true,
+        isAgentLinkOwnedWorktree: true,
         isOnBaseBranch: false,
         canMergeLocally: readBaseBranchRelation({
           currentBranch: "release",
@@ -351,7 +351,7 @@ describe("git-actions-policy", () => {
   it("offers update from the same-named remote base when it is ahead", () => {
     const actions = buildGitActions(
       createInput({
-        isPaseoOwnedWorktree: true,
+        isAgentLinkOwnedWorktree: true,
         isOnBaseBranch: readBaseBranchRelation({
           currentBranch: "release",
           baseRef: "refs/remotes/origin/release",
@@ -422,12 +422,12 @@ describe("git-actions-policy", () => {
     });
   });
 
-  it("keeps push available for a no-upstream Paseo worktree with local commits", () => {
+  it("keeps push available for a no-upstream AgentLink worktree with local commits", () => {
     const actions = buildGitActions(
       createInput({
         hasRemote: true,
         upstream: "none",
-        isPaseoOwnedWorktree: true,
+        isAgentLinkOwnedWorktree: true,
         isOnBaseBranch: false,
         aheadCount: 1,
         aheadOfOrigin: null,
@@ -442,12 +442,12 @@ describe("git-actions-policy", () => {
     });
   });
 
-  it("re-publishes a Paseo worktree branch whose remote copy was deleted", () => {
+  it("re-publishes an AgentLink worktree branch whose remote copy was deleted", () => {
     const actions = buildGitActions(
       createInput({
         hasRemote: true,
         upstream: "gone",
-        isPaseoOwnedWorktree: true,
+        isAgentLinkOwnedWorktree: true,
         isOnBaseBranch: false,
         aheadCount: 2,
         aheadOfOrigin: null,
@@ -510,7 +510,7 @@ describe("git-actions-policy", () => {
       pushRemote: "doras-mono",
       upstreamState: "tracked",
       aheadOfOrigin: 1,
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
     });
 
     it("offers Push when the branch is ahead", () => {
@@ -553,7 +553,7 @@ describe("git-actions-policy", () => {
       pushRemote: null,
       upstreamState: "tracked",
       aheadOfOrigin: 1,
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
     });
 
     it("does not offer Push when it would land on a differently named upstream branch", () => {
@@ -588,7 +588,7 @@ describe("git-actions-policy", () => {
           pushRemote: "origin",
           upstreamState: "none",
           aheadOfOrigin: null,
-          isPaseoOwnedWorktree: false,
+          isAgentLinkOwnedWorktree: false,
         }),
       ).toEqual({ hasPullRemote: false, hasPushRemote: true });
     });
@@ -597,12 +597,12 @@ describe("git-actions-policy", () => {
     const tracked = {
       upstreamState: "tracked",
       aheadOfOrigin: 1,
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
     } as const;
     const neverPushed = {
       upstreamState: "none",
       aheadOfOrigin: null,
-      isPaseoOwnedWorktree: false,
+      isAgentLinkOwnedWorktree: false,
     } as const;
 
     it("pulls and pushes a tracked branch on an older daemon only when the checkout has origin", () => {
@@ -625,13 +625,13 @@ describe("git-actions-policy", () => {
       ).toMatchObject({ hasPushRemote: false });
     });
 
-    it("keeps a Paseo worktree's first push on an older daemon that reports no first push remote", () => {
+    it("keeps an AgentLink worktree's first push on an older daemon that reports no first push remote", () => {
       expect(
         readSyncRemotes({
           ...neverPushed,
           hasRemote: true,
           firstPushRemote: null,
-          isPaseoOwnedWorktree: true,
+          isAgentLinkOwnedWorktree: true,
         }),
       ).toMatchObject({ hasPushRemote: true });
     });
@@ -655,9 +655,9 @@ describe("git-actions-policy", () => {
       expect(pushActionOf(actions)?.unavailableMessage).toEqual(expect.any(String));
     });
 
-    it("keeps offering Push in a Paseo worktree", () => {
+    it("keeps offering Push in an AgentLink worktree", () => {
       const actions = buildGitActions(
-        createInput({ ...unreadableUpstream, isPaseoOwnedWorktree: true }),
+        createInput({ ...unreadableUpstream, isAgentLinkOwnedWorktree: true }),
       );
 
       expect(actions.primary).toMatchObject({ id: "push", label: "Push" });
@@ -674,14 +674,14 @@ describe("git-actions-policy", () => {
         readUpstreamState({
           upstreamState: "none",
           aheadOfOrigin: null,
-          isPaseoOwnedWorktree: false,
+          isAgentLinkOwnedWorktree: false,
         }),
       ).toBe("none");
       expect(
         readUpstreamState({
           upstreamState: "gone",
           aheadOfOrigin: null,
-          isPaseoOwnedWorktree: true,
+          isAgentLinkOwnedWorktree: true,
         }),
       ).toBe("gone");
     });
@@ -691,21 +691,21 @@ describe("git-actions-policy", () => {
         readUpstreamState({
           upstreamState: undefined,
           aheadOfOrigin: 1,
-          isPaseoOwnedWorktree: false,
+          isAgentLinkOwnedWorktree: false,
         }),
       ).toBe("tracked");
       expect(
         readUpstreamState({
           upstreamState: undefined,
           aheadOfOrigin: null,
-          isPaseoOwnedWorktree: true,
+          isAgentLinkOwnedWorktree: true,
         }),
       ).toBe("none");
       expect(
         readUpstreamState({
           upstreamState: undefined,
           aheadOfOrigin: null,
-          isPaseoOwnedWorktree: false,
+          isAgentLinkOwnedWorktree: false,
         }),
       ).toBe("unknown");
     });
@@ -717,7 +717,7 @@ describe("git-actions-policy", () => {
           upstream: readUpstreamState({
             upstreamState: undefined,
             aheadOfOrigin: null,
-            isPaseoOwnedWorktree: false,
+            isAgentLinkOwnedWorktree: false,
           }),
           isOnBaseBranch: false,
           aheadCount: 1,
@@ -1470,9 +1470,9 @@ describe("Fetch floor", () => {
     expect(actions.primary).toMatchObject({ id: "fetch", label: "Fetch" });
   });
 
-  it("replaces Archive on an idle Paseo worktree", () => {
+  it("replaces Archive on an idle AgentLink worktree", () => {
     const actions = buildGitActions(
-      createInput({ hasRemote: true, isPaseoOwnedWorktree: true, isOnBaseBranch: false }),
+      createInput({ hasRemote: true, isAgentLinkOwnedWorktree: true, isOnBaseBranch: false }),
     );
 
     expect(actions.primary?.id).toBe("fetch");
@@ -1634,23 +1634,23 @@ describe("Git action menu", () => {
     const commandsOf = (actions: ReturnType<typeof buildGitActions>) =>
       actions.secondary.flatMap((action) => (action.commandId ? [action.commandId] : []));
 
-    expect(commandsOf(withPullRequest)).toContain("paseo.git.pr.view");
-    expect(commandsOf(withPullRequest).filter((id) => id === "paseo.git.pr.merge")).toEqual([
-      "paseo.git.pr.merge",
+    expect(commandsOf(withPullRequest)).toContain("agentlink.git.pr.view");
+    expect(commandsOf(withPullRequest).filter((id) => id === "agentlink.git.pr.merge")).toEqual([
+      "agentlink.git.pr.merge",
     ]);
     expect(commandsOf(withoutPullRequest)).toEqual([
-      "paseo.git.fetch",
-      "paseo.git.pull",
-      "paseo.git.pull.rebase",
-      "paseo.git.push",
-      "paseo.git.push.force",
-      "paseo.git.sync",
-      "paseo.git.commit",
-      "paseo.git.commit.push",
-      "paseo.git.commit.pr",
-      "paseo.git.pr.create",
-      "paseo.git.branch.merge",
-      "paseo.git.branch.update",
+      "agentlink.git.fetch",
+      "agentlink.git.pull",
+      "agentlink.git.pull.rebase",
+      "agentlink.git.push",
+      "agentlink.git.push.force",
+      "agentlink.git.sync",
+      "agentlink.git.commit",
+      "agentlink.git.commit.push",
+      "agentlink.git.commit.pr",
+      "agentlink.git.pr.create",
+      "agentlink.git.branch.merge",
+      "agentlink.git.branch.update",
     ]);
   });
 

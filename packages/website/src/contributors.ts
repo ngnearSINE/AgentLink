@@ -1,6 +1,6 @@
 import { FETCH_TIMEOUT_MS, getBlockingColdCache, type WebsiteCacheContext } from "./github-cache";
 
-export const CONTRIBUTORS_URL = "https://github.com/getpaseo/paseo/graphs/contributors";
+export const CONTRIBUTORS_URL = "https://github.com/ngnearSINE/AgentLink/graphs/contributors";
 
 /** The maintainer is thanked elsewhere; the wall is for everyone else. */
 const MAINTAINER_LOGIN = "boudra";
@@ -11,7 +11,7 @@ const PAGE_SIZE = 100;
 /** GitHub lists at most 500 contributors by login; past that the list is empty. */
 const MAX_PAGES = 5;
 
-const GITHUB_CONTRIBUTORS_URL = "https://api.github.com/repos/getpaseo/paseo/contributors";
+const GITHUB_CONTRIBUTORS_URL = "https://api.github.com/repos/ngnearSINE/AgentLink/contributors";
 const CONTRIBUTORS_CACHE_KEY = "github-contributors:v1";
 
 export interface GitHubContributor {
@@ -61,7 +61,7 @@ async function fetchContributorPage(page: number): Promise<GitHubContributor[]> 
   const res = await fetch(`${GITHUB_CONTRIBUTORS_URL}?per_page=${PAGE_SIZE}&page=${page}`, {
     headers: {
       Accept: "application/vnd.github+json",
-      "User-Agent": "paseo-website",
+      "User-Agent": "agentlink-website",
     },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     cf: {

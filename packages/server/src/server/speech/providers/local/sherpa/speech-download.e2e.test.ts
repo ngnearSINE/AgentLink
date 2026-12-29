@@ -17,7 +17,7 @@ import { SherpaOnnxTTS } from "./sherpa-tts.js";
 import { SherpaOfflineRecognizerEngine } from "./sherpa-offline-recognizer.js";
 import { SherpaOnnxParakeetSTT } from "./sherpa-parakeet-stt.js";
 
-const RUN = process.env.PASEO_SPEECH_E2E_DOWNLOAD === "1";
+const RUN = process.env.AGENTLINK_SPEECH_E2E_DOWNLOAD === "1";
 const downloadTest = RUN ? test : test.skip;
 
 async function readFixtureWav(): Promise<Buffer> {
@@ -93,8 +93,8 @@ downloadTest(
   async () => {
     const logger = pino({ level: "silent" });
 
-    const paseoHomeRoot = mkdtempSync(path.join(tmpdir(), "paseo-speech-download-"));
-    const modelsDir = path.join(paseoHomeRoot, ".paseo", "models", "local-speech");
+    const agentLinkHomeRoot = mkdtempSync(path.join(tmpdir(), "agentlink-speech-download-"));
+    const modelsDir = path.join(agentLinkHomeRoot, ".agentlink", "models", "local-speech");
 
     await ensureSherpaOnnxModels({
       modelsDir,
@@ -103,7 +103,7 @@ downloadTest(
     });
 
     const ctx = await createDaemonTestContext({
-      paseoHomeRoot,
+      agentLinkHomeRoot,
       dictationFinalTimeoutMs: 8000,
       speech: {
         providers: {
@@ -238,7 +238,7 @@ downloadTest(
 downloadTest.each(["parakeet-tdt-0.6b-v2-int8", "parakeet-tdt-0.6b-v3-int8"] as const)(
   "installs %s from the published archive",
   async (modelId) => {
-    const modelsDir = mkdtempSync(path.join(tmpdir(), "paseo-parakeet-"));
+    const modelsDir = mkdtempSync(path.join(tmpdir(), "agentlink-parakeet-"));
     const logger = pino({ level: "silent" });
     try {
       await ensureSherpaOnnxModel({ modelsDir, modelId, logger });

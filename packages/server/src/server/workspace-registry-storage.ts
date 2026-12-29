@@ -15,10 +15,10 @@ export interface WorkspaceRegistryFiles {
   legacyFilePath: string;
 }
 
-export function workspaceRegistryFiles(paseoHome: string): WorkspaceRegistryFiles {
+export function workspaceRegistryFiles(agentLinkHome: string): WorkspaceRegistryFiles {
   return {
-    filePath: join(paseoHome, "projects", "workspaces.v2.json"),
-    legacyFilePath: join(paseoHome, "projects", "workspaces.json"),
+    filePath: join(agentLinkHome, "projects", "workspaces.v2.json"),
+    legacyFilePath: join(agentLinkHome, "projects", "workspaces.json"),
   };
 }
 
@@ -48,12 +48,12 @@ function describeStorageProblem(
     return `Workspace registry ${filePath} cannot be read. No records were changed. Fix or remove the file, then restart the daemon.`;
   }
   if (problem === "migration_failed") {
-    return `Workspace registry ${filePath} could not be imported into paseo.db. No records were changed. Fix or remove the file, then restart the daemon.`;
+    return `Workspace registry ${filePath} could not be imported into agentlink.db. No records were changed. Fix or remove the file, then restart the daemon.`;
   }
   if (problem === "write_failed") {
-    return `The workspace registry could not be written to paseo.db. The JSON files in ${dirname(filePath)} were not changed and still hold the workspaces. Keep them, fix the storage problem, then restart the daemon.`;
+    return `The workspace registry could not be written to agentlink.db. The JSON files in ${dirname(filePath)} were not changed and still hold the workspaces. Keep them, fix the storage problem, then restart the daemon.`;
   }
-  const restore = `Workspace registry ${filePath} was already moved into paseo.db, but this paseo.db does not hold it. Restore the paseo.db that goes with this home`;
+  const restore = `Workspace registry ${filePath} was already moved into agentlink.db, but this agentlink.db does not hold it. Restore the agentlink.db that goes with this home`;
   if (backupFile === null) return `${restore}, then restart the daemon.`;
   const backup = join(dirname(filePath), backupFile);
   return `${restore}, or copy ${backup} over ${filePath} and remove ${markerPath(filePath)} if present to import the records as they were before the move, then restart the daemon.`;
@@ -120,7 +120,7 @@ const TombstoneSchema = z.strictObject({
     .regex(/^workspaces(\.v2)?\.json\.migrated(-\d+)?$/)
     .nullable()
     .optional(),
-  database: z.literal("paseo.db").optional(),
+  database: z.literal("agentlink.db").optional(),
   migratedAt: z.string().optional(),
   message: z.string().optional(),
 });
@@ -175,7 +175,7 @@ export async function retireLegacyWorkspaceRegistry(
     (await findBackups(files.filePath)).latest ?? (await findBackups(files.legacyFilePath)).latest;
   await writeJsonFileAtomic(marker, {
     migratedToSqlite: true,
-    database: "paseo.db",
+    database: "agentlink.db",
     backupFile: backup && basename(backup),
     migratedAt: new Date().toISOString(),
   });

@@ -15,6 +15,6 @@ Perpetual animations (loader, status ring, tool-call shimmer) run for entire age
 
 ## Measuring
 
-- Web budgets: run `e2e/browser/running-indicators.spec.ts` (set `PASEO_RUNNING_INDICATORS_FRAMES=1` to save reference frames).
+- Web budgets: run `e2e/browser/running-indicators.spec.ts` (set `AGENTLINK_RUNNING_INDICATORS_FRAMES=1` to save reference frames).
 - Mock load-test prompt to hold a turn open without streaming: `Hold a running shell tool call for <N>ms`.
-- Android: compare `adb shell dumpsys gfxinfo <package>` frame counts/percentiles, `framestats` vsync spacing, and per-thread CPU from `/proc/<pid>/task/*/stat` (`sh.paseo.debug` UI thread vs `RenderThread`).
+- Android: compare `adb shell dumpsys gfxinfo <package>` frame counts/percentiles, `framestats` vsync spacing, and per-thread CPU from `/proc/<pid>/task/*/stat` (`dev.ngnear.agentlink.debug` UI thread vs `RenderThread`).

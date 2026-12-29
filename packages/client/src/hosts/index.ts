@@ -1,4 +1,4 @@
-import { MAX_HOST_CHANNEL_FRAME_BYTES } from "@getpaseo/protocol/binary-frames/host-route";
+import { MAX_HOST_CHANNEL_FRAME_BYTES } from "@agentlink/protocol/binary-frames/host-route";
 import { safeRandomId } from "../daemon-client-transport-utils.js";
 import { DaemonClient, SDK_CLIENT_CAPABILITIES } from "../daemon-client.js";
 import type { DaemonTransportFactory } from "../daemon-client-transport-types.js";
@@ -8,16 +8,16 @@ import {
   type Own,
   type OwnedSubscription,
 } from "../connection/index.js";
-import type { PaseoApi, createPaseoApi } from "../index.js";
-import type { HostAdd, HostUpdate, HostSummary, HostDirectory } from "@getpaseo/protocol/hosts";
+import type { AgentLinkApi, createAgentLinkApi } from "../index.js";
+import type { HostAdd, HostUpdate, HostSummary, HostDirectory } from "@agentlink/protocol/hosts";
 
-export interface PaseoHostActions {
+export interface AgentLinkHostActions {
   list(): Promise<HostDirectory>;
   observe(): OwnedSubscription<HostDirectory>;
   add(input: HostAdd): Promise<HostSummary>;
   update(registrationId: string, patch: HostUpdate): Promise<HostSummary>;
   remove(registrationId: string): Promise<void>;
-  client(serverId: string): Promise<PaseoApi>;
+  client(serverId: string): Promise<AgentLinkApi>;
 }
 
 export function createHostChannelTransport(
@@ -164,9 +164,9 @@ export function createHostActions(
     own: Own;
     assertActive(): void;
     signal: AbortSignal;
-    api: typeof createPaseoApi;
+    api: typeof createAgentLinkApi;
   },
-): PaseoHostActions {
+): AgentLinkHostActions {
   const { assertActive } = owner;
   return {
     list: () => {

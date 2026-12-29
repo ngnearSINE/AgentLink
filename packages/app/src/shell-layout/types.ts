@@ -21,7 +21,7 @@ export interface ViewportSnapshot {
   readonly windowLayout?: WindowLayout | null;
 }
 
-/** Atomic geometry payload emitted by native `PaseoWindowLayout` (iOS and Android). */
+/** Atomic geometry payload emitted by native `AgentLinkWindowLayout` (iOS and Android). */
 export interface NativeWindowGeometryEvent extends WindowLayout {
   safeAreaInsets?: EdgeInsets | null;
   fontScale?: number | null;

@@ -90,8 +90,8 @@ async function mergeFeatureIntoBaseWorktree(baseName: string): Promise<void> {
   }
   mkdirSync(base);
   git({ cwd: base, args: ["init", "-b", "main"] });
-  git({ cwd: base, args: ["config", "user.name", "Paseo Test"] });
-  git({ cwd: base, args: ["config", "user.email", "test@paseo.local"] });
+  git({ cwd: base, args: ["config", "user.name", "AgentLink Test"] });
+  git({ cwd: base, args: ["config", "user.email", "test@agentlink.local"] });
   git({ cwd: base, args: ["config", "commit.gpgsign", "false"] });
   git({ cwd: base, args: ["config", "core.autocrlf", "false"] });
   git({ cwd: base, args: ["commit", "--allow-empty", "-m", "base"] });
@@ -144,7 +144,7 @@ test("fetches, syncs, and explains a rejected push over the wire", async () => {
   const theirs = path.join(tmpCwd(), "theirs");
   await repo.git(["clone", "-q", "-b", "main", repo.remoteDir!, theirs]);
   await repo.git(["config", "user.name", "Theirs"], { cwd: theirs });
-  await repo.git(["config", "user.email", "theirs@paseo.invalid"], { cwd: theirs });
+  await repo.git(["config", "user.email", "theirs@agentlink.invalid"], { cwd: theirs });
   await repo.git(["commit", "-q", "--allow-empty", "-m", "theirs"], { cwd: theirs });
   await repo.git(["push", "-q"], { cwd: theirs });
   expect(ctx.client.getLastServerInfoMessage()?.features?.checkoutRemoteOps).toBe(true);
@@ -326,14 +326,14 @@ test("returns isGit false for non-git directory", async () => {
   await ctx.client.deleteAgent(agent.id);
 }, 60000); // 1 minute timeout
 
-test("runs paseo.json setup asynchronously and reports workspace status", async () => {
+test("runs agentlink.json setup asynchronously and reports workspace status", async () => {
   const repo = await createGitFixture();
   const repoRoot = repo.dir;
   const setupCommand =
-    'while [ ! -f "$PASEO_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done; echo "done" > "$PASEO_WORKTREE_PATH/setup-done.txt"';
+    'while [ ! -f "$AGENTLINK_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done; echo "done" > "$AGENTLINK_WORKTREE_PATH/setup-done.txt"';
   await commitFiles(repo, {
     "file.txt": "hello\n",
-    "paseo.json": JSON.stringify({ worktree: { setup: [setupCommand] } }),
+    "agentlink.json": JSON.stringify({ worktree: { setup: [setupCommand] } }),
   });
 
   const agent = await withTimeout({
@@ -349,7 +349,7 @@ test("runs paseo.json setup asynchronously and reports workspace status", async 
     label: "createAgent should not block on setup",
   });
 
-  expect(agent.cwd).toContain(path.join(".paseo", "worktrees"));
+  expect(agent.cwd).toContain(path.join(".agentlink", "worktrees"));
   expect(existsSync(path.join(agent.cwd, "setup-done.txt"))).toBe(false);
 
   writeFileSync(path.join(agent.cwd, "allow-setup"), "ok\n");
@@ -369,10 +369,10 @@ test("bootstraps configured worktree terminals after setup succeeds", async () =
     const repo = await createGitFixture();
     const repoRoot = repo.dir;
     const setupCommand =
-      'while [ ! -f "$PASEO_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done; echo "done" > "$PASEO_WORKTREE_PATH/setup-done.txt"; echo "$PASEO_WORKTREE_PORT" > "$PASEO_WORKTREE_PATH/setup-port.txt"';
+      'while [ ! -f "$AGENTLINK_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done; echo "done" > "$AGENTLINK_WORKTREE_PATH/setup-done.txt"; echo "$AGENTLINK_WORKTREE_PORT" > "$AGENTLINK_WORKTREE_PATH/setup-port.txt"';
     await commitFiles(repo, {
       "file.txt": "hello\n",
-      "paseo.json": JSON.stringify({
+      "agentlink.json": JSON.stringify({
         worktree: {
           setup: [setupCommand],
           terminals: [
@@ -401,7 +401,7 @@ test("bootstraps configured worktree terminals after setup succeeds", async () =
       label: "createAgent should not block on setup",
     });
 
-    expect(agent.cwd).toContain(path.join(".paseo", "worktrees"));
+    expect(agent.cwd).toContain(path.join(".agentlink", "worktrees"));
     expect(existsSync(path.join(agent.cwd, "setup-done.txt"))).toBe(false);
     expect(existsSync(path.join(agent.cwd, "dev-terminal.txt"))).toBe(false);
     expect(existsSync(path.join(agent.cwd, "lint-terminal.txt"))).toBe(false);
@@ -448,7 +448,7 @@ test("bootstraps configured worktree terminals after setup succeeds", async () =
     }
     ctx.client.sendTerminalInput(manualTerminalId, {
       type: "input",
-      data: 'echo "$PASEO_WORKTREE_PORT" > "$PASEO_WORKTREE_PATH/manual-terminal-port.txt"\r',
+      data: 'echo "$AGENTLINK_WORKTREE_PORT" > "$AGENTLINK_WORKTREE_PATH/manual-terminal-port.txt"\r',
     });
     await waitForPathExists({
       targetPath: path.join(agent.cwd, "manual-terminal-port.txt"),
@@ -469,10 +469,10 @@ test("reports workspace setup failures without deleting the created worktree", a
   const repo = await createGitFixture();
   const repoRoot = repo.dir;
   const setupCommand =
-    'echo "started" > "$PASEO_WORKTREE_PATH/setup-start.txt"; sleep 0.1; echo "boom" 1>&2; exit 7';
+    'echo "started" > "$AGENTLINK_WORKTREE_PATH/setup-start.txt"; sleep 0.1; echo "boom" 1>&2; exit 7';
   await commitFiles(repo, {
     "file.txt": "hello\n",
-    "paseo.json": JSON.stringify({
+    "agentlink.json": JSON.stringify({
       worktree: {
         setup: [setupCommand],
         terminals: [
@@ -498,7 +498,7 @@ test("reports workspace setup failures without deleting the created worktree", a
     label: "createAgent should not block on failing setup",
   });
 
-  expect(agent.cwd).toContain(path.join(".paseo", "worktrees"));
+  expect(agent.cwd).toContain(path.join(".agentlink", "worktrees"));
   expect(existsSync(agent.cwd)).toBe(true);
 
   const failed = await waitForWorkspaceSetup(agent.workspaceId!, "failed");
@@ -516,7 +516,7 @@ test("reports workspace setup failures without deleting the created worktree", a
   await ctx.client.deleteAgent(agent.id);
 }, 60000);
 
-test("creates agent in ~/.paseo/worktrees/{hash} when worktree is requested", async () => {
+test("creates agent in ~/.agentlink/worktrees/{hash} when worktree is requested", async () => {
   const { dir: cwd } = await createGitFixture();
   const projectHash = await deriveWorktreeProjectHash(cwd);
 
@@ -532,7 +532,7 @@ test("creates agent in ~/.paseo/worktrees/{hash} when worktree is requested", as
   expect(agent.id).toBeTruthy();
   expect(agent.status).toBe("idle");
   expect(realpathSync(agent.cwd)).toBe(
-    realpathSync(path.join(ctx.daemon.paseoHome, "worktrees", projectHash, "worktree-test")),
+    realpathSync(path.join(ctx.daemon.agentLinkHome, "worktrees", projectHash, "worktree-test")),
   );
   expect(existsSync(agent.cwd)).toBe(true);
 
@@ -545,7 +545,7 @@ test("archiving a worktree shuts down terminals and removes its final workspace 
   const teardownMarkerPath = path.join(repoRoot, "teardown-marker.txt");
   await commitFiles(repo, {
     "file.txt": "hello\n",
-    "paseo.json": JSON.stringify({
+    "agentlink.json": JSON.stringify({
       worktree: {
         terminals: [
           {
@@ -553,7 +553,7 @@ test("archiving a worktree shuts down terminals and removes its final workspace 
             command: 'echo "dev-server" > dev-terminal.txt; tail -f /dev/null',
           },
         ],
-        teardown: [`echo "$PASEO_WORKTREE_PATH" > "${teardownMarkerPath}"`],
+        teardown: [`echo "$AGENTLINK_WORKTREE_PATH" > "${teardownMarkerPath}"`],
       },
     }),
   });
@@ -587,7 +587,7 @@ test("archiving a worktree shuts down terminals and removes its final workspace 
   const beforeArchiveDirectories = ctx.daemon.daemon.terminalManager.listDirectories();
   expect(beforeArchiveDirectories).toContain(agent.cwd);
 
-  const archive = await ctx.client.archivePaseoWorktree({
+  const archive = await ctx.client.archiveAgentLinkWorktree({
     worktreePath: agent.cwd,
   });
   expect(archive.error).toBeNull();

@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@getpaseo/protocol/agent-message";
+import type { AgentMessage } from "@agentlink/protocol/agent-message";
 import type {
   AgentMetric,
   AgentProvider,
@@ -9,10 +9,10 @@ import type {
   UploadedImage,
   UserMessageAuthor,
   McpToolIdentity,
-} from "@getpaseo/protocol/agent-types";
-import { timelineItemIdentity } from "@getpaseo/protocol/timeline-identity";
-import { continuesAssistantReply } from "@getpaseo/protocol/timeline-turn";
-import type { AgentAttachment, AgentStreamEventPayload } from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/agent-types";
+import { timelineItemIdentity } from "@agentlink/protocol/timeline-identity";
+import { continuesAssistantReply } from "@agentlink/protocol/timeline-turn";
+import type { AgentAttachment, AgentStreamEventPayload } from "@agentlink/protocol/messages";
 import type { AttachmentMetadata } from "@/attachments/types";
 import type { OverviewSummary } from "@/tool-calls/detail-level/overview/model";
 import { stampCompletedTurnMetrics } from "@/timeline/turn-metrics";

@@ -5,7 +5,7 @@ import { pathToFileUri } from "@/attachments/utils";
 export function createNativeFileAttachmentStore() {
   return createLocalFileAttachmentStore({
     storageType: "native-file",
-    baseDirectoryName: "paseo-native-attachments",
+    baseDirectoryName: "agentlink-native-attachments",
     fileSystem: createExpoAttachmentFileSystem(),
     resolvePreviewUrl: async (attachment) => pathToFileUri(attachment.storageKey),
   });

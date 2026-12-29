@@ -65,7 +65,7 @@ export function createAccessCommand(): Command {
     access
       .command("revoke")
       .description("Revoke an account (acc_), a device (cred_), or an invite (inv_)")
-      .argument("<id>", "Account, device, or invite id from paseo access ls"),
+      .argument("<id>", "Account, device, or invite id from agentlink access ls"),
   ).action(withOutput(runRevokeCommand));
 
   return access;

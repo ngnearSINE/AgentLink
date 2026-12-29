@@ -1,15 +1,15 @@
-import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
+import { PluginTranslationRuntime } from "@agentlink/plugin/client/host";
 import { i18n } from "@/i18n/i18next";
 import type { AudioEngine } from "@/audio";
 import { useMemo, useSyncExternalStore } from "react";
 import { QueryClient } from "@tanstack/react-query";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { assertPluginCompatibility } from "@getpaseo/protocol/plugin-requirements";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import { assertPluginCompatibility } from "@agentlink/protocol/plugin-requirements";
 import { resolveAppVersion } from "@/utils/app-version";
 import { createPluginClientRuntime } from "./client-runtime";
 import {
   createMutableServerChannel,
-  createServerPaseoApi,
+  createServerAgentLinkApi,
   createServerPluginInvoke,
   type MutableServerChannel,
   type ServerChannel,
@@ -42,7 +42,7 @@ export class PluginRegistry {
 
   constructor(
     private readonly dependencies: {
-      localeSource: import("@getpaseo/plugin/client/host").PluginLocaleSource;
+      localeSource: import("@agentlink/plugin/client/host").PluginLocaleSource;
       version: string | null;
       createRuntime: typeof createPluginClientRuntime;
       /**
@@ -140,7 +140,7 @@ export class PluginRegistry {
           plugin.id !== options.replacePluginId &&
           plugin.id === entry.id &&
           plugin.clientBundle === entry.clientBundle &&
-          plugin.requirements?.paseo === entry.requirements?.paseo &&
+          plugin.requirements?.agentlink === entry.requirements?.agentlink &&
           plugin.requirements?.app === entry.requirements?.app,
       );
       return existing && this.isAllowed(serverId, entry) ? [existing] : [];
@@ -257,7 +257,7 @@ export class PluginRegistry {
         lifetime,
         locale: this.dependencies.localeSource.getLocale(),
         i18n: new PluginTranslationRuntime(this.dependencies.localeSource),
-        paseo: createServerPaseoApi({ channel, signal: lifetime.signal }),
+        agentlink: createServerAgentLinkApi({ channel, signal: lifetime.signal }),
         invoke: createServerPluginInvoke({
           channel,
           pluginId: entry.id,
@@ -288,9 +288,9 @@ export class PluginRegistry {
         () => this.publish(),
       );
       Object.assign(installation, evaluated);
-      const paseo = installation.paseo;
+      const agentlink = installation.agentlink;
       installation.cleanup = async () => {
-        const results = await Promise.allSettled([paseo.dispose(), evaluated.cleanup()]);
+        const results = await Promise.allSettled([agentlink.dispose(), evaluated.cleanup()]);
         const failures = results.filter((result) => result.status === "rejected");
         if (failures.length)
           throw new AggregateError(
@@ -303,7 +303,7 @@ export class PluginRegistry {
     } catch (error) {
       installation?.lifetime.abort();
       installation?.i18n.dispose();
-      void installation?.paseo
+      void installation?.agentlink
         .dispose()
         .catch((failure) => console.warn(`[Plugins] API cleanup failed for ${key}`, failure));
       this.evaluationErrors.set(key, error instanceof Error ? error.message : String(error));

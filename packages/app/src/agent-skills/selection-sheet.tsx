@@ -12,7 +12,7 @@ import { confirmDialog } from "@/utils/confirm-dialog";
 import type {
   AgentSkillSelection as SkillSelection,
   AgentSkillsSaveResult as SkillsSaveResult,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 
 interface SkillSelectionSheetProps {
   visible: boolean;

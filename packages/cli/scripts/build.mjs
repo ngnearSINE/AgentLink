@@ -1,7 +1,7 @@
-// Bundles @getpaseo/cli into thin ESM entrypoints plus lazy code-split command chunks.
-// Keeps @getpaseo/server's thin subpaths (daemon-files, compile-cache) bundled for cheap startup
-// while leaving @getpaseo/server and its heavy subpaths external so daemon spawning and heavy commands
-// resolve from the installed @getpaseo/server package.
+// Bundles @agentlink/cli into thin ESM entrypoints plus lazy code-split command chunks.
+// Keeps @agentlink/server's thin subpaths (daemon-files, compile-cache) bundled for cheap startup
+// while leaving @agentlink/server and its heavy subpaths external so daemon spawning and heavy commands
+// resolve from the installed @agentlink/server package.
 
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
@@ -12,15 +12,15 @@ const packageRoot = fileURLToPath(new URL("..", import.meta.url));
 const defaultOutDir = path.join(packageRoot, "dist");
 
 const BUNDLED_SERVER_SUBPATHS = new Set([
-  "@getpaseo/server/daemon-files",
-  "@getpaseo/server/compile-cache",
+  "@agentlink/server/daemon-files",
+  "@agentlink/server/compile-cache",
 ]);
 
 // Exported so the startup boundary test analyzes the same graph the build ships.
 export const externalServerExceptThinSubpaths = {
   name: "external-server-except-thin-subpaths",
   setup(buildContext) {
-    buildContext.onResolve({ filter: /^@getpaseo\/server(\/.*)?$/ }, (args) => {
+    buildContext.onResolve({ filter: /^@agentlink\/server(\/.*)?$/ }, (args) => {
       if (BUNDLED_SERVER_SUBPATHS.has(args.path)) {
         return null;
       }
@@ -30,7 +30,7 @@ export const externalServerExceptThinSubpaths = {
 };
 
 /**
- * Bundles `@getpaseo/cli` into thin ESM entrypoints and shared lazy command chunks.
+ * Bundles `@agentlink/cli` into thin ESM entrypoints and shared lazy command chunks.
  */
 export async function buildCli(options = {}) {
   const outDir = options.outDir ?? defaultOutDir;
@@ -58,7 +58,7 @@ export async function buildCli(options = {}) {
     ...(options.conditions ? { conditions: options.conditions } : {}),
     chunkNames: "chunks/[name]-[hash]",
     define: {
-      __PASEO_CLI_VERSION__: JSON.stringify(pkg.version),
+      __AGENTLINK_CLI_VERSION__: JSON.stringify(pkg.version),
     },
     external: [
       // Optional native addons probed by `ws` at runtime.
@@ -68,7 +68,7 @@ export async function buildCli(options = {}) {
     plugins: [externalServerExceptThinSubpaths],
     // Bundled CommonJS dependencies (`commander`, `ws`) call require() for Node built-ins.
     banner: {
-      js: 'import { createRequire as __paseoCliCreateRequire } from "node:module"; const require = __paseoCliCreateRequire(import.meta.url);',
+      js: 'import { createRequire as __agentLinkCliCreateRequire } from "node:module"; const require = __agentLinkCliCreateRequire(import.meta.url);',
     },
     logLevel: "warning",
   });

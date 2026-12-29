@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TFunction } from "i18next";
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
+import type { DaemonSessionSummary } from "@agentlink/protocol/daemon-clients";
 import {
   describeSessionStatus,
   formatAppDetail,
@@ -144,14 +144,14 @@ describe("device-display formatting", () => {
     expect(formatDeviceDetail(legacy)).toBeNull();
 
     const hub = makeSession({
-      name: "Paseo Hub",
+      name: "AgentLink Hub",
       clientType: "hub",
       appKind: "hub",
       appVersion: null,
       transport: "hub",
       authMethod: "hub",
     });
-    expect(formatSessionTitle(hub, t)).toBe("Paseo Hub");
+    expect(formatSessionTitle(hub, t)).toBe("AgentLink Hub");
     expect(formatSessionHint(hub, null, t)).toBe("Hub");
     expect(formatDeviceDetail(hub)).toBeNull();
     expect(formatAppDetail(hub, t)).toBe("Hub");

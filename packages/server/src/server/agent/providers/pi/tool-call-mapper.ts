@@ -342,7 +342,7 @@ export interface ResolvePiToolMcpIdentityInput {
   toolName: string;
   result?: PiToolResult;
   extensionMcp?: McpToolIdentity;
-  paseoToolNames?: ReadonlySet<string>;
+  agentLinkToolNames?: ReadonlySet<string>;
 }
 
 export function resolvePiToolMcpIdentity(
@@ -351,18 +351,18 @@ export function resolvePiToolMcpIdentity(
   if (input.extensionMcp) {
     return input.extensionMcp;
   }
-  const { toolName, result, paseoToolNames } = input;
+  const { toolName, result, agentLinkToolNames } = input;
   if (result !== undefined && result !== null && typeof result !== "string" && result.details) {
-    if (result.details.server === "paseo" && result.details.tool === toolName) {
-      return { server: "paseo", tool: toolName };
+    if (result.details.server === "agentlink" && result.details.tool === toolName) {
+      return { server: "agentlink", tool: toolName };
     }
     // Reject calls whose result explicitly names another server or tool.
     if (typeof result.details.server === "string") {
       return undefined;
     }
   }
-  if (paseoToolNames?.has(toolName)) {
-    return { server: "paseo", tool: toolName };
+  if (agentLinkToolNames?.has(toolName)) {
+    return { server: "agentlink", tool: toolName };
   }
   return undefined;
 }

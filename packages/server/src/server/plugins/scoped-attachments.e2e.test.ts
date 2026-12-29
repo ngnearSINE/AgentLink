@@ -1,13 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { access, mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { DaemonRpcError, type DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonRpcError, type DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { materializeProviderImage } from "../agent/providers/provider-image-output.js";
 import { hashDaemonPassword } from "../auth.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "../test-utils/agentlink-daemon.js";
 import {
   makeOwnerIpcClient,
   makeTestDaemonClient,
@@ -20,7 +23,7 @@ const PNG = Buffer.from(
   "base64",
 );
 
-let daemon: TestPaseoDaemon;
+let daemon: TestAgentLinkDaemon;
 let owner: DaemonClient;
 /** Scoped to one directory, with `workspace.write`. */
 let writer: DaemonClient;
@@ -32,7 +35,7 @@ let generatedDir: string;
 let outsideSecret: string;
 
 beforeEach(async () => {
-  const root = await createTempDir("paseo-scoped-attachments-");
+  const root = await createTempDir("agentlink-scoped-attachments-");
   scopedDir = path.join(root, "scoped");
   await mkdir(scopedDir);
   outsideSecret = path.join(root, "secret.png");
@@ -41,7 +44,7 @@ beforeEach(async () => {
   const authDir = await writeTestPlugin(
     "scoped-attachments-auth",
     VERSION,
-    `import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import type { PluginServerContext } from "@agentlink/plugin/server";
 const read = ["daemon.read", "workspace.read"] as const;
 export default function contribute(server: PluginServerContext) {
   server.registerAccessAuthenticator({
@@ -65,7 +68,7 @@ export default function contribute(server: PluginServerContext) {
   return () => {};
 }`,
   );
-  daemon = await createTestPaseoDaemon({
+  daemon = await createTestAgentLinkDaemon({
     daemonVersion: VERSION,
     pluginsEnabled: true,
     auth: { password: hashDaemonPassword("owner-pw") },
@@ -80,8 +83,8 @@ export default function contribute(server: PluginServerContext) {
     pluginAuth: { payload: { token: "reader" } },
   });
   await Promise.all([owner.connect(), writer.connect(), reader.connect()]);
-  uploadsDir = path.join(daemon.paseoHome, "uploads");
-  generatedDir = path.join(daemon.paseoHome, "paseo-attachments");
+  uploadsDir = path.join(daemon.agentLinkHome, "uploads");
+  generatedDir = path.join(daemon.agentLinkHome, "agentlink-attachments");
 }, 60_000);
 
 afterEach(async () => {
@@ -110,7 +113,7 @@ async function saveAttachments(): Promise<{ uploadedImage: string; generatedImag
     mimeType: "image/png",
     bytes: PNG,
   });
-  vi.stubEnv("PASEO_HOME", daemon.paseoHome);
+  vi.stubEnv("AGENTLINK_HOME", daemon.agentLinkHome);
   const generated = await materializeProviderImage({
     data: PNG.toString("base64"),
     mimeType: "image/png",
@@ -239,7 +242,7 @@ test("scoped sessions cannot reach other files through the attachment directorie
     path.join(uploadsDir, "upload_not-a-uuid", "photo.png"),
     path.join(generatedDir, "notes.png"),
     path.join(generatedDir, `.pending-${randomUUID()}`),
-    path.join(daemon.paseoHome, "desktop-attachments", "photo.png"),
+    path.join(daemon.agentLinkHome, "desktop-attachments", "photo.png"),
   ];
   for (const file of misplaced) {
     await mkdir(path.dirname(file), { recursive: true });

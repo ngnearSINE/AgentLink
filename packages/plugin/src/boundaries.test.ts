@@ -63,16 +63,16 @@ function boundaryViolations(entry: string, runtime: "shared" | "server" | "clien
       } else if (runtime === "shared") {
         if (
           specifier !== "zod" &&
-          specifier !== "@getpaseo/protocol/agent-types" &&
-          specifier !== "@getpaseo/protocol/provider-config" &&
-          specifier !== "@getpaseo/protocol/daemon-permissions" &&
-          specifier !== "@getpaseo/protocol/session-scope"
+          specifier !== "@agentlink/protocol/agent-types" &&
+          specifier !== "@agentlink/protocol/provider-config" &&
+          specifier !== "@agentlink/protocol/daemon-permissions" &&
+          specifier !== "@agentlink/protocol/session-scope"
         )
           violations.push(label);
       } else if (runtime === "server") {
-        if (uiDependency.test(specifier) || /^@getpaseo\/plugin\/client(\/|$)/.test(specifier))
+        if (uiDependency.test(specifier) || /^@agentlink\/plugin\/client(\/|$)/.test(specifier))
           violations.push(label);
-      } else if (isBuiltin(specifier) || /^@getpaseo\/plugin\/server(\/|$)/.test(specifier)) {
+      } else if (isBuiltin(specifier) || /^@agentlink\/plugin\/server(\/|$)/.test(specifier)) {
         violations.push(label);
       }
     }
@@ -127,15 +127,15 @@ describe("plugin SDK import boundaries", () => {
     expect("DEFAULT_PLUGIN_RPC_PERMISSIONS" in root).toBe(false);
   });
 
-  it("typechecks caller-scoped ctx.paseo, server.paseo, permissions, and access audit hooks", () => {
+  it("typechecks caller-scoped ctx.agentlink, server.agentlink, permissions, and access audit hooks", () => {
     expect(
       typeErrors(`
-      import { defineRpc, defineSubscription } from "@getpaseo/plugin";
+      import { defineRpc, defineSubscription } from "@agentlink/plugin";
       import type {
         PluginAccount,
         PluginCallOrigin,
         PluginServerContext,
-      } from "@getpaseo/plugin/server";
+      } from "@agentlink/plugin/server";
       import { z } from "zod";
       const ping = defineRpc({
         name: "ping",
@@ -150,12 +150,12 @@ describe("plugin SDK import boundaries", () => {
         event: z.object({ sessionId: z.string().optional() }),
       });
       export default function contribute(server: PluginServerContext) {
-        void server.paseo.access.accounts.list();
+        void server.agentlink.access.accounts.list();
         server.handle(ping, (_input, ctx) => {
           const account: PluginAccount = ctx.account;
           const origin: PluginCallOrigin = ctx.origin;
           void origin;
-          void ctx.paseo.agents.list();
+          void ctx.agentlink.agents.list();
           return { accountId: account.id, service: account.service };
         });
         server.handle(events, (_input, ctx) => {
@@ -203,7 +203,7 @@ describe("plugin SDK import boundaries", () => {
       import type {
         PluginServerContribution,
         PluginServerHost,
-      } from "@getpaseo/plugin/server";
+      } from "@agentlink/plugin/server";
       const contribute: PluginServerContribution = async (server) => {
         const host: PluginServerHost = server.host;
         const label: string = host.id + host.label + server.dataDir;
@@ -239,10 +239,10 @@ describe("plugin SDK import boundaries", () => {
   it("typechecks a 0.12 reveal-hook consumer without exposing the hook on current UI", () => {
     expect(
       typeErrors(`
-      import { useRevealedText, Icon } from "@getpaseo/plugin/client/react-native";
-      import { StreamedText } from "@getpaseo/plugin/client/ui";
+      import { useRevealedText, Icon } from "@agentlink/plugin/client/react-native";
+      import { StreamedText } from "@agentlink/plugin/client/ui";
       // @ts-expect-error the legacy hook is not part of the current UI API
-      import { useRevealedText as currentHook } from "@getpaseo/plugin/client/ui";
+      import { useRevealedText as currentHook } from "@agentlink/plugin/client/ui";
       import { Text } from "react-native";
       function LegacyRow({ text, phase }: { text: string; phase: "streaming" | "complete" }) {
         const revealed: string = useRevealedText(text, phase);
@@ -283,8 +283,8 @@ describe("plugin example import boundaries", () => {
       if (specifier.startsWith(".")) {
         const imported = owner(resolveLocal(file, specifier));
         if (imported !== "shared" && imported !== runtime) violations.push(specifier);
-      } else if (specifier.startsWith("@getpaseo/plugin")) {
-        const entry = specifier.replace("@getpaseo/plugin", ".") as keyof typeof entries;
+      } else if (specifier.startsWith("@agentlink/plugin")) {
+        const entry = specifier.replace("@agentlink/plugin", ".") as keyof typeof entries;
         if (
           entry === "./client/host" ||
           entry.startsWith("./internal/") ||
@@ -307,7 +307,7 @@ describe("plugin panel SDK boundary", () => {
   it("accepts uniform params and persisted tab state alongside 0.12 panels", () => {
     expect(
       typeErrors(`
-      import { type PluginClientContext, type PluginFilePanelProps, type PluginOpenScreenInput, type PluginScreenProps, type PluginWorkspacePanelProps, type PluginAgentPanelProps, type PluginTab, useTabState } from "@getpaseo/plugin/client";
+      import { type PluginClientContext, type PluginFilePanelProps, type PluginOpenScreenInput, type PluginScreenProps, type PluginWorkspacePanelProps, type PluginAgentPanelProps, type PluginTab, useTabState } from "@agentlink/plugin/client";
       import { z } from "zod";
       function FilePanel({ params, revision, tab, file, openScreen }: PluginFilePanelProps) {
         const [state, setState] = useTabState(tab, z.object({ view: z.enum(["preview", "source"]) }), { view: "preview" });
@@ -375,7 +375,7 @@ describe("plugin panel SDK boundary", () => {
         type PluginClientContext,
         type PluginPanelTargetParams,
         type PluginWorkspacePanelProps,
-      } from "@getpaseo/plugin/client";
+      } from "@agentlink/plugin/client";
       import { z } from "zod";
       const prSchema = z.object({ prNumber: z.number(), commentId: z.string().optional() });
       function ExternalPrPanel({ params, revision }: PluginWorkspacePanelProps<z.infer<typeof prSchema>>) {
@@ -510,23 +510,23 @@ describe("plugin workspace layout SDK boundary", () => {
         type PluginWorkspaceLayout,
         type PluginWorkspaceLayoutEvent,
         type PluginWorkspaceLayoutState,
-      } from "@getpaseo/plugin/client";
+      } from "@agentlink/plugin/client";
       function focusedFile(state: PluginWorkspaceLayoutState): string | null {
         const tab: PluginLayoutTab | undefined = state.tabs.find((entry) => entry.id === state.focusedTabId);
-        return tab?.panelId === "paseo/file" ? String(tab.params.path) : null;
+        return tab?.panelId === "agentlink/file" ? String(tab.params.path) : null;
       }
       function ReviewPanel({ workspaceId, params }: PluginAgentPanelProps) {
         const layout: PluginWorkspaceLayout = useWorkspaceLayout(workspaceId);
         const path: string | null = useWorkspaceLayout(workspaceId, focusedFile);
         function arrange() {
           const agentParams: PluginPanelTargetParams = { agentId: params.agentId };
-          const target: PluginPanelTarget = { panelId: "paseo/agent", params: agentParams };
+          const target: PluginPanelTarget = { panelId: "agentlink/agent", params: agentParams };
           const agent: PluginTabLocation = layout.open(target);
           if (!agent.paneId) return;
           const placement: PluginTabPlacement = { type: "split", paneId: agent.paneId, side: "right", size: 0.4 };
           const options: PluginOpenTabOptions = { placement };
           const review = layout.open({ panelId: "review", params: agentParams }, options);
-          layout.open({ panelId: "paseo/diff" }, { placement: { type: "pane", paneId: agent.paneId }, intent: "background" });
+          layout.open({ panelId: "agentlink/diff" }, { placement: { type: "pane", paneId: agent.paneId }, intent: "background" });
           layout.open({ panelId: "acme-coverage/report" }, { placement: { type: "beside" }, intent: "new" });
           layout.open({ panelId: "findings" }, { placement: { type: "explorer" }, intent: "reveal" });
           const moved: PluginTabLocation = layout.move(review.tabId, { type: "focused" });
@@ -580,7 +580,7 @@ describe("plugin workspace layout reach SDK boundary", () => {
         type PluginClientContext,
         type PluginWorkspaceLayout,
         type PluginWorkspacePanelProps,
-      } from "@getpaseo/plugin/client";
+      } from "@agentlink/plugin/client";
       function Panel({ tab }: PluginWorkspacePanelProps) {
         const id: string = tab.id;
         // @ts-expect-error the host names the tab
@@ -593,13 +593,13 @@ describe("plugin workspace layout reach SDK boundary", () => {
         client.addCommandCenterItem({ id: "workspace", title: "Workspace", icon: "File", context: "workspace",
           onSelect({ workspaceLayout }) { workspaceLayout.open({ panelId: "panel" }); } });
         client.addSlashCommand({ name: "aside", description: "Aside", argumentHint: "<message>", context: "agent",
-          async onSubmit({ args, agent, workspace, paseo, workspaceLayout }) {
-            const aside = await paseo.workspaces.ref(workspace.id).agents.create({
+          async onSubmit({ args, agent, workspace, agentlink, workspaceLayout }) {
+            const aside = await agentlink.workspaces.ref(workspace.id).agents.create({
               config: { provider: \`\${agent.provider}/\${agent.model}\` },
               parent: agent.id,
               prompt: args,
             });
-            workspaceLayout.open({ panelId: "paseo/agent", params: { agentId: aside.id } }, { placement: { type: "explorer" } });
+            workspaceLayout.open({ panelId: "agentlink/agent", params: { agentId: aside.id } }, { placement: { type: "explorer" } });
           } });
         client.addCommandCenterItem({ id: "global", title: "Global", icon: "File", context: "global",
           onSelect(context) {
@@ -617,8 +617,8 @@ describe("plugin composer SDK boundary", () => {
   it("lets a composer item read and change the composer through typed commands and controls", () => {
     expect(
       typeErrors(`
-      import { useComposer, type PluginClientContext } from "@getpaseo/plugin/client";
-      import { Action, Select, Toggle } from "@getpaseo/plugin/client/ui";
+      import { useComposer, type PluginClientContext } from "@agentlink/plugin/client";
+      import { Action, Select, Toggle } from "@agentlink/plugin/client/ui";
       function Item() {
         const composer = useComposer();
         const context: "agent" | "draft" | "new-workspace" = composer.context;
@@ -655,7 +655,7 @@ describe("plugin composers by reference SDK boundary", () => {
   it("reaches a running agent's composer from any component and from every command context", () => {
     expect(
       typeErrors(`
-      import { useComposers, type PluginClientContext } from "@getpaseo/plugin/client";
+      import { useComposers, type PluginClientContext } from "@agentlink/plugin/client";
       function Button() {
         const [focused] = useComposers({ focused: true });
         const byId = useComposers({ agentId: "agent-1" });
@@ -700,8 +700,8 @@ describe("plugin New workspace SDK boundary", () => {
   it("lets a New workspace item read the setup and change it through typed commands and a Combobox", () => {
     expect(
       typeErrors(`
-      import { useNewWorkspace, type PluginClientContext } from "@getpaseo/plugin/client";
-      import { Combobox } from "@getpaseo/plugin/client/ui";
+      import { useNewWorkspace, type PluginClientContext } from "@agentlink/plugin/client";
+      import { Combobox } from "@agentlink/plugin/client/ui";
       interface Issue { id: string; label: string; branch: string }
       function Item() {
         const newWorkspace = useNewWorkspace();
@@ -753,12 +753,12 @@ describe("plugin agent tools SDK boundary", () => {
         type AgentToolResult,
         type AgentToolContext,
         type AgentToolDefinition,
-      } from "@getpaseo/plugin/server";
+      } from "@agentlink/plugin/server";
       const tool: AgentToolDefinition = defineAgentTool({
         name: "create_issue",
         description: "Create an issue",
         input: z.object({ title: z.string(), count: z.string().transform(Number) }),
-        async execute(input, { agent, paseo, notifications, signal }) {
+        async execute(input, { agent, agentlink, notifications, signal }) {
           const count: number = input.count;
           // @ts-expect-error input is inferred from the schema
           input.missing;
@@ -819,8 +819,8 @@ describe("lifecycle hook SDK types", () => {
   it("infers payloads and replacement requests and requires async handlers and new names", () => {
     expect(
       typeErrors(`
-      import type { PluginServerContext, PluginHooks, PluginHookPayload, PluginHookResult, PluginLaunchWrap, PluginArchiveWarning } from "@getpaseo/plugin/server";
-      import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+      import type { PluginServerContext, PluginHooks, PluginHookPayload, PluginHookResult, PluginLaunchWrap, PluginArchiveWarning } from "@agentlink/plugin/server";
+      import type { AgentTimelineItem } from "@agentlink/protocol/agent-types";
       export default function contribute(server: PluginServerContext) {
         server.addHook("worktree.create.before", async ({ request }) => {
           if (request.kind === "checkout-branch") {
@@ -917,12 +917,12 @@ describe("lifecycle hook SDK types", () => {
           ...request,
           wrap: ["/usr/bin/sandbox", "--workspace", request.workspaceId ?? "none"],
         }));
-        server.addHook("agent.turn.after", async (event, { paseo, signal }) => {
+        server.addHook("agent.turn.after", async (event, { agentlink, signal }) => {
           const { agent, outcome } = event;
           const kind: "completed" | "failed" | "canceled" = outcome.kind;
           // @ts-expect-error Turn payloads carry no history; read it from the agent's timeline.
           event.timeline;
-          const turn = await paseo.agents
+          const turn = await agentlink.agents
             .ref(agent.id)
             .timeline.refetch({ direction: "tail", limit: 1, wholeTurns: true });
           const items: readonly AgentTimelineItem[] = turn.entries
@@ -958,27 +958,27 @@ describe("workspace archive SDK boundary", () => {
   it("archives with options, reports warnings, and keeps the positional request id", () => {
     expect(
       typeErrors(`
-      import type { PaseoApi, PaseoArchiveWarning, PaseoWorkspaceArchiveResult } from "@getpaseo/client";
-      async function archive(paseo: PaseoApi, forwardedRequestId?: string) {
-        const result: PaseoWorkspaceArchiveResult = await paseo.workspaces.archive("wks", {
+      import type { AgentLinkApi, AgentLinkArchiveWarning, AgentLinkWorkspaceArchiveResult } from "@agentlink/client";
+      async function archive(agentlink: AgentLinkApi, forwardedRequestId?: string) {
+        const result: AgentLinkWorkspaceArchiveResult = await agentlink.workspaces.archive("wks", {
           force: true,
           requestId: "archive-1",
         });
-        const warnings: PaseoArchiveWarning[] | undefined = result.warnings;
+        const warnings: AgentLinkArchiveWarning[] | undefined = result.warnings;
         const message: string | undefined = warnings?.[0]?.message;
         const plugin: { id: string; name: string } | undefined = warnings?.[0]?.plugin;
-        await paseo.workspaces.archive("wks");
-        await paseo.workspaces.archive("wks", {});
-        await paseo.workspaces.ref("wks").archive({ force: true });
+        await agentlink.workspaces.archive("wks");
+        await agentlink.workspaces.archive("wks", {});
+        await agentlink.workspaces.ref("wks").archive({ force: true });
         // Deprecated: a positional request id keeps compiling.
-        await paseo.workspaces.archive("wks", "archive-2");
-        await paseo.workspaces.ref("wks").archive("archive-3");
+        await agentlink.workspaces.archive("wks", "archive-2");
+        await agentlink.workspaces.ref("wks").archive("archive-3");
         // Deprecated: an optional request id forwarded from a caller keeps compiling.
-        await paseo.workspaces.archive("wks", forwardedRequestId);
-        await paseo.workspaces.ref("wks").archive(forwardedRequestId);
-        await paseo.workspaces.ref("wks").archive();
+        await agentlink.workspaces.archive("wks", forwardedRequestId);
+        await agentlink.workspaces.ref("wks").archive(forwardedRequestId);
+        await agentlink.workspaces.ref("wks").archive();
         // @ts-expect-error force is a boolean
-        await paseo.workspaces.archive("wks", { force: "yes" });
+        await agentlink.workspaces.archive("wks", { force: "yes" });
         void message;
         void plugin;
       }
@@ -992,12 +992,12 @@ describe("agent session reload SDK boundary", () => {
   it("exposes reload separately from snapshot refresh", () => {
     expect(
       typeErrors(`
-      import { type PluginServerContext } from "@getpaseo/plugin/server";
-      import { type PaseoAgentRefetchResult } from "@getpaseo/client";
-      async function reload(server: PluginServerContext, paseo: import("@getpaseo/client").PaseoApi) {
-        const agent = paseo.agents.ref("chosen-agent");
-        const read: PaseoAgentRefetchResult | null = await agent.refresh("read-snapshot");
-        const reopened: PaseoAgentRefetchResult | null = await agent.reload({ requestId: "reload-session" });
+      import { type PluginServerContext } from "@agentlink/plugin/server";
+      import { type AgentLinkAgentRefetchResult } from "@agentlink/client";
+      async function reload(server: PluginServerContext, agentlink: import("@agentlink/client").AgentLinkApi) {
+        const agent = agentlink.agents.ref("chosen-agent");
+        const read: AgentLinkAgentRefetchResult | null = await agent.refresh("read-snapshot");
+        const reopened: AgentLinkAgentRefetchResult | null = await agent.reload({ requestId: "reload-session" });
         await agent.send("Answer decision", { activeTurnBehavior: "queue" });
         await agent.reload();
         // @ts-expect-error reload options can grow without a positional signature change
@@ -1012,10 +1012,10 @@ describe("plugin subscription SDK boundary", () => {
   it("types contracts, overloaded handlers, the client hook, and the client entry handle", () => {
     expect(
       typeErrors(`
-      import { defineRpc, defineSubscription, type PluginCleanup, type SubscriptionEvent, type SubscriptionInput } from "@getpaseo/plugin";
-      import type { PluginClientContext } from "@getpaseo/plugin/client";
-      import { useRpc, useSubscription } from "@getpaseo/plugin/client";
-      import type { PluginServerContext, PluginSubscriptionContext } from "@getpaseo/plugin/server";
+      import { defineRpc, defineSubscription, type PluginCleanup, type SubscriptionEvent, type SubscriptionInput } from "@agentlink/plugin";
+      import type { PluginClientContext } from "@agentlink/plugin/client";
+      import { useRpc, useSubscription } from "@agentlink/plugin/client";
+      import type { PluginServerContext, PluginSubscriptionContext } from "@agentlink/plugin/server";
       import { z } from "zod";
       const diffWatch = defineSubscription({
         name: "diff.watch",
@@ -1031,7 +1031,7 @@ describe("plugin subscription SDK boundary", () => {
       const input: SubscriptionInput<typeof diffWatch> = { a: "main", b: "HEAD" };
       const event: SubscriptionEvent<typeof diffWatch> = { path: "a.ts", status: "added" };
       function server(server: PluginServerContext) {
-        server.handle(diffWatch, ({ a, b }, { push, signal, paseo }: PluginSubscriptionContext<SubscriptionEvent<typeof diffWatch>>) => {
+        server.handle(diffWatch, ({ a, b }, { push, signal, agentlink }: PluginSubscriptionContext<SubscriptionEvent<typeof diffWatch>>) => {
           const pushed: Promise<void> = push({ path: a + b, status: "modified" });
           // @ts-expect-error events follow the contract
           void push({ path: 1, status: "modified" });
@@ -1086,7 +1086,7 @@ describe("sidebar data SDK boundary", () => {
   it("keeps a project's kind non-null while a workspace may have no project", () => {
     expect(
       typeErrors(`
-      import type { PluginProjectSnapshot, PluginWorkspaceSnapshot } from "@getpaseo/plugin";
+      import type { PluginProjectSnapshot, PluginWorkspaceSnapshot } from "@agentlink/plugin";
       function read(project: PluginProjectSnapshot, workspace: PluginWorkspaceSnapshot) {
         const kind: "git" | "non_git" | "directory" = project.kind;
         const workspaceProjectKind: PluginProjectSnapshot["kind"] | null = workspace.projectKind;
@@ -1101,8 +1101,8 @@ describe("sidebar data SDK boundary", () => {
   it("accepts references and preserves string-id panel consumers", () => {
     expect(
       typeErrors(`
-      import { useWorkspace, useAgent, usePaseo, type PluginClientContext, type PluginSidebarViewProps, type WorkspaceRef, type AgentRef, useProject, useTerminal, useWorkspaces, useAgents, useProjects, useTerminals, type ProjectRef, type TerminalRef, type Query, type Group } from "@getpaseo/plugin/client";
-      import type { PluginWorkspaceSnapshot } from "@getpaseo/plugin";
+      import { useWorkspace, useAgent, useAgentLink, type PluginClientContext, type PluginSidebarViewProps, type WorkspaceRef, type AgentRef, useProject, useTerminal, useWorkspaces, useAgents, useProjects, useTerminals, type ProjectRef, type TerminalRef, type Query, type Group } from "@agentlink/plugin/client";
+      import type { PluginWorkspaceSnapshot } from "@agentlink/plugin";
       function Panel({ workspace, agent }: { workspace: WorkspaceRef; agent: AgentRef }) {
         const snapshot: PluginWorkspaceSnapshot | null = useWorkspace(workspace);
         const workspaceIssues: unknown = snapshot?.metadata.issues;
@@ -1124,14 +1124,14 @@ describe("sidebar data SDK boundary", () => {
         const groups: readonly Group<AgentRef>[] = useAgents({ groupBy: item => item.status });
         const projects: readonly ProjectRef[] = useProjects({ hosts: [workspace.hostId] });
         const terminals: readonly TerminalRef[] = useTerminals();
-        const paseo = usePaseo();
-        void paseo.workspaces.ref(workspace).setPinned(true);
-        void paseo.workspaces.ref(workspace).setLabel("Later", { assigned: true });
-        void paseo.workspaces.ref(workspace).setMetadata({ issues: ["https://github.com/getpaseo/paseo/issues/1"], body: null });
-        void paseo.workspaces.ref("old-id").setTitle("Title");
-        if (projects[0]) { paseo.projects.ref(projects[0]).open(); void paseo.projects.ref(projects[0]).createWorkspace(); }
-        if (terminals[0]) { paseo.terminals.ref(terminals[0]).focus(); void paseo.terminals.ref(terminals[0]).kill(); }
-        void paseo.agents.ref(agent);
+        const agentlink = useAgentLink();
+        void agentlink.workspaces.ref(workspace).setPinned(true);
+        void agentlink.workspaces.ref(workspace).setLabel("Later", { assigned: true });
+        void agentlink.workspaces.ref(workspace).setMetadata({ issues: ["https://github.com/ngnearSINE/AgentLink/issues/1"], body: null });
+        void agentlink.workspaces.ref("old-id").setTitle("Title");
+        if (projects[0]) { agentlink.projects.ref(projects[0]).open(); void agentlink.projects.ref(projects[0]).createWorkspace(); }
+        if (terminals[0]) { agentlink.terminals.ref(terminals[0]).focus(); void agentlink.terminals.ref(terminals[0]).kill(); }
+        void agentlink.agents.ref(agent);
         if (projects[0]) useProject(projects[0], item => item.displayName);
         if (terminals[0]) useTerminal(terminals[0]);
         function View(props: PluginSidebarViewProps) {
@@ -1164,11 +1164,11 @@ describe("worktree manager SDK boundary", () => {
         PluginWorktreeRemoveResult,
         PluginWorktreeRestoreRequest,
         PluginWorktreeRestoreResult,
-      } from "@getpaseo/plugin/server";
+      } from "@agentlink/plugin/server";
 
       export default function contribute(server: PluginServerContext) {
         const manager: WorktreeManagerRegistration = {
-          async create(request: PluginWorktreeCreateInput, { paseo, signal }) {
+          async create(request: PluginWorktreeCreateInput, { agentlink, signal }) {
             const untrusted: boolean = request.untrusted;
             const headSha: string | undefined = request.headSha;
             void headSha;
@@ -1183,7 +1183,7 @@ describe("worktree manager SDK boundary", () => {
               if (!start || untrusted) return;
             }
             if (signal.aborted) return;
-            void paseo;
+            void agentlink;
             const result: PluginWorktreeCreateResult = { type: "created", path: request.path };
             return result;
           },
@@ -1233,14 +1233,14 @@ describe("plugin notifications SDK boundary", () => {
         PluginNotificationSendInput,
         PluginNotificationSendResult,
         PluginNotificationOpenTarget,
-      } from "@getpaseo/plugin/server";
+      } from "@agentlink/plugin/server";
       import type {
         PluginClientContext,
         PluginHostNavigationActions,
         PluginNotificationOpenContext,
         PluginNotificationOpenEvent,
         PluginNotificationOpenHandler,
-      } from "@getpaseo/plugin/client";
+      } from "@agentlink/plugin/client";
 
       export async function sendFromServer(server: PluginServerContext) {
         const notifications: PluginNotifications = server.notifications;
@@ -1327,7 +1327,7 @@ describe("tunnel provider SDK boundary", () => {
         TunnelStability,
         TunnelStatusContext,
         TunnelTarget,
-      } from "@getpaseo/plugin/server";
+      } from "@agentlink/plugin/server";
 
       export default function contribute(server: PluginServerContext) {
         const provider: TunnelProviderRegistration = {
@@ -1335,8 +1335,8 @@ describe("tunnel provider SDK boundary", () => {
           label: "Acme Tunnel",
           description: "Expose local HTTP targets through Acme.",
           docsUrl: "https://example.com/docs/tunnel",
-          async status({ paseo, signal }: TunnelStatusContext): Promise<TunnelProviderStatus> {
-            void paseo;
+          async status({ agentlink, signal }: TunnelStatusContext): Promise<TunnelProviderStatus> {
+            void agentlink;
             if (signal.aborted) {
               return {
                 status: "unavailable",
@@ -1347,13 +1347,13 @@ describe("tunnel provider SDK boundary", () => {
             }
             return { status: "available", detail: "v1.0.0" };
           },
-          async open(target: TunnelTarget, { paseo, signal, report }: TunnelOpenContext) {
+          async open(target: TunnelTarget, { agentlink, signal, report }: TunnelOpenContext) {
             const id: string = target.id;
             const host: string = target.host;
             const port: number = target.port;
             const label: string | undefined = target.label;
             const slug: string | undefined = target.slug;
-            void [id, host, port, label, slug, paseo];
+            void [id, host, port, label, slug, agentlink];
             // @ts-expect-error target fields are read-only
             target.port = 8080;
             const stability: TunnelStability = "ephemeral";
@@ -1395,12 +1395,12 @@ describe("provider icon SDK boundary", () => {
         PluginClientContext,
         PluginProviderIconProps,
         PluginSurfaceProps,
-      } from "@getpaseo/plugin/client";
+      } from "@agentlink/plugin/client";
       import {
         Icon,
         ProviderIcon,
         type PluginProviderIconProps as UiProviderIconProps,
-      } from "@getpaseo/plugin/client/ui";
+      } from "@agentlink/plugin/client/ui";
 
       function Surface({ host, theme }: PluginSurfaceProps) {
         const explicit: PluginProviderIconProps = {
@@ -1438,12 +1438,12 @@ describe("agent chat SDK boundary", () => {
   it("exposes AgentChat and its props from client UI", () => {
     expect(
       typeErrors(`
-      import type { PluginClientContext, PluginScreenProps } from "@getpaseo/plugin/client";
+      import type { PluginClientContext, PluginScreenProps } from "@agentlink/plugin/client";
       import {
         AgentChat,
         type AgentChatComposer,
         type AgentChatProps,
-      } from "@getpaseo/plugin/client/ui";
+      } from "@agentlink/plugin/client/ui";
 
       const plain: AgentChatComposer = { controls: "none", placeholder: "Message this agent" };
 
@@ -1484,7 +1484,7 @@ describe("ACP session observer SDK boundary", () => {
         type AcpSessionObserverContext,
         type AcpSessionObserverEvent,
         type AcpTransformer,
-      } from "@getpaseo/plugin/server/acp";
+      } from "@agentlink/plugin/server/acp";
 
       const transformer: AcpTransformer = {
         createSessionObserver(context: AcpSessionObserverContext): AcpSessionObserver {
@@ -1536,7 +1536,7 @@ describe("ACP transformer SDK boundary", () => {
         AcpToolCallSnapshot,
         AcpToolCallTimelineResult,
         AcpTransformer,
-      } from "@getpaseo/plugin/server/acp";
+      } from "@agentlink/plugin/server/acp";
 
       function mapSteps(
         call: AcpToolCallSnapshot,
@@ -1608,8 +1608,8 @@ describe("composer pill item SDK boundary", () => {
         PluginComposerPillPopoverProps,
         PluginPopoverProps,
         PluginSidebarItemProps,
-      } from "@getpaseo/plugin/client";
-      import { ComposerPill, type ComposerPillProps } from "@getpaseo/plugin/client/ui";
+      } from "@agentlink/plugin/client";
+      import { ComposerPill, type ComposerPillProps } from "@agentlink/plugin/client/ui";
       import { Text } from "react-native";
 
       function Details({ theme, close, openScreen }: PluginPopoverProps) {
@@ -1674,7 +1674,7 @@ describe("HtmlFrame SDK boundary", () => {
     expect(
       typeErrors(`
       import { useRef } from "react";
-      import type { PluginClientContext, PluginSurfaceProps } from "@getpaseo/plugin/client";
+      import type { PluginClientContext, PluginSurfaceProps } from "@agentlink/plugin/client";
       import {
         HtmlFrame,
         type HtmlFrameContentHeightEvent,
@@ -1682,7 +1682,7 @@ describe("HtmlFrame SDK boundary", () => {
         type HtmlFrameErrorEvent,
         type HtmlFrameHandle,
         type HtmlFrameProps,
-      } from "@getpaseo/plugin/client/ui";
+      } from "@agentlink/plugin/client/ui";
 
       function Surface(_props: PluginSurfaceProps) {
         const ref = useRef<HtmlFrameHandle>(null);
@@ -1760,8 +1760,8 @@ describe("plugin actions and shortcuts SDK boundary", () => {
         type PluginCommandCenterItemContribution,
         type PluginKeybindingContribution,
         type PluginWorkspacePanelProps,
-      } from "@getpaseo/plugin/client";
-      import { Shortcut, type ShortcutProps } from "@getpaseo/plugin/client/ui";
+      } from "@agentlink/plugin/client";
+      import { Shortcut, type ShortcutProps } from "@agentlink/plugin/client/ui";
       import { useState } from "react";
       import { Pressable, Text, TextInput, View } from "react-native";
 
@@ -1864,7 +1864,7 @@ describe("plugin chat footer item SDK boundary", () => {
         type PluginChatFooterItemContribution,
         type PluginChatFooterItemProps,
         type PluginClientContext,
-      } from "@getpaseo/plugin/client";
+      } from "@agentlink/plugin/client";
       import { Pressable, Text } from "react-native";
 
       function AgentFooter(props: PluginChatFooterItemProps) {
@@ -1911,7 +1911,7 @@ describe("plugin chat surface workspace SDK boundary", () => {
       import type {
         PluginChatFooterItemProps,
         PluginTimelineItemProps,
-      } from "@getpaseo/plugin/client";
+      } from "@agentlink/plugin/client";
 
       export function read(footer: PluginChatFooterItemProps, row: PluginTimelineItemProps) {
         const footerWorkspace: string | undefined = footer.workspaceId;
@@ -1929,7 +1929,7 @@ describe("plugin chat surface workspace SDK boundary", () => {
   it("gives timeline renderers an optional openScreen", () => {
     expect(
       typeErrors(`
-      import type { PluginTimelineItemProps } from "@getpaseo/plugin/client";
+      import type { PluginTimelineItemProps } from "@agentlink/plugin/client";
 
       export function open({ openScreen }: PluginTimelineItemProps) {
         openScreen?.({ screenId: "details", params: { from: "timeline" } });
@@ -1947,8 +1947,8 @@ describe("plugin Markdown workspace SDK boundary", () => {
   it("names a Markdown workspace by ID or reference, never by directory", () => {
     expect(
       typeErrors(`
-      import { useWorkspace, type AgentRef, type WorkspaceRef } from "@getpaseo/plugin/client";
-      import { Markdown, type MarkdownProps } from "@getpaseo/plugin/client/ui";
+      import { useWorkspace, type AgentRef, type WorkspaceRef } from "@agentlink/plugin/client";
+      import { Markdown, type MarkdownProps } from "@agentlink/plugin/client/ui";
 
       export function Notes({ workspace, agent }: { workspace: WorkspaceRef; agent: AgentRef }) {
         const props: MarkdownProps = { children: "#12", workspace };
@@ -1963,7 +1963,7 @@ describe("plugin Markdown workspace SDK boundary", () => {
             <Markdown workspace={agent}>agent</Markdown>
             {/* @ts-expect-error a bare host and ID pair is not a reference */}
             <Markdown workspace={{ hostId: "host", id: "workspace-1" }}>pair</Markdown>
-            {/* @ts-expect-error Paseo resolves the directory itself */}
+            {/* @ts-expect-error AgentLink resolves the directory itself */}
             <Markdown workspaceRoot={directory}>root</Markdown>
           </>
         );
@@ -1991,9 +1991,9 @@ describe("plugin host navigation SDK boundary", () => {
         PluginSurfaceProps,
         PluginTimelineItemProps,
         PluginWorkspacePanelProps,
-      } from "@getpaseo/plugin/client";
+      } from "@agentlink/plugin/client";
       // @ts-expect-error PluginSurfaceProps is the one public name for the shared shape
-      import type { PluginNavigableHostProps } from "@getpaseo/plugin/client";
+      import type { PluginNavigableHostProps } from "@agentlink/plugin/client";
       import type { ComponentProps } from "react";
 
       type Navigation = PluginSurfaceProps["navigation"];
@@ -2020,7 +2020,7 @@ describe("plugin host navigation SDK boundary", () => {
       export function open({ navigation }: PluginSurfaceProps) {
         navigation?.openAgent({ agentId: "agent" });
         navigation?.openWorkspace({ workspaceId: "workspace", focusHost: true });
-        navigation?.openBrowser?.({ url: "https://paseo.sh", workspaceId: "workspace" });
+        navigation?.openBrowser?.({ url: "https://agentlink.ngnear.dev", workspaceId: "workspace" });
         // @ts-expect-error older apps pass no navigation
         navigation.openAgent({ agentId: "agent" });
       }
@@ -2033,11 +2033,11 @@ describe("sidebarView controller SDK boundary", () => {
   it("types scoped client.sidebarView controller methods and cleanup", () => {
     expect(
       typeErrors(`
-      import type { PluginCleanup } from "@getpaseo/plugin";
+      import type { PluginCleanup } from "@agentlink/plugin";
       import type {
         PluginClientContext,
         PluginSidebarViewController,
-      } from "@getpaseo/plugin/client";
+      } from "@agentlink/plugin/client";
 
       export default function contribute(client: PluginClientContext) {
         const controller: PluginSidebarViewController = client.sidebarView;
@@ -2064,8 +2064,8 @@ describe("theme fontSize SDK boundary", () => {
   it("exposes PluginFontSizes and optional theme.fontSize matching PluginTheme", () => {
     expect(
       typeErrors(`
-      import type { PluginFontSizes, PluginTheme } from "@getpaseo/plugin";
-      import type { PluginClientContext, PluginScreenProps, PluginSidebarViewProps } from "@getpaseo/plugin/client";
+      import type { PluginFontSizes, PluginTheme } from "@agentlink/plugin";
+      import type { PluginClientContext, PluginScreenProps, PluginSidebarViewProps } from "@agentlink/plugin/client";
 
       function readSizes(theme: PluginTheme): number {
         const fontSize: PluginFontSizes | undefined = theme.fontSize;
@@ -2111,7 +2111,7 @@ describe("theme appearance SDK boundary", () => {
   it("exposes an optional readonly theme.appearance matching theme contributions", () => {
     expect(
       typeErrors(`
-      import type { PluginTheme, PluginThemeContribution } from "@getpaseo/plugin";
+      import type { PluginTheme, PluginThemeContribution } from "@agentlink/plugin";
 
       export function read(theme: PluginTheme) {
         const appearance: PluginThemeContribution["appearance"] | undefined = theme.appearance;
@@ -2137,7 +2137,7 @@ describe("plugin agent snapshot SDK boundary", () => {
         AgentPermissionResponse,
         AgentUsage,
         PluginAgentSnapshot,
-      } from "@getpaseo/plugin";
+      } from "@agentlink/plugin";
 
       export function read(agent: PluginAgentSnapshot) {
         const usage: Readonly<AgentUsage> | null = agent.lastUsage;
@@ -2163,7 +2163,7 @@ describe("plugin agent snapshot SDK boundary", () => {
   it("types a pending permission request as readonly at every level", () => {
     expect(
       typeErrors(`
-      import type { AgentPermissionResponse, PluginAgentSnapshot } from "@getpaseo/plugin";
+      import type { AgentPermissionResponse, PluginAgentSnapshot } from "@agentlink/plugin";
 
       export function answer(agent: PluginAgentSnapshot): AgentPermissionResponse {
         const request = agent.pendingPermissions[0]!;
@@ -2188,8 +2188,8 @@ describe("project icon SDK boundary", () => {
   it("exposes ProjectIcon and ProjectIconProps from client UI", () => {
     expect(
       typeErrors(`
-      import type { PluginClientContext, PluginSidebarViewProps, ProjectRef } from "@getpaseo/plugin/client";
-      import { ProjectIcon, type ProjectIconProps } from "@getpaseo/plugin/client/ui";
+      import type { PluginClientContext, PluginSidebarViewProps, ProjectRef } from "@agentlink/plugin/client";
+      import { ProjectIcon, type ProjectIconProps } from "@agentlink/plugin/client/ui";
 
       function Sidebar({ navigation }: PluginSidebarViewProps) {
         const project: ProjectRef = {
@@ -2232,8 +2232,8 @@ describe("usage source SDK boundary", () => {
     expect(
       typeErrors(`
       import { z } from "zod";
-      import type { PluginServerContext } from "@getpaseo/plugin/server";
-      import type { UsageSourceRegistration } from "@getpaseo/plugin/server/usage";
+      import type { PluginServerContext } from "@agentlink/plugin/server";
+      import type { UsageSourceRegistration } from "@agentlink/plugin/server/usage";
 
       export default function contribute(server: PluginServerContext) {
         const legacy: UsageSourceRegistration = {
@@ -2279,13 +2279,13 @@ describe("sidebar footer icon SDK boundary", () => {
         PluginClientContext,
         PluginIconProps,
         PluginSidebarItemProps,
-      } from "@getpaseo/plugin/client";
+      } from "@agentlink/plugin/client";
       import {
         SidebarFooterIcon,
         type SidebarFooterIconBadge,
         type SidebarFooterIconBadgeTone,
         type SidebarFooterIconProps,
-      } from "@getpaseo/plugin/client/ui";
+      } from "@agentlink/plugin/client/ui";
 
       function CustomGlyph({ size, color }: PluginIconProps) {
         void [size, color];
@@ -2387,8 +2387,8 @@ describe("authentication SDK boundary (Phase 1B)", () => {
   it("supports login-only sources, isLocalClient, env_override, copy_command, and credentialBindingKey", () => {
     expect(
       typeErrors(`
-      import type { PluginServerContext } from "@getpaseo/plugin/server";
-      import type { AuthenticationSource, AuthFlowContext, AuthStatus, AuthAction } from "@getpaseo/plugin/server/authentication";
+      import type { PluginServerContext } from "@agentlink/plugin/server";
+      import type { AuthenticationSource, AuthFlowContext, AuthStatus, AuthAction } from "@agentlink/plugin/server/authentication";
 
       export default function contribute(server: PluginServerContext) {
         const loginOnly: AuthenticationSource = {
@@ -2460,15 +2460,15 @@ describe("provider instance SDK boundary", () => {
     expect(
       typeErrors(`
       import { z } from "zod";
-      import type { PluginServerContext } from "@getpaseo/plugin/server";
+      import type { PluginServerContext } from "@agentlink/plugin/server";
       import type {
         ProviderConfigField,
         ProviderInstanceContext,
         ProviderInstanceHooks,
         ResolvedProviderInstance,
-      } from "@getpaseo/plugin/server/provider";
+      } from "@agentlink/plugin/server/provider";
 
-      import { DirectoryFieldValueSchema, type DirectoryFieldValue } from "@getpaseo/plugin";
+      import { DirectoryFieldValueSchema, type DirectoryFieldValue } from "@agentlink/plugin";
       const choice: DirectoryFieldValue = DirectoryFieldValueSchema.parse({ mode: "managed" });
       const settings = z.object({ credentialSource: z.enum(["login", "api_key"]), baseUrl: z.string().optional() });
       type Settings = z.infer<typeof settings>;
@@ -2536,8 +2536,8 @@ describe("plugin Markdown matcher SDK boundary", () => {
   it("accepts a matcher whose press narrows by context", () => {
     expect(
       typeErrors(`
-      import type { PluginCleanup } from "@getpaseo/plugin";
-      import { type PluginClientContext, type PluginMarkdownMatcherContribution, type PluginMarkdownMatcherPressContext, type PluginMarkdownMatcherStyle } from "@getpaseo/plugin/client";
+      import type { PluginCleanup } from "@agentlink/plugin";
+      import { type PluginClientContext, type PluginMarkdownMatcherContribution, type PluginMarkdownMatcherPressContext, type PluginMarkdownMatcherStyle } from "@agentlink/plugin/client";
       const style: PluginMarkdownMatcherStyle = { color: "statusWarning", backgroundColor: "surface2", underline: true };
       // @ts-expect-error colors are theme color names
       const literal: PluginMarkdownMatcherStyle = { color: "#ff0000" };
@@ -2572,13 +2572,13 @@ describe("plugin code block renderer SDK boundary", () => {
   it("narrows a renderer's input by where the Markdown is shown", () => {
     expect(
       typeErrors(`
-      import type { PluginCleanup } from "@getpaseo/plugin";
+      import type { PluginCleanup } from "@agentlink/plugin";
       import type {
         PluginClientContext,
         PluginCodeBlockContext,
         PluginCodeBlockRendererContribution,
         PluginCodeBlockRenderInput,
-      } from "@getpaseo/plugin/client";
+      } from "@agentlink/plugin/client";
       import { Text } from "react-native";
 
       function describePlace(input: PluginCodeBlockRenderInput): string {
@@ -2630,26 +2630,26 @@ describe("plugin usage SDK boundary", () => {
   it("types usage listing for client and server plugins with one selector and no wire fields", () => {
     expect(
       typeErrors(`
-      import type { PaseoApi, PaseoUsageListOptions, PaseoUsageReportEntry } from "@getpaseo/client";
-      import { usePaseo } from "@getpaseo/plugin/client";
-      import type { PluginHandlerContext, PluginServerContext } from "@getpaseo/plugin/server";
+      import type { AgentLinkApi, AgentLinkUsageListOptions, AgentLinkUsageReportEntry } from "@agentlink/client";
+      import { useAgentLink } from "@agentlink/plugin/client";
+      import type { PluginHandlerContext, PluginServerContext } from "@agentlink/plugin/server";
 
       ${LEAKED_KEYS_HELPER}
-      type Listed = Awaited<ReturnType<PaseoApi["usage"]["list"]>>;
+      type Listed = Awaited<ReturnType<AgentLinkApi["usage"]["list"]>>;
       const resultIsWireFree: [Leaked<Listed, "requestId">] extends [never] ? true : false = true;
       // @ts-expect-error control: the result does have this key, and the check sees it
       const control: [Leaked<Listed, "reports">] extends [never] ? true : false = true;
 
-      async function read(paseo: PaseoApi) {
-        const options: PaseoUsageListOptions = { forceRefresh: true, requestId: "r", timeoutMs: 1 };
-        const { reports }: { reports: PaseoUsageReportEntry[] } = await paseo.usage.list(options);
-        await paseo.usage.list({ agentId: "agent" });
-        await paseo.usage.list({
+      async function read(agentlink: AgentLinkApi) {
+        const options: AgentLinkUsageListOptions = { forceRefresh: true, requestId: "r", timeoutMs: 1 };
+        const { reports }: { reports: AgentLinkUsageReportEntry[] } = await agentlink.usage.list(options);
+        await agentlink.usage.list({ agentId: "agent" });
+        await agentlink.usage.list({
           reportIds: ["codex"],
-          onReport: (entry: PaseoUsageReportEntry) => entry.report.status,
+          onReport: (entry: AgentLinkUsageReportEntry) => entry.report.status,
         });
         // @ts-expect-error a list selects by agent or by report ID, not both
-        await paseo.usage.list({ agentId: "agent", reportIds: ["codex"] });
+        await agentlink.usage.list({ agentId: "agent", reportIds: ["codex"] });
         return reports.map((entry) => {
           const status: "available" | "unavailable" | "error" | "not_fetched" = entry.report.status;
           return status;
@@ -2657,7 +2657,7 @@ describe("plugin usage SDK boundary", () => {
       }
 
       export function contribute(server: PluginServerContext, context: PluginHandlerContext) {
-        return [read(server.paseo), read(context.paseo), read(usePaseo())];
+        return [read(server.agentlink), read(context.agentlink), read(useAgentLink())];
       }
     `),
     ).toEqual([]);
@@ -2669,21 +2669,21 @@ describe("plugin project management SDK boundary", () => {
     expect(
       typeErrors(`
       import type {
-        PaseoApi,
-        PaseoProject,
-        PaseoProjectRemoveBlockedWorkspace,
-        PaseoProjectRemoveOptions,
-        PaseoProjectRemoveResult,
-      } from "@getpaseo/client";
-      import { usePaseo } from "@getpaseo/plugin/client";
-      import type { PluginHandlerContext, PluginServerContext } from "@getpaseo/plugin/server";
+        AgentLinkApi,
+        AgentLinkProject,
+        AgentLinkProjectRemoveBlockedWorkspace,
+        AgentLinkProjectRemoveOptions,
+        AgentLinkProjectRemoveResult,
+      } from "@agentlink/client";
+      import { useAgentLink } from "@agentlink/plugin/client";
+      import type { PluginHandlerContext, PluginServerContext } from "@agentlink/plugin/server";
 
       ${LEAKED_KEYS_HELPER}
       type Envelope = "requestId" | "projectId" | "accepted" | "error";
-      type Renamed = Awaited<ReturnType<PaseoApi["projects"]["rename"]>>;
-      type Removed = Awaited<ReturnType<PaseoApi["projects"]["remove"]>>;
+      type Renamed = Awaited<ReturnType<AgentLinkApi["projects"]["rename"]>>;
+      type Removed = Awaited<ReturnType<AgentLinkApi["projects"]["remove"]>>;
       const resultsAreWireFree: [
-        Leaked<PaseoProjectRemoveResult | Renamed | Removed, Envelope>,
+        Leaked<AgentLinkProjectRemoveResult | Renamed | Removed, Envelope>,
       ] extends [never]
         ? true
         : false = true;
@@ -2692,14 +2692,14 @@ describe("plugin project management SDK boundary", () => {
         ? true
         : false = true;
 
-      async function manage(paseo: PaseoApi) {
-        const project: PaseoProject = await paseo.projects.add("/repo", { timeoutMs: 1_000 });
-        const renamed: { customName: string | null } = await paseo.projects.rename(
+      async function manage(agentlink: AgentLinkApi) {
+        const project: AgentLinkProject = await agentlink.projects.add("/repo", { timeoutMs: 1_000 });
+        const renamed: { customName: string | null } = await agentlink.projects.rename(
           project.projectId,
           null,
         );
-        const options: PaseoProjectRemoveOptions = { force: false, requestId: "r", timeoutMs: 1 };
-        const result: PaseoProjectRemoveResult = await paseo.projects.remove(
+        const options: AgentLinkProjectRemoveOptions = { force: false, requestId: "r", timeoutMs: 1 };
+        const result: AgentLinkProjectRemoveResult = await agentlink.projects.remove(
           project.projectId,
           options,
         );
@@ -2707,7 +2707,7 @@ describe("plugin project management SDK boundary", () => {
         // @ts-expect-error only a blocked removal carries warnings
         result.blocked;
         if (result.status === "blocked") {
-          const blocked: PaseoProjectRemoveBlockedWorkspace[] = result.blocked;
+          const blocked: AgentLinkProjectRemoveBlockedWorkspace[] = result.blocked;
           const archived: string[] = result.removedWorkspaceIds;
           return [renamed, archived, blocked.flatMap((entry) => entry.warnings[0].message)];
         }
@@ -2715,7 +2715,7 @@ describe("plugin project management SDK boundary", () => {
       }
 
       export function contribute(server: PluginServerContext, context: PluginHandlerContext) {
-        return [manage(server.paseo), manage(context.paseo), manage(usePaseo())];
+        return [manage(server.agentlink), manage(context.agentlink), manage(useAgentLink())];
       }
     `),
     ).toEqual([]);
@@ -2727,47 +2727,47 @@ describe("plugin workspace management SDK boundary", () => {
     expect(
       typeErrors(`
       import type {
-        PaseoApi,
-        PaseoArchivedWorkspace,
-        PaseoWorkspaceLabel,
-        PaseoWorkspaceLabelsSubscription,
-        PaseoWorkspaceLabelUpdate,
-        PaseoWorkspaceRecoveryState,
-        PaseoWorkspaceScript,
-      } from "@getpaseo/client";
-      import { usePaseo } from "@getpaseo/plugin/client";
-      import type { PluginHandlerContext, PluginServerContext } from "@getpaseo/plugin/server";
+        AgentLinkApi,
+        AgentLinkArchivedWorkspace,
+        AgentLinkWorkspaceLabel,
+        AgentLinkWorkspaceLabelsSubscription,
+        AgentLinkWorkspaceLabelUpdate,
+        AgentLinkWorkspaceRecoveryState,
+        AgentLinkWorkspaceScript,
+      } from "@agentlink/client";
+      import { useAgentLink } from "@agentlink/plugin/client";
+      import type { PluginHandlerContext, PluginServerContext } from "@agentlink/plugin/server";
 
       ${LEAKED_KEYS_HELPER}
       type WireField = "kind" | "sync" | "seq" | "subscriptionId" | "generation" | "requestId";
-      const updateIsWireFree: [Leaked<PaseoWorkspaceLabelUpdate, WireField>] extends [never]
+      const updateIsWireFree: [Leaked<AgentLinkWorkspaceLabelUpdate, WireField>] extends [never]
         ? true
         : false = true;
       // @ts-expect-error control: only one variant has this key, and the check still sees it
-      const control: [Leaked<PaseoWorkspaceLabelUpdate, "previousName">] extends [never]
+      const control: [Leaked<AgentLinkWorkspaceLabelUpdate, "previousName">] extends [never]
         ? true
         : false = true;
 
-      async function manage(paseo: PaseoApi) {
-        const workspace = paseo.workspaces.ref("wks");
+      async function manage(agentlink: AgentLinkApi) {
+        const workspace = agentlink.workspaces.ref("wks");
         await workspace.clearAttention();
         await workspace.markUnread({ requestId: "unread", timeoutMs: 1_000 });
-        const recovery: PaseoWorkspaceRecoveryState = await workspace.inspectRecovery();
+        const recovery: AgentLinkWorkspaceRecoveryState = await workspace.inspectRecovery();
         if (recovery.kind === "recoverable") await workspace.restore();
-        const scripts: PaseoWorkspaceScript[] = await workspace.scripts.list();
-        const started: PaseoWorkspaceScript = await workspace.scripts.start("web");
-        const stopped: PaseoWorkspaceScript = await workspace.scripts.stop("web");
-        const page = await paseo.workspaces.listArchived({ limit: 10 });
-        const archived: PaseoArchivedWorkspace[] = page.workspaces;
+        const scripts: AgentLinkWorkspaceScript[] = await workspace.scripts.list();
+        const started: AgentLinkWorkspaceScript = await workspace.scripts.start("web");
+        const stopped: AgentLinkWorkspaceScript = await workspace.scripts.stop("web");
+        const page = await agentlink.workspaces.listArchived({ limit: 10 });
+        const archived: AgentLinkArchivedWorkspace[] = page.workspaces;
 
-        const catalog = await paseo.workspaces.labels.list();
-        const labels: PaseoWorkspaceLabel[] = catalog.labels;
+        const catalog = await agentlink.workspaces.labels.list();
+        const labels: AgentLinkWorkspaceLabel[] = catalog.labels;
         // @ts-expect-error sync metadata stays inside the client
         catalog.sync;
         await workspace.setLabel("Needs approval", { assigned: true, color: "amber" });
         // @ts-expect-error colors come from the label palette
         await workspace.setLabel("Needs approval", { assigned: true, color: "chartreuse" });
-        const subscription: PaseoWorkspaceLabelsSubscription = paseo.workspaces.labels.subscribe(
+        const subscription: AgentLinkWorkspaceLabelsSubscription = agentlink.workspaces.labels.subscribe(
           (update) => {
             if (update.type === "upsert") update.label.color.concat(update.previousName ?? "");
             else if (update.type === "remove") update.name.trim();
@@ -2778,23 +2778,23 @@ describe("plugin workspace management SDK boundary", () => {
         await subscription.ready;
         await subscription.release();
         subscription();
-        const renamed = await paseo.workspaces.labels.update({ name: "a", newName: "b" });
-        const label: PaseoWorkspaceLabel = renamed.label;
-        const { affectedWorkspaceCount } = await paseo.workspaces.labels.inspectDelete("b");
-        if (affectedWorkspaceCount === 0) await paseo.workspaces.labels.delete("b");
+        const renamed = await agentlink.workspaces.labels.update({ name: "a", newName: "b" });
+        const label: AgentLinkWorkspaceLabel = renamed.label;
+        const { affectedWorkspaceCount } = await agentlink.workspaces.labels.inspectDelete("b");
+        if (affectedWorkspaceCount === 0) await agentlink.workspaces.labels.delete("b");
       }
 
       function Panel() {
-        void manage(usePaseo());
+        void manage(useAgentLink());
         return null;
       }
 
       function fromHandler(context: PluginHandlerContext) {
-        return manage(context.paseo);
+        return manage(context.agentlink);
       }
 
       export default function contribute(server: PluginServerContext) {
-        void manage(server.paseo);
+        void manage(server.agentlink);
         return () => {};
       }
     `),
@@ -2807,28 +2807,28 @@ describe("plugin terminal stream SDK boundary", () => {
     expect(
       typeErrors(`
       import type {
-        PaseoApi,
-        PaseoTerminalStreamEvent,
-        PaseoTerminalSubscription,
-      } from "@getpaseo/client";
-      import { usePaseo } from "@getpaseo/plugin/client";
-      import type { PluginHandlerContext, PluginServerContext } from "@getpaseo/plugin/server";
+        AgentLinkApi,
+        AgentLinkTerminalStreamEvent,
+        AgentLinkTerminalSubscription,
+      } from "@agentlink/client";
+      import { useAgentLink } from "@agentlink/plugin/client";
+      import type { PluginHandlerContext, PluginServerContext } from "@agentlink/plugin/server";
 
       ${LEAKED_KEYS_HELPER}
       type WireField = "slot" | "subscriptionId" | "terminalId" | "opcode" | "payload";
-      const eventIsWireFree: [Leaked<PaseoTerminalStreamEvent, WireField>] extends [never]
+      const eventIsWireFree: [Leaked<AgentLinkTerminalStreamEvent, WireField>] extends [never]
         ? true
         : false = true;
-      type ReplayEvent = Extract<PaseoTerminalStreamEvent, { type: "replay" }>["replay"];
+      type ReplayEvent = Extract<AgentLinkTerminalStreamEvent, { type: "replay" }>["replay"];
       const replayIsWireFree: [Leaked<ReplayEvent, WireField>] extends [never] ? true : false = true;
       // @ts-expect-error control: only one variant has this key, and the check still sees it
-      const control: [Leaked<PaseoTerminalStreamEvent, "data">] extends [never] ? true : false = true;
+      const control: [Leaked<AgentLinkTerminalStreamEvent, "data">] extends [never] ? true : false = true;
 
-      async function drive(paseo: PaseoApi) {
-        const terminal = paseo.terminals.ref("term");
+      async function drive(agentlink: AgentLinkApi) {
+        const terminal = agentlink.terminals.ref("term");
         await terminal.rename("build", { requestId: "rename", timeoutMs: 1_000 });
         const title: string | undefined = terminal.current()?.title;
-        const stream: PaseoTerminalSubscription = terminal.subscribe(
+        const stream: AgentLinkTerminalSubscription = terminal.subscribe(
           (event) => {
             if (event.type === "output") {
               const bytes: Uint8Array = event.data;
@@ -2848,7 +2848,7 @@ describe("plugin terminal stream SDK boundary", () => {
       }
 
       export function contribute(server: PluginServerContext, context: PluginHandlerContext) {
-        return [drive(server.paseo), drive(context.paseo), drive(usePaseo())];
+        return [drive(server.agentlink), drive(context.agentlink), drive(useAgentLink())];
       }
     `),
     ).toEqual([]);
@@ -2860,33 +2860,33 @@ describe("plugin schedules SDK boundary", () => {
     expect(
       typeErrors(`
       import type {
-        PaseoAgentConfig,
-        PaseoApi,
-        PaseoSchedule,
-        PaseoScheduleCadence,
-        PaseoScheduleCreateOptions,
-        PaseoScheduleRun,
-        PaseoScheduleSummary,
-        PaseoScheduleTarget,
-        PaseoScheduleUpdateOptions,
-      } from "@getpaseo/client";
-      import { usePaseo } from "@getpaseo/plugin/client";
-      import type { PluginHandlerContext, PluginServerContext } from "@getpaseo/plugin/server";
+        AgentLinkAgentConfig,
+        AgentLinkApi,
+        AgentLinkSchedule,
+        AgentLinkScheduleCadence,
+        AgentLinkScheduleCreateOptions,
+        AgentLinkScheduleRun,
+        AgentLinkScheduleSummary,
+        AgentLinkScheduleTarget,
+        AgentLinkScheduleUpdateOptions,
+      } from "@agentlink/client";
+      import { useAgentLink } from "@agentlink/plugin/client";
+      import type { PluginHandlerContext, PluginServerContext } from "@agentlink/plugin/server";
 
       ${LEAKED_KEYS_HELPER}
       type WireField = "type" | "scheduleId" | "id" | "timeout";
-      const createIsWireFree: [Leaked<PaseoScheduleCreateOptions, WireField>] extends [never]
+      const createIsWireFree: [Leaked<AgentLinkScheduleCreateOptions, WireField>] extends [never]
         ? true
         : false = true;
-      const updateIsWireFree: [Leaked<PaseoScheduleUpdateOptions, WireField>] extends [never]
+      const updateIsWireFree: [Leaked<AgentLinkScheduleUpdateOptions, WireField>] extends [never]
         ? true
         : false = true;
       // @ts-expect-error control: the check sees a key the options do have
-      const keyControl: [Leaked<PaseoScheduleCreateOptions, "prompt">] extends [never]
+      const keyControl: [Leaked<AgentLinkScheduleCreateOptions, "prompt">] extends [never]
         ? true
         : false = true;
 
-      type NewAgent = Extract<PaseoScheduleTarget, { type: "new-agent" }>["config"];
+      type NewAgent = Extract<AgentLinkScheduleTarget, { type: "new-agent" }>["config"];
       type DroppedField = "model" | "providerOptions" | "featureValues" | "toolPolicy";
       const configIsWireFree: [NonNullable<NewAgent[DroppedField]>] extends [never]
         ? true
@@ -2894,23 +2894,23 @@ describe("plugin schedules SDK boundary", () => {
       // @ts-expect-error control: a supported field holds a value
       const fieldControl: [NonNullable<NewAgent["modeId"]>] extends [never] ? true : false = true;
 
-      const noSelf: [Extract<PaseoScheduleTarget, { type: "self" }>] extends [never]
+      const noSelf: [Extract<AgentLinkScheduleTarget, { type: "self" }>] extends [never]
         ? true
         : false = true;
       // @ts-expect-error control: a supported target is found
-      const targetControl: [Extract<PaseoScheduleTarget, { type: "agent" }>] extends [never]
+      const targetControl: [Extract<AgentLinkScheduleTarget, { type: "agent" }>] extends [never]
         ? true
         : false = true;
 
       // Schedules stored by older clients can still hold a rolling interval.
-      const stored: PaseoScheduleCadence = { type: "every", everyMs: 60_000 };
+      const stored: AgentLinkScheduleCadence = { type: "every", everyMs: 60_000 };
       const cron = { type: "cron", expression: "0 9 * * *" } as const;
 
-      declare const agentConfig: PaseoAgentConfig;
-      declare const portableConfig: Omit<PaseoAgentConfig, "toolPolicy" | "featureValues">;
+      declare const agentConfig: AgentLinkAgentConfig;
+      declare const portableConfig: Omit<AgentLinkAgentConfig, "toolPolicy" | "featureValues">;
 
-      async function automate(paseo: PaseoApi) {
-        const created: PaseoScheduleSummary = await paseo.schedules.create({
+      async function automate(agentlink: AgentLinkApi) {
+        const created: AgentLinkScheduleSummary = await agentlink.schedules.create({
           prompt: "Triage new issues",
           cadence: cron,
           target: {
@@ -2919,24 +2919,24 @@ describe("plugin schedules SDK boundary", () => {
           },
           timeoutMs: 1_000,
         });
-        await paseo.schedules.create({
+        await agentlink.schedules.create({
           prompt: "p",
           cadence: cron,
           target: { type: "new-agent", config: { ...portableConfig, cwd: "/repo" } },
         });
-        await paseo.schedules.create({
+        await agentlink.schedules.create({
           prompt: "p",
           cadence: cron,
           // @ts-expect-error a schedule cannot apply a tool policy, so a whole agent config is refused
           target: { type: "new-agent", config: { ...agentConfig, cwd: "/repo" } },
         });
-        await paseo.schedules.create({
+        await agentlink.schedules.create({
           prompt: "p",
           cadence: cron,
           // @ts-expect-error the self target belongs to agent tools
           target: { type: "self", agentId: "a" },
         });
-        await paseo.schedules.create({
+        await agentlink.schedules.create({
           prompt: "p",
           cadence: cron,
           target: {
@@ -2945,38 +2945,38 @@ describe("plugin schedules SDK boundary", () => {
             config: { provider: "codex/gpt-5.5", cwd: "/repo", model: "gpt-5.5" },
           },
         });
-        await paseo.schedules.create({
+        await agentlink.schedules.create({
           prompt: "p",
           // @ts-expect-error new schedules take cron
           cadence: { type: "every", everyMs: 60_000 },
           target: { type: "agent", agentId: "a" },
         });
 
-        const updated: PaseoSchedule = await paseo.schedules.update(created.id, {
+        const updated: AgentLinkSchedule = await agentlink.schedules.update(created.id, {
           cadence: cron,
           newAgentConfig: { provider: "claude/opus", modeId: null },
         });
         // @ts-expect-error new cadences take cron
-        await paseo.schedules.update(updated.id, { cadence: stored });
-        await paseo.schedules.update(updated.id, {
+        await agentlink.schedules.update(updated.id, { cadence: stored });
+        await agentlink.schedules.update(updated.id, {
           // @ts-expect-error an update cannot change provider options
           newAgentConfig: { options: { service_tier: "fast" } },
         });
 
-        const listed: PaseoScheduleSummary[] = await paseo.schedules.list();
+        const listed: AgentLinkScheduleSummary[] = await agentlink.schedules.list();
         // @ts-expect-error summaries carry no run history
         listed[0].runs;
-        const found: PaseoSchedule | null = await paseo.schedules.inspect(created.id);
-        const runs: PaseoScheduleRun[] = await paseo.schedules.logs(created.id);
-        const paused: PaseoScheduleSummary = await paseo.schedules.pause(created.id);
-        const resumed: PaseoScheduleSummary = await paseo.schedules.resume(created.id);
-        const ran: PaseoSchedule = await paseo.schedules.runOnce(created.id, { timeoutMs: 1 });
-        await paseo.schedules.delete(created.id);
+        const found: AgentLinkSchedule | null = await agentlink.schedules.inspect(created.id);
+        const runs: AgentLinkScheduleRun[] = await agentlink.schedules.logs(created.id);
+        const paused: AgentLinkScheduleSummary = await agentlink.schedules.pause(created.id);
+        const resumed: AgentLinkScheduleSummary = await agentlink.schedules.resume(created.id);
+        const ran: AgentLinkSchedule = await agentlink.schedules.runOnce(created.id, { timeoutMs: 1 });
+        await agentlink.schedules.delete(created.id);
         return [found, runs, paused, resumed, ran];
       }
 
       export function contribute(server: PluginServerContext, context: PluginHandlerContext) {
-        return [automate(server.paseo), automate(context.paseo), automate(usePaseo())];
+        return [automate(server.agentlink), automate(context.agentlink), automate(useAgentLink())];
       }
     `),
     ).toEqual([]);
@@ -2988,25 +2988,25 @@ describe("plugin agent attention SDK boundary", () => {
     expect(
       typeErrors(`
       import type {
-        PaseoAgentAttentionEvent,
-        PaseoAgentAttentionSubscription,
-        PaseoApi,
-      } from "@getpaseo/client";
-      import { usePaseo } from "@getpaseo/plugin/client";
-      import type { PluginHandlerContext, PluginServerContext } from "@getpaseo/plugin/server";
+        AgentLinkAgentAttentionEvent,
+        AgentLinkAgentAttentionSubscription,
+        AgentLinkApi,
+      } from "@agentlink/client";
+      import { useAgentLink } from "@agentlink/plugin/client";
+      import type { PluginHandlerContext, PluginServerContext } from "@agentlink/plugin/server";
 
       ${LEAKED_KEYS_HELPER}
       type WireField = "shouldNotify" | "notification" | "subscriptionId" | "payload";
-      const eventIsWireFree: [Leaked<PaseoAgentAttentionEvent, WireField>] extends [never]
+      const eventIsWireFree: [Leaked<AgentLinkAgentAttentionEvent, WireField>] extends [never]
         ? true
         : false = true;
       // @ts-expect-error control: only one variant has this key, and the check still sees it
-      const control: [Leaked<PaseoAgentAttentionEvent, "agentId">] extends [never]
+      const control: [Leaked<AgentLinkAgentAttentionEvent, "agentId">] extends [never]
         ? true
         : false = true;
 
-      async function watch(paseo: PaseoApi) {
-        const subscription: PaseoAgentAttentionSubscription = paseo.agents.subscribeAttention(
+      async function watch(agentlink: AgentLinkApi) {
+        const subscription: AgentLinkAgentAttentionSubscription = agentlink.agents.subscribeAttention(
           (event) => {
             if (event.type === "error") return event.error.trim();
             const reason: "finished" | "error" | "permission" = event.reason;
@@ -3019,7 +3019,7 @@ describe("plugin agent attention SDK boundary", () => {
       }
 
       export function contribute(server: PluginServerContext, context: PluginHandlerContext) {
-        return [watch(server.paseo), watch(context.paseo), watch(usePaseo())];
+        return [watch(server.agentlink), watch(context.agentlink), watch(useAgentLink())];
       }
     `),
     ).toEqual([]);
@@ -3031,46 +3031,46 @@ describe("plugin provider session import SDK boundary", () => {
     expect(
       typeErrors(`
       import type {
-        PaseoAgentHandle,
-        PaseoAgentImportOptions,
-        PaseoApi,
-        PaseoRecentProviderSession,
-        PaseoRecentProviderSessionsOptions,
-        PaseoRecentProviderSessionsResult,
-      } from "@getpaseo/client";
-      import { usePaseo } from "@getpaseo/plugin/client";
-      import type { PluginHandlerContext, PluginServerContext } from "@getpaseo/plugin/server";
+        AgentLinkAgentHandle,
+        AgentLinkAgentImportOptions,
+        AgentLinkApi,
+        AgentLinkRecentProviderSession,
+        AgentLinkRecentProviderSessionsOptions,
+        AgentLinkRecentProviderSessionsResult,
+      } from "@agentlink/client";
+      import { useAgentLink } from "@agentlink/plugin/client";
+      import type { PluginHandlerContext, PluginServerContext } from "@agentlink/plugin/server";
 
       ${LEAKED_KEYS_HELPER}
       type WireField = "type" | "payload" | "sessionId" | "provider";
       type Public =
-        | PaseoAgentImportOptions
-        | PaseoRecentProviderSession
-        | PaseoRecentProviderSessionsOptions
-        | PaseoRecentProviderSessionsResult;
+        | AgentLinkAgentImportOptions
+        | AgentLinkRecentProviderSession
+        | AgentLinkRecentProviderSessionsOptions
+        | AgentLinkRecentProviderSessionsResult;
       const typesAreWireFree: [Leaked<Public, WireField>] extends [never] ? true : false = true;
       // @ts-expect-error control: only one member has this key, and the check still sees it
       const control: [Leaked<Public, "entries">] extends [never] ? true : false = true;
 
       const session = { providerId: "codex", providerHandleId: "thread", cwd: "/repo" };
 
-      async function bring(paseo: PaseoApi) {
-        const listed: PaseoRecentProviderSessionsResult =
-          await paseo.agents.listRecentProviderSessions({ providers: ["codex"], query: "login" });
-        const handle: PaseoAgentHandle = await paseo.agents.import(session);
-        await paseo.agents.import({ ...session, workspaceId: "wks" });
-        await paseo.agents.import({ ...session, newWorkspace: true });
+      async function bring(agentlink: AgentLinkApi) {
+        const listed: AgentLinkRecentProviderSessionsResult =
+          await agentlink.agents.listRecentProviderSessions({ providers: ["codex"], query: "login" });
+        const handle: AgentLinkAgentHandle = await agentlink.agents.import(session);
+        await agentlink.agents.import({ ...session, workspaceId: "wks" });
+        await agentlink.agents.import({ ...session, newWorkspace: true });
         // @ts-expect-error an import targets an existing workspace or a new one, not both
-        await paseo.agents.import({ ...session, workspaceId: "wks", newWorkspace: true });
+        await agentlink.agents.import({ ...session, workspaceId: "wks", newWorkspace: true });
         // @ts-expect-error the host requires cwd
-        await paseo.agents.import({ providerId: "codex", providerHandleId: "thread" });
+        await agentlink.agents.import({ providerId: "codex", providerHandleId: "thread" });
         // @ts-expect-error the legacy session form is not exposed
-        await paseo.agents.import({ provider: "codex", sessionId: "thread", cwd: "/repo" });
+        await agentlink.agents.import({ provider: "codex", sessionId: "thread", cwd: "/repo" });
         return [listed.entries.map((entry) => entry.providerHandleId), handle.id];
       }
 
       export function contribute(server: PluginServerContext, context: PluginHandlerContext) {
-        return [bring(server.paseo), bring(context.paseo), bring(usePaseo())];
+        return [bring(server.agentlink), bring(context.agentlink), bring(useAgentLink())];
       }
     `),
     ).toEqual([]);

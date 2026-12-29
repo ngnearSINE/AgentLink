@@ -1,4 +1,4 @@
-import type { McpServerStatus } from "@getpaseo/protocol/messages";
+import type { McpServerStatus } from "@agentlink/protocol/messages";
 import { localMcpUrl, mcpUrlKind } from "./presentation";
 
 export type ConnectAppId =
@@ -45,16 +45,16 @@ export interface ConnectApp {
   /** A product name, the same in every language. Null for "Other", which is translated. */
   name: string | null;
   reach: "internet" | "local";
-  /** An HTTPS page that opens the app, with Paseo filled in when the app supports it. */
+  /** An HTTPS page that opens the app, with AgentLink filled in when the app supports it. */
   open?(url: string): string;
   snippet?: ConnectSnippet;
   /** The app's own documentation for adding an MCP server. */
   docsUrl?: string;
 }
 
-const SERVER_NAME = "paseo";
-const DISPLAY_NAME = "Paseo";
-const CODEX_TOKEN_VARIABLE = "PASEO_MCP_TOKEN";
+const SERVER_NAME = "agentlink";
+const DISPLAY_NAME = "AgentLink";
+const CODEX_TOKEN_VARIABLE = "AGENTLINK_MCP_TOKEN";
 const TOKEN_PLACEHOLDER = "<token>";
 
 /** Characters a POSIX shell reads literally outside quotes. */

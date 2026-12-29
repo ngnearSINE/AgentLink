@@ -88,14 +88,14 @@ function UrlLinkMenu({
         <LinkItem
           icon={ThemedGlobe}
           onSelect={openInWorkspaceBrowser}
-          testID={`${TEST_ID}-open-in-paseo`}
+          testID={`${TEST_ID}-open-in-agentlink`}
         >
-          {t("workspace.linkActions.openInPaseo")}
+          {t("workspace.linkActions.openInAgentLink")}
         </LinkItem>
       ) : null}
       {linkKind === "internal" ? (
-        <LinkItem icon={ThemedGlobe} onSelect={openLink} testID={`${TEST_ID}-open-in-paseo`}>
-          {t("workspace.linkActions.openInPaseo")}
+        <LinkItem icon={ThemedGlobe} onSelect={openLink} testID={`${TEST_ID}-open-in-agentlink`}>
+          {t("workspace.linkActions.openInAgentLink")}
         </LinkItem>
       ) : (
         <LinkItem icon={ThemedExternalLink} onSelect={openLink} testID={`${TEST_ID}-open`}>

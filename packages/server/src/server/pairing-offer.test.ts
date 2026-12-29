@@ -1,16 +1,16 @@
 import { describe, expect, test } from "vitest";
 
-import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+import { parseConnectionOfferFromUrl } from "@agentlink/protocol/connection-offer";
 import { createTempDir } from "../test-utils/temp-dir.js";
 import { generateLocalPairingOffer } from "./pairing-offer.js";
 
 async function offeredRelay(
-  settings: Omit<Parameters<typeof generateLocalPairingOffer>[0], "paseoHome">,
+  settings: Omit<Parameters<typeof generateLocalPairingOffer>[0], "agentLinkHome">,
 ) {
-  const paseoHome = await createTempDir("paseo-pairing-offer-");
+  const agentLinkHome = await createTempDir("agentlink-pairing-offer-");
   const { url } = await generateLocalPairingOffer({
     ...settings,
-    paseoHome,
+    agentLinkHome,
     relayEnabled: true,
     includeQr: false,
   });
@@ -19,7 +19,7 @@ async function offeredRelay(
 
 describe("the relay in a pairing offer", () => {
   test("is the hosted relay over TLS by default", async () => {
-    expect(await offeredRelay({})).toEqual({ endpoint: "relay.paseo.sh:443", useTls: true });
+    expect(await offeredRelay({})).toEqual({ endpoint: "agentlink.ngnear.dev:443", useTls: true });
   });
 
   test.each([

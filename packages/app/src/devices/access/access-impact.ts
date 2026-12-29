@@ -1,4 +1,4 @@
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
+import type { DaemonSessionSummary } from "@agentlink/protocol/daemon-clients";
 import type { LiveClients } from "@/devices/live-clients";
 
 /** The changes that make a host ask for a sign-in it did not ask for before. */

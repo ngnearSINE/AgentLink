@@ -1,4 +1,4 @@
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
+import type { DaemonSessionSummary } from "@agentlink/protocol/daemon-clients";
 import { describe, expect, test } from "vitest";
 import {
   describePasswordChange,

@@ -7,7 +7,7 @@ import {
   type ScheduleSummary,
   type ScheduleTarget,
   type StoredSchedule,
-} from "@getpaseo/protocol/schedule/types";
+} from "@agentlink/protocol/schedule/types";
 
 /** Projects a persisted schedule to the wire summary shared across list, sync, and MCP. */
 export function toScheduleSummary(schedule: StoredSchedule): ScheduleSummary {

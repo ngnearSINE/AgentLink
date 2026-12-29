@@ -11,7 +11,7 @@ Cross-process invariants for owned agent history, live streaming, gap recovery, 
 
 ## Owned history
 
-History is stored in `paseo.db` ([data-model.md](data-model.md#daemon-database)) and is append-only. Rewind, import, reload, and archive never delete or rewrite a row.
+History is stored in `agentlink.db` ([data-model.md](data-model.md#daemon-database)) and is append-only. Rewind, import, reload, and archive never delete or rewrite a row.
 
 - **Import and verification:** Provider history is imported only when an agent has no history. Reload and Unarchive require matching prompt IDs and text in order; mismatches leave history unchanged and report an error. Existing or retired provider children are never imported again.
 - **Delete order:** Remove history and all child scopes before deleting the agent record so a failed delete leaves the agent listed and retryable.
@@ -34,7 +34,7 @@ History is stored in `paseo.db` ([data-model.md](data-model.md#daemon-database))
 - **Single send path:** Every human send must go through `dispatchComposerAgentMessage`. Calling `client.sendAgentMessage` directly skips the submitted row and pending footer and permanently drops attachments.
 - **Canonical identity:** Accepted human prompts carrying `clientMessageId` record that exact ID as the immutable wire `messageId`. The daemon stamps `author` from the session account, never the request.
 - **Liveness carry-over:** `nextTurnPending: true` keeps turn liveness active across queued follow-up drain until the claim releases.
-- **Trailing message markers:** Delivered text starts at character 0 (preserving slash commands), unescaped, with a trailing `<paseo-message ... length="N"/>` marker bounded from the end. Legacy leading `<paseo-system>` envelopes remain behind `COMPAT(leadingPaseoSystemEnvelope)`.
+- **Trailing message markers:** Delivered text starts at character 0 (preserving slash commands), unescaped, with a trailing `<agentlink-message ... length="N"/>` marker bounded from the end. Legacy leading `<agentlink-system>` envelopes remain behind `COMPAT(leadingAgentLinkSystemEnvelope)`.
 - **Message vs tool call:** Peer messages (`agent_message`) and notifications (`agent_finished`, `agent_errored`, `agent_needs_permission`, `agent_closed`, `heartbeat`, change-request updates) are tool calls, never `user_message.author`. Register new turn-triggering tool names in `isTimelineTurnTrigger`.
 
 ## Selective delivery

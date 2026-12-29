@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { UsageReportEntry } from "@getpaseo/protocol/messages";
+import type { UsageReportEntry } from "@agentlink/protocol/messages";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { dragGripAboveTarget } from "./drag-reorder";
 import { chooseFromPhoneMore } from "./phone-sidebar";
@@ -13,7 +13,7 @@ import { waitForSettledPosition } from "./sheet-layout";
 
 /** Real usage-source plugin; its long report makes the Usage modal scroll. */
 export async function installTallUsageSource() {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-tall-usage-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "agentlink-tall-usage-"));
   const client = await connectNewWorkspaceDaemonClient({ ownProjects: false });
   const previous = await client.getDaemonConfig();
   const cleanup = async () => {
@@ -27,7 +27,7 @@ export async function installTallUsageSource() {
   };
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "agentlink-plugin.json"),
       JSON.stringify({
         id: "tall-usage",
         requirements: pluginRequirements,
@@ -555,7 +555,7 @@ type SeededUsagePin =
 /** Starts the device with these values pinned to the sidebar summary, as Usage would save them. */
 export async function seedUsagePins(page: Page, pins: SeededUsagePin[]): Promise<void> {
   await page.addInitScript((seededPins) => {
-    const key = "@paseo:app-settings";
+    const key = "@agentlink:app-settings";
     const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
     if (settings.usage) return;
     localStorage.setItem(

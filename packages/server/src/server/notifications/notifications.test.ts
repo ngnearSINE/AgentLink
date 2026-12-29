@@ -1,11 +1,11 @@
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { PluginAccessAdmitDecision, PluginAccessAdmitRequest } from "@getpaseo/plugin/server";
-import { ACCESS_PERMISSION_PRESETS } from "@getpaseo/protocol/access";
+import type { PluginAccessAdmitDecision, PluginAccessAdmitRequest } from "@agentlink/plugin/server";
+import { ACCESS_PERMISSION_PRESETS } from "@agentlink/protocol/access";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
+} from "@agentlink/protocol/notification-preferences";
 import pino from "pino";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { AccessService } from "../access/index.js";
@@ -58,7 +58,7 @@ function start(): void {
     },
     hashPassword: async (password) => hashDaemonPassword(password),
   });
-  access = createTestServerAuth({ database, passwordStore, paseoHome: home }).accessService;
+  access = createTestServerAuth({ database, passwordStore, agentLinkHome: home }).accessService;
   push = createPushNotifications({
     logger: pino({ level: "silent" }),
     filePath: path.join(home, "push-tokens.json"),
@@ -198,7 +198,7 @@ function clientOf(accountId: string, presence: Partial<ClientPresenceState>) {
 }
 
 beforeEach(() => {
-  home = createTempDirSync("paseo-notifications-");
+  home = createTempDirSync("agentlink-notifications-");
   database = createTestServerResources().database;
   passwordHash = undefined;
   admitHook = null;

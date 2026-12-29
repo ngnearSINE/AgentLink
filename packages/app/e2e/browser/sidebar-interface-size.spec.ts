@@ -37,7 +37,7 @@ function workspaceRow(page: Page, workspaceId: string) {
 }
 
 function mergeSettings(values: Record<string, unknown>) {
-  const key = "@paseo:app-settings";
+  const key = "@agentlink:app-settings";
   const current = JSON.parse(localStorage.getItem(key) ?? "{}");
   localStorage.setItem(key, JSON.stringify({ ...current, ...values }));
 }

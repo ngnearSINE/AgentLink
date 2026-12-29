@@ -1,13 +1,13 @@
 import { expect, onTestFinished, test } from "vitest";
 
 import type { AgentSessionConfig } from "../agent/agent-sdk-types.js";
-import { buildDefaultPaseoSystemPrompt } from "../agent/system-prompt.js";
+import { buildDefaultAgentLinkSystemPrompt } from "../agent/system-prompt.js";
 import { createTempDirSync } from "../../test-utils/temp-dir.js";
 import { loadPersistedConfig, savePersistedConfig } from "../persisted-config.js";
 import { createDaemonTestContext } from "../test-utils/daemon-test-context.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 
-const BASE = buildDefaultPaseoSystemPrompt({ orchestration: false, browser: false });
+const BASE = buildDefaultAgentLinkSystemPrompt({ orchestration: false, browser: false });
 
 test("a host's default system prompt toggle applies to the next agent without restarting others", async () => {
   const cwd = createTempDirSync("default-system-prompt-");
@@ -32,10 +32,10 @@ test("a host's default system prompt toggle applies to the next agent without re
 
   await client.patchDaemonConfig({ defaultSystemPrompt: true });
   expect((await client.getDaemonConfig()).config.defaultSystemPrompt).toBe(true);
-  expect(loadPersistedConfig(daemon.paseoHome).daemon?.defaultSystemPrompt).toBe(true);
+  expect(loadPersistedConfig(daemon.agentLinkHome).daemon?.defaultSystemPrompt).toBe(true);
   const optedIn = await launch();
   expect(optedIn.prompt).toBe(
-    buildDefaultPaseoSystemPrompt({ orchestration: true, browser: false }),
+    buildDefaultAgentLinkSystemPrompt({ orchestration: true, browser: false }),
   );
   expect(launched).toHaveLength(2);
 
@@ -44,15 +44,15 @@ test("a host's default system prompt toggle applies to the next agent without re
     appendSystemPrompt: "Host instructions.",
   });
   expect((await launch()).prompt).toBe(
-    `${buildDefaultPaseoSystemPrompt({ orchestration: true, browser: true })}\n\nHost instructions.`,
+    `${buildDefaultAgentLinkSystemPrompt({ orchestration: true, browser: true })}\n\nHost instructions.`,
   );
 
   await client.patchDaemonConfig({ defaultSystemPrompt: false });
   expect((await launch()).prompt).toBe("Host instructions.");
-  expect(loadPersistedConfig(daemon.paseoHome).daemon?.defaultSystemPrompt).toBe(false);
+  expect(loadPersistedConfig(daemon.agentLinkHome).daemon?.defaultSystemPrompt).toBe(false);
 
-  const edited = loadPersistedConfig(daemon.paseoHome);
-  savePersistedConfig(daemon.paseoHome, {
+  const edited = loadPersistedConfig(daemon.agentLinkHome);
+  savePersistedConfig(daemon.agentLinkHome, {
     ...edited,
     daemon: { ...edited.daemon, defaultSystemPrompt: true },
   });

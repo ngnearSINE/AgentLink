@@ -23,7 +23,7 @@ export interface TwoWayAudioStopOptions {
   signal?: AbortSignal;
 }
 
-/** The surface of `@getpaseo/expo-two-way-audio` the engine drives. */
+/** The surface of `@agentlink/expo-two-way-audio` the engine drives. */
 export interface TwoWayAudioModule {
   initialize(): Promise<boolean>;
   tearDown(): void;

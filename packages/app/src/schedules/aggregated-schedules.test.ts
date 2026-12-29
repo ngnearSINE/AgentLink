@@ -1,4 +1,4 @@
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleSummary } from "@agentlink/protocol/schedule/types";
 import { describe, expect, it } from "vitest";
 import {
   aggregateSchedules,

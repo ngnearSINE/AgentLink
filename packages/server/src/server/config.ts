@@ -3,11 +3,11 @@ import { DEFAULT_DAEMON_PORT } from "./daemon-config-layout.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolvePaseoNodeEnv } from "./paseo-env.js";
+import { resolveAgentLinkNodeEnv } from "./agentlink-env.js";
 import { z } from "zod";
 import { expandTilde } from "../utils/path.js";
 
-import type { PaseoDaemonConfig } from "./bootstrap.js";
+import type { AgentLinkDaemonConfig } from "./bootstrap.js";
 import {
   loadPersistedConfig,
   LogFormatSchema,
@@ -20,7 +20,7 @@ import type {
   ProviderOverride,
 } from "./agent/provider-launch-config.js";
 import { ProviderOverrideSchema } from "./agent/provider-launch-config.js";
-import { AgentProviderSchema } from "@getpaseo/protocol/provider-manifest";
+import { AgentProviderSchema } from "@agentlink/protocol/provider-manifest";
 import { createEnvironmentPasswordSeed } from "./auth/daemon-password-store.js";
 import { resolveSpeechConfig } from "./speech/speech-config-resolver.js";
 import { readSpeechSettings } from "./speech/speech-settings.js";
@@ -28,7 +28,7 @@ import { mergeHostnames, parseHostnamesEnv, type HostnamesConfig } from "./hostn
 import {
   resolveRelayEndpoints,
   type ResolvedRelayEndpoints,
-} from "@getpaseo/protocol/relay-endpoints";
+} from "@agentlink/protocol/relay-endpoints";
 import type { RelayLaunchSources } from "./relay-settings.js";
 import { resolveGitProcessPolicy } from "../utils/git-process-scheduler.js";
 import { normalizeDaemonToolGroups, type ResolvedDaemonToolsConfig } from "./tools-config.js";
@@ -50,7 +50,7 @@ export {
 } from "./relay-settings.js";
 export { getMainListenAddress } from "./listeners.js";
 
-const DEFAULT_APP_BASE_URL = "https://app.paseo.sh";
+const DEFAULT_APP_BASE_URL = "https://agentlink.ngnear.dev";
 const DEFAULT_TRUSTED_PROXIES = ["loopback"];
 
 interface ResolveBundledWebUiDistDirInput {
@@ -115,7 +115,7 @@ function normalizeLogEnv(value: string | undefined): string | undefined {
 function resolveGitProcessConfig(
   env: NodeJS.ProcessEnv,
   persisted: ReturnType<typeof loadPersistedConfig>,
-): NonNullable<PaseoDaemonConfig["git"]> {
+): NonNullable<AgentLinkDaemonConfig["git"]> {
   return resolveGitProcessPolicy({
     env,
     persisted: persisted.daemon?.git,
@@ -140,8 +140,8 @@ function resolveLogConfigFromEnv(
   env: NodeJS.ProcessEnv,
   persisted: PersistedConfig,
 ): PersistedConfig["log"] {
-  const level = parseLogLevelEnv(env.PASEO_LOG_LEVEL ?? env.PASEO_LOG);
-  const format = parseLogFormatEnv(env.PASEO_LOG_FORMAT);
+  const level = parseLogLevelEnv(env.AGENTLINK_LOG_LEVEL ?? env.AGENTLINK_LOG);
+  const format = parseLogFormatEnv(env.AGENTLINK_LOG_FORMAT);
   const console = resolveConsoleLogConfigFromEnv(env, persisted.log?.console);
   const file = resolveFileLogConfigFromEnv(env, persisted.log?.file);
 
@@ -162,8 +162,8 @@ function resolveConsoleLogConfigFromEnv(
   env: NodeJS.ProcessEnv,
   persisted: NonNullable<PersistedConfig["log"]>["console"],
 ): NonNullable<PersistedConfig["log"]>["console"] {
-  const level = parseLogLevelEnv(env.PASEO_LOG_CONSOLE_LEVEL);
-  const format = parseLogFormatEnv(env.PASEO_LOG_CONSOLE_FORMAT);
+  const level = parseLogLevelEnv(env.AGENTLINK_LOG_CONSOLE_LEVEL);
+  const format = parseLogFormatEnv(env.AGENTLINK_LOG_CONSOLE_FORMAT);
   if (level === undefined && format === undefined) return undefined;
   return {
     ...persisted,
@@ -176,10 +176,10 @@ function resolveFileLogConfigFromEnv(
   env: NodeJS.ProcessEnv,
   persisted: NonNullable<PersistedConfig["log"]>["file"],
 ): NonNullable<PersistedConfig["log"]>["file"] {
-  const level = parseLogLevelEnv(env.PASEO_LOG_FILE_LEVEL);
-  const filePath = nonEmptyEnv(env.PASEO_LOG_FILE_PATH);
-  const maxSize = nonEmptyEnv(env.PASEO_LOG_FILE_ROTATE_SIZE);
-  const maxFiles = parsePositiveIntegerEnv(env.PASEO_LOG_FILE_ROTATE_COUNT);
+  const level = parseLogLevelEnv(env.AGENTLINK_LOG_FILE_LEVEL);
+  const filePath = nonEmptyEnv(env.AGENTLINK_LOG_FILE_PATH);
+  const maxSize = nonEmptyEnv(env.AGENTLINK_LOG_FILE_ROTATE_SIZE);
+  const maxFiles = parsePositiveIntegerEnv(env.AGENTLINK_LOG_FILE_ROTATE_COUNT);
   const hasRotateOverride = maxSize !== undefined || maxFiles !== undefined;
   if (level === undefined && filePath === undefined && !hasRotateOverride) return undefined;
   return {
@@ -354,12 +354,12 @@ function readRelayLaunchOverrides(
   return {
     enabled:
       launchOverride(cli?.relayEnabled ? "--relay" : "--no-relay", cli?.relayEnabled) ??
-      fromEnv("PASEO_RELAY_ENABLED", parseBooleanEnv),
-    endpoint: fromEnv("PASEO_RELAY_ENDPOINT", nonEmptyEnv),
-    publicEndpoint: fromEnv("PASEO_RELAY_PUBLIC_ENDPOINT", nonEmptyEnv),
+      fromEnv("AGENTLINK_RELAY_ENABLED", parseBooleanEnv),
+    endpoint: fromEnv("AGENTLINK_RELAY_ENDPOINT", nonEmptyEnv),
+    publicEndpoint: fromEnv("AGENTLINK_RELAY_PUBLIC_ENDPOINT", nonEmptyEnv),
     useTls:
-      launchOverride("--relay-use-tls", cli?.relayUseTls) ?? tlsFromEnv("PASEO_RELAY_USE_TLS"),
-    publicUseTls: tlsFromEnv("PASEO_RELAY_PUBLIC_USE_TLS"),
+      launchOverride("--relay-use-tls", cli?.relayUseTls) ?? tlsFromEnv("AGENTLINK_RELAY_USE_TLS"),
+    publicUseTls: tlsFromEnv("AGENTLINK_RELAY_PUBLIC_USE_TLS"),
   };
 }
 
@@ -413,9 +413,9 @@ function collectDeprecatedConfigWarnings(
   const warnings: string[] = [];
   const hasPersistedServiceProxy = persisted.daemon?.serviceProxy !== undefined;
   const legacyEnvVars = [
-    "PASEO_SERVICE_PROXY_ENABLED",
-    "PASEO_SERVICE_PROXY_LISTEN",
-    "PASEO_SERVICE_PROXY_PUBLIC_BASE_URL",
+    "AGENTLINK_SERVICE_PROXY_ENABLED",
+    "AGENTLINK_SERVICE_PROXY_LISTEN",
+    "AGENTLINK_SERVICE_PROXY_PUBLIC_BASE_URL",
   ].filter((key) => env[key] !== undefined);
 
   if (hasPersistedServiceProxy) {
@@ -437,20 +437,20 @@ interface ResolvedWebUi {
 }
 
 function resolveWebUiConfig(
-  paseoHome: string,
+  agentLinkHome: string,
   env: NodeJS.ProcessEnv,
   cli: CliConfigOverrides | undefined,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): ResolvedWebUi {
   const enabled =
     cli?.webUiEnabled ??
-    parseBooleanEnv(env.PASEO_WEB_UI_ENABLED) ??
+    parseBooleanEnv(env.AGENTLINK_WEB_UI_ENABLED) ??
     persisted.features?.webUi?.enabled ??
     false;
-  const rawDistDir = env.PASEO_WEB_UI_DIST_DIR ?? persisted.features?.webUi?.distDir;
+  const rawDistDir = env.AGENTLINK_WEB_UI_DIST_DIR ?? persisted.features?.webUi?.distDir;
   const trimmedDistDir = rawDistDir?.trim();
   const distDir = trimmedDistDir
-    ? path.resolve(path.isAbsolute(trimmedDistDir) ? trimmedDistDir : paseoHome, trimmedDistDir)
+    ? path.resolve(path.isAbsolute(trimmedDistDir) ? trimmedDistDir : agentLinkHome, trimmedDistDir)
     : BUNDLED_WEB_UI_DIST_DIR;
   return {
     enabled,
@@ -462,7 +462,7 @@ function resolveVoiceLlmConfig(
   env: NodeJS.ProcessEnv,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): ResolvedVoiceLlm {
-  const envVoiceLlmProvider = parseOptionalVoiceLlmProvider(env.PASEO_VOICE_LLM_PROVIDER);
+  const envVoiceLlmProvider = parseOptionalVoiceLlmProvider(env.AGENTLINK_VOICE_LLM_PROVIDER);
   const persistedVoiceLlmProvider = parseOptionalVoiceLlmProvider(
     persisted.features?.voiceMode?.llm?.provider,
   );
@@ -477,8 +477,8 @@ function resolveCorsAllowedOrigins(
   env: NodeJS.ProcessEnv,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): string[] {
-  const envCorsOrigins = env.PASEO_CORS_ORIGINS
-    ? env.PASEO_CORS_ORIGINS.split(",").map((s) => s.trim())
+  const envCorsOrigins = env.AGENTLINK_CORS_ORIGINS
+    ? env.AGENTLINK_CORS_ORIGINS.split(",").map((s) => s.trim())
     : [];
   const persistedCorsOrigins = persisted.daemon?.cors?.allowedOrigins ?? [];
   return Array.from(
@@ -511,19 +511,19 @@ function resolveTrustedProxiesConfig(
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): TrustedProxiesConfig {
   return (
-    parseTrustedProxiesEnv(env.PASEO_TRUSTED_PROXIES) ??
+    parseTrustedProxiesEnv(env.AGENTLINK_TRUSTED_PROXIES) ??
     persisted.daemon?.trustedProxies ??
     DEFAULT_TRUSTED_PROXIES
   );
 }
 
-export type ListenOverrideSource = "--listen" | "PASEO_LISTEN";
+export type ListenOverrideSource = "--listen" | "AGENTLINK_LISTEN";
 
-// PASEO_LISTEN can be:
+// AGENTLINK_LISTEN can be:
 // - host:port (TCP), with optional comma-separated extra TCP listeners
 // - /path/to/socket (Unix socket)
 // - unix:///path/to/socket (Unix socket)
-// Default is TCP at 127.0.0.1:6767
+// Default is TCP at 127.0.0.1:6797
 export function resolveListenConfig(
   env: NodeJS.ProcessEnv,
   cli: CliConfigOverrides | undefined,
@@ -532,8 +532,8 @@ export function resolveListenConfig(
   if (cli?.listen !== undefined) {
     return { listen: cli.listen, overrideSource: "--listen" };
   }
-  if (env.PASEO_LISTEN !== undefined) {
-    return { listen: env.PASEO_LISTEN, overrideSource: "PASEO_LISTEN" };
+  if (env.AGENTLINK_LISTEN !== undefined) {
+    return { listen: env.AGENTLINK_LISTEN, overrideSource: "AGENTLINK_LISTEN" };
   }
   return {
     listen: persisted.daemon?.listen ?? `127.0.0.1:${env.PORT ?? DEFAULT_DAEMON_PORT}`,
@@ -557,9 +557,9 @@ function parsePasswordEnv(value: string | undefined): string | undefined {
   const password = value.trim();
   if (password === "") {
     throw new EnvConfigError(
-      "PASEO_PASSWORD",
+      "AGENTLINK_PASSWORD",
       "whitespace_only",
-      "PASEO_PASSWORD contains only whitespace. Set a password, or unset PASEO_PASSWORD to run without one.",
+      "AGENTLINK_PASSWORD contains only whitespace. Set a password, or unset AGENTLINK_PASSWORD to run without one.",
     );
   }
   return password;
@@ -568,8 +568,8 @@ function parsePasswordEnv(value: string | undefined): string | undefined {
 function resolveAuthConfig(
   env: NodeJS.ProcessEnv,
   persisted: ReturnType<typeof loadPersistedConfig>,
-): PaseoDaemonConfig["auth"] {
-  const envPassword = parsePasswordEnv(env.PASEO_PASSWORD);
+): AgentLinkDaemonConfig["auth"] {
+  const envPassword = parsePasswordEnv(env.AGENTLINK_PASSWORD);
   if (envPassword) {
     const envSeed = createEnvironmentPasswordSeed(envPassword);
     return { password: envSeed.hash, managedByEnv: true, envSeed };
@@ -580,7 +580,7 @@ function resolveAuthConfig(
 }
 
 function resolveWorktreesRoot(
-  paseoHome: string,
+  agentLinkHome: string,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): string | undefined {
   const configuredRoot = persisted.worktrees?.root?.trim();
@@ -591,7 +591,7 @@ function resolveWorktreesRoot(
   const expandedRoot = expandTilde(configuredRoot);
   return path.isAbsolute(expandedRoot)
     ? path.resolve(expandedRoot)
-    : path.resolve(paseoHome, expandedRoot);
+    : path.resolve(agentLinkHome, expandedRoot);
 }
 
 function resolveAppendSystemPrompt(persisted: ReturnType<typeof loadPersistedConfig>): string {
@@ -670,11 +670,11 @@ function resolveStaticLoadConfigSettings(
     ...resolveProfileLists(persisted),
     hostnames: mergeHostnames([
       persisted.daemon?.hostnames,
-      parseHostnamesEnv(env.PASEO_HOSTNAMES ?? env.PASEO_ALLOWED_HOSTS),
+      parseHostnamesEnv(env.AGENTLINK_HOSTNAMES ?? env.AGENTLINK_ALLOWED_HOSTS),
       cli?.hostnames,
     ]),
     trustedProxies: resolveTrustedProxiesConfig(env, persisted),
-    appBaseUrl: env.PASEO_APP_BASE_URL ?? persisted.app?.baseUrl ?? DEFAULT_APP_BASE_URL,
+    appBaseUrl: env.AGENTLINK_APP_BASE_URL ?? persisted.app?.baseUrl ?? DEFAULT_APP_BASE_URL,
   };
 }
 
@@ -686,7 +686,7 @@ interface ResolveConfigFromPersistedOptions {
 
 // Startup values, including authentication, never enter runtime settings resolution.
 export type ResolvedDaemonSettings = Pick<
-  PaseoDaemonConfig,
+  AgentLinkDaemonConfig,
   | "corsAllowedOrigins"
   | "hostnames"
   | "trustedProxies"
@@ -720,32 +720,32 @@ export type ResolvedDaemonSettings = Pick<
 >;
 
 export function resolveConfigFromPersisted(
-  paseoHome: string,
+  agentLinkHome: string,
   persisted: PersistedConfig,
   options?: ResolveConfigFromPersistedOptions,
-): PaseoDaemonConfig {
+): AgentLinkDaemonConfig {
   const env = configurationEnvironment(options?.env ?? process.env);
   const cli = options?.cli;
   const relayEnabledFallback =
     options?.relayEnabledFallback ?? persisted.daemon?.relay?.enabled === undefined;
   const { overrideControlledPaths, ...settings } = resolveReloadableConfig(persisted, options);
   const listenConfig = resolveListenConfig(env, cli, persisted);
-  const { openai, speech } = resolveSpeechConfig({ paseoHome, env, persisted });
+  const { openai, speech } = resolveSpeechConfig({ agentLinkHome, env, persisted });
   const voiceLlm = resolveVoiceLlmConfig(env, persisted);
   return {
     ...settings,
     listen: listenConfig.listen,
-    paseoHome,
-    desktopManaged: env.PASEO_DESKTOP_MANAGED === "1",
-    worktreesRoot: resolveWorktreesRoot(paseoHome, persisted),
+    agentLinkHome,
+    desktopManaged: env.AGENTLINK_DESKTOP_MANAGED === "1",
+    worktreesRoot: resolveWorktreesRoot(agentLinkHome, persisted),
     pluginRegistries: persisted.pluginRegistries,
-    pluginRegistryUrl: env.PASEO_PLUGIN_REGISTRY,
+    pluginRegistryUrl: env.AGENTLINK_PLUGIN_REGISTRY,
     mcpDebug: env.MCP_DEBUG === "1",
-    isDev: resolvePaseoNodeEnv(env) === "development",
-    agentStoragePath: path.join(paseoHome, "agents"),
+    isDev: resolveAgentLinkNodeEnv(env) === "development",
+    agentStoragePath: path.join(agentLinkHome, "agents"),
     agentClients: {},
     deprecatedConfigWarnings: collectDeprecatedConfigWarnings(env, persisted),
-    webUi: resolveWebUiConfig(paseoHome, env, cli, persisted),
+    webUi: resolveWebUiConfig(agentLinkHome, env, cli, persisted),
     auth: resolveAuthConfig(env, persisted),
     openai,
     speech,
@@ -802,11 +802,11 @@ export function resolveReloadableConfig(
 }
 
 export function loadConfig(
-  paseoHome: string,
+  agentLinkHome: string,
   options?: Omit<ResolveConfigFromPersistedOptions, "relayEnabledFallback">,
-): PaseoDaemonConfig {
-  const persisted = loadPersistedConfig(paseoHome);
-  return resolveConfigFromPersisted(paseoHome, persisted, options);
+): AgentLinkDaemonConfig {
+  const persisted = loadPersistedConfig(agentLinkHome);
+  return resolveConfigFromPersisted(agentLinkHome, persisted, options);
 }
 
 function parsePositiveGitOverride(value: string | undefined): boolean {
@@ -845,7 +845,7 @@ function resolveCoreDaemonOverridePaths(
   cli: CliConfigOverrides | undefined,
 ): string[] {
   const paths: string[] = [];
-  if (cli?.listen !== undefined || env.PASEO_LISTEN !== undefined) {
+  if (cli?.listen !== undefined || env.AGENTLINK_LISTEN !== undefined) {
     paths.push("daemon.listen");
   }
   if (cli?.toolsEnabled !== undefined) paths.push("daemon.tools.enabled");
@@ -853,19 +853,21 @@ function resolveCoreDaemonOverridePaths(
   if (cli?.mcpInjectIntoAgents !== undefined) paths.push("daemon.mcp.injectIntoAgents");
   // Hostname sources append instead of replacing one another, so a launch value
   // does not prevent a persisted hostname edit from taking effect.
-  if (parseTrustedProxiesEnv(env.PASEO_TRUSTED_PROXIES) !== undefined) {
+  if (parseTrustedProxiesEnv(env.AGENTLINK_TRUSTED_PROXIES) !== undefined) {
     paths.push("daemon.trustedProxies");
   }
-  if (parsePositiveGitOverride(env.PASEO_GIT_MAX_PROCESSES_PER_SECOND)) {
+  if (parsePositiveGitOverride(env.AGENTLINK_GIT_MAX_PROCESSES_PER_SECOND)) {
     paths.push("daemon.git.maxProcessesPerSecond");
   }
   if (
-    parsePositiveGitOverride(env.PASEO_GIT_MAX_PROCESS_CONCURRENCY ?? env.PASEO_GIT_CONCURRENCY)
+    parsePositiveGitOverride(
+      env.AGENTLINK_GIT_MAX_PROCESS_CONCURRENCY ?? env.AGENTLINK_GIT_CONCURRENCY,
+    )
   ) {
     paths.push("daemon.git.maxProcessConcurrency");
   }
-  if (env.PASEO_APP_BASE_URL !== undefined) paths.push("app.baseUrl");
-  if (env.PASEO_PASSWORD?.trim()) paths.push("daemon.auth.password");
+  if (env.AGENTLINK_APP_BASE_URL !== undefined) paths.push("app.baseUrl");
+  if (env.AGENTLINK_PASSWORD?.trim()) paths.push("daemon.auth.password");
   return paths;
 }
 
@@ -888,31 +890,34 @@ function resolveServiceAndWebUiOverridePaths(
   cli: CliConfigOverrides | undefined,
 ): string[] {
   const paths: string[] = [];
-  if (cli?.webUiEnabled !== undefined || parseBooleanEnv(env.PASEO_WEB_UI_ENABLED) !== undefined) {
+  if (
+    cli?.webUiEnabled !== undefined ||
+    parseBooleanEnv(env.AGENTLINK_WEB_UI_ENABLED) !== undefined
+  ) {
     paths.push("features.webUi.enabled");
   }
-  if (env.PASEO_WEB_UI_DIST_DIR !== undefined) paths.push("features.webUi.distDir");
+  if (env.AGENTLINK_WEB_UI_DIST_DIR !== undefined) paths.push("features.webUi.distDir");
   return paths;
 }
 
 function resolveLogOverrideControlledPaths(env: NodeJS.ProcessEnv): string[] {
   const paths: string[] = [];
-  if (parseLogLevelEnv(env.PASEO_LOG_LEVEL ?? env.PASEO_LOG) !== undefined) {
+  if (parseLogLevelEnv(env.AGENTLINK_LOG_LEVEL ?? env.AGENTLINK_LOG) !== undefined) {
     paths.push("log.level");
   }
-  if (parseLogFormatEnv(env.PASEO_LOG_FORMAT) !== undefined) paths.push("log.format");
-  if (parseLogLevelEnv(env.PASEO_LOG_CONSOLE_LEVEL) !== undefined) {
+  if (parseLogFormatEnv(env.AGENTLINK_LOG_FORMAT) !== undefined) paths.push("log.format");
+  if (parseLogLevelEnv(env.AGENTLINK_LOG_CONSOLE_LEVEL) !== undefined) {
     paths.push("log.console.level");
   }
-  if (parseLogFormatEnv(env.PASEO_LOG_CONSOLE_FORMAT) !== undefined) {
+  if (parseLogFormatEnv(env.AGENTLINK_LOG_CONSOLE_FORMAT) !== undefined) {
     paths.push("log.console.format");
   }
-  if (parseLogLevelEnv(env.PASEO_LOG_FILE_LEVEL) !== undefined) paths.push("log.file.level");
-  if (nonEmptyEnv(env.PASEO_LOG_FILE_PATH) !== undefined) paths.push("log.file.path");
-  if (nonEmptyEnv(env.PASEO_LOG_FILE_ROTATE_SIZE) !== undefined) {
+  if (parseLogLevelEnv(env.AGENTLINK_LOG_FILE_LEVEL) !== undefined) paths.push("log.file.level");
+  if (nonEmptyEnv(env.AGENTLINK_LOG_FILE_PATH) !== undefined) paths.push("log.file.path");
+  if (nonEmptyEnv(env.AGENTLINK_LOG_FILE_ROTATE_SIZE) !== undefined) {
     paths.push("log.file.rotate.maxSize");
   }
-  if (parsePositiveIntegerEnv(env.PASEO_LOG_FILE_ROTATE_COUNT) !== undefined) {
+  if (parsePositiveIntegerEnv(env.AGENTLINK_LOG_FILE_ROTATE_COUNT) !== undefined) {
     paths.push("log.file.rotate.maxFiles");
   }
   return paths;
@@ -923,8 +928,8 @@ function resolveSpeechOverrideControlledPaths(
   persisted: PersistedConfig,
 ): string[] {
   const paths = Object.keys(readSpeechSettings(persisted, env).envOverrides);
-  if (env.PASEO_VOICE_LLM_PROVIDER !== undefined) paths.push("features.voiceMode.llm.provider");
-  if (env.PASEO_LOCAL_MODELS_DIR !== undefined) paths.push("providers.local.modelsDir");
+  if (env.AGENTLINK_VOICE_LLM_PROVIDER !== undefined) paths.push("features.voiceMode.llm.provider");
+  if (env.AGENTLINK_LOCAL_MODELS_DIR !== undefined) paths.push("providers.local.modelsDir");
   return paths;
 }
 

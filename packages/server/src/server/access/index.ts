@@ -15,9 +15,9 @@ import type {
   KnownHelloRejectedReason,
   WSHelloMessage,
   AccessAccountUpdateRequest,
-} from "@getpaseo/protocol/messages";
-import type { HelloRejectedAction } from "@getpaseo/protocol/access";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+} from "@agentlink/protocol/messages";
+import type { HelloRejectedAction } from "@agentlink/protocol/access";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 import { DaemonPasswordStore } from "../auth/daemon-password-store.js";
 import {
   assertPermissionsWithinCeiling,
@@ -33,7 +33,7 @@ import {
   isValidEd25519PublicKeyB64,
   verifyEd25519DeviceSignature,
 } from "./internal/crypto.js";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import type { JsonValue } from "@agentlink/protocol/agent-types";
 import { AccessError, type AccessDenialRequirement } from "./internal/errors.js";
 import { accessSchema } from "./internal/schema.js";
 import { loginStandingOf } from "./login-standing.js";
@@ -277,7 +277,7 @@ export type AccessChangeEvent =
 
 export interface AccessServiceOptions {
   database: DaemonDatabase;
-  paseoHome: string;
+  agentLinkHome: string;
   serverId: string;
   daemonPublicKeyB64: string;
   passwordStore?: DaemonPasswordStore;
@@ -316,7 +316,7 @@ export class AccessService {
     const now = options.now ?? (() => new Date());
     this.randomBytes = options.randomBytes ?? ((size) => nodeCryptoRandomBytes(size));
     this.store = new AccessStore(options.database, now, this.randomBytes);
-    this.avatars = new AccountAvatarStore(options.paseoHome);
+    this.avatars = new AccountAvatarStore(options.agentLinkHome);
     this.serverId = options.serverId;
     this.daemonPublicKeyB64 = options.daemonPublicKeyB64;
     this.passwordStore = options.passwordStore ?? new DaemonPasswordStore();

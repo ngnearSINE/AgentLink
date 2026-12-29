@@ -5,7 +5,7 @@ import type {
   PluginListing,
   PluginListingDetail,
   PluginListingIndex,
-} from "@getpaseo/protocol/plugin-registry";
+} from "@agentlink/protocol/plugin-registry";
 import { waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { useHostRuntimeConnectionStatus } from "@/runtime/host-runtime";

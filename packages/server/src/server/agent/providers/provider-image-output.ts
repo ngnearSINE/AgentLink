@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import * as fs from "node:fs/promises";
 import { setImmediate } from "node:timers/promises";
 import path from "node:path";
-import { parseLocalImagePath } from "@getpaseo/protocol/path-utils";
+import { parseLocalImagePath } from "@agentlink/protocol/path-utils";
 
 import {
   PROVIDER_IMAGE_FILE_NAME,
@@ -10,7 +10,7 @@ import {
   providerImageFileName,
   providerImagesRoot,
 } from "../../attachment-files.js";
-import { resolvePaseoHome } from "../../paseo-home.js";
+import { resolveAgentLinkHome } from "../../agentlink-home.js";
 import type { AgentTimelineItem } from "../agent-sdk-types.js";
 
 export interface ProviderImageOutput {
@@ -40,7 +40,7 @@ function getMaterializedImageAttachmentDir(): Promise<string> {
 }
 
 async function createAttachmentDirectory(): Promise<string> {
-  const dir = providerImagesRoot(resolvePaseoHome());
+  const dir = providerImagesRoot(resolveAgentLinkHome());
   await fs.mkdir(dir, { recursive: true, mode: PRIVATE_ATTACHMENT_DIR_MODE });
   return dir;
 }

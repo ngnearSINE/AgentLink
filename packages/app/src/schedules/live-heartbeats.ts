@@ -2,9 +2,9 @@ import {
   LiveHeartbeatCollection,
   type CollectionState,
   type SyncOptimisticHandle,
-} from "@getpaseo/client";
-import { countedBackgroundWork, isAgentTurnRunning } from "@getpaseo/protocol/agent-state-bucket";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+} from "@agentlink/client";
+import { countedBackgroundWork, isAgentTurnRunning } from "@agentlink/protocol/agent-state-bucket";
+import type { ScheduleSummary } from "@agentlink/protocol/schedule/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useAppVisible } from "@/hooks/use-app-visible";

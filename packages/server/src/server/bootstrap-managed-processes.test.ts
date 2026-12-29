@@ -10,7 +10,7 @@ import type {
   ManagedProcessRegistry,
   ManagedProcessReapResult,
 } from "./managed-processes/managed-processes.js";
-import { createPaseoDaemon, type PaseoDaemonConfig } from "./bootstrap.js";
+import { createAgentLinkDaemon, type AgentLinkDaemonConfig } from "./bootstrap.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 
@@ -25,23 +25,23 @@ afterEach(async () => {
 
 describe("daemon managed process bootstrap", () => {
   test("reaps stale helper process records during daemon bootstrap", async () => {
-    tempRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-managed-bootstrap-"));
-    const paseoHome = path.join(tempRoot, ".paseo");
+    tempRoot = await mkdtemp(path.join(os.tmpdir(), "agentlink-managed-bootstrap-"));
+    const agentLinkHome = path.join(tempRoot, ".agentlink");
     const managedProcesses = new FakeManagedProcesses();
-    const daemon = await createPaseoDaemon(
+    const daemon = await createAgentLinkDaemon(
       {
         listen: "127.0.0.1:0",
-        paseoHome,
+        agentLinkHome,
         corsAllowedOrigins: [],
         hostnames: true,
         mcpEnabled: false,
         mcpDebug: false,
         agentClients: createTestAgentClients(),
-        agentStoragePath: path.join(paseoHome, "agents"),
+        agentStoragePath: path.join(agentLinkHome, "agents"),
         relayEnabled: false,
-        appBaseUrl: "https://app.paseo.sh",
+        appBaseUrl: "https://agentlink.ngnear.dev",
         managedProcesses,
-      } as PaseoDaemonConfig,
+      } as AgentLinkDaemonConfig,
       pino({ level: "silent" }),
       {
         builtinPlugins: new BuiltinPluginLoader(undefined, []),

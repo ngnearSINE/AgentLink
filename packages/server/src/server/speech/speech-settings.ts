@@ -1,8 +1,8 @@
 import {
   classifyOpenAiBaseUrl,
   hasOpenAiBaseUrlOriginChanged,
-} from "@getpaseo/protocol/speech/openai-endpoint";
-import type { SpeechSettings, SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
+} from "@agentlink/protocol/speech/openai-endpoint";
+import type { SpeechSettings, SpeechSettingsPatch } from "@agentlink/protocol/speech/rpc-schemas";
 
 import {
   PersistedConfigSchema,
@@ -29,16 +29,16 @@ export interface SpeechSettingsOwner {
 }
 
 export function createSpeechSettingsOwner(params: {
-  paseoHome: string;
+  agentLinkHome: string;
   env: NodeJS.ProcessEnv;
   speechService: Pick<SpeechService, "reconfigure">;
 }): SpeechSettingsOwner {
-  const { paseoHome, env, speechService } = params;
+  const { agentLinkHome, env, speechService } = params;
   return {
     read: (persisted) => readSpeechSettings(persisted, env),
     merge: (persisted, patch) => mergeSpeechSettingsPatch(persisted, patch, env),
     apply: (persisted) => {
-      const resolved = resolveSpeechConfig({ paseoHome, env, persisted });
+      const resolved = resolveSpeechConfig({ agentLinkHome, env, persisted });
       speechService.reconfigure({ openaiConfig: resolved.openai, speechConfig: resolved.speech });
     },
   };
@@ -54,10 +54,10 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
     const name = names.find((candidate) => env[candidate]?.trim());
     if (name) envOverrides[path] = name;
   };
-  recordOverride("features.dictation.enabled", ["PASEO_DICTATION_ENABLED"]);
-  recordOverride("features.voiceMode.enabled", ["PASEO_VOICE_MODE_ENABLED"]);
+  recordOverride("features.dictation.enabled", ["AGENTLINK_DICTATION_ENABLED"]);
+  recordOverride("features.voiceMode.enabled", ["AGENTLINK_VOICE_MODE_ENABLED"]);
   recordOverride("features.voiceMode.turnDetection.provider", [
-    "PASEO_VOICE_TURN_DETECTION_PROVIDER",
+    "AGENTLINK_VOICE_TURN_DETECTION_PROVIDER",
   ]);
 
   function readSite(
@@ -76,8 +76,8 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
     if (kind === "stt") {
       const languageVars =
         path === "features.dictation.stt"
-          ? ["PASEO_DICTATION_LANGUAGE"]
-          : ["PASEO_VOICE_LANGUAGE", "PASEO_DICTATION_LANGUAGE"];
+          ? ["AGENTLINK_DICTATION_LANGUAGE"]
+          : ["AGENTLINK_VOICE_LANGUAGE", "AGENTLINK_DICTATION_LANGUAGE"];
       recordOverride(`${path}.language`, languageVars);
     }
     let hasCustomBaseUrl: boolean | undefined;
@@ -103,8 +103,8 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
         recordOverride(`${path}.voice`, ["TTS_VOICE"]);
       }
     } else if (kind === "tts") {
-      recordOverride(`${path}.speakerId`, ["PASEO_VOICE_LOCAL_TTS_SPEAKER_ID"]);
-      recordOverride(`${path}.speed`, ["PASEO_VOICE_LOCAL_TTS_SPEED"]);
+      recordOverride(`${path}.speakerId`, ["AGENTLINK_VOICE_LOCAL_TTS_SPEAKER_ID"]);
+      recordOverride(`${path}.speed`, ["AGENTLINK_VOICE_LOCAL_TTS_SPEED"]);
     }
     return {
       ...fields,
@@ -125,8 +125,8 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
           providers.dictationStt.provider,
           "features.dictation.stt",
           "stt",
-          "PASEO_DICTATION_STT_PROVIDER",
-          "PASEO_DICTATION_LOCAL_STT_MODEL",
+          "AGENTLINK_DICTATION_STT_PROVIDER",
+          "AGENTLINK_DICTATION_LOCAL_STT_MODEL",
         ),
       },
       voiceMode: {
@@ -145,16 +145,16 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
           providers.voiceStt.provider,
           "features.voiceMode.stt",
           "stt",
-          "PASEO_VOICE_STT_PROVIDER",
-          "PASEO_VOICE_LOCAL_STT_MODEL",
+          "AGENTLINK_VOICE_STT_PROVIDER",
+          "AGENTLINK_VOICE_LOCAL_STT_MODEL",
         ),
         tts: readSite(
           voiceMode?.tts,
           providers.voiceTts.provider,
           "features.voiceMode.tts",
           "tts",
-          "PASEO_VOICE_TTS_PROVIDER",
-          "PASEO_VOICE_LOCAL_TTS_MODEL",
+          "AGENTLINK_VOICE_TTS_PROVIDER",
+          "AGENTLINK_VOICE_LOCAL_TTS_MODEL",
         ),
       },
     },

@@ -173,7 +173,7 @@ const FOOTER_PADDING_RIGHT: SizingValue = {
   pointer: footerPaddingForSizing("pointer").right,
 };
 
-const DEV_BUILD_LABEL = process.env.EXPO_PUBLIC_PASEO_DEV_BUILD_LABEL?.trim() || null;
+const DEV_BUILD_LABEL = process.env.EXPO_PUBLIC_AGENTLINK_DEV_BUILD_LABEL?.trim() || null;
 
 const ThemedGitBranch = withUnistyles(GitBranch);
 const accentForegroundColorMapping = (theme: Theme) => ({
@@ -895,8 +895,8 @@ export function SidebarFooter({
   handleOpenHostSettings: (serverId: string) => void;
   onBeforeNavigate?: () => void;
 }) {
-  const newAgentKeys = useShortcutKeys("paseo.project.open");
-  const settingsKeys = useShortcutKeys("paseo.settings.toggle");
+  const newAgentKeys = useShortcutKeys("agentlink.project.open");
+  const settingsKeys = useShortcutKeys("agentlink.settings.toggle");
   const geometry = useLeadingRegionLayout();
   const toolbarStyle = useToolbarStyle();
   const isPill = toolbarStyle === "pill";

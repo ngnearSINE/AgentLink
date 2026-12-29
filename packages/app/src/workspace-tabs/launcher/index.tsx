@@ -23,7 +23,7 @@ import { resolveParameterlessPluginPanelTarget } from "@/plugins/workspace-panel
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import type { NewTabSelection } from "@/workspace-tabs/new-tab";
 import type { WorkspaceTabTarget } from "@/workspace-tabs/model";
-import type { TerminalProfile } from "@getpaseo/protocol/messages";
+import type { TerminalProfile } from "@agentlink/protocol/messages";
 import { panelCanLaunchInPane, panelSupportsHost, type PaneHost } from "@/panels/panel-manifest";
 import {
   getPanelRegistration,
@@ -33,7 +33,7 @@ import {
 import {
   getTerminalProfileIcon,
   resolveTerminalProfiles,
-} from "@getpaseo/protocol/terminal-profiles";
+} from "@agentlink/protocol/terminal-profiles";
 import { getBuiltInLaunchOrder, type BuiltInLaunchItemId } from "./internal/catalog";
 
 export type WorkspaceTabLaunchPurpose = "primary" | "supporting";
@@ -129,7 +129,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "agent",
         label: t("workspace.tabs.fallback.agent"),
         Icon: SquarePen,
-        shortcutActionId: "paseo.workspace.tab.target.agent",
+        shortcutActionId: "agentlink.workspace.tab.target.agent",
         disabled: false,
         panelKind: "draft",
         launch: launchSelection(BUILT_IN_SELECTIONS.agent),
@@ -138,7 +138,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "terminal",
         label: t("workspace.tabs.fallback.terminal"),
         Icon: SquareTerminal,
-        shortcutActionId: "paseo.workspace.terminal.new",
+        shortcutActionId: "agentlink.workspace.terminal.new",
         disabled: false,
         panelKind: "terminal",
         launch: launchSelection(BUILT_IN_SELECTIONS.terminal),
@@ -156,7 +156,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "diff",
         label: diffPresentation.label(t),
         Icon: diffPresentation.icon,
-        shortcutActionId: "paseo.workspace.tab.target.changes",
+        shortcutActionId: "agentlink.workspace.tab.target.changes",
         disabled: false,
         panelKind: "working_diff",
         // Compact Changes shows each file's diff inline, so a separate Diff panel is redundant.
@@ -167,7 +167,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "files",
         label: filesPresentation.label(t),
         Icon: filesPresentation.icon,
-        shortcutActionId: "paseo.workspace.tab.target.files",
+        shortcutActionId: "agentlink.workspace.tab.target.files",
         disabled: false,
         panelKind: "files",
         launch: launchSelection(BUILT_IN_SELECTIONS.files),
@@ -176,7 +176,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
         id: "browser",
         label: t("workspace.tabs.fallback.browser"),
         Icon: Globe,
-        shortcutActionId: "paseo.workspace.tab.target.browser",
+        shortcutActionId: "agentlink.workspace.tab.target.browser",
         disabled: false,
         panelKind: "browser",
         hidden: !launcher.showBrowser,

@@ -4,7 +4,7 @@ import {
   type McpServerCredential,
   type McpServerPermissionPreset,
   type McpServerStatus,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 
 export type McpUrlKind = "public" | "tunnel" | "network" | "local";
 

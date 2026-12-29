@@ -1,6 +1,6 @@
 import * as Linking from "expo-linking";
-import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
-import { classifyLink } from "@getpaseo/protocol/link-classification";
+import type { AgentLinkInternalLinkTarget } from "@agentlink/protocol/internal-link";
+import { classifyLink } from "@agentlink/protocol/link-classification";
 import { isWeb } from "@/constants/platform";
 import { getDesktopHost } from "@/desktop/host";
 import { authorizeMobileExternalProtocol } from "@/external-protocol";
@@ -12,7 +12,7 @@ export interface LinkOpenerDeps {
   openBrowserWindow: (url: string) => void;
   openNativeUrl: (url: string) => Promise<unknown>;
   authorizeMobileExternalProtocol: (url: string) => Promise<boolean>;
-  openInternalLink: (target: PaseoInternalLinkTarget) => void;
+  openInternalLink: (target: AgentLinkInternalLinkTarget) => void;
 }
 
 const DEFAULT_DEPS: LinkOpenerDeps = {

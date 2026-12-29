@@ -519,4 +519,4 @@ const styles = StyleSheet.create((theme) => ({
   },
 }));
 
-AppRegistry.registerComponent("Paseo", () => DndRegressionRoot);
+AppRegistry.registerComponent("AgentLink", () => DndRegressionRoot);

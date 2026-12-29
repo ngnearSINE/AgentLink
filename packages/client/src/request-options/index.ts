@@ -1,13 +1,15 @@
 import type { DaemonRequestOptions } from "../daemon-client.js";
 
 /** Request controls for one call to the host. */
-export interface PaseoRequestOptions {
+export interface AgentLinkRequestOptions {
   requestId?: string;
   /** How long to wait for the host to answer. */
   timeoutMs?: number;
 }
 
-export function toRequestOptions(options: PaseoRequestOptions | undefined): DaemonRequestOptions {
+export function toRequestOptions(
+  options: AgentLinkRequestOptions | undefined,
+): DaemonRequestOptions {
   return { requestId: options?.requestId, timeout: options?.timeoutMs };
 }
 

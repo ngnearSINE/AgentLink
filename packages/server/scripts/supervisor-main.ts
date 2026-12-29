@@ -8,7 +8,7 @@ import {
   startPidLockHeartbeat,
   updatePidLock,
 } from "../src/server/pid-lock.js";
-import { resolvePaseoHome } from "../src/server/paseo-home.js";
+import { resolveAgentLinkHome } from "../src/server/agentlink-home.js";
 import { flushCompileCacheAfterReady } from "../src/server/compile-cache.js";
 import { daemonLogPath } from "../src/server/daemon-instance.js";
 import { withDefaultThreadpoolSize } from "../src/server/daemon-threadpool.js";
@@ -19,7 +19,7 @@ import { sourceLoaderExecArgv } from "../src/server/source-loader.js";
 import { runSupervisor } from "./supervisor.js";
 import { resolveSupervisorLogFile } from "./supervisor-log-config.js";
 
-process.title = "Paseo Supervisor";
+process.title = "AgentLink Supervisor";
 
 interface DaemonRunnerConfig {
   devMode: boolean;
@@ -80,9 +80,9 @@ function resolveWorkerExecArgv(workerEntry: string, devMode: boolean): string[] 
     "--heapsnapshot-near-heap-limit=3",
     "--max-old-space-size=3072",
     "--report-on-fatalerror",
-    "--report-directory=/tmp/paseo-reports",
+    "--report-directory=/tmp/agentlink-reports",
   ];
-  const inspectArg = process.env.PASEO_NODE_INSPECT ?? "--inspect";
+  const inspectArg = process.env.AGENTLINK_NODE_INSPECT ?? "--inspect";
   if (inspectArg !== "0" && inspectArg !== "false" && inspectArg !== "off") {
     devArgs.push(inspectArg);
   }
@@ -90,7 +90,7 @@ function resolveWorkerExecArgv(workerEntry: string, devMode: boolean): string[] 
 }
 
 function resolvePackagedNodeEntrypointRunnerPath(currentScriptPath: string): string | null {
-  const packageMarker = `${path.sep}node_modules${path.sep}@getpaseo${path.sep}server${path.sep}`;
+  const packageMarker = `${path.sep}node_modules${path.sep}@agentlink${path.sep}server${path.sep}`;
   const markerIndex = currentScriptPath.lastIndexOf(packageMarker);
   if (markerIndex === -1) {
     return null;
@@ -111,12 +111,12 @@ async function main(): Promise<void> {
       ? resolvePackagedNodeEntrypointRunnerPath(fileURLToPath(import.meta.url))
       : null;
 
-  const paseoHome = resolvePaseoHome(workerEnv);
-  const persistedConfig = loadPersistedConfig(paseoHome);
-  const supervisorLogFile = resolveSupervisorLogFile(paseoHome, persistedConfig, workerEnv);
+  const agentLinkHome = resolveAgentLinkHome(workerEnv);
+  const persistedConfig = loadPersistedConfig(agentLinkHome);
+  const supervisorLogFile = resolveSupervisorLogFile(agentLinkHome, persistedConfig, workerEnv);
 
   try {
-    await acquirePidLock(paseoHome, null, {
+    await acquirePidLock(agentLinkHome, null, {
       ownerPid: process.pid,
     });
   } catch (error) {
@@ -128,7 +128,7 @@ async function main(): Promise<void> {
 
   let lockReleased = false;
   let requestSupervisorShutdown: ((reason: string) => void) | null = null;
-  const stopLockHeartbeat = startPidLockHeartbeat(paseoHome, {
+  const stopLockHeartbeat = startPidLockHeartbeat(agentLinkHome, {
     ownerPid: process.pid,
     onError: (error) => {
       const message = error instanceof Error ? error.message : String(error);
@@ -144,7 +144,7 @@ async function main(): Promise<void> {
     }
     lockReleased = true;
     stopLockHeartbeat();
-    await releasePidLock(paseoHome, {
+    await releasePidLock(agentLinkHome, {
       ownerPid: process.pid,
     });
   };
@@ -175,7 +175,7 @@ async function main(): Promise<void> {
     logFile: supervisorLogFile,
     onWorkerReady: async ({ listen, serverId, ownerEndpoint }) => {
       await updatePidLock(
-        paseoHome,
+        agentLinkHome,
         { listen, serverId, ...(ownerEndpoint ? { ownerEndpoint } : {}) },
         { ownerPid: process.pid },
       );
@@ -183,13 +183,13 @@ async function main(): Promise<void> {
     },
     onWorkerExit: () =>
       updatePidLock(
-        paseoHome,
+        agentLinkHome,
         { listen: null, serverId: null, ownerEndpoint: undefined },
         { ownerPid: process.pid },
       ),
     onSupervisorExit: releaseLock,
     cleanupTerminals: async (log) => {
-      const result = await reapTerminalWorkers({ paseoHome, log });
+      const result = await reapTerminalWorkers({ agentLinkHome, log });
       log("Terminal worker cleanup result", { ...result });
     },
   });
@@ -201,7 +201,7 @@ async function main(): Promise<void> {
 async function failStartup(detail: string, summary: string): Promise<never> {
   process.stderr.write(`${detail}\n`);
   try {
-    const logPath = await daemonLogPath(resolvePaseoHome(process.env));
+    const logPath = await daemonLogPath(resolveAgentLinkHome(process.env));
     mkdirSync(path.dirname(logPath), { recursive: true });
     appendFileSync(
       logPath,

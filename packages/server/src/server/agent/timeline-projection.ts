@@ -2,14 +2,14 @@ import {
   findTimelineTurnFooter,
   continuesMetricTurn,
   isTimelineTurnTrigger,
-} from "@getpaseo/protocol/timeline-turn";
+} from "@agentlink/protocol/timeline-turn";
 import type {
   AgentMetric,
   AgentProvider,
   AgentTimelineItem,
   ToolCallDetail,
 } from "./agent-sdk-types.js";
-import { timelineItemIdentity } from "@getpaseo/protocol/timeline-identity";
+import { timelineItemIdentity } from "@agentlink/protocol/timeline-identity";
 
 import type { AgentTimelineRow } from "./agent-timeline-store-types.js";
 import {

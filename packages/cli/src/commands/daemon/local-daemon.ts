@@ -2,15 +2,15 @@ import { Command, Option } from "commander";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { startDaemonInstance, resolvePaseoHome } from "@getpaseo/server/daemon-control";
-import { sourceLoaderExecArgv } from "@getpaseo/server/source-loader";
+import { startDaemonInstance, resolveAgentLinkHome } from "@agentlink/server/daemon-control";
+import { sourceLoaderExecArgv } from "@agentlink/server/source-loader";
 const require = createRequire(import.meta.url);
 function resolveServerRunnerFromDir(currentDir: string): string | null {
   const packageJsonPath = path.join(currentDir, "package.json");
   if (!existsSync(packageJsonPath)) return null;
   try {
     const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf-8")) as { name?: string };
-    if (packageJson.name !== "@getpaseo/server") return null;
+    if (packageJson.name !== "@agentlink/server") return null;
     const distRunner = path.join(currentDir, "dist", "scripts", "supervisor-entrypoint.js");
     if (existsSync(distRunner)) {
       return distRunner;
@@ -22,7 +22,7 @@ function resolveServerRunnerFromDir(currentDir: string): string | null {
 }
 
 function resolveDaemonRunnerEntry(): string {
-  const serverExportPath = require.resolve("@getpaseo/server");
+  const serverExportPath = require.resolve("@agentlink/server");
   let currentDir = path.dirname(serverExportPath);
 
   while (true) {
@@ -38,7 +38,7 @@ function resolveDaemonRunnerEntry(): string {
     currentDir = parentDir;
   }
 
-  throw new Error("Unable to resolve @getpaseo/server package root for daemon runner");
+  throw new Error("Unable to resolve @agentlink/server package root for daemon runner");
 }
 
 export async function launchLocalDaemon(options: {
@@ -53,7 +53,7 @@ export async function launchLocalDaemon(options: {
   try {
     const entry = resolveDaemonRunnerEntry();
     return await startDaemonInstance({
-      home: resolvePaseoHome({ PASEO_HOME: options.home }),
+      home: resolveAgentLinkHome({ AGENTLINK_HOME: options.home }),
       command: process.execPath,
       args: [...sourceLoaderExecArgv(entry), entry],
       env: process.env,
@@ -104,7 +104,7 @@ export function rejectRemovedLaunchFlags(command: Command): Command {
       if (command.getOptionValueSource(name) !== "cli") continue;
       throw {
         code: "REMOVED_LAUNCH_OPTION",
-        message: `${flag.split(" ")[0]} was removed. ${configPath ? `Use paseo daemon config set ${configPath} <value> --home <path>, then start or restart.` : "Use paseo daemon run --home <path> for foreground deployment."} Deployment environment overrides belong to paseo daemon run.`,
+        message: `${flag.split(" ")[0]} was removed. ${configPath ? `Use agentlink daemon config set ${configPath} <value> --home <path>, then start or restart.` : "Use agentlink daemon run --home <path> for foreground deployment."} Deployment environment overrides belong to agentlink daemon run.`,
       };
     }
   });

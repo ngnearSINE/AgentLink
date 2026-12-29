@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import type { IsolatedHostDaemon } from "./isolated-host-daemon";
 import type { OutdatedDaemon } from "./daemon-update";
 import { DAEMONLESS_DESKTOP_SETTINGS } from "./desktop-settings";
@@ -17,7 +17,7 @@ import { wsRoutePatternForPort } from "./daemon-port";
 import { connectDaemonClient } from "./daemon-client-loader";
 import { decodeWsTextFrame, parseWsJsonFrame } from "./ws-frames";
 import { goToSetupStep, showSetupAgainFromSettings } from "./onboarding";
-import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+import { parseConnectionOfferFromUrl } from "@agentlink/protocol/connection-offer";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 
 interface PairingHostInput {
@@ -33,7 +33,7 @@ export async function prepareLocalPairingHost(
 ): Promise<void> {
   await page.addInitScript(
     ({ localServerId, desktopSettings }) => {
-      (window as unknown as { paseoDesktop: unknown }).paseoDesktop = {
+      (window as unknown as { agentLinkDesktop: unknown }).agentLinkDesktop = {
         platform: "darwin",
         invoke: async (command: string) => {
           if (command === "desktop_daemon_status") {
@@ -58,7 +58,7 @@ export async function prepareLocalPairingHost(
         events: { on: async () => () => undefined },
         opener: {
           openUrl: async (url: string) => {
-            localStorage.setItem("@paseo:e2e-opened-url", url);
+            localStorage.setItem("@agentlink:e2e-opened-url", url);
           },
         },
       };
@@ -620,9 +620,9 @@ export async function expectEnableRelayFailure(
  * The returned function puts the file back.
  */
 export async function breakSavedRelayAddress(daemon: {
-  paseoHome: string;
+  agentLinkHome: string;
 }): Promise<() => Promise<void>> {
-  const configPath = path.join(daemon.paseoHome, "config.json");
+  const configPath = path.join(daemon.agentLinkHome, "config.json");
   const original = await readFile(configPath, "utf8");
   const config = JSON.parse(original) as { daemon: { relay: { endpoint: string } } };
   config.daemon.relay.endpoint = "127.0.0.1:0";
@@ -667,7 +667,7 @@ export async function readPairingLink(page: Page): Promise<string> {
   return link.inputValue();
 }
 
-/** The shared link opens Paseo paired to this host and carries the invite the host just made. */
+/** The shared link opens AgentLink paired to this host and carries the invite the host just made. */
 export async function expectPairingOffer(page: Page, host: { serverId: string }): Promise<void> {
   await expect(page.getByRole("img", { name: "Connection QR code" })).toBeVisible();
   const offer = parseConnectionOfferFromUrl(await readPairingLink(page));

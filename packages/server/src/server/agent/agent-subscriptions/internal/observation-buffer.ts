@@ -1,4 +1,4 @@
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload } from "@agentlink/protocol/messages";
 
 export type SubscriptionObservationEvent =
   | { kind: "out_of_band_completed"; snapshot: AgentSnapshotPayload; commandId: string }

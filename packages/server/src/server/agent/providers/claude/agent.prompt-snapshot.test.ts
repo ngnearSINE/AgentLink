@@ -5,7 +5,7 @@ import type { AgentPersistenceHandle, AgentSession } from "../../agent-sdk-types
 import { withStoredClaudePromptSnapshot } from "../../../persistence-hooks.js";
 import { AgentManager } from "../../agent-manager.js";
 import type { ProviderRuntimeSettings } from "../../provider-launch-config.js";
-import { buildDefaultPaseoSystemPrompt } from "../../system-prompt.js";
+import { buildDefaultAgentLinkSystemPrompt } from "../../system-prompt.js";
 import { ClaudeAgentClient } from "./agent.js";
 import type { ClaudeQueryInput } from "./query.js";
 import { FakeClaudeSdk } from "./test-rewind-claude-sdk.js";
@@ -21,7 +21,7 @@ interface Harness {
   rewindSdk: FakeClaudeSdk;
   launches: Launch[];
   userMessageIds: string[];
-  /** Session id Claude Code reports for a launch; defaults to the one Paseo asked for. */
+  /** Session id Claude Code reports for a launch; defaults to the one AgentLink asked for. */
   reportSessionId: (launch: Launch) => string;
   /** Make the next launch fail while resolving the Claude binary inside buildOptions. */
   failNextBinaryResolution: boolean;
@@ -308,7 +308,7 @@ describe("Claude prompt snapshot on resume", () => {
 
       expect(launchPrompts(harness)).toEqual([
         kept(""),
-        rerendered(buildDefaultPaseoSystemPrompt({ orchestration: false, browser: false })),
+        rerendered(buildDefaultAgentLinkSystemPrompt({ orchestration: false, browser: false })),
       ]);
     } finally {
       await manager.closeAgent(agent.id);

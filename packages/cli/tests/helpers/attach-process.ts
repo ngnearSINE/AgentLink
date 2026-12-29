@@ -18,7 +18,7 @@ export interface AttachProcess {
 /** Runs the CLI entry point as a child process with the given arguments. */
 export function spawnAttach(input: {
   host: string;
-  paseoHome: string;
+  agentLinkHome: string;
   args: string[];
 }): AttachProcess {
   const entry = fileURLToPath(new URL("../../src/index.ts", import.meta.url));
@@ -26,7 +26,7 @@ export function spawnAttach(input: {
     process.execPath,
     ["--conditions=source", "--import", "tsx", entry, "--host", input.host, ...input.args],
     {
-      env: { ...process.env, NODE_NO_WARNINGS: "1", PASEO_HOME: input.paseoHome },
+      env: { ...process.env, NODE_NO_WARNINGS: "1", AGENTLINK_HOME: input.agentLinkHome },
       stdio: ["pipe", "pipe", "pipe"],
     },
   );

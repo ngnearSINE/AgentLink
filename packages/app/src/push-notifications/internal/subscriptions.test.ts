@@ -2,9 +2,9 @@ import { QueryClient } from "@tanstack/react-query";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
-} from "@getpaseo/protocol/notification-preferences";
-import type { ServerInfoStatusPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import type { ConnectionState } from "@getpaseo/client/internal/daemon-client";
+} from "@agentlink/protocol/notification-preferences";
+import type { ServerInfoStatusPayload, SessionOutboundMessage } from "@agentlink/protocol/messages";
+import type { ConnectionState } from "@agentlink/client/internal/daemon-client";
 import { describe, expect, it, vi } from "vitest";
 import { createFakeDesktopBridge, createInMemoryKeyValueStorage } from "@/hooks/use-settings/fakes";
 import {

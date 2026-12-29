@@ -3,9 +3,9 @@ import {
   ACCESS_PERMISSION_PRESETS,
   type AccessAccountEntry,
   type AccessInvitationSummary,
-} from "@getpaseo/protocol/access";
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
-import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
+} from "@agentlink/protocol/access";
+import type { DaemonSessionSummary } from "@agentlink/protocol/daemon-clients";
+import type { DaemonPermission } from "@agentlink/protocol/daemon-permissions";
 import {
   buildDevicesScreenModel,
   describeInviteExpiry,

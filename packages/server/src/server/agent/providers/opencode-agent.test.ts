@@ -582,7 +582,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
       }),
     ]);
     // No modeId configured → no agent field: OpenCode must fall back to its
-    // own default agent instead of Paseo assuming any particular agent exists.
+    // own default agent instead of AgentLink assuming any particular agent exists.
     expect(openCodeClient.calls.sessionPromptAsync[0]).not.toHaveProperty("agent");
 
     await session.close();
@@ -851,8 +851,8 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
       ],
     };
     runtime.enqueueClient(openCodeClient);
-    const paseoHome = tmpCwd();
-    const opencodeHome = path.join(paseoHome, "opencode-home");
+    const agentLinkHome = tmpCwd();
+    const opencodeHome = path.join(agentLinkHome, "opencode-home");
     const client = new OpenCodeAgentClient(logger, undefined, {
       serverManager: runtime,
       createClient: runtime.createClient,
@@ -893,13 +893,13 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
       },
     });
     expect(openCodeClient.calls.providerList).toEqual([{ directory: opencodeHome }]);
-    rmSync(paseoHome, { recursive: true, force: true });
+    rmSync(agentLinkHome, { recursive: true, force: true });
   }, 60_000);
 
   test("fetchCatalog releases the acquired server when opencode-home cannot be created", async () => {
     const runtime = new TestOpenCodeHarness();
-    const paseoHome = tmpCwd();
-    const opencodeHome = path.join(paseoHome, "opencode-home");
+    const agentLinkHome = tmpCwd();
+    const opencodeHome = path.join(agentLinkHome, "opencode-home");
     writeFileSync(opencodeHome, "not a directory");
     const client = new OpenCodeAgentClient(logger, undefined, {
       serverManager: runtime,
@@ -911,7 +911,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
 
     expect(runtime.acquisitions).toEqual([{ kind: "current", releaseCount: 1 }]);
     expect(runtime.clientCreations).toEqual([]);
-    rmSync(paseoHome, { recursive: true, force: true });
+    rmSync(agentLinkHome, { recursive: true, force: true });
   });
 
   test("fetchCatalog releases the acquired server when opencode-home cannot be resolved", async () => {
@@ -1071,8 +1071,8 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
     openCodeClient.appAgentsResponse = {
       data: [
         {
-          name: "paseo-test-custom",
-          description: "Custom agent defined for Paseo integration test",
+          name: "agentlink-test-custom",
+          description: "Custom agent defined for AgentLink integration test",
           mode: "primary",
         },
         { name: "compaction", mode: "subagent" },
@@ -1090,12 +1090,12 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
 
     const modes = await session.getAvailableModes();
 
-    expect(modes.map((mode) => mode.id)).toEqual(["paseo-test-custom"]);
+    expect(modes.map((mode) => mode.id)).toEqual(["agentlink-test-custom"]);
 
-    const custom = modes.find((mode) => mode.id === "paseo-test-custom");
+    const custom = modes.find((mode) => mode.id === "agentlink-test-custom");
     expect(custom).toBeDefined();
-    expect(custom!.label).toBe("Paseo-test-custom");
-    expect(custom!.description).toBe("Custom agent defined for Paseo integration test");
+    expect(custom!.label).toBe("AgentLink-test-custom");
+    expect(custom!.description).toBe("Custom agent defined for AgentLink integration test");
 
     // System agents should not appear as selectable modes
     expect(modes.some((mode) => mode.id === "compaction")).toBe(false);
@@ -1461,7 +1461,7 @@ describe("OpenCode adapter normalization", () => {
         mimeType: "application/github-issue",
         number: 55,
         title: "Improve startup error details",
-        url: "https://github.com/getpaseo/paseo/issues/55",
+        url: "https://github.com/ngnearSINE/AgentLink/issues/55",
         body: "Issue body",
       },
     ]);
@@ -1529,9 +1529,9 @@ describe("OpenCode adapter startTurn error handling", () => {
         provider: "opencode",
         cwd,
         mcpServers: {
-          paseo: {
+          agentlink: {
             type: "http",
-            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=test-agent",
+            url: "http://127.0.0.1:6797/_internal/mcp/agents?callerAgentId=test-agent",
           },
         },
       });
@@ -1541,10 +1541,10 @@ describe("OpenCode adapter startTurn error handling", () => {
       expect(openCodeClient.calls.mcpAdd).toEqual([
         {
           directory: cwd,
-          name: "paseo",
+          name: "agentlink",
           config: {
             type: "remote",
-            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=test-agent",
+            url: "http://127.0.0.1:6797/_internal/mcp/agents?callerAgentId=test-agent",
             enabled: true,
           },
         },
@@ -1562,7 +1562,7 @@ describe("OpenCode adapter startTurn error handling", () => {
     const openCodeClient = new TestOpenCodeClient();
     openCodeClient.mcpAddResponse = {
       data: {
-        paseo: {
+        agentlink: {
           status: "failed",
           error: "SSE error: Non-200 status code (400)",
         },
@@ -1580,15 +1580,15 @@ describe("OpenCode adapter startTurn error handling", () => {
         provider: "opencode",
         cwd,
         mcpServers: {
-          paseo: {
+          agentlink: {
             type: "http",
-            url: "http://127.0.0.1:6767/_internal/mcp/agents?callerAgentId=test-agent",
+            url: "http://127.0.0.1:6797/_internal/mcp/agents?callerAgentId=test-agent",
           },
         },
       });
 
       await expect(collectTurnEvents(streamSession(session, "hello"))).rejects.toThrow(
-        /Failed to add OpenCode MCP server 'paseo': SSE error/,
+        /Failed to add OpenCode MCP server 'agentlink': SSE error/,
       );
 
       await session.close();
@@ -2494,7 +2494,7 @@ describe("OpenCode adapter startTurn error handling", () => {
     ]);
   });
 
-  test("leaves agent unregistered with no paseo.db row when session.messages fails, then imports on retry", async () => {
+  test("leaves agent unregistered with no agentlink.db row when session.messages fails, then imports on retry", async () => {
     const cwd = mkdtempSync(path.join(os.tmpdir(), "opencode-history-retry-"));
     const database = openTestTimelineDatabase();
     const timeline = createStoredAgentTimeline(database);
@@ -4660,7 +4660,7 @@ describe("OpenCode persisted sessions", () => {
       sessionID,
       messageID: info.id,
       callID: "call_capture",
-      tool: "paseo_browser_screenshot",
+      tool: "agentlink_browser_screenshot",
       state: {
         status: "completed",
         input: {},
@@ -4685,7 +4685,7 @@ describe("OpenCode persisted sessions", () => {
           item: {
             type: "assistant_message",
             messageId: "tool-image:call_capture:0",
-            text: expect.stringMatching(/!\[Image\]\(file:.*paseo-attachments.*\.png\)/),
+            text: expect.stringMatching(/!\[Image\]\(file:.*agentlink-attachments.*\.png\)/),
           },
         },
       ]);
@@ -5079,7 +5079,7 @@ describe("OpenCode persisted sessions", () => {
       {
         config: { provider: "opencode", cwd },
         storedConfig: { provider: "opencode", cwd },
-        launchContext: { env: { PASEO_AGENT_ID: "imported" }, wrap },
+        launchContext: { env: { AGENTLINK_AGENT_ID: "imported" }, wrap },
       },
     );
     await imported.session.close();
@@ -5157,7 +5157,7 @@ describe("OpenCode provider subagent contract", () => {
     });
     const parent = await client.createSession(
       { provider: "opencode", cwd: "/workspace/repo" },
-      { env: { PASEO_AGENT_ID: "parent-agent" } },
+      { env: { AGENTLINK_AGENT_ID: "parent-agent" } },
     );
 
     parentClient.emitEvent({
@@ -5181,7 +5181,7 @@ describe("OpenCode provider subagent contract", () => {
         metadata: { cwd: "/workspace/repo" },
       },
       undefined,
-      { env: { PASEO_AGENT_ID: "child-agent" } },
+      { env: { AGENTLINK_AGENT_ID: "child-agent" } },
     );
     return { runtime, provider: client, parent, child, childClient };
   }
@@ -5226,7 +5226,7 @@ describe("OpenCode provider subagent contract", () => {
     });
     const parent = await client.createSession(
       { provider: "opencode", cwd: "/workspace/repo" },
-      { env: { PASEO_AGENT_ID: "parent-agent" } },
+      { env: { AGENTLINK_AGENT_ID: "parent-agent" } },
     );
     const events: AgentStreamEvent[] = [];
     parent.subscribe((event) => events.push(event));
@@ -5252,7 +5252,7 @@ describe("OpenCode provider subagent contract", () => {
         metadata: { cwd: "/workspace/repo" },
       },
       undefined,
-      { env: { PASEO_AGENT_ID: "child-agent" } },
+      { env: { AGENTLINK_AGENT_ID: "child-agent" } },
     );
     await child.close();
     await parent.close();
@@ -5269,7 +5269,7 @@ describe("OpenCode provider subagent contract", () => {
       },
     });
     expect(runtime.acquisitions).toEqual([
-      { kind: "dedicated", env: { PASEO_AGENT_ID: "parent-agent" }, releaseCount: 1 },
+      { kind: "dedicated", env: { AGENTLINK_AGENT_ID: "parent-agent" }, releaseCount: 1 },
       { kind: "existing", url: runtime.server.url, releaseCount: 1 },
     ]);
     expect(runtime.clientCreations).toEqual([
@@ -5291,7 +5291,7 @@ describe("OpenCode provider subagent contract", () => {
     });
     const parent = await client.createSession(
       { provider: "opencode", cwd: "/workspace/repo" },
-      { env: { PASEO_AGENT_ID: "parent-agent" } },
+      { env: { AGENTLINK_AGENT_ID: "parent-agent" } },
     );
     parentClient.emitEvent({
       type: "session.created",
@@ -5311,7 +5311,7 @@ describe("OpenCode provider subagent contract", () => {
         metadata: { cwd: "/workspace/repo" },
       },
       undefined,
-      { env: { PASEO_AGENT_ID: "child-agent" }, wrap },
+      { env: { AGENTLINK_AGENT_ID: "child-agent" }, wrap },
     );
     await child.close();
     await parent.close();
@@ -5644,7 +5644,7 @@ describe("OpenCode provider subagent contract", () => {
         ]);
       });
 
-      await expect(parent.startTurn("Continue from Paseo")).rejects.toThrow(
+      await expect(parent.startTurn("Continue from AgentLink")).rejects.toThrow(
         "A foreground turn is already active",
       );
       expect(openCode.calls.sessionAbort).toEqual([]);
@@ -5712,7 +5712,7 @@ describe("OpenCode provider subagent contract", () => {
       await parent.close();
     }
   });
-  test("does not adopt late output from an interrupted Paseo turn", async () => {
+  test("does not adopt late output from an interrupted AgentLink turn", async () => {
     const { parent, openCode } = await createParentSession("ses_parent_interrupted");
     openCode.sessionPromptAsyncEvents = [];
     const events: AgentStreamEvent[] = [];
@@ -5725,7 +5725,7 @@ describe("OpenCode provider subagent contract", () => {
     });
 
     try {
-      await parent.startTurn("Start from Paseo");
+      await parent.startTurn("Start from AgentLink");
       await parent.interrupt();
 
       for (const event of userMessageEvents({
@@ -7484,7 +7484,7 @@ describe("OpenCode snapshot summary false-idle regression", () => {
     });
     const session = await client.createSession(
       { provider: "opencode", cwd: "/workspace/repo" },
-      { env: { PASEO_AGENT_ID: "snapshot-agent" } },
+      { env: { AGENTLINK_AGENT_ID: "snapshot-agent" } },
     );
     const events: AgentStreamEvent[] = [];
     session.subscribe((event) => events.push(event));

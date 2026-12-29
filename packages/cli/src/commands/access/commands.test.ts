@@ -5,7 +5,7 @@ import path from "node:path";
 import { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { WebSocketServer } from "ws";
-import type { AccessPolicy } from "@getpaseo/protocol/access";
+import type { AccessPolicy } from "@agentlink/protocol/access";
 import { render } from "../../output/render.js";
 import {
   runDisableCommand,
@@ -167,7 +167,7 @@ async function startFakeHost(state: HostState) {
 }
 
 const PASSWORD_NOTE =
-  "A host password also admits its holder and keeps access control on. Manage it with: paseo daemon set-password";
+  "A host password also admits its holder and keeps access control on. Manage it with: agentlink daemon set-password";
 
 function statusText(accessControl: string, ...notes: string[]): string {
   return [
@@ -254,9 +254,9 @@ describe("access policy commands", () => {
   let fakeHost: Awaited<ReturnType<typeof startFakeHost>> | null = null;
 
   beforeEach(async () => {
-    home = await mkdtemp(path.join(tmpdir(), "paseo-cli-access-"));
+    home = await mkdtemp(path.join(tmpdir(), "agentlink-cli-access-"));
     // A `--host` command keeps its client id in the caller's home.
-    vi.stubEnv("PASEO_HOME", home);
+    vi.stubEnv("AGENTLINK_HOME", home);
   });
 
   afterEach(async () => {

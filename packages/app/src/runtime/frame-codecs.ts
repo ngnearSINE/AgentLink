@@ -1,5 +1,5 @@
-import type { FrameCodec } from "@getpaseo/protocol/frame-transport";
-import { createNativeDeflateRawCodec } from "../../modules/paseo-compression";
+import type { FrameCodec } from "@agentlink/protocol/frame-transport";
+import { createNativeDeflateRawCodec } from "../../modules/agentlink-compression";
 
 let cached: readonly FrameCodec[] | null = null;
 

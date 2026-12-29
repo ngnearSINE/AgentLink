@@ -1,13 +1,13 @@
 import { mkdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { WebSocket } from "ws";
-import { createPaseoApi, DaemonRpcError } from "@getpaseo/client";
-import { ArchivedWorkspaceHead } from "@getpaseo/protocol/sync/resources";
+import { createAgentLinkApi, DaemonRpcError } from "@agentlink/client";
+import { ArchivedWorkspaceHead } from "@agentlink/protocol/sync/resources";
 import { expect, test } from "vitest";
 import { createTempDir } from "../../test-utils/temp-dir.js";
 import { hashDaemonPassword } from "../auth.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "../test-utils/agentlink-daemon.js";
 import {
   makeOwnerIpcClient,
   makeTestDaemonClient,
@@ -30,8 +30,8 @@ async function expectAccessDenied(promise: Promise<unknown>, label: string): Pro
   expect((caught as DaemonRpcError).code, label).toBe("access_denied");
 }
 
-test("daemon-enforced SessionScope isolates projects, workspaces, agents, terminals, files, sync, HTTP downloads, ctx.paseo, and live setScope", async () => {
-  const root = await createTempDir("paseo-scope-e2e-");
+test("daemon-enforced SessionScope isolates projects, workspaces, agents, terminals, files, sync, HTTP downloads, ctx.agentlink, and live setScope", async () => {
+  const root = await createTempDir("agentlink-scope-e2e-");
   const dirA = path.join(root, "dirA");
   const dirASibling = path.join(root, "dirA-evil");
   const dirB = path.join(root, "dirB");
@@ -53,8 +53,8 @@ test("daemon-enforced SessionScope isolates projects, workspaces, agents, termin
   const authDir = await writeTestPlugin(
     "scope-auth",
     VERSION,
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@agentlink/plugin";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { z } from "zod";
 
 const deniedEvents: Array<{ operation: string; requirementKind: string; reason: string }> = [];
@@ -135,11 +135,11 @@ export default function contribute(server: PluginServerContext) {
   server.handle(probeScope, async (_input, ctx) => ({ sessionId: ctx.origin.sessionId ?? null }));
   server.handle(listViaCtx, async (_input, ctx) => {
     const [projects, workspaces, agents, terminals, schedules] = await Promise.all([
-      ctx.paseo.projects.list(),
-      ctx.paseo.workspaces.list(),
-      ctx.paseo.agents.list(),
-      ctx.paseo.terminals.list(),
-      ctx.paseo.schedules.list(),
+      ctx.agentlink.projects.list(),
+      ctx.agentlink.workspaces.list(),
+      ctx.agentlink.agents.list(),
+      ctx.agentlink.terminals.list(),
+      ctx.agentlink.schedules.list(),
     ]);
     return {
       projectIds: projects.projects.map((p) => p.projectId),
@@ -157,7 +157,7 @@ export default function contribute(server: PluginServerContext) {
   const narrowDir = await writeTestPlugin(
     "z-scope-narrow",
     VERSION,
-    `import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import type { PluginServerContext } from "@agentlink/plugin/server";
 export default function contribute(server: PluginServerContext) {
   server.addHook("access.admit.before", async ({ request }) => {
     if (request.sessionMetadata?.user === "alice") {
@@ -173,7 +173,7 @@ export default function contribute(server: PluginServerContext) {
 }`,
   );
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     daemonVersion: VERSION,
     pluginsEnabled: true,
     auth: { password: hashDaemonPassword("owner-pw") },
@@ -256,7 +256,7 @@ export default function contribute(server: PluginServerContext) {
     };
     expect(aliceSessionId).toBeTruthy();
 
-    // Owner sees A + B; Alice sees ONLY A across all list endpoints and ctx.paseo.
+    // Owner sees A + B; Alice sees ONLY A across all list endpoints and ctx.agentlink.
     expect((await owner.listProjects()).projects.map((p) => p.projectId)).toEqual(
       expect.arrayContaining([projectAId, projectBId]),
     );
@@ -283,7 +283,7 @@ export default function contribute(server: PluginServerContext) {
     ]);
 
     // SDK workspace handles obey the same scope.
-    const aliceSdk = createPaseoApi(alice);
+    const aliceSdk = createAgentLinkApi(alice);
     const sdkWsB = aliceSdk.workspaces.ref(wsB.workspace.id);
     const sdkArchivedB = aliceSdk.workspaces.ref(archivedB.workspace.id);
     await expectAccessDenied(sdkWsB.clearAttention(), "workspace.clear_attention B");
@@ -307,7 +307,7 @@ export default function contribute(server: PluginServerContext) {
 
     // Without workspace.manage a session can read the catalog and recovery state, not change them.
     await bob.connect();
-    const bobSdk = createPaseoApi(bob);
+    const bobSdk = createAgentLinkApi(bob);
     const bobArchivedA = bobSdk.workspaces.ref(archivedA.workspace.id);
     await expect(bobArchivedA.inspectRecovery()).resolves.toMatchObject({ kind: "recoverable" });
     await expect(bobSdk.workspaces.labels.list()).resolves.toEqual({ labels: [] });
@@ -359,8 +359,8 @@ export default function contribute(server: PluginServerContext) {
       "close_items terminalIds B",
     );
     await expectAccessDenied(
-      alice.archivePaseoWorktree({ worktreePath: dirB }),
-      "paseo_worktree_archive worktreePath B",
+      alice.archiveAgentLinkWorktree({ worktreePath: dirB }),
+      "agentlink_worktree_archive worktreePath B",
     );
     await expectAccessDenied(
       alice.resumeAgent({ provider: "claude", sessionId: "foreign-session" }, { cwd: dirB }),
@@ -423,7 +423,7 @@ export default function contribute(server: PluginServerContext) {
       "schedule/create B",
     );
     // SDK schedules obey the same scope, for both kinds of target.
-    const aliceScheduleSdk = createPaseoApi(alice);
+    const aliceScheduleSdk = createAgentLinkApi(alice);
     const { schedules } = aliceScheduleSdk;
     const cron = { type: "cron", expression: "0 0 1 1 *" } as const;
     const schedB = ownerSchedB.schedule!.id;
@@ -463,7 +463,7 @@ export default function contribute(server: PluginServerContext) {
       scheduleIds: [ownerSchedA.schedule!.id],
     });
     // SDK project writes obey the same scope.
-    const aliceProjectSdk = createPaseoApi(alice);
+    const aliceProjectSdk = createAgentLinkApi(alice);
     const { projects } = aliceProjectSdk;
     await expectAccessDenied(projects.add(dirB), "projects.add dirB");
     await expectAccessDenied(projects.rename(projectBId, "Hacked"), "projects.rename B");
@@ -627,8 +627,8 @@ export default function contribute(server: PluginServerContext) {
 
     // A scoped session hears attention only for its own agents. B finishes first, so its alert
     // would arrive ahead of A's.
-    const ownerAttentionSdk = createPaseoApi(owner);
-    const aliceAttentionSdk = createPaseoApi(alice);
+    const ownerAttentionSdk = createAgentLinkApi(owner);
+    const aliceAttentionSdk = createAgentLinkApi(alice);
     const heardByOwner = createAttentionLog();
     const heardByAlice = createAttentionLog();
     await Promise.all([
@@ -642,12 +642,12 @@ export default function contribute(server: PluginServerContext) {
     await Promise.all([ownerAttentionSdk.dispose(), aliceAttentionSdk.dispose()]);
 
     // A scoped session lists and imports only the provider sessions inside its scope.
-    const aliceImportSdk = createPaseoApi(alice);
-    const listedHandles = async (api: ReturnType<typeof createPaseoApi>) =>
+    const aliceImportSdk = createAgentLinkApi(alice);
+    const listedHandles = async (api: ReturnType<typeof createAgentLinkApi>) =>
       (await api.agents.listRecentProviderSessions({ providers: ["claude"] })).entries
         .map((entry) => entry.providerHandleId)
         .sort();
-    expect(await listedHandles(createPaseoApi(owner))).toEqual(["session-a", "session-b"]);
+    expect(await listedHandles(createAgentLinkApi(owner))).toEqual(["session-a", "session-b"]);
     expect(await listedHandles(aliceImportSdk)).toEqual(["session-a"]);
     const sessionA = { providerId: "claude", providerHandleId: "session-a", cwd: dirA };
     await expectAccessDenied(
@@ -669,7 +669,7 @@ export default function contribute(server: PluginServerContext) {
     await aliceImportSdk.dispose();
 
     // A scoped session reads the host's usage and its own agent's, never an outside agent's.
-    const aliceUsageSdk = createPaseoApi(alice);
+    const aliceUsageSdk = createAgentLinkApi(alice);
     await expect(aliceUsageSdk.usage.list()).resolves.toEqual({ reports: [] });
     await expect(aliceUsageSdk.usage.list({ agentId: agentA.id })).resolves.toEqual({
       reports: [],

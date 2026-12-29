@@ -119,7 +119,7 @@ const REAL_WORLD_SOURCES = REAL_WORLD_PATTERNS.map(([pattern]) => pattern);
 
 const SAMPLE_TEXT = [
   "Fix ENG-123, eng-7 and OPS-42; see SEC-9x and XENG-1 or ENG-1_2.",
-  "Colors #ff00aa #FFF #abcdefg, issue #812, a#9, foo.#3, getpaseo/paseo#14829.",
+  "Colors #ff00aa #FFF #abcdefg, issue #812, a#9, foo.#3, ngnearSINE/AgentLink#14829.",
   "Ping @alice, @bob-smith and mail@example.com about $AAPL, $toolong and $TSLA.",
   "CVE-2024-12345 GHSA-2c4f-g8h9-jmpq v1.2.3 2.0.0-rc.1 1.2.3.4 10.0.0.255",
   "9416e0ad94 1722d002da0f 550e8400-E29B-41d4-a716-446655440000 INC-20391",
@@ -270,7 +270,7 @@ describe("compileMarkdownMatcherPattern", () => {
         /\bENG-\d+\b/v,
         'remove the "v" flag: \\d, \\w and \\b always match ASCII only, on every platform',
       ],
-      [/\bENG-\d+\b/y, 'remove the "y" flag: Paseo decides where matching starts'],
+      [/\bENG-\d+\b/y, 'remove the "y" flag: AgentLink decides where matching starts'],
       [/\bENG-\d+\b/d, 'remove the "d" flag: only "i" and "g" are supported'],
       [
         /\bENG-.+\b/,
@@ -377,7 +377,7 @@ describe("compileMarkdownMatcherPattern", () => {
       expect(problemWith(pattern)).toBe(problem);
     });
 
-    // Hermes and older V8 refuse this syntax themselves, before a pattern reaches Paseo.
+    // Hermes and older V8 refuse this syntax themselves, before a pattern reaches AgentLink.
     it.skipIf(!canBuild("#(?i:a)"))("rejects a group that changes flags", () => {
       expect(problemWith(new RegExp("#(?i:a)"))).toBe(
         '"(?i" groups are not supported; for case, set the i flag on the whole pattern',
@@ -585,7 +585,7 @@ describe("combineMarkdownPatterns", () => {
     return spans(new RegExp(flat, "g"), text);
   }
 
-  it("returns Paseo's own pattern unchanged when no matcher adds one", () => {
+  it("returns AgentLink's own pattern unchanged when no matcher adds one", () => {
     expect(combineMarkdownPatterns("(?<![a-z])own", [])).toBe("(?<![a-z])own");
   });
 
@@ -596,7 +596,7 @@ describe("combineMarkdownPatterns", () => {
     expect(copy.source).not.toBe(matcher.source);
   });
 
-  it("tries Paseo's own pattern first, then each matcher in order", () => {
+  it("tries AgentLink's own pattern first, then each matcher in order", () => {
     const own = String.raw`https?:\/\/[a-z.\/A-Z0-9#-]+`;
     const patterns = [/\b[A-Z]{2,5}-\d+\b/, /#[0-9a-f]{6}\b/i];
     expect(

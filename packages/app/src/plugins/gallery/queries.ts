@@ -3,8 +3,8 @@ import { useMemo } from "react";
 import { skipToken, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useShallow } from "zustand/shallow";
 import { preloadMarkdownParser } from "@/components/markdown/parser-ready";
-import type { PluginUpdatePreview } from "@getpaseo/protocol/messages";
-import type { PluginListingDetail, PluginListingIndex } from "@getpaseo/protocol/plugin-registry";
+import type { PluginUpdatePreview } from "@agentlink/protocol/messages";
+import type { PluginListingDetail, PluginListingIndex } from "@agentlink/protocol/plugin-registry";
 import { pluginUpdatesQueryKey } from "@/plugins/plugin-list";
 import {
   hostQueryOptions,

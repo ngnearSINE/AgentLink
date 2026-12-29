@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { DEFAULT_RELAY_ENDPOINT } from "@getpaseo/protocol/relay-endpoints";
+import { DEFAULT_RELAY_ENDPOINT } from "@agentlink/protocol/relay-endpoints";
 import {
   applyRelaySettingsChange,
   assertRelayChangeUnlocked,
@@ -111,24 +111,24 @@ describe("applyRelaySettingsChange", () => {
 describe("relay launch locks", () => {
   test("overriding either half of an address locks both", () => {
     const locks = resolveRelayLocks({
-      useTls: "PASEO_RELAY_USE_TLS",
-      publicEndpoint: "PASEO_RELAY_PUBLIC_ENDPOINT",
-      publicUseTls: "PASEO_RELAY_PUBLIC_USE_TLS",
+      useTls: "AGENTLINK_RELAY_USE_TLS",
+      publicEndpoint: "AGENTLINK_RELAY_PUBLIC_ENDPOINT",
+      publicUseTls: "AGENTLINK_RELAY_PUBLIC_USE_TLS",
     });
 
     expect(() => assertRelayChangeUnlocked({ endpoint: null }, locks)).toThrow(
-      "The relay address is set by PASEO_RELAY_USE_TLS. Remove it and restart the daemon to change it here.",
+      "The relay address is set by AGENTLINK_RELAY_USE_TLS. Remove it and restart the daemon to change it here.",
     );
     expect(() => assertRelayChangeUnlocked({ publicUseTls: true }, locks)).toThrow(
-      "The public relay address is set by PASEO_RELAY_PUBLIC_ENDPOINT.",
+      "The public relay address is set by AGENTLINK_RELAY_PUBLIC_ENDPOINT.",
     );
     expect(() => assertRelayChangeUnlocked({ enabled: false }, locks)).not.toThrow();
   });
 
   test("refuses a reset that would clear a locked public address", () => {
-    const locks = resolveRelayLocks({ publicUseTls: "PASEO_RELAY_PUBLIC_USE_TLS" });
+    const locks = resolveRelayLocks({ publicUseTls: "AGENTLINK_RELAY_PUBLIC_USE_TLS" });
     expect(() => assertRelayChangeUnlocked({ endpoint: null }, locks)).toThrow(
-      "The public relay address is set by PASEO_RELAY_PUBLIC_USE_TLS.",
+      "The public relay address is set by AGENTLINK_RELAY_PUBLIC_USE_TLS.",
     );
     expect(() => assertRelayChangeUnlocked({ endpoint: "10.0.0.5:8080" }, locks)).not.toThrow();
   });

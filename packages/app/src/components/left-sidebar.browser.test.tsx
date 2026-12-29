@@ -37,9 +37,9 @@ const ROW_FILL = { flex: 1, flexDirection: "row" } as const;
 const WORKSPACE: WorkspaceDescriptor = {
   id: WORKSPACE_ID,
   projectId: "row-inset-project",
-  projectDisplayName: "Paseo",
-  projectRootPath: "/repo/paseo",
-  workspaceDirectory: "/repo/paseo",
+  projectDisplayName: "AgentLink",
+  projectRootPath: "/repo/agentlink",
+  workspaceDirectory: "/repo/agentlink",
   projectKind: "git",
   workspaceKind: "local_checkout",
   name: "Selected workspace",
@@ -205,7 +205,7 @@ describe("LeftSidebar footer glyph rails", () => {
     const plugin = "rail-overflow-plugins";
     const bundle = `(function(require) {
       const React = require("react");
-      const ui = require("@getpaseo/plugin/client/ui");
+      const ui = require("@agentlink/plugin/client/ui");
       return { default(client) {
         const stops = ["one", "two", "three"].map((id) =>
           client.addSidebarFooterIcon({
@@ -288,7 +288,7 @@ describe("LeftSidebar wide touch capsules", () => {
   const installBellPlugin = (pluginId: string) => {
     const bundle = `(function(require) {
       const React = require("react");
-      const ui = require("@getpaseo/plugin/client/ui");
+      const ui = require("@agentlink/plugin/client/ui");
       return { default(client) {
         const stop = client.addSidebarFooterIcon({
           id: "bell",

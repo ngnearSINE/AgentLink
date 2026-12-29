@@ -3,10 +3,10 @@ import { connectGpuiDriver, type GpuiDriver } from "./driver-client";
 
 // Runs the daemon-free @/dnd pointer-driver scene in the compiled GPUI binary.
 // Bundle dnd-regression.fixture.js, launch the driver-enabled binary with RN_GPUI_BUNDLE
-// pointing at it, and pass its loopback URL, token, and PASEO_GPUI_TEST_SCENE=dnd.
-const endpoint = process.env.PASEO_GPUI_TEST_URL;
-const token = process.env.PASEO_GPUI_TEST_TOKEN;
-const dndScene = process.env.PASEO_GPUI_TEST_SCENE === "dnd";
+// pointing at it, and pass its loopback URL, token, and AGENTLINK_GPUI_TEST_SCENE=dnd.
+const endpoint = process.env.AGENTLINK_GPUI_TEST_URL;
+const token = process.env.AGENTLINK_GPUI_TEST_TOKEN;
+const dndScene = process.env.AGENTLINK_GPUI_TEST_SCENE === "dnd";
 
 interface Box {
   x: number;
@@ -44,7 +44,7 @@ let driver: GpuiDriver;
 
 beforeAll(async () => {
   if (!endpoint || !dndScene) return;
-  if (!token) throw new Error("PASEO_GPUI_TEST_TOKEN is required");
+  if (!token) throw new Error("AGENTLINK_GPUI_TEST_TOKEN is required");
   driver = await connectGpuiDriver({ endpoint, token });
 });
 

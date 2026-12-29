@@ -1,6 +1,9 @@
-import { parseInternalLink, type PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
+import {
+  parseInternalLink,
+  type AgentLinkInternalLinkTarget,
+} from "@agentlink/protocol/internal-link";
 
-export function parseInternalLinkFromArgv(argv: string[]): PaseoInternalLinkTarget | null {
+export function parseInternalLinkFromArgv(argv: string[]): AgentLinkInternalLinkTarget | null {
   for (const arg of argv) {
     const target = parseInternalLink(arg);
     if (target) {
@@ -10,7 +13,7 @@ export function parseInternalLinkFromArgv(argv: string[]): PaseoInternalLinkTarg
   return null;
 }
 
-export class InternalNavigationInbox<TTarget = PaseoInternalLinkTarget> {
+export class InternalNavigationInbox<TTarget = AgentLinkInternalLinkTarget> {
   private readonly readyWindows = new Set<number>();
   private readonly pendingByWindow = new Map<number, TTarget>();
 

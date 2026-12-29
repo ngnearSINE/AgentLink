@@ -17,7 +17,7 @@ function release({
   const tag = `v${version}`;
   return {
     tag_name: tag,
-    assets: hasApk ? [{ name: `paseo-${tag}-android.apk` }] : [],
+    assets: hasApk ? [{ name: `agentlink-${tag}-android.apk` }] : [],
     prerelease,
     draft: false,
   };
@@ -35,10 +35,10 @@ function desktopRelease({
   return {
     tag_name: `v${version}`,
     assets: [
-      { name: `Paseo-${version}-arm64.dmg` },
-      { name: "Paseo-x86_64.AppImage" },
-      { name: `Paseo-Setup-${version}-x64.exe` },
-      { name: `Paseo-Setup-${version}-arm64.exe` },
+      { name: `AgentLink-${version}-arm64.dmg` },
+      { name: "AgentLink-x86_64.AppImage" },
+      { name: `AgentLink-Setup-${version}-x64.exe` },
+      { name: `AgentLink-Setup-${version}-arm64.exe` },
     ],
     prerelease,
     draft,
@@ -67,6 +67,6 @@ describe("selectStableRelease", () => {
     ]);
 
     expect(stable.version).toBe("0.2.4");
-    expect(stable.windowsArm64Asset).toBe("Paseo-Setup-0.2.4-arm64.exe");
+    expect(stable.windowsArm64Asset).toBe("AgentLink-Setup-0.2.4-arm64.exe");
   });
 });

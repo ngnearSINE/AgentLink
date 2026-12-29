@@ -2,8 +2,8 @@ import type {
   AgentStreamEventPayload,
   ProviderSubagentDescriptorPayload,
   SessionOutboundMessage,
-} from "@getpaseo/protocol/messages";
-import { DaemonConnectionError, type DaemonClient } from "@getpaseo/client/internal/daemon-client";
+} from "@agentlink/protocol/messages";
+import { DaemonConnectionError, type DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { create } from "zustand";
 import {
   getProviderSubagentDescriptor,
@@ -21,7 +21,7 @@ import {
   type TimelineCursor,
 } from "@/timeline/session-stream-reducers";
 import type { StreamItem } from "@/types/stream";
-import type { AgentLifecycleStatus } from "@getpaseo/protocol/agent-lifecycle";
+import type { AgentLifecycleStatus } from "@agentlink/protocol/agent-lifecycle";
 
 export interface ProviderSubagentTimelineState {
   tail: StreamItem[];

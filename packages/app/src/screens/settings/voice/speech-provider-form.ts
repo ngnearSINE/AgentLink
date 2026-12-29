@@ -1,5 +1,5 @@
-import { classifyOpenAiBaseUrl } from "@getpaseo/protocol/speech/openai-endpoint";
-import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
+import { classifyOpenAiBaseUrl } from "@agentlink/protocol/speech/openai-endpoint";
+import type { SpeechSettingsPatch } from "@agentlink/protocol/speech/rpc-schemas";
 import {
   SPEECH_SITE_KIND,
   buildSpeechSitePatch,

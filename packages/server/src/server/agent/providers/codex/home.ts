@@ -1,4 +1,4 @@
-import type { ProviderInstanceContext } from "@getpaseo/plugin/server/provider";
+import type { ProviderInstanceContext } from "@agentlink/plugin/server/provider";
 import { selectInstanceHome } from "../../provider-instances/index.js";
 import os from "node:os";
 import path from "node:path";

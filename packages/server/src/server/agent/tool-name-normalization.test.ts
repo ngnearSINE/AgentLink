@@ -1,46 +1,49 @@
 import { describe, expect, it } from "vitest";
 
-import { getPaseoToolLeafName, isPaseoToolName } from "@getpaseo/protocol/tool-name-normalization";
+import {
+  getAgentLinkToolLeafName,
+  isAgentLinkToolName,
+} from "@agentlink/protocol/tool-name-normalization";
 
-describe("isPaseoToolName", () => {
+describe("isAgentLinkToolName", () => {
   it("detects Claude Code format", () => {
-    expect(isPaseoToolName("mcp__paseo__create_agent")).toBe(true);
-    expect(isPaseoToolName("mcp__paseo__list_agents")).toBe(true);
+    expect(isAgentLinkToolName("mcp__agentlink__create_agent")).toBe(true);
+    expect(isAgentLinkToolName("mcp__agentlink__list_agents")).toBe(true);
   });
 
-  it("detects paseo_voice variant", () => {
-    expect(isPaseoToolName("mcp__paseo_voice__create_agent")).toBe(true);
-    expect(isPaseoToolName("paseo_voice.create_agent")).toBe(true);
+  it("detects agentlink_voice variant", () => {
+    expect(isAgentLinkToolName("mcp__agentlink_voice__create_agent")).toBe(true);
+    expect(isAgentLinkToolName("agentlink_voice.create_agent")).toBe(true);
   });
 
   it("excludes speak tools", () => {
-    expect(isPaseoToolName("mcp__paseo_voice__speak")).toBe(false);
-    expect(isPaseoToolName("mcp__paseo__speak")).toBe(false);
-    expect(isPaseoToolName("paseo.speak")).toBe(false);
+    expect(isAgentLinkToolName("mcp__agentlink_voice__speak")).toBe(false);
+    expect(isAgentLinkToolName("mcp__agentlink__speak")).toBe(false);
+    expect(isAgentLinkToolName("agentlink.speak")).toBe(false);
   });
 
   it("detects Codex dot format", () => {
-    expect(isPaseoToolName("paseo.create_agent")).toBe(true);
+    expect(isAgentLinkToolName("agentlink.create_agent")).toBe(true);
   });
 
-  it("rejects non-paseo tools", () => {
-    expect(isPaseoToolName("Bash")).toBe(false);
-    expect(isPaseoToolName("Read")).toBe(false);
-    expect(isPaseoToolName("mcp__other_server__some_tool")).toBe(false);
+  it("rejects non-agentlink tools", () => {
+    expect(isAgentLinkToolName("Bash")).toBe(false);
+    expect(isAgentLinkToolName("Read")).toBe(false);
+    expect(isAgentLinkToolName("mcp__other_server__some_tool")).toBe(false);
   });
 });
 
-describe("getPaseoToolLeafName", () => {
+describe("getAgentLinkToolLeafName", () => {
   it("extracts leaf from Claude Code format", () => {
-    expect(getPaseoToolLeafName("mcp__paseo__create_agent")).toBe("create_agent");
+    expect(getAgentLinkToolLeafName("mcp__agentlink__create_agent")).toBe("create_agent");
   });
 
   it("extracts leaf from Codex format", () => {
-    expect(getPaseoToolLeafName("paseo.create_agent")).toBe("create_agent");
-    expect(getPaseoToolLeafName("paseo.list_agents")).toBe("list_agents");
+    expect(getAgentLinkToolLeafName("agentlink.create_agent")).toBe("create_agent");
+    expect(getAgentLinkToolLeafName("agentlink.list_agents")).toBe("list_agents");
   });
 
-  it("returns null for non-paseo tools", () => {
-    expect(getPaseoToolLeafName("Bash")).toBeNull();
+  it("returns null for non-agentlink tools", () => {
+    expect(getAgentLinkToolLeafName("Bash")).toBeNull();
   });
 });

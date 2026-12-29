@@ -1,7 +1,11 @@
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
-import { buildDeviceAuthTranscript, createMemoryDeviceKeyStore, createPaseoApi } from "./index.js";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
+import {
+  buildDeviceAuthTranscript,
+  createMemoryDeviceKeyStore,
+  createAgentLinkApi,
+} from "./index.js";
 import { generateDeviceKeypair, type DeviceKeypair, type DeviceKeyStore } from "./device-auth.js";
 import {
   DaemonClient,
@@ -472,7 +476,7 @@ describe("DaemonClient device authentication and access SDK", () => {
     const fake = createFakeDeviceAuthTransport({});
 
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_device_1",
       deviceKeyStore: keyStore,
       deviceLabel: "Alice's Laptop",
@@ -533,7 +537,7 @@ describe("DaemonClient device authentication and access SDK", () => {
     const fake = createFakeDeviceAuthTransport({});
 
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_pinned_mismatch",
       deviceKeyStore: keyStore,
       pinnedDaemonPublicKeyB64,
@@ -559,7 +563,7 @@ describe("DaemonClient device authentication and access SDK", () => {
       const asked: string[] = [];
       const fake = createFakeDeviceAuthTransport({ serverId: "srv_saved", legacyDaemon });
       const client = new DaemonClient({
-        url: "ws://127.0.0.1:6767/ws",
+        url: "ws://127.0.0.1:6797/ws",
         clientId: "cid_turned_down",
         deviceKeyStore: createMemoryDeviceKeyStore(),
         invite: "inv_one_time_secret",
@@ -589,7 +593,7 @@ describe("DaemonClient device authentication and access SDK", () => {
     let answer = true;
     const fake = createFakeDeviceAuthTransport({});
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_accepted_once",
       deviceKeyStore: createMemoryDeviceKeyStore(),
       acceptServerId: () => answer,
@@ -623,7 +627,7 @@ describe("DaemonClient device authentication and access SDK", () => {
       rejectWith: { reason, accepts: ["device_auth", "invite"] },
     });
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_rejected",
       deviceKeyStore: keyStore,
       transportFactory: fake.factory,
@@ -662,12 +666,12 @@ describe("DaemonClient device authentication and access SDK", () => {
       onHello: (hello) => offered.push((hello.device as { publicKeyB64: string }).publicKeyB64),
     });
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_enroll",
       serverId: "srv_test_123",
       deviceKeyStore: createPerDaemonStore(saved),
       deviceAuthMode: "enroll",
-      invite: "paseo_inv_token",
+      invite: "agentlink_inv_token",
       transportFactory: fake.factory,
       reconnect: { enabled: false },
     });
@@ -710,7 +714,7 @@ describe("DaemonClient device authentication and access SDK", () => {
       onHello: (hello) => hellos.push(hello as (typeof hellos)[number]),
     });
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_password",
       serverId: "srv_test_123",
       deviceKeyStore: createPerDaemonStore(saved),
@@ -805,7 +809,7 @@ describe("DaemonClient device authentication and access SDK", () => {
       },
     });
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_access_sdk",
       deviceKeyStore: keyStore,
       transportFactory: fake.factory,
@@ -825,7 +829,7 @@ describe("DaemonClient device authentication and access SDK", () => {
     const fake = createFakeDeviceAuthTransport({ serverId: "srv_actual" });
 
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_server_mismatch",
       deviceKeyStore: keyStore,
       serverId: "srv_expected",
@@ -844,7 +848,7 @@ describe("DaemonClient device authentication and access SDK", () => {
     const keyStore = createMemoryDeviceKeyStore();
     const fake = createAccessControlFakeTransport();
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_access_all",
       deviceKeyStore: keyStore,
       transportFactory: fake.factory,
@@ -897,7 +901,7 @@ describe("DaemonClient device authentication and access SDK", () => {
       legacyDaemon: {},
     });
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_legacy_mismatch",
       deviceKeyStore: createMemoryDeviceKeyStore(),
       serverId: "srv_expected",
@@ -919,7 +923,7 @@ describe("DaemonClient device authentication and access SDK", () => {
       legacyDaemon: { omitCurrentAccount: true },
     });
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_legacy_ignored_invite",
       deviceKeyStore: createMemoryDeviceKeyStore(),
       serverId: "srv_test_123",
@@ -945,7 +949,7 @@ describe("DaemonClient device authentication and access SDK", () => {
     const onInviteConsumed = vi.fn();
     const fake = createFakeDeviceAuthTransport({ legacyDaemon: {} });
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_confirmed_invite",
       deviceKeyStore: createMemoryDeviceKeyStore(),
       serverId: "srv_test_123",
@@ -964,7 +968,7 @@ describe("DaemonClient device authentication and access SDK", () => {
     const getOrCreateKeypair = vi.fn();
     const fake = createFakeDeviceAuthTransport({ legacyDaemon: {} });
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_device_auth_off",
       deviceKeyStore: { getOrCreateKeypair },
       capabilities: { [CLIENT_CAPS.deviceAuth]: false },
@@ -986,7 +990,7 @@ describe("DaemonClient device authentication and access SDK", () => {
     async (failProofSend) => {
       const fake = createFakeDeviceAuthTransport({ failProofSend });
       const client = new DaemonClient({
-        url: "ws://127.0.0.1:6767/ws",
+        url: "ws://127.0.0.1:6797/ws",
         clientId: "cid_proof_write_failure",
         deviceKeyStore: createMemoryDeviceKeyStore(),
         transportFactory: fake.factory,
@@ -1004,7 +1008,7 @@ describe("DaemonClient device authentication and access SDK", () => {
   it("rejects observeAccessAccounts when subscriptions are not host-owned, without sending a request", async () => {
     const fake = createFakeDeviceAuthTransport({ features: { ownedSubscriptions: false } });
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_legacy_subscriptions",
       deviceKeyStore: createMemoryDeviceKeyStore(),
       transportFactory: fake.factory,
@@ -1028,7 +1032,7 @@ describe("DaemonClient device authentication and access SDK", () => {
   it("answers unsupported_capability before sending any access RPC to a host without daemon accounts", async () => {
     const fake = createFakeDeviceAuthTransport({ features: { daemonAccounts: false } });
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_old_host",
       deviceKeyStore: createMemoryDeviceKeyStore(),
       transportFactory: fake.factory,
@@ -1087,7 +1091,7 @@ describe("DaemonClient device authentication and access SDK", () => {
       },
     });
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_early_changed",
       deviceKeyStore: createMemoryDeviceKeyStore(),
       transportFactory: fake.factory,
@@ -1102,10 +1106,10 @@ describe("DaemonClient device authentication and access SDK", () => {
     await expect.poll(() => seenAccountCounts).toEqual([1, 2]);
   });
 
-  it("exposes paseo.access control-plane helpers including upsertExternal and sessions.evict", async () => {
+  it("exposes agentlink.access control-plane helpers including upsertExternal and sessions.evict", async () => {
     const fake = createAccessControlFakeTransport();
     const client = new DaemonClient({
-      url: "ws://127.0.0.1:6767/ws",
+      url: "ws://127.0.0.1:6797/ws",
       clientId: "cid_access_sdk",
       deviceKeyStore: createMemoryDeviceKeyStore(),
       transportFactory: fake.factory,
@@ -1114,16 +1118,16 @@ describe("DaemonClient device authentication and access SDK", () => {
     clients.push(client);
     await client.connect();
 
-    const paseo = createPaseoApi(client);
-    const status = await paseo.access.status();
+    const agentlink = createAgentLinkApi(client);
+    const status = await agentlink.access.status();
     expect(status.currentAccount.id).toBe("owner");
-    const policy = await paseo.access.setPolicy({ mode: "protected", relayRequiresAuth: true });
+    const policy = await agentlink.access.setPolicy({ mode: "protected", relayRequiresAuth: true });
     expect(policy.mode).toBe("protected");
 
-    const listed = await paseo.access.accounts.list();
+    const listed = await agentlink.access.accounts.list();
     expect(listed.accounts).toHaveLength(1);
     const observedCounts: number[] = [];
-    const unobserve = paseo.access.accounts.observe((snap) => {
+    const unobserve = agentlink.access.accounts.observe((snap) => {
       observedCounts.push(snap.accounts.length);
     });
     await expect.poll(() => observedCounts, { timeout: 10_000 }).toEqual([1]);
@@ -1141,7 +1145,7 @@ describe("DaemonClient device authentication and access SDK", () => {
       }),
     );
 
-    const upserted = await paseo.access.accounts.upsertExternal({
+    const upserted = await agentlink.access.accounts.upsertExternal({
       provider: "okta",
       subject: "usr_1",
       label: "Ada",
@@ -1152,24 +1156,24 @@ describe("DaemonClient device authentication and access SDK", () => {
     expect(upserted.label).toBe("Ada");
     expect(upserted.metadata).toEqual({ role: "eng" });
 
-    const updated = await paseo.access.accounts.update("acc_ext", { label: "Ada M." });
+    const updated = await agentlink.access.accounts.update("acc_ext", { label: "Ada M." });
     expect(updated.label).toBe("Ada M.");
 
-    expect(await paseo.access.credentials.revoke("cred_1")).toEqual({ revoked: true });
-    const invite = await paseo.access.invitations.create({
+    expect(await agentlink.access.credentials.revoke("cred_1")).toEqual({ revoked: true });
+    const invite = await agentlink.access.invitations.create({
       targetKind: "new_account",
       targetLabel: "Bob",
       targetPermissions: ["workspace.read"],
     });
     expect(invite.token).toBe("tok_secret");
-    expect(await paseo.access.invitations.list()).toEqual([]);
-    expect(await paseo.access.invitations.revoke("inv_1")).toEqual({ revoked: true });
+    expect(await agentlink.access.invitations.list()).toEqual([]);
+    expect(await agentlink.access.invitations.revoke("inv_1")).toEqual({ revoked: true });
 
-    const sessions = await paseo.access.sessions.list();
+    const sessions = await agentlink.access.sessions.list();
     expect(sessions).toHaveLength(1);
-    expect(await paseo.access.sessions.evict({ accountId: "acc_ext" })).toEqual({ evicted: 2 });
-    expect(await paseo.access.sessions.evict({ sessionId: "sess_1" })).toEqual({ evicted: 1 });
-    expect(await paseo.access.accounts.revoke("acc_ext")).toEqual({ revoked: true });
+    expect(await agentlink.access.sessions.evict({ accountId: "acc_ext" })).toEqual({ evicted: 2 });
+    expect(await agentlink.access.sessions.evict({ sessionId: "sess_1" })).toEqual({ evicted: 1 });
+    expect(await agentlink.access.accounts.revoke("acc_ext")).toEqual({ revoked: true });
 
     const messages = sentSessionMessages();
     for (const expected of [
@@ -1201,6 +1205,6 @@ describe("DaemonClient device authentication and access SDK", () => {
     ]) {
       expect(messages).toContainEqual(expect.objectContaining(expected));
     }
-    await paseo.dispose();
+    await agentlink.dispose();
   });
 });

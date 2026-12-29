@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { DaemonRpcError } from "@getpaseo/client";
-import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client";
+import { DaemonRpcError } from "@agentlink/client";
+import { DaemonConnectionError } from "@agentlink/client/internal/daemon-client";
 import {
   changeDaemonPassword,
   classifyPasswordSubmitError,
@@ -187,7 +187,7 @@ describe("daemon password form model", () => {
       shouldSyncHostProfilePassword({
         localCredentialAuth: true,
         connections: [
-          { id: "socket:/tmp/paseo.sock", type: "directSocket", path: "/tmp/paseo.sock" },
+          { id: "socket:/tmp/agentlink.sock", type: "directSocket", path: "/tmp/agentlink.sock" },
         ],
       }),
     ).toBe(false);
@@ -196,7 +196,7 @@ describe("daemon password form model", () => {
       shouldSyncHostProfilePassword({
         localCredentialAuth: true,
         connections: [
-          { id: "direct:127.0.0.1:6767", type: "directTcp", endpoint: "127.0.0.1:6767" },
+          { id: "direct:127.0.0.1:6797", type: "directTcp", endpoint: "127.0.0.1:6797" },
         ],
       }),
     ).toBe(false);
@@ -206,11 +206,11 @@ describe("daemon password form model", () => {
       shouldSyncHostProfilePassword({
         localCredentialAuth: true,
         connections: [
-          { id: "direct:127.0.0.1:6767", type: "directTcp", endpoint: "127.0.0.1:6767" },
+          { id: "direct:127.0.0.1:6797", type: "directTcp", endpoint: "127.0.0.1:6797" },
           {
-            id: "relay:relay.paseo.sh:443",
+            id: "relay:agentlink.ngnear.dev:443",
             type: "relay",
-            relayEndpoint: "relay.paseo.sh:443",
+            relayEndpoint: "agentlink.ngnear.dev:443",
             daemonPublicKeyB64: "pk",
           },
         ],
@@ -222,7 +222,7 @@ describe("daemon password form model", () => {
       shouldSyncHostProfilePassword({
         localCredentialAuth: false,
         connections: [
-          { id: "direct:127.0.0.1:6767", type: "directTcp", endpoint: "127.0.0.1:6767" },
+          { id: "direct:127.0.0.1:6797", type: "directTcp", endpoint: "127.0.0.1:6797" },
         ],
       }),
     ).toBe(true);
@@ -256,11 +256,11 @@ describe("daemon password form model", () => {
       payload: { password: input.password },
       connections: [
         ownerSocket
-          ? { id: "socket:/tmp/paseo.sock", type: "directSocket", path: "/tmp/paseo.sock" }
+          ? { id: "socket:/tmp/agentlink.sock", type: "directSocket", path: "/tmp/agentlink.sock" }
           : {
-              id: "relay:relay.paseo.sh:443",
+              id: "relay:agentlink.ngnear.dev:443",
               type: "relay",
-              relayEndpoint: "relay.paseo.sh:443",
+              relayEndpoint: "agentlink.ngnear.dev:443",
               daemonPublicKeyB64: "pk",
             },
       ],
@@ -293,7 +293,7 @@ describe("daemon password form model", () => {
 
   test("classifyPasswordSubmitError distinguishes connection loss from host refusals", () => {
     const messages = {
-      connectionLost: "Connection lost. Paseo could not confirm that the change was made.",
+      connectionLost: "Connection lost. AgentLink could not confirm that the change was made.",
       fallback: "Unable to save",
     };
 

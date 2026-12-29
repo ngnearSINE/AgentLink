@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, type ReactElement, type ReactNode } from "react";
 import { createInstalledPlugin, disposeInstalledPlugin } from "@/test/installed-plugin";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

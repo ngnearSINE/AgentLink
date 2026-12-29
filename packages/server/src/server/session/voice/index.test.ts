@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import pino from "pino";
 import { expect, test } from "vitest";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@agentlink/protocol/messages";
 import { SessionDelivery, type OwnedOperation } from "../owned-subscriptions/index.js";
 import { VoiceSessions } from "./index.js";
 import type { StreamingTranscriptionSession } from "../../speech/speech-provider.js";

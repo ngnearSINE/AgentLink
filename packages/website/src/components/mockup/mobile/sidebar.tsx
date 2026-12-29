@@ -10,19 +10,26 @@ import {
 } from "lucide-react";
 import { SidebarUsage } from "../sidebar-usage";
 import { useTranslation } from "react-i18next";
-import { PaseoLockup } from "../../paseo-brand";
-import { FilterGlyph, GlassCapsule, HostsGlyph, LetterTile, MoreGlyph, PaseoTile } from "./atoms";
+import { AgentLinkLockup } from "../../agentlink-brand";
+import {
+  FilterGlyph,
+  GlassCapsule,
+  HostsGlyph,
+  LetterTile,
+  MoreGlyph,
+  AgentLinkTile,
+} from "./atoms";
 
-const paseo = <PaseoTile />;
+const agentlink = <AgentLinkTile />;
 const blank = <img src="/blank-page.svg" alt="" className="size-[20px]" />;
 const dotfiles = <LetterTile letter="D" tone="amber" />;
-const selectedWorkspace = { title: "Paseo homepage", tile: paseo } as const;
+const selectedWorkspace = { title: "AgentLink homepage", tile: agentlink } as const;
 const groups = [
   {
     label: "needsInput",
     icon: CircleAlert,
     tone: "text-mock-dot-warning",
-    rows: [{ title: "Approve the release build", tile: paseo }],
+    rows: [{ title: "Approve the release build", tile: agentlink }],
   },
   {
     label: "readyToReview",
@@ -35,7 +42,7 @@ const groups = [
     icon: Contrast,
     tone: "text-mock-dot-running",
     rows: [
-      { title: "Fix commit safe area in emulators", tile: paseo },
+      { title: "Fix commit safe area in emulators", tile: agentlink },
       { title: "Improve editor typing latency", tile: blank },
     ],
   },
@@ -46,8 +53,8 @@ const groups = [
     rows: [
       { title: "Add a tmux status line", tile: dotfiles },
       { title: "Preserve focus between pages", tile: blank },
-      { title: "Design semantic permissions", tile: paseo },
-      { title: "Fix reconnect after sleep", tile: paseo },
+      { title: "Design semantic permissions", tile: agentlink },
+      { title: "Fix reconnect after sleep", tile: agentlink },
       { title: "Update editor shortcuts", tile: blank },
       { title: "Add shell completions", tile: dotfiles },
     ],
@@ -59,7 +66,7 @@ export function MobileSidebar() {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-mock-surface0 [&>*]:shrink-0 px-[16px] pt-[6px] text-[15px]">
       <div className="flex items-center justify-between">
-        <PaseoLockup height={22} width={89} />
+        <AgentLinkLockup height={22} width={89} />
         <GlassCapsule>
           <FilterGlyph />
           <HostsGlyph />

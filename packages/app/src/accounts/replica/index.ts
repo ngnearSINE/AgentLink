@@ -1,5 +1,5 @@
 import equal from "fast-deep-equal";
-import type { AccessAccountSummary } from "@getpaseo/protocol/access";
+import type { AccessAccountSummary } from "@agentlink/protocol/access";
 import { useSessionStore } from "@/stores/session-store";
 
 type Accounts = readonly AccessAccountSummary[];

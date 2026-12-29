@@ -7,13 +7,13 @@ import { loadConfig, resolveConfigFromPersisted, resolveRelayLaunchSources } fro
 
 const roots: string[] = [];
 
-async function createPaseoHome(config: unknown): Promise<string> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-config-relay-"));
+async function createAgentLinkHome(config: unknown): Promise<string> {
+  const root = await mkdtemp(path.join(os.tmpdir(), "agentlink-config-relay-"));
   roots.push(root);
-  const paseoHome = path.join(root, ".paseo");
-  await mkdir(paseoHome, { recursive: true });
-  await writeFile(path.join(paseoHome, "config.json"), JSON.stringify(config, null, 2));
-  return paseoHome;
+  const agentLinkHome = path.join(root, ".agentlink");
+  await mkdir(agentLinkHome, { recursive: true });
+  await writeFile(path.join(agentLinkHome, "config.json"), JSON.stringify(config, null, 2));
+  return agentLinkHome;
 }
 
 describe("daemon relay config", () => {
@@ -22,12 +22,12 @@ describe("daemon relay config", () => {
   });
 
   test("preserves implicit relay-on for a legacy config without enabled", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: {} } });
+    const home = await createAgentLinkHome({ version: 1, daemon: { relay: {} } });
     expect(loadConfig(home, { env: {} }).relayEnabled).toBe(true);
   });
 
   test("keeps explicit persisted relay state without a launch lock", async () => {
-    const home = await createPaseoHome({
+    const home = await createAgentLinkHome({
       version: 1,
       daemon: { relay: { enabled: false } },
     });
@@ -37,7 +37,7 @@ describe("daemon relay config", () => {
   });
 
   test("removing enabled from a modern config keeps relay disabled", async () => {
-    const home = await createPaseoHome({
+    const home = await createAgentLinkHome({
       version: 1,
       daemon: { relay: { enabled: false } },
     });
@@ -55,7 +55,7 @@ describe("daemon relay config", () => {
   });
 
   test("legacy configs retain relay-on compatibility when enabled remains absent", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: {} } });
+    const home = await createAgentLinkHome({ version: 1, daemon: { relay: {} } });
     const startup = loadConfig(home, { env: {} });
     const reloaded = resolveConfigFromPersisted(
       home,
@@ -70,32 +70,32 @@ describe("daemon relay config", () => {
   });
 
   test("names the environment variable behind a relay override", async () => {
-    const home = await createPaseoHome({
+    const home = await createAgentLinkHome({
       version: 1,
       daemon: { relay: { enabled: false } },
     });
-    const config = loadConfig(home, { env: { PASEO_RELAY_ENABLED: "true" } });
+    const config = loadConfig(home, { env: { AGENTLINK_RELAY_ENABLED: "true" } });
     expect(config.relayEnabled).toBe(true);
-    expect(resolveRelayLaunchSources({ PASEO_RELAY_ENABLED: "true" })).toEqual({
-      enabled: "PASEO_RELAY_ENABLED",
+    expect(resolveRelayLaunchSources({ AGENTLINK_RELAY_ENABLED: "true" })).toEqual({
+      enabled: "AGENTLINK_RELAY_ENABLED",
     });
   });
 
   test.each(["", "treu"])(
     "ignores invalid relay override %j without locking config",
     async (value) => {
-      const home = await createPaseoHome({
+      const home = await createAgentLinkHome({
         version: 1,
         daemon: { relay: { enabled: false } },
       });
-      const config = loadConfig(home, { env: { PASEO_RELAY_ENABLED: value } });
+      const config = loadConfig(home, { env: { AGENTLINK_RELAY_ENABLED: value } });
       expect(config.relayEnabled).toBe(false);
-      expect(resolveRelayLaunchSources({ PASEO_RELAY_ENABLED: value })).toEqual({});
+      expect(resolveRelayLaunchSources({ AGENTLINK_RELAY_ENABLED: value })).toEqual({});
     },
   );
 
   test("a command line flag is named ahead of the environment variable it overrides", () => {
-    const env = { PASEO_RELAY_ENABLED: "true", PASEO_RELAY_USE_TLS: "false" };
+    const env = { AGENTLINK_RELAY_ENABLED: "true", AGENTLINK_RELAY_USE_TLS: "false" };
     expect(resolveRelayLaunchSources(env, { relayEnabled: false, relayUseTls: true })).toEqual({
       enabled: "--no-relay",
       useTls: "--relay-use-tls",
@@ -106,16 +106,16 @@ describe("daemon relay config", () => {
   test("names every relay address override", () => {
     expect(
       resolveRelayLaunchSources({
-        PASEO_RELAY_ENDPOINT: "relay.example.com",
-        PASEO_RELAY_USE_TLS: "true",
-        PASEO_RELAY_PUBLIC_ENDPOINT: "public.example.com",
-        PASEO_RELAY_PUBLIC_USE_TLS: "true",
+        AGENTLINK_RELAY_ENDPOINT: "relay.example.com",
+        AGENTLINK_RELAY_USE_TLS: "true",
+        AGENTLINK_RELAY_PUBLIC_ENDPOINT: "public.example.com",
+        AGENTLINK_RELAY_PUBLIC_USE_TLS: "true",
       }),
     ).toEqual({
-      endpoint: "PASEO_RELAY_ENDPOINT",
-      useTls: "PASEO_RELAY_USE_TLS",
-      publicEndpoint: "PASEO_RELAY_PUBLIC_ENDPOINT",
-      publicUseTls: "PASEO_RELAY_PUBLIC_USE_TLS",
+      endpoint: "AGENTLINK_RELAY_ENDPOINT",
+      useTls: "AGENTLINK_RELAY_USE_TLS",
+      publicEndpoint: "AGENTLINK_RELAY_PUBLIC_ENDPOINT",
+      publicUseTls: "AGENTLINK_RELAY_PUBLIC_USE_TLS",
     });
   });
 
@@ -129,15 +129,17 @@ describe("daemon relay config", () => {
     ["ws://relay.example.com", { relayEndpoint: "relay.example.com:80", relayUseTls: false }],
     ["192.168.1.20:8080", { relayEndpoint: "192.168.1.20:8080", relayUseTls: false }],
   ])("infers TLS for %j from config.json and from the environment", async (endpoint, expected) => {
-    const saved = await createPaseoHome({ version: 1, daemon: { relay: { endpoint } } });
+    const saved = await createAgentLinkHome({ version: 1, daemon: { relay: { endpoint } } });
     expect(loadConfig(saved, { env: {} })).toMatchObject(expected);
 
-    const empty = await createPaseoHome({ version: 1 });
-    expect(loadConfig(empty, { env: { PASEO_RELAY_ENDPOINT: endpoint } })).toMatchObject(expected);
+    const empty = await createAgentLinkHome({ version: 1 });
+    expect(loadConfig(empty, { env: { AGENTLINK_RELAY_ENDPOINT: endpoint } })).toMatchObject(
+      expected,
+    );
   });
 
   test("a saved useTls: false keeps port 443 without TLS", async () => {
-    const home = await createPaseoHome({
+    const home = await createAgentLinkHome({
       version: 1,
       daemon: { relay: { endpoint: "relay.example.com:443", useTls: false } },
     });
@@ -145,16 +147,16 @@ describe("daemon relay config", () => {
   });
 
   test("rejects an unusable relay address from the environment by name", async () => {
-    const home = await createPaseoHome({ version: 1 });
+    const home = await createAgentLinkHome({ version: 1 });
     expect(() =>
-      loadConfig(home, { env: { PASEO_RELAY_ENDPOINT: "relay.example.com:99999" } }),
+      loadConfig(home, { env: { AGENTLINK_RELAY_ENDPOINT: "relay.example.com:99999" } }),
     ).toThrow(
-      'Invalid PASEO_RELAY_ENDPOINT value "relay.example.com:99999". Port must be between 1 and 65535.',
+      'Invalid AGENTLINK_RELAY_ENDPOINT value "relay.example.com:99999". Port must be between 1 and 65535.',
     );
   });
 
   test("loads relay TLS from env, persisted config, and hosted relay fallback", async () => {
-    const persistedHome = await createPaseoHome({
+    const persistedHome = await createAgentLinkHome({
       version: 1,
       daemon: {
         relay: {
@@ -165,7 +167,7 @@ describe("daemon relay config", () => {
     });
     expect(loadConfig(persistedHome, { env: {} }).relayUseTls).toBe(true);
 
-    const envHome = await createPaseoHome({
+    const envHome = await createAgentLinkHome({
       version: 1,
       daemon: {
         relay: {
@@ -174,9 +176,11 @@ describe("daemon relay config", () => {
         },
       },
     });
-    expect(loadConfig(envHome, { env: { PASEO_RELAY_USE_TLS: "true" } }).relayUseTls).toBe(true);
+    expect(loadConfig(envHome, { env: { AGENTLINK_RELAY_USE_TLS: "true" } }).relayUseTls).toBe(
+      true,
+    );
 
-    const hostedHome = await createPaseoHome({
+    const hostedHome = await createAgentLinkHome({
       version: 1,
       daemon: { relay: {} },
     });
@@ -192,77 +196,82 @@ describe("daemon relay config", () => {
     ["FALSE", false],
     ["0", false],
     [" no ", false],
-  ])("accepts %j for PASEO_RELAY_USE_TLS", async (value, expected) => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: { useTls: !expected } } });
-    expect(loadConfig(home, { env: { PASEO_RELAY_USE_TLS: value } }).relayUseTls).toBe(expected);
+  ])("accepts %j for AGENTLINK_RELAY_USE_TLS", async (value, expected) => {
+    const home = await createAgentLinkHome({
+      version: 1,
+      daemon: { relay: { useTls: !expected } },
+    });
+    expect(loadConfig(home, { env: { AGENTLINK_RELAY_USE_TLS: value } }).relayUseTls).toBe(
+      expected,
+    );
   });
 
   test.each([
     ["true", true],
     ["NO", false],
-  ])("accepts %j for PASEO_RELAY_PUBLIC_USE_TLS", async (value, expected) => {
-    const home = await createPaseoHome({
+  ])("accepts %j for AGENTLINK_RELAY_PUBLIC_USE_TLS", async (value, expected) => {
+    const home = await createAgentLinkHome({
       version: 1,
       daemon: { relay: { publicUseTls: !expected } },
     });
-    expect(loadConfig(home, { env: { PASEO_RELAY_PUBLIC_USE_TLS: value } }).relayPublicUseTls).toBe(
-      expected,
-    );
+    expect(
+      loadConfig(home, { env: { AGENTLINK_RELAY_PUBLIC_USE_TLS: value } }).relayPublicUseTls,
+    ).toBe(expected);
   });
 
   test.each(["", "   "])("treats %j as unset and inherits persisted config", async (value) => {
-    const home = await createPaseoHome({
+    const home = await createAgentLinkHome({
       version: 1,
       daemon: { relay: { useTls: true, publicUseTls: true } },
     });
     const config = loadConfig(home, {
-      env: { PASEO_RELAY_USE_TLS: value, PASEO_RELAY_PUBLIC_USE_TLS: value },
+      env: { AGENTLINK_RELAY_USE_TLS: value, AGENTLINK_RELAY_PUBLIC_USE_TLS: value },
     });
     expect(config.relayUseTls).toBe(true);
     expect(config.relayPublicUseTls).toBe(true);
   });
 
-  test("rejects an unrecognized PASEO_RELAY_USE_TLS instead of disabling TLS", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: { useTls: true } } });
-    expect(() => loadConfig(home, { env: { PASEO_RELAY_USE_TLS: "ture" } })).toThrow(
-      expect.objectContaining({ variable: "PASEO_RELAY_USE_TLS", reason: "invalid_boolean" }),
+  test("rejects an unrecognized AGENTLINK_RELAY_USE_TLS instead of disabling TLS", async () => {
+    const home = await createAgentLinkHome({ version: 1, daemon: { relay: { useTls: true } } });
+    expect(() => loadConfig(home, { env: { AGENTLINK_RELAY_USE_TLS: "ture" } })).toThrow(
+      expect.objectContaining({ variable: "AGENTLINK_RELAY_USE_TLS", reason: "invalid_boolean" }),
     );
   });
 
-  test("rejects an unrecognized PASEO_RELAY_PUBLIC_USE_TLS instead of disabling TLS", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: { useTls: true } } });
-    expect(() => loadConfig(home, { env: { PASEO_RELAY_PUBLIC_USE_TLS: "ture" } })).toThrow(
+  test("rejects an unrecognized AGENTLINK_RELAY_PUBLIC_USE_TLS instead of disabling TLS", async () => {
+    const home = await createAgentLinkHome({ version: 1, daemon: { relay: { useTls: true } } });
+    expect(() => loadConfig(home, { env: { AGENTLINK_RELAY_PUBLIC_USE_TLS: "ture" } })).toThrow(
       expect.objectContaining({
-        variable: "PASEO_RELAY_PUBLIC_USE_TLS",
+        variable: "AGENTLINK_RELAY_PUBLIC_USE_TLS",
         reason: "invalid_boolean",
       }),
     );
   });
 
   test("relayPublicUseTls falls back to relayUseTls when unset", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: {} } });
+    const home = await createAgentLinkHome({ version: 1, daemon: { relay: {} } });
     // Default: both true (hosted relay)
     expect(loadConfig(home, { env: {} }).relayPublicUseTls).toBe(true);
   });
 
-  test("PASEO_RELAY_PUBLIC_USE_TLS overrides relayUseTls for public side", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: {} } });
+  test("AGENTLINK_RELAY_PUBLIC_USE_TLS overrides relayUseTls for public side", async () => {
+    const home = await createAgentLinkHome({ version: 1, daemon: { relay: {} } });
     const config = loadConfig(home, {
-      env: { PASEO_RELAY_USE_TLS: "false", PASEO_RELAY_PUBLIC_USE_TLS: "true" },
+      env: { AGENTLINK_RELAY_USE_TLS: "false", AGENTLINK_RELAY_PUBLIC_USE_TLS: "true" },
     });
     expect(config.relayUseTls).toBe(false);
     expect(config.relayPublicUseTls).toBe(true);
   });
 
-  test("relayPublicUseTls falls back to relayUseTls when only PASEO_RELAY_USE_TLS is set", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: {} } });
-    const config = loadConfig(home, { env: { PASEO_RELAY_USE_TLS: "false" } });
+  test("relayPublicUseTls falls back to relayUseTls when only AGENTLINK_RELAY_USE_TLS is set", async () => {
+    const home = await createAgentLinkHome({ version: 1, daemon: { relay: {} } });
+    const config = loadConfig(home, { env: { AGENTLINK_RELAY_USE_TLS: "false" } });
     expect(config.relayUseTls).toBe(false);
     expect(config.relayPublicUseTls).toBe(false);
   });
 
   test("persisted publicUseTls overrides relayUseTls fallback", async () => {
-    const home = await createPaseoHome({
+    const home = await createAgentLinkHome({
       version: 1,
       daemon: { relay: { useTls: false, publicUseTls: true } },
     });
@@ -272,19 +281,19 @@ describe("daemon relay config", () => {
   });
 
   test("defaults requireProtectedSecurity to true when omitted and honors explicit false opt-out", async () => {
-    const omittedHome = await createPaseoHome({ version: 1 });
+    const omittedHome = await createAgentLinkHome({ version: 1 });
     expect(loadConfig(omittedHome, { env: {} }).relayRequireProtectedSecurity).toBe(true);
 
-    const emptyRelayHome = await createPaseoHome({ version: 1, daemon: { relay: {} } });
+    const emptyRelayHome = await createAgentLinkHome({ version: 1, daemon: { relay: {} } });
     expect(loadConfig(emptyRelayHome, { env: {} }).relayRequireProtectedSecurity).toBe(true);
 
-    const optOutHome = await createPaseoHome({
+    const optOutHome = await createAgentLinkHome({
       version: 1,
       daemon: { relay: { requireProtectedSecurity: false } },
     });
     expect(loadConfig(optOutHome, { env: {} }).relayRequireProtectedSecurity).toBe(false);
 
-    const explicitTrueHome = await createPaseoHome({
+    const explicitTrueHome = await createAgentLinkHome({
       version: 1,
       daemon: { relay: { requireProtectedSecurity: true } },
     });
@@ -292,7 +301,7 @@ describe("daemon relay config", () => {
   });
 
   test("reloading config returns requireProtectedSecurity to true when removed", async () => {
-    const home = await createPaseoHome({
+    const home = await createAgentLinkHome({
       version: 1,
       daemon: { relay: { requireProtectedSecurity: false } },
     });
@@ -317,7 +326,7 @@ describe("deprecated daemon serviceProxy config", () => {
   });
 
   test("parses legacy daemon.serviceProxy without crashing and emits a deprecation warning", async () => {
-    const home = await createPaseoHome({
+    const home = await createAgentLinkHome({
       version: 1,
       daemon: {
         serviceProxy: {
@@ -335,23 +344,23 @@ describe("deprecated daemon serviceProxy config", () => {
     ]);
   });
 
-  test("ignores legacy PASEO_SERVICE_PROXY_* env vars and records a deprecation warning", async () => {
-    const home = await createPaseoHome({ version: 1 });
+  test("ignores legacy AGENTLINK_SERVICE_PROXY_* env vars and records a deprecation warning", async () => {
+    const home = await createAgentLinkHome({ version: 1 });
 
     const config = loadConfig(home, {
       env: {
-        PASEO_SERVICE_PROXY_ENABLED: "false",
-        PASEO_SERVICE_PROXY_PUBLIC_BASE_URL: "not-even-a-url",
+        AGENTLINK_SERVICE_PROXY_ENABLED: "false",
+        AGENTLINK_SERVICE_PROXY_PUBLIC_BASE_URL: "not-even-a-url",
       },
     });
 
     expect(config.deprecatedConfigWarnings).toEqual([
-      "PASEO_SERVICE_PROXY_ENABLED, PASEO_SERVICE_PROXY_PUBLIC_BASE_URL were removed in favor of tunnel providers and are now ignored.",
+      "AGENTLINK_SERVICE_PROXY_ENABLED, AGENTLINK_SERVICE_PROXY_PUBLIC_BASE_URL were removed in favor of tunnel providers and are now ignored.",
     ]);
   });
 
   test("emits no deprecation warnings when serviceProxy config and env vars are absent", async () => {
-    const home = await createPaseoHome({ version: 1 });
+    const home = await createAgentLinkHome({ version: 1 });
 
     expect(loadConfig(home, { env: {} }).deprecatedConfigWarnings).toEqual([]);
   });
@@ -363,13 +372,13 @@ describe("daemon trusted proxy config", () => {
   });
 
   test("trusts loopback proxies by default", async () => {
-    const home = await createPaseoHome({ version: 1 });
+    const home = await createAgentLinkHome({ version: 1 });
 
     expect(loadConfig(home, { env: {} }).trustedProxies).toEqual(["loopback"]);
   });
 
   test("loads trusted proxies from persisted config", async () => {
-    const home = await createPaseoHome({
+    const home = await createAgentLinkHome({
       version: 1,
       daemon: {
         trustedProxies: ["loopback", "10.0.0.0/8"],
@@ -379,8 +388,8 @@ describe("daemon trusted proxy config", () => {
     expect(loadConfig(home, { env: {} }).trustedProxies).toEqual(["loopback", "10.0.0.0/8"]);
   });
 
-  test("PASEO_TRUSTED_PROXIES overrides persisted config", async () => {
-    const home = await createPaseoHome({
+  test("AGENTLINK_TRUSTED_PROXIES overrides persisted config", async () => {
+    const home = await createAgentLinkHome({
       version: 1,
       daemon: {
         trustedProxies: ["loopback"],
@@ -388,21 +397,21 @@ describe("daemon trusted proxy config", () => {
     });
 
     const config = loadConfig(home, {
-      env: { PASEO_TRUSTED_PROXIES: "loopback,172.16.0.0/12" },
+      env: { AGENTLINK_TRUSTED_PROXIES: "loopback,172.16.0.0/12" },
     });
 
     expect(config.trustedProxies).toEqual(["loopback", "172.16.0.0/12"]);
   });
 
-  test("PASEO_TRUSTED_PROXIES supports explicit trust-all and trust-none modes", async () => {
-    const trustAllHome = await createPaseoHome({ version: 1 });
+  test("AGENTLINK_TRUSTED_PROXIES supports explicit trust-all and trust-none modes", async () => {
+    const trustAllHome = await createAgentLinkHome({ version: 1 });
     expect(
-      loadConfig(trustAllHome, { env: { PASEO_TRUSTED_PROXIES: "true" } }).trustedProxies,
+      loadConfig(trustAllHome, { env: { AGENTLINK_TRUSTED_PROXIES: "true" } }).trustedProxies,
     ).toBe(true);
 
-    const trustNoneHome = await createPaseoHome({ version: 1 });
+    const trustNoneHome = await createAgentLinkHome({ version: 1 });
     expect(
-      loadConfig(trustNoneHome, { env: { PASEO_TRUSTED_PROXIES: "false" } }).trustedProxies,
+      loadConfig(trustNoneHome, { env: { AGENTLINK_TRUSTED_PROXIES: "false" } }).trustedProxies,
     ).toEqual([]);
   });
 });
@@ -412,8 +421,8 @@ describe("daemon worktree root config", () => {
     await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
   });
 
-  test("resolves relative worktrees.root against PASEO_HOME", async () => {
-    const home = await createPaseoHome({
+  test("resolves relative worktrees.root against AGENTLINK_HOME", async () => {
+    const home = await createAgentLinkHome({
       version: 1,
       worktrees: { root: "custom-worktrees" },
     });
@@ -422,13 +431,13 @@ describe("daemon worktree root config", () => {
   });
 
   test("keeps absolute worktrees.root absolute", async () => {
-    const home = await createPaseoHome({
+    const home = await createAgentLinkHome({
       version: 1,
-      worktrees: { root: path.join(os.tmpdir(), "paseo-custom-worktrees") },
+      worktrees: { root: path.join(os.tmpdir(), "agentlink-custom-worktrees") },
     });
 
     expect(loadConfig(home, { env: {} }).worktreesRoot).toBe(
-      path.join(os.tmpdir(), "paseo-custom-worktrees"),
+      path.join(os.tmpdir(), "agentlink-custom-worktrees"),
     );
   });
 });

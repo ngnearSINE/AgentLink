@@ -186,10 +186,10 @@ export async function withPluginProvider(
   run: () => Promise<void>,
 ): Promise<void> {
   const pluginId = "provider-order-fixture";
-  const directory = await mkdtemp(path.join(tmpdir(), `paseo-${pluginId}-`));
+  const directory = await mkdtemp(path.join(tmpdir(), `agentlink-${pluginId}-`));
   try {
     await writeFile(
-      path.join(directory, "paseo-plugin.json"),
+      path.join(directory, "agentlink-plugin.json"),
       JSON.stringify({ id: pluginId, requirements: pluginRequirements }),
     );
     await writeFile(

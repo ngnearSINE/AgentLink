@@ -16,7 +16,7 @@ function git(cwd: string, args: string[]): string {
 }
 
 async function createRepository(): Promise<string> {
-  const root = await realpath(await createTempDir("paseo-git-queue-"));
+  const root = await realpath(await createTempDir("agentlink-git-queue-"));
   const repo = join(root, "repo");
   git(root, ["init", "-b", "main", repo]);
   git(repo, ["config", "user.name", "Fixture"]);

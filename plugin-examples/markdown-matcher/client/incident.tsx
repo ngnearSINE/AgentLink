@@ -1,5 +1,5 @@
-import type { PluginScreenProps } from "@getpaseo/plugin/client";
-import { Markdown } from "@getpaseo/plugin/client/ui";
+import type { PluginScreenProps } from "@agentlink/plugin/client";
+import { Markdown } from "@agentlink/plugin/client/ui";
 import { useMemo } from "react";
 import { View } from "react-native";
 

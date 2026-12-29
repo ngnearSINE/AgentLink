@@ -505,7 +505,7 @@ test.describe("Worktree archive and risk warnings", () => {
     page,
   }) => {
     const teardownRepo = await createTempGitRepo("wt-archive-left-", {
-      paseoConfig: {
+      agentLinkConfig: {
         worktree: { teardown: ["node -e \"console.error('teardown failed'); process.exit(1)\""] },
       },
     });

@@ -4,9 +4,9 @@ import type { PromptEditorProps } from "../prompt/types";
 // The prompt editor's stylesheet. Colors arrive as CSS variables set from the caller's appearance,
 // so this file holds no color of its own.
 
-export const PROMPT_EDITOR_CLASS = "paseo-prompt-editor";
+export const PROMPT_EDITOR_CLASS = "agentlink-prompt-editor";
 
-const STYLE_ID = "paseo-prompt-editor-styles";
+const STYLE_ID = "agentlink-prompt-editor-styles";
 
 const STYLESHEET = `
 .${PROMPT_EDITOR_CLASS} {
@@ -14,7 +14,7 @@ const STYLESHEET = `
   box-sizing: border-box;
   width: 100%;
   outline-style: none;
-  caret-color: var(--paseo-prompt-caret);
+  caret-color: var(--agentlink-prompt-caret);
 }
 
 .${PROMPT_EDITOR_CLASS} p {
@@ -22,7 +22,7 @@ const STYLESHEET = `
 }
 
 .${PROMPT_EDITOR_CLASS} ::selection {
-  background-color: var(--paseo-prompt-selection);
+  background-color: var(--agentlink-prompt-selection);
 }
 
 /* The placeholder is not text, so the text box's content never includes it. */
@@ -32,7 +32,7 @@ const STYLESHEET = `
   inset: 0;
   padding-right: inherit;
   overflow: hidden;
-  color: var(--paseo-prompt-placeholder);
+  color: var(--agentlink-prompt-placeholder);
   pointer-events: none;
 }
 `;
@@ -58,9 +58,9 @@ export function promptEditorStyle(layout: PromptEditorLayout): string {
     `font-family: ${appearance.fontFamily}`,
     `font-size: ${appearance.fontSize}px`,
     `line-height: ${appearance.lineHeight}px`,
-    `--paseo-prompt-caret: ${appearance.caretColor}`,
-    `--paseo-prompt-selection: ${appearance.selectionColor}`,
-    `--paseo-prompt-placeholder: ${appearance.placeholderColor}`,
+    `--agentlink-prompt-caret: ${appearance.caretColor}`,
+    `--agentlink-prompt-selection: ${appearance.selectionColor}`,
+    `--agentlink-prompt-placeholder: ${appearance.placeholderColor}`,
     "overflow-y: auto",
     `padding-right: ${layout.trailingInset}px`,
     ...heightDeclarations(layout),

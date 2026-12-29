@@ -1,7 +1,7 @@
 import { getPluginClientApi } from "./client-state/api";
 import { createPluginHosts } from "./hosts";
 import { afterEach, expect, it } from "vitest";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { PluginRegistry } from "./registry";
 import { catalogFixture } from "@/plugins/catalog-fixture";
 
@@ -28,7 +28,7 @@ function registry(version: string) {
           },
           installation.lifetime.signal,
         ),
-        paseo: getPluginClientApi(installation).paseo,
+        agentlink: getPluginClientApi(installation).agentlink,
         i18n: installation.i18n,
         rpc: async () => {
           throw new Error("No RPC in this plugin");
@@ -68,7 +68,7 @@ it("checks the app version before creating a runtime or evaluating plugin code",
     [
       catalogFixture({
         id: "example",
-        requirements: { paseo: ">=0.9.0" },
+        requirements: { agentlink: ">=0.9.0" },
         clientBundle: "throw new Error('executed')",
       }),
     ],
@@ -77,7 +77,7 @@ it("checks the app version before creating a runtime or evaluating plugin code",
   expect(starts()).toBe(0);
   expect(result.getSnapshot()).toEqual([]);
   expect(result.getEvaluationError("host", "example")).toBe(
-    'Plugin "example" requires Paseo >=0.9.0. Your app is 0.8.0. Use a compatible plugin version or update the app.',
+    'Plugin "example" requires AgentLink >=0.9.0. Your app is 0.8.0. Use a compatible plugin version or update the app.',
   );
 });
 
@@ -89,16 +89,16 @@ it("rejects catalogs without requirements from pre-0.8 daemons", () => {
   });
   expect(starts()).toBe(0);
   expect(result.getEvaluationError("host", "example")).toContain(
-    "https://paseo.sh/docs/plugins/migration",
+    "https://agentlink.ngnear.dev/docs/plugins/migration",
   );
 });
 
 it("unloads on a requirement-only edit and recovers after correction", () => {
   const { result, starts, cleanups } = registry("0.8.0");
-  const install = (paseo: string) =>
+  const install = (agentlink: string) =>
     result.installCatalog(
       "host",
-      [catalogFixture({ id: "example", clientBundle, requirements: { paseo } })],
+      [catalogFixture({ id: "example", clientBundle, requirements: { agentlink } })],
       {
         client,
         audio,
@@ -112,7 +112,7 @@ it("unloads on a requirement-only edit and recovers after correction", () => {
   expect(cleanups()).toBe(1);
   expect(starts()).toBe(1);
   expect(result.getSnapshot()).toEqual([]);
-  expect(result.getEvaluationError("host", "example")).toContain("requires Paseo >=0.9.0");
+  expect(result.getEvaluationError("host", "example")).toContain("requires AgentLink >=0.9.0");
   install(">=0.8.0");
   expect(starts()).toBe(2);
   expect(result.getSnapshot().map(({ id }) => id)).toEqual(["example"]);
@@ -128,7 +128,7 @@ it("unloads on a requirements.app-only edit", () => {
         catalogFixture({
           id: "example",
           clientBundle,
-          requirements: { paseo: ">=0.8.0", app },
+          requirements: { agentlink: ">=0.8.0", app },
         }),
       ],
       { client, audio },
@@ -139,7 +139,7 @@ it("unloads on a requirements.app-only edit", () => {
   expect(cleanups()).toBe(1);
   expect(result.getSnapshot()).toEqual([]);
   expect(result.getEvaluationError("host", "example")).toBe(
-    'Plugin "example" requires Paseo app >=0.11.0. Your app is 0.10.0. Use a compatible plugin version or update the app.',
+    'Plugin "example" requires AgentLink app >=0.11.0. Your app is 0.10.0. Use a compatible plugin version or update the app.',
   );
   install(">=0.10.0");
   expect(starts()).toBe(2);
@@ -153,8 +153,8 @@ it("rejects the unreleased translation API on 0.12.0 before evaluating its impor
     [
       catalogFixture({
         id: "translated",
-        requirements: { paseo: ">=0.12.1" },
-        clientBundle: `(function(require) { require("@getpaseo/plugin/client").defineTranslations({ resources: { en: { title: "Notes" } } }); throw new Error("unsupported API evaluated"); })`,
+        requirements: { agentlink: ">=0.12.1" },
+        clientBundle: `(function(require) { require("@agentlink/plugin/client").defineTranslations({ resources: { en: { title: "Notes" } } }); throw new Error("unsupported API evaluated"); })`,
       }),
     ],
     { client, audio },
@@ -162,14 +162,14 @@ it("rejects the unreleased translation API on 0.12.0 before evaluating its impor
   expect(starts()).toBe(0);
   expect(result.getSnapshot()).toEqual([]);
   expect(result.getEvaluationError("host", "translated")).toBe(
-    'Plugin "translated" requires Paseo >=0.12.1. Your app is 0.12.0. Use a compatible plugin version or update the app.',
+    'Plugin "translated" requires AgentLink >=0.12.1. Your app is 0.12.0. Use a compatible plugin version or update the app.',
   );
 });
 
 it("skips file-panel bundles on older apps and installs them on the required app", () => {
   const entry = catalogFixture({
     id: "files",
-    requirements: { paseo: ">=0.13.0" },
+    requirements: { agentlink: ">=0.13.0" },
     clientBundle: `(function() { return { default(client) {
       client.addFilePanel({ id: "pdf", title: "PDF", icon: "FileText",
         files: { extensions: ["pdf"] }, document: "bytes", Component() { return null; } });

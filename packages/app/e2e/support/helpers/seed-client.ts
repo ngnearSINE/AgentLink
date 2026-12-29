@@ -1,7 +1,7 @@
 import path from "node:path";
 import { readFileSync } from "node:fs";
-import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
-import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
+import type { TerminalDefaultColors } from "@agentlink/protocol/messages";
+import type { TerminalActivity } from "@agentlink/protocol/terminal-activity";
 import { connectDaemonClient } from "./daemon-client-loader";
 import { withProjectOwnership } from "./project-ownership";
 import { createTempDirectory, createTempGitRepo } from "./workspace";
@@ -29,17 +29,19 @@ interface SeedProjectDescriptor {
  * prefer those wrappers over reaching for this client directly.
  */
 export interface SeedDaemonClient {
-  fetchAgentTimeline: import("@getpaseo/client/internal/daemon-client").DaemonClient["fetchAgentTimeline"];
-  listAgentQueue: import("@getpaseo/client/internal/daemon-client").DaemonClient["listAgentQueue"];
-  withdrawAgentQueueItem: import("@getpaseo/client/internal/daemon-client").DaemonClient["withdrawAgentQueueItem"];
+  fetchAgentTimeline: import("@agentlink/client/internal/daemon-client").DaemonClient["fetchAgentTimeline"];
+  listAgentQueue: import("@agentlink/client/internal/daemon-client").DaemonClient["listAgentQueue"];
+  withdrawAgentQueueItem: import("@agentlink/client/internal/daemon-client").DaemonClient["withdrawAgentQueueItem"];
   patchDaemonConfig(
-    config: import("@getpaseo/protocol/messages").MutableDaemonConfigPatch,
-  ): Promise<{ config: import("@getpaseo/protocol/messages").MutableDaemonConfig }>;
-  getDaemonConfig(): Promise<{ config: import("@getpaseo/protocol/messages").MutableDaemonConfig }>;
+    config: import("@agentlink/protocol/messages").MutableDaemonConfigPatch,
+  ): Promise<{ config: import("@agentlink/protocol/messages").MutableDaemonConfig }>;
+  getDaemonConfig(): Promise<{
+    config: import("@agentlink/protocol/messages").MutableDaemonConfig;
+  }>;
   installDirectoryPlugin(
     directoryPath: string,
     id?: string,
-  ): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
+  ): Promise<import("@agentlink/protocol/messages").PluginListItem>;
   removePlugin(pluginId: string): Promise<void>;
   invokePluginRpc(pluginId: string, method: string, input: unknown): Promise<unknown>;
   connect(): Promise<void>;
@@ -193,7 +195,7 @@ export interface SeedDaemonClient {
   ): Promise<void>;
   listAgentBackgroundWork(
     agentId: string,
-  ): Promise<import("@getpaseo/client").PaseoAgentBackgroundWorkItem[]>;
+  ): Promise<import("@agentlink/client").AgentLinkAgentBackgroundWorkItem[]>;
   scheduleCreate(options: {
     prompt: string;
     name?: string | null;
@@ -257,7 +259,7 @@ export interface SeedDaemonClient {
 
 export async function connectSeedClient(options?: {
   port?: number;
-  /** Use only with a private host whose teardown removes its entire PASEO_HOME. */
+  /** Use only with a private host whose teardown removes its entire AGENTLINK_HOME. */
   projectOwnership?: "client" | "host";
 }): Promise<SeedDaemonClient> {
   const client = await connectDaemonClient<SeedDaemonClient>({

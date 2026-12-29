@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { ScheduleSummary } from "@agentlink/protocol/schedule/types";
 import type { HostRuntimeConnectionStatus } from "@/runtime/host-runtime";
 
 export const schedulesQueryBaseKey = ["schedules"] as const;

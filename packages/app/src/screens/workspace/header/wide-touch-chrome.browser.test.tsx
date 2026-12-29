@@ -50,11 +50,11 @@ const DUO_INSETS: EdgeInsets = { top: 26, right: 0, bottom: 26, left: 0 };
 const IPAD_INSETS: EdgeInsets = { top: 24, right: 0, bottom: 20, left: 0 };
 const DUO_TOP_BAND = { top: 26, trailingObstruction: { width: 144, height: 56 } };
 const WORKSPACE = workspaceRef("srv-t6", "ws-t6");
-const WORKSPACE_DIRECTORY = "/tmp/paseo-t6";
+const WORKSPACE_DIRECTORY = "/tmp/agentlink-t6";
 const FIELDS: WorkspaceHeaderFields = {
   isLoading: false,
   title: "Fix cursor pagination ordering",
-  subtitle: "paseo",
+  subtitle: "agentlink",
   isSubtitleDistinct: true,
   isGitCheckout: false,
   currentBranchName: "feat/wide-touch",

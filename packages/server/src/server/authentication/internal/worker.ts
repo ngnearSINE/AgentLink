@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { AuthProblemSchema } from "@getpaseo/protocol/messages";
-import type { AuthenticationSource, PluginAuthentication } from "@getpaseo/plugin/server";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import { AuthProblemSchema } from "@agentlink/protocol/messages";
+import type { AuthenticationSource, PluginAuthentication } from "@agentlink/plugin/server";
+import type { JsonValue } from "@agentlink/protocol/agent-types";
 import type {
   PluginAuthenticationSourceMetadata,
   PluginProcessMessage,

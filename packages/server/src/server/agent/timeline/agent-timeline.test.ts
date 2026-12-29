@@ -1250,7 +1250,7 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)(
       });
       expect(await timeline.judgeRewind(scope, intent.id, ["a", "x"])).toMatchObject({
         kind: "unknown",
-        reason: "The provider history differs from Paseo's",
+        reason: "The provider history differs from AgentLink's",
       });
       expect(await timeline.judgeRewind(scope, intent.id, [])).toMatchObject({
         kind: "unknown",
@@ -1536,7 +1536,7 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)("provider history over a $name backend
     });
     expect(await timeline.reconcileProviderHistory(scope, [prompt("x")])).toEqual({
       kind: "diverged",
-      reason: "The provider history is missing turns Paseo shows",
+      reason: "The provider history is missing turns AgentLink shows",
     });
     expect(backend.fullHistoryReads).toBe(0);
   });
@@ -1798,9 +1798,9 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)("provider history over a $name backend
       reason: "The provider history has different prompts",
     },
     {
-      case: "the provider dropped a turn Paseo shows",
+      case: "the provider dropped a turn AgentLink shows",
       provider: [prompt("a"), reply("A")],
-      reason: "The provider history is missing turns Paseo shows",
+      reason: "The provider history is missing turns AgentLink shows",
     },
   ])("keeps the owned history when $case", async (example) => {
     const { backend, timeline } = await owned([prompt("a"), reply("A"), prompt("b"), reply("B")]);
@@ -1854,7 +1854,7 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)("provider history over a $name backend
     expect(backend.appends.length).toBe(appendsBefore);
   });
 
-  it("matches a prompt Paseo submitted to the provider's stored copy of it", async () => {
+  it("matches a prompt AgentLink submitted to the provider's stored copy of it", async () => {
     const typed = "Fix the login bug.\n\n  Keep the API as it is.";
     const { timeline } = await owned([
       { item: { type: "user_message", text: typed, messageId: "c-1", clientMessageId: "c-1" } },
@@ -2327,8 +2327,8 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)(
       const timeline = await open();
       const bySubmittedId = prompt("first", { messageId: "native-1", clientMessageId: "sent-1" });
       const byProviderId = prompt("second", { messageId: "sent-2" });
-      const agentMessage = delivered("paseo-agent-message:sent-3");
-      const changeRequest = delivered("paseo-change-request:sent-4");
+      const agentMessage = delivered("agentlink-agent-message:sent-3");
+      const changeRequest = delivered("agentlink-change-request:sent-4");
       const last = prompt("last", { messageId: "native-2" });
       await record(timeline, [
         bySubmittedId,
@@ -2337,7 +2337,7 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)(
         // A message id is not a tool call's key.
         delivered("sent-1"),
         changeRequest,
-        delivered("paseo-agent-message:unrequested"),
+        delivered("agentlink-agent-message:unrequested"),
         last,
         { type: "assistant_message", text: "answer" },
       ]);
@@ -2345,7 +2345,7 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)(
       expect(
         await timeline.findDeliveryEvidence(scope, {
           messageIds: ["sent-1", "sent-2", "missing"],
-          callIds: ["paseo-agent-message:sent-3", "paseo-change-request:sent-4"],
+          callIds: ["agentlink-agent-message:sent-3", "agentlink-change-request:sent-4"],
         }),
       ).toEqual({
         matches: [bySubmittedId, byProviderId, agentMessage, changeRequest],
@@ -2356,11 +2356,11 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)(
     it("finds messages delivered before a provider switch", async () => {
       const timeline = await open();
       const sent = prompt("before", { clientMessageId: "sent-1" });
-      const agentMessage = delivered("paseo-agent-message:sent-2");
+      const agentMessage = delivered("agentlink-agent-message:sent-2");
       await record(timeline, [sent, agentMessage]);
       await switchProvider(timeline, scope);
 
-      const keys = { messageIds: ["sent-1"], callIds: ["paseo-agent-message:sent-2"] };
+      const keys = { messageIds: ["sent-1"], callIds: ["agentlink-agent-message:sent-2"] };
       expect(await timeline.findDeliveryEvidence(scope, keys)).toEqual({
         matches: [sent, agentMessage],
         lastPrompt: sent,
@@ -2373,13 +2373,13 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)(
       await record(timeline, [
         kept,
         prompt("removed", { messageId: "removed" }),
-        delivered("paseo-agent-message:sent-1"),
+        delivered("agentlink-agent-message:sent-1"),
       ]);
       const intent = await timeline.beginRewind(scope, "removed");
       await timeline.recordRewindCut(scope, intent.id, { kind: "at_target" });
       await timeline.completeRewind(scope, intent.id);
 
-      const keys = { messageIds: ["removed"], callIds: ["paseo-agent-message:sent-1"] };
+      const keys = { messageIds: ["removed"], callIds: ["agentlink-agent-message:sent-1"] };
       expect(await timeline.findDeliveryEvidence(scope, keys)).toEqual({
         matches: [],
         lastPrompt: kept,

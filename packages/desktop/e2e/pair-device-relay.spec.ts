@@ -108,7 +108,7 @@ test.describe("local device relay pairing", () => {
   }) => {
     await prepareLocalPairingHost(page, relayOverrideDaemon);
     await openConnectAnotherDevice(page);
-    await expectRelayLockedOffInPairOrInvite(page, "PASEO_RELAY_ENABLED");
+    await expectRelayLockedOffInPairOrInvite(page, "AGENTLINK_RELAY_ENABLED");
   });
 
   test("keeps relay actionable after a failed save, and turns on a relay it cannot reach", async ({

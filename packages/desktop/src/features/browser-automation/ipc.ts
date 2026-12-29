@@ -1,9 +1,9 @@
 import { nativeImage } from "electron";
-import { BrowserAutomationExecuteRequestSchema } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import { BrowserAutomationExecuteRequestSchema } from "@agentlink/protocol/browser-automation/rpc-schemas";
 import type {
   BrowserAutomationConsoleLogEntry,
   BrowserAutomationDialogEvent,
-} from "@getpaseo/protocol/browser-automation/rpc-schemas";
+} from "@agentlink/protocol/browser-automation/rpc-schemas";
 import type {
   AutomationExecutionContext,
   BrowserRegistry,
@@ -28,10 +28,10 @@ import {
 } from "./focus-guard.js";
 import { BrowserSnapshotEngine } from "./snapshot-engine.js";
 import {
-  listRegisteredPaseoBrowserIdsForWorkspace,
-  getPaseoBrowserWebContentsForHostWindow,
-  getWorkspaceActivePaseoBrowserIdForHostWindow,
-  getPaseoBrowserScope,
+  listRegisteredAgentLinkBrowserIdsForWorkspace,
+  getAgentLinkBrowserWebContentsForHostWindow,
+  getWorkspaceActiveAgentLinkBrowserIdForHostWindow,
+  getAgentLinkBrowserScope,
   type BrowserWorkspaceScope,
 } from "../browser-webviews/index.js";
 
@@ -450,9 +450,9 @@ function normalizeConsoleMessage(input: {
 function createRegistry(hostContents: FocusGuardHostWebContents): BrowserRegistry {
   const hostWebContentsId = hostContents.id;
   return {
-    listRegisteredBrowserIdsForWorkspace: listRegisteredPaseoBrowserIdsForWorkspace,
+    listRegisteredBrowserIdsForWorkspace: listRegisteredAgentLinkBrowserIdsForWorkspace,
     getTabContents(browserId: string): TabContents | null {
-      const contents = getPaseoBrowserWebContentsForHostWindow(browserId, hostWebContentsId);
+      const contents = getAgentLinkBrowserWebContentsForHostWindow(browserId, hostWebContentsId);
       if (!contents) {
         return null;
       }
@@ -464,9 +464,9 @@ function createRegistry(hostContents: FocusGuardHostWebContents): BrowserRegistr
           }),
       });
     },
-    getBrowserScope: getPaseoBrowserScope,
+    getBrowserScope: getAgentLinkBrowserScope,
     getWorkspaceActiveBrowserId(scope: BrowserWorkspaceScope): string | null {
-      return getWorkspaceActivePaseoBrowserIdForHostWindow(scope, hostWebContentsId);
+      return getWorkspaceActiveAgentLinkBrowserIdForHostWindow(scope, hostWebContentsId);
     },
   };
 }

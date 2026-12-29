@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client";
+import { DaemonConnectionError } from "@agentlink/client/internal/daemon-client";
 import {
   ACCESS_PERMISSION_PRESETS,
   type AccessAccountEntry,
   type AccessInvitationRequest,
   type AccessInvitationSummary,
-} from "@getpaseo/protocol/access";
-import { composeInviteLinks } from "@getpaseo/protocol/invite-links";
+} from "@agentlink/protocol/access";
+import { composeInviteLinks } from "@agentlink/protocol/invite-links";
 import { en } from "@/i18n/resources/en";
 import {
   INVITE_EXPIRES_IN_MS,
@@ -20,11 +20,11 @@ import {
 import { account, credential } from "./test-fixtures";
 
 const OFFER_URL =
-  "https://app.paseo.sh/#offer=eyJ2IjoyLCJzZXJ2ZXJJZCI6InNydl90ZXN0IiwiZGFlbW9uUHVibGljS2V5QjY0IjoiYWFhYSIsInJlbGF5Ijp7ImVuZHBvaW50IjoicmVsYXkucGFzZW8uc2g6NDQzIn19";
+  "https://agentlink.ngnear.dev/#offer=eyJ2IjoyLCJzZXJ2ZXJJZCI6InNydl90ZXN0IiwiZGFlbW9uUHVibGljS2V5QjY0IjoiYWFhYSIsInJlbGF5Ijp7ImVuZHBvaW50IjoicmVsYXkucGFzZW8uc2g6NDQzIn19";
 const START_MS = Date.parse("2026-12-19T10:00:00.000Z");
 const TOKEN = "inv_token_1";
-const LAN = { hostPort: "192.168.1.20:6767", useTls: false };
-const TAILNET = { hostPort: "100.101.102.103:6767", useTls: false };
+const LAN = { hostPort: "192.168.1.20:6797", useTls: false };
+const TAILNET = { hostPort: "100.101.102.103:6797", useTls: false };
 
 const RELAY_ONLY: InviteEndpoints = {
   current: true,
@@ -626,8 +626,8 @@ describe("connections and expiry", () => {
       endpoints: {
         ...RELAY_ONLY,
         directEndpoints: [
-          { hostPort: "127.0.0.1:6767", useTls: false },
-          { hostPort: "0.0.0.0:6767", useTls: false },
+          { hostPort: "127.0.0.1:6797", useTls: false },
+          { hostPort: "0.0.0.0:6797", useTls: false },
         ],
       },
     });

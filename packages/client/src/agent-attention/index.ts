@@ -1,12 +1,12 @@
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import type { SessionOutboundMessage } from "@agentlink/protocol/messages";
 import type { DaemonClient } from "../daemon-client.js";
 import type { Own } from "../connection/index.js";
 import { followSubscription, type FollowedSubscription } from "../followed-subscription/index.js";
 import { requireHostFeature } from "../host-features/index.js";
 
-export type PaseoAgentAttentionSubscription = FollowedSubscription;
+export type AgentLinkAgentAttentionSubscription = FollowedSubscription;
 
-export type PaseoAgentAttentionEvent =
+export type AgentLinkAgentAttentionEvent =
   | {
       readonly type: "attention";
       readonly agentId: string;
@@ -20,8 +20,8 @@ export type PaseoAgentAttentionEvent =
 export function subscribeAgentAttention(input: {
   client: DaemonClient;
   own: Own;
-  listener: (event: PaseoAgentAttentionEvent) => void;
-}): PaseoAgentAttentionSubscription {
+  listener: (event: AgentLinkAgentAttentionEvent) => void;
+}): AgentLinkAgentAttentionSubscription {
   const { client, own, listener } = input;
   // An older host accepts the listener and then sends it nothing.
   // COMPAT(explicitEventSubscriptions): added in v0.8.0, remove gate after 2027-03-09.
@@ -31,7 +31,7 @@ export function subscribeAgentAttention(input: {
     "Update the host to subscribe to agent attention.",
   );
   return own(() =>
-    followSubscription<unknown, PaseoAgentAttentionEvent>({
+    followSubscription<unknown, AgentLinkAgentAttentionEvent>({
       // Without `notifications`, the host keeps choosing an app to show the in-app notification.
       observation: client.observeEvents(["agent_attention_required"]),
       events: {
@@ -47,7 +47,7 @@ export function subscribeAgentAttention(input: {
 }
 
 /** Rebuilds the event so no wire or notification field reaches the listener. */
-function toAttentionEvent(message: SessionOutboundMessage): PaseoAgentAttentionEvent | null {
+function toAttentionEvent(message: SessionOutboundMessage): AgentLinkAgentAttentionEvent | null {
   if (message.type !== "agent_attention_required") return null;
   const { agentId, reason, timestamp } = message.payload;
   return { type: "attention", agentId, reason, timestamp };

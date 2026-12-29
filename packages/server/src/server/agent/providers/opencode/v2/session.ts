@@ -1,4 +1,4 @@
-import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderOptions } from "@agentlink/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../../../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../../../provider-options.js";
 import { isOpenCodeLocationNotFound } from "../http-error.js";
@@ -7,7 +7,7 @@ import { OpenCodeBackgroundInventory } from "./background-inventory.js";
 import { SessionChildren } from "./children.js";
 import { SessionTurns } from "./turns.js";
 import { V2Timeline } from "./timeline.js";
-import { waitForLocationReady, awaitPaseoPlugin } from "./readiness.js";
+import { waitForLocationReady, awaitAgentLinkPlugin } from "./readiness.js";
 
 import type { SessionInfo, SessionMessageInfo, TokenUsageInfo } from "@opencode/client";
 
@@ -70,12 +70,12 @@ export interface OpenCodeV2SessionOptions {
   config: AgentSessionConfig;
   logger: Logger;
   persist: boolean;
-  requiresPaseoPlugin: boolean;
+  requiresAgentLinkPlugin: boolean;
   /** The complete shell environment for this session and its descendants. */
   environment?: Record<string, string>;
   /** Effective provider environment for usage discovery. */
   harnessEnvironment?: Record<string, string>;
-  /** MCP servers Paseo hosts for this session; the session closes them. */
+  /** MCP servers AgentLink hosts for this session; the session closes them. */
   mcp?: SessionMcp;
   unbind?: () => void;
   bindChild?: (id: string) => void;
@@ -119,7 +119,7 @@ export class OpenCodeV2Session implements AgentSession {
   private readonly config: AgentSessionConfig;
   private readonly logger: Logger;
   private readonly persist: boolean;
-  private readonly requiresPaseoPlugin: boolean;
+  private readonly requiresAgentLinkPlugin: boolean;
   // OpenCode replaces the whole local shell environment, rather than overlaying it.
   private readonly environment: Record<string, string> | undefined;
   private readonly harnessEnvironment: Record<string, string>;
@@ -137,7 +137,7 @@ export class OpenCodeV2Session implements AgentSession {
     this.config = config;
     this.logger = options.logger;
     this.persist = options.persist;
-    this.requiresPaseoPlugin = options.requiresPaseoPlugin;
+    this.requiresAgentLinkPlugin = options.requiresAgentLinkPlugin;
     this.environment = options.environment;
     this.harnessEnvironment =
       options.harnessEnvironment ?? options.environment ?? createProviderEnv();
@@ -275,20 +275,23 @@ export class OpenCodeV2Session implements AgentSession {
     const location = { directory: this.config.cwd };
     await this.connection.bindSession(this.id, this.config.cwd);
     await waitForLocationReady({ client: this.client, location, signal: this.abort.signal });
-    if (this.requiresPaseoPlugin)
-      await awaitPaseoPlugin({ client: this.client, location, signal: this.abort.signal });
+    if (this.requiresAgentLinkPlugin)
+      await awaitAgentLinkPlugin({ client: this.client, location, signal: this.abort.signal });
     if (this.historyOnly) return;
     const system = composeAgentSystemPrompt(this.config);
     if (system) {
       await this.client.session.instructions.entry.put({
         sessionID: this.id,
-        key: "paseo",
+        key: "agentlink",
         value: system,
       });
     } else {
       const entries = await this.client.session.instructions.entry.list({ sessionID: this.id });
-      if (entries.some((entry) => entry.key === "paseo")) {
-        await this.client.session.instructions.entry.remove({ sessionID: this.id, key: "paseo" });
+      if (entries.some((entry) => entry.key === "agentlink")) {
+        await this.client.session.instructions.entry.remove({
+          sessionID: this.id,
+          key: "agentlink",
+        });
       }
     }
   }
@@ -328,7 +331,7 @@ export class OpenCodeV2Session implements AgentSession {
     await this.connection
       .unbindSession(this.id, this.config.cwd)
       .catch((error: unknown) =>
-        this.logger.warn({ error }, "Could not unbind the OpenCode Paseo bridge"),
+        this.logger.warn({ error }, "Could not unbind the OpenCode AgentLink bridge"),
       );
     const next = await this.acquire();
     if (this.closed) {
@@ -896,7 +899,7 @@ export class OpenCodeV2Session implements AgentSession {
     await this.connection
       .unbindSession(this.id, this.config.cwd)
       .catch((error: unknown) =>
-        this.logger.warn({ error }, "Could not unbind the OpenCode Paseo bridge"),
+        this.logger.warn({ error }, "Could not unbind the OpenCode AgentLink bridge"),
       );
     this.unbind?.();
     try {

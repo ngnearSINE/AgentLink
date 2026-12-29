@@ -18,12 +18,12 @@ const OTHER_BIRTH = "Wed Oct 21 18:13:02 2026";
 const RECORD_ID = "a2150ec8-8414-4b1e-abe9-b3976cf419c7";
 const ABSENT_SOCKET =
   process.platform === "win32"
-    ? `\\\\.\\pipe\\paseo-absent-ownership-test-${RECORD_ID}`
-    : `/tmp/paseo-absent-ownership-test-${RECORD_ID}.sock`;
+    ? `\\\\.\\pipe\\agentlink-absent-ownership-test-${RECORD_ID}`
+    : `/tmp/agentlink-absent-ownership-test-${RECORD_ID}.sock`;
 const LEGACY_ABSENT_SOCKET =
   process.platform === "win32"
-    ? "\\\\.\\pipe\\paseo-absent-legacy-ownership-test"
-    : "/tmp/paseo-absent-legacy-ownership-test.sock";
+    ? "\\\\.\\pipe\\agentlink-absent-legacy-ownership-test"
+    : "/tmp/agentlink-absent-legacy-ownership-test.sock";
 
 function alive(startedAt: string | null, commandLine: string | null): ManagedProcessInspection {
   return { status: "alive", snapshot: { pid: 4242, startedAt, commandLine } };
@@ -49,7 +49,7 @@ function workerRecord(overrides: Partial<TerminalWorkerRecord> = {}): TerminalWo
     bootId: null,
     createdAt: new Date().toISOString(),
     protocolVersion: 5,
-    paseoVersion: "0.21.1",
+    agentLinkVersion: "0.21.1",
     socketPath: ABSENT_SOCKET,
     secret: "test-secret",
     terminals: [],
@@ -121,7 +121,7 @@ describe("terminal worker ownership", () => {
     const inspector = inspectorReturning(
       alive(
         BIRTH,
-        `"D:\\Paseo\\Paseo.exe" "C:\\Users\\User\\.paseo\\terminal-worker\\terminal-worker.mjs" "${TERMINAL_WORKER_MARKER_ARG}" "${RECORD_ID}" --paseo-home "C:\\Users\\User\\.paseo"`,
+        `"D:\\AgentLink\\AgentLink.exe" "C:\\Users\\User\\.agentlink\\terminal-worker\\terminal-worker.mjs" "${TERMINAL_WORKER_MARKER_ARG}" "${RECORD_ID}" --agentlink-home "C:\\Users\\User\\.agentlink"`,
       ),
     );
     const record = workerRecord();
@@ -336,7 +336,7 @@ describe("terminal worker ownership", () => {
         return {
           stdout: JSON.stringify({
             ProcessId: 28608,
-            CommandLine: `"D:\\Paseo\\Paseo.exe" "C:\\Users\\User\\.paseo\\terminal-worker\\terminal-worker.mjs" ${TERMINAL_WORKER_MARKER_ARG} ${RECORD_ID}`,
+            CommandLine: `"D:\\AgentLink\\AgentLink.exe" "C:\\Users\\User\\.agentlink\\terminal-worker\\terminal-worker.mjs" ${TERMINAL_WORKER_MARKER_ARG} ${RECORD_ID}`,
             CreationDate: "/Date(1781951440000)/",
           }),
           stderr: "",
@@ -358,7 +358,7 @@ describe("terminal worker ownership", () => {
       status: "alive",
       snapshot: {
         pid: 28608,
-        commandLine: `"D:\\Paseo\\Paseo.exe" "C:\\Users\\User\\.paseo\\terminal-worker\\terminal-worker.mjs" ${TERMINAL_WORKER_MARKER_ARG} ${RECORD_ID}`,
+        commandLine: `"D:\\AgentLink\\AgentLink.exe" "C:\\Users\\User\\.agentlink\\terminal-worker\\terminal-worker.mjs" ${TERMINAL_WORKER_MARKER_ARG} ${RECORD_ID}`,
         startedAt: "/Date(1781951440000)/",
       },
     });

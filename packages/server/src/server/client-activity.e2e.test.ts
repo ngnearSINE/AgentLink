@@ -3,10 +3,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { DEFAULT_NOTIFICATION_PREFERENCES } from "@getpaseo/protocol/notification-preferences";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { DEFAULT_NOTIFICATION_PREFERENCES } from "@agentlink/protocol/notification-preferences";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "./test-utils/agentlink-daemon.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
-import type { AgentStreamEventPayload } from "@getpaseo/protocol/messages";
+import type { AgentStreamEventPayload } from "@agentlink/protocol/messages";
 import type { AgentSnapshotPayload } from "./messages.js";
 import { createPushNotifications, type PushPayload } from "./push/index.js";
 import { RecordingPushNotifications } from "./test-utils/recording-push-notifications.js";
@@ -33,14 +36,14 @@ describe("client activity tracking", () => {
   const TEST_PROVIDER = "claude";
   const TEST_MODEL = "haiku";
   const TEST_CWD = "/tmp";
-  let daemon: TestPaseoDaemon;
+  let daemon: TestAgentLinkDaemon;
   let client1: DaemonClient;
   let client2: DaemonClient;
   let pushNotifications: RecordingPushNotifications;
 
   beforeEach(async () => {
     pushNotifications = new RecordingPushNotifications();
-    daemon = await createTestPaseoDaemon({ pushNotifications });
+    daemon = await createTestAgentLinkDaemon({ pushNotifications });
   });
 
   afterEach(async () => {
@@ -726,7 +729,7 @@ describe("client activity tracking", () => {
 
     test("pushes error attention when clients are stale and filters per registered token preferences while preserving sidebar attention state", async () => {
       await daemon.close();
-      const home = mkdtempSync(path.join(tmpdir(), "paseo-e2e-push-prefs-"));
+      const home = mkdtempSync(path.join(tmpdir(), "agentlink-e2e-push-prefs-"));
       try {
         const deliveries: Array<{ tokens: string[]; payload: PushPayload }> = [];
         const realPushNotifications = createPushNotifications({
@@ -736,7 +739,7 @@ describe("client activity tracking", () => {
             deliveries.push({ tokens, payload });
           },
         });
-        daemon = await createTestPaseoDaemon({
+        daemon = await createTestAgentLinkDaemon({
           pushNotifications: realPushNotifications,
         });
 

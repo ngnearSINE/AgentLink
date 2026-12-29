@@ -1,4 +1,4 @@
-import type { AgentProfile } from "@getpaseo/protocol/messages";
+import type { AgentProfile } from "@agentlink/protocol/messages";
 import { describe, expect, it } from "vitest";
 import {
   createAgentProfileWriteQueue,

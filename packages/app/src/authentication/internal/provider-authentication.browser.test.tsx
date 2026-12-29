@@ -1,9 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { AuthAttempt, AuthSource } from "@getpaseo/protocol/authentication";
-import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { AuthAttempt, AuthSource } from "@agentlink/protocol/authentication";
+import type { ProviderSnapshotEntry } from "@agentlink/protocol/agent-types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HostRuntimeStoreProvider, type HostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
@@ -386,7 +386,7 @@ describe("ProviderAuthentication reconnect lifecycle", () => {
       expect(document.body.textContent).toContain("ABCD-1234");
     });
     expect(document.body.textContent).toContain("Signing in...");
-    expect(document.body.textContent).not.toContain("Update Paseo");
+    expect(document.body.textContent).not.toContain("Update AgentLink");
   });
 
   it("says to update when it can act on nothing in a sign-in step", async () => {
@@ -398,7 +398,7 @@ describe("ProviderAuthentication reconnect lifecycle", () => {
     await startSignIn(attempt);
 
     await vi.waitFor(() => {
-      expect(document.body.textContent).toContain("Update Paseo to continue this sign-in");
+      expect(document.body.textContent).toContain("Update AgentLink to continue this sign-in");
     });
     expect(document.body.textContent).toContain("Approve this sign-in.");
     expect(findButton("Cancel sign-in")).toBeDefined();

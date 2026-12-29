@@ -2,13 +2,13 @@ import {
   DEFAULT_TIMELINE_PAGE_LIMIT,
   type DaemonClient,
   type FetchAgentTimelinePayload,
-  type PaseoAgentTimelinePagesOptions,
-} from "@getpaseo/client/internal/daemon-client";
-import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+  type AgentLinkAgentTimelinePagesOptions,
+} from "@agentlink/client/internal/daemon-client";
+import type { AgentTimelineItem } from "@agentlink/protocol/agent-types";
 import {
   createSettledActivityCounter,
   projectAgentActivityItems,
-} from "@getpaseo/server/agent-activity";
+} from "@agentlink/server/agent-activity";
 
 /** What `--tail` counts: raw timeline items (`--json`) or curated transcript entries. */
 export type LogView = "items" | "transcript";
@@ -80,7 +80,7 @@ export async function readLogHistory(
   const isRecent = (entry: TimelineEntry) =>
     sinceTimestampMs === undefined || Date.parse(entry.timestamp) >= sinceTimestampMs;
   const matches = (entry: TimelineEntry) => isRecent(entry) && matchesFilter(entry.item, filter);
-  const pageOptions: PaseoAgentTimelinePagesOptions = { projection: "projected", timeoutMs };
+  const pageOptions: AgentLinkAgentTimelinePagesOptions = { projection: "projected", timeoutMs };
   const hasEnough = createTailCheck(tail, view);
   const rows = new Map<number, TimelineEntry>();
   let pagesRead = 0;

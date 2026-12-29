@@ -1,4 +1,4 @@
-import type { AccessStatusGetResponse } from "@getpaseo/client";
+import type { AccessStatusGetResponse } from "@agentlink/client";
 import type { QueryClient } from "@tanstack/react-query";
 import { accessStatusQueryKey } from "@/data/access-status";
 import { useHostQuery } from "@/data/host-query";

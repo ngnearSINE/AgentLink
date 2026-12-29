@@ -1438,7 +1438,7 @@ interface Install {
 }
 
 async function createInstall(): Promise<Install> {
-  const userData = await mkdtemp(path.join(os.tmpdir(), "paseo-update-service-"));
+  const userData = await mkdtemp(path.join(os.tmpdir(), "agentlink-update-service-"));
   tempDirs.push(userData);
   let now = START;
   return {

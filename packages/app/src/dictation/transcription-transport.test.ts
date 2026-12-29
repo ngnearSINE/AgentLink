@@ -3,9 +3,9 @@ import {
   DictationStreamError,
   type ConnectionState,
   type StartDictationStreamOptions,
-} from "@getpaseo/client";
-import { DaemonConnectionError, type DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
+} from "@agentlink/client";
+import { DaemonConnectionError, type DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { SessionOutboundMessage } from "@agentlink/protocol/messages";
 import { failDictationCapture } from "./capture-recovery";
 import {
   createDaemonDictationTransportClient,

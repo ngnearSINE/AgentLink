@@ -1,4 +1,4 @@
-import type { DaemonRelayStatus } from "@getpaseo/protocol/messages";
+import type { DaemonRelayStatus } from "@agentlink/protocol/messages";
 
 export type RelayErrorKey =
   | "devices.relay.turnOnError"

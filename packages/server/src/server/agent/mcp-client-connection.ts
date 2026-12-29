@@ -1,12 +1,12 @@
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import type { McpServerConfig } from "./agent-sdk-types.js";
-import type { PaseoToolResult } from "./tools/types.js";
+import type { AgentLinkToolResult } from "./tools/types.js";
 import type { LaunchWrap } from "../../utils/launch-wrap.js";
 
 export type McpClientTool = Pick<Tool, "name" | "description" | "inputSchema">;
 
 /**
- * A live MCP client connection that Paseo hosts on behalf of one agent, for providers whose
+ * A live MCP client connection that AgentLink hosts on behalf of one agent, for providers whose
  * native MCP support cannot be scoped to a single session.
  */
 export interface McpClientConnection {
@@ -17,7 +17,7 @@ export interface McpClientConnection {
     name: string,
     args: Record<string, unknown>,
     signal?: AbortSignal,
-  ): Promise<PaseoToolResult>;
+  ): Promise<AgentLinkToolResult>;
   close(): Promise<void>;
 }
 

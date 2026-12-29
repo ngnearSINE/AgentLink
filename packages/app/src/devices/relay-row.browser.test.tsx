@@ -1,11 +1,11 @@
 import { act } from "react";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
+import type { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import type { DaemonSessionSummary } from "@agentlink/protocol/daemon-clients";
 import type {
   DaemonRelayStatus,
   ServerInfoStatusPayload,
   TailscaleStatus,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { SettingsCard } from "@/components/settings";
@@ -20,8 +20,8 @@ type RelayChange = Parameters<DaemonClient["setRelayConfig"]>[0];
 const RELAY_CONTROLS = { relayControls: true };
 const CONNECTED: DaemonRelayStatus = {
   enabled: true,
-  endpoint: "relay.paseo.sh:443",
-  publicEndpoint: "relay.paseo.sh:443",
+  endpoint: "agentlink.ngnear.dev:443",
+  publicEndpoint: "agentlink.ngnear.dev:443",
   useTls: true,
   publicUseTls: true,
   state: "connected",
@@ -29,7 +29,7 @@ const CONNECTED: DaemonRelayStatus = {
   connectedClientCount: 0,
   disconnectsCurrentConnection: false,
 };
-const LAUNCH_SETTING = "PASEO_RELAY_ENABLED";
+const LAUNCH_SETTING = "AGENTLINK_RELAY_ENABLED";
 const NOBODY: LiveClients = { status: "ready", sessions: [] };
 const PHONE: DaemonSessionSummary = {
   sessionId: "phone",
@@ -241,7 +241,7 @@ describe("RelayRow", () => {
           const tailscale: TailscaleStatus = {
             ip: "100.64.0.1",
             state: "on",
-            address: `100.64.0.${reads}:6767`,
+            address: `100.64.0.${reads}:6797`,
             disconnectsCurrentConnection: false,
           };
           return { requestId: "status", relay: relayAt(reads), tailscale } as DaemonStatus;

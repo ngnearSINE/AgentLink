@@ -1,5 +1,5 @@
 import { expect, type Dialog, type Locator, type Page } from "@playwright/test";
-import type { AgentProfile } from "@getpaseo/protocol/messages";
+import type { AgentProfile } from "@agentlink/protocol/messages";
 import { buildAgentProfileSettingsRoute, buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { gotoAppShell, openSettings } from "./app";
 import { connectDaemonClient } from "./daemon-client-loader";
@@ -90,20 +90,20 @@ export async function stageLegacyFavoritesForHostMigration(
   await gotoAppShell(page);
   await page.evaluate(
     ({ favorites: storedFavorites, serverId: hostId }) => {
-      const preferencesKey = "@paseo:create-agent-preferences";
+      const preferencesKey = "@agentlink:create-agent-preferences";
       const raw = localStorage.getItem(preferencesKey);
       const preferences = raw ? JSON.parse(raw) : {};
       localStorage.setItem(
         preferencesKey,
         JSON.stringify({ ...preferences, favoriteModels: storedFavorites }),
       );
-      localStorage.removeItem(`@paseo:legacy-favorites-to-agent-profiles:v1:${hostId}`);
+      localStorage.removeItem(`@agentlink:legacy-favorites-to-agent-profiles:v1:${hostId}`);
 
       // Preserve this upgrade-shaped storage across the fixture's next-page
       // default seed; a reload is the startup boundary under test.
-      const nonce = localStorage.getItem("@paseo:e2e-seed-nonce");
+      const nonce = localStorage.getItem("@agentlink:e2e-seed-nonce");
       if (nonce) {
-        localStorage.setItem("@paseo:e2e-disable-default-seed-once", nonce);
+        localStorage.setItem("@agentlink:e2e-disable-default-seed-once", nonce);
       }
     },
     { favorites, serverId },

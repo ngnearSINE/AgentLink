@@ -7,7 +7,7 @@ import {
   MCP_SERVER_PERMISSION_PRESETS,
   type McpServerApproval,
   type McpServerPermissionPreset,
-} from "@getpaseo/protocol/messages";
+} from "@agentlink/protocol/messages";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Alert as InlineAlert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -128,7 +128,7 @@ function Detail({ label, value, testID }: { label: string; value: string; testID
 function HostApprovalPrompt({ serverId, hostLabel }: { serverId: string; hostLabel: string }) {
   const model = useMcpServerModel(serverId);
   const state = useMcpServer(model);
-  // oxlint-disable-next-line paseo/no-connection-gated-render -- Live sign-in approval prompts are intentionally hidden while offline.
+  // oxlint-disable-next-line agentlink/no-connection-gated-render -- Live sign-in approval prompts are intentionally hidden while offline.
   if (state.host !== "online" || !state.prompt) return null;
   // A new key per sign-in starts each prompt with the default access and no stale error.
   return (

@@ -94,7 +94,7 @@ export {
   useFileText,
   useFileUrl,
 } from "./file.js";
-export { usePaseo } from "./paseo-context.js";
+export { useAgentLink } from "./agentlink-context.js";
 export {
   useAgent,
   useWorkspace,
@@ -180,12 +180,14 @@ export interface PluginHostSummary {
 /** Live configured hosts. Supplied by the app's client bundle loader. */
 export declare function useHosts(): readonly PluginHostSummary[];
 /** Borrow an online host's API under this installation's lifetime. */
-export declare function getPaseoClient(serverId: string): import("@getpaseo/client").PaseoApi;
+export declare function getAgentLinkClient(
+  serverId: string,
+): import("@agentlink/client").AgentLinkApi;
 /**
- * Open a URL using Paseo's unified link policy:
+ * Open a URL using AgentLink's unified link policy:
  * - HTTP(S) URLs open in the system browser
  * - custom app schemes (such as `vscode://` or `mailto:`) go through platform consent
- * - navigable `paseo://` links route inside Paseo
+ * - navigable `agentlink://` links route inside AgentLink
  * - blocked or malformed URLs are ignored
  */
 export declare function openExternalUrl(url: string): Promise<void>;
@@ -213,4 +215,8 @@ export type {
 export type { WorkspaceRef, AgentRef, ProjectRef, TerminalRef } from "../refs.js";
 export type { Query, Group, GroupKey } from "./query.js";
 
-export type { PluginPaseoApi, PluginProjectHandle, PluginTerminalHandle } from "./reference-api.js";
+export type {
+  PluginAgentLinkApi,
+  PluginProjectHandle,
+  PluginTerminalHandle,
+} from "./reference-api.js";

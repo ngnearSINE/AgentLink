@@ -23,11 +23,11 @@ if (isRealOrLocalE2ETest()) {
   dotenv.config({ path: path.resolve(serverRoot, ".env.test"), override: true });
   dotenv.config({ path: path.resolve(serverRoot, "../.env") });
 } else {
-  isolatedHome = mkdtempSync(path.join(tmpdir(), "paseo-server-test-home-"));
+  isolatedHome = mkdtempSync(path.join(tmpdir(), "agentlink-server-test-home-"));
   restoreIsolatedEnv = applyIsolatedTestHomeToProcessEnv(isolatedHome);
 }
 
-process.env.PASEO_SUPERVISED = "0";
+process.env.AGENTLINK_SUPERVISED = "0";
 process.env.GIT_TERMINAL_PROMPT = "0";
 process.env.GIT_SSH_COMMAND = "ssh -oBatchMode=yes";
 process.env.SSH_ASKPASS = "/usr/bin/false";

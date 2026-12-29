@@ -22,7 +22,7 @@ import {
 } from "scheduler";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { AgentAttachment } from "@agentlink/protocol/messages";
 import { EndPinnedScrollView } from "@/agent-stream/native-end-pin";
 import { UserMessage } from "@/components/message";
 import { createUserMessageExpansion } from "@/components/user-message/expansion";
@@ -1068,9 +1068,9 @@ function makeWorkspace(id: string): WorkspaceDescriptor {
     id,
     name: id,
     projectId: "prj-1",
-    projectDisplayName: "paseo",
-    projectRootPath: "/tmp/paseo",
-    workspaceDirectory: `/tmp/paseo/${id}`,
+    projectDisplayName: "agentlink",
+    projectRootPath: "/tmp/agentlink",
+    workspaceDirectory: `/tmp/agentlink/${id}`,
     worktreeSlug: id,
     projectKind: "git",
     workspaceKind: "local_checkout",
@@ -1233,7 +1233,7 @@ describe("narrowed route-commit subscribers", () => {
       // task runs, so dispatching Archive right now must target ws-b (not ws-a).
       store.setPathname("/h/srv/workspace/ws-b");
       expect(latestDeferredId).toBe("ws-a");
-      expect(core.actions.dispatch("paseo.workspace.archive")).toBe(true);
+      expect(core.actions.dispatch("agentlink.workspace.archive")).toBe(true);
 
       await flushScheduler();
       expect(startedTargets).toContain("ws-b");

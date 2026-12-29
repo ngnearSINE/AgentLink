@@ -3,7 +3,7 @@ import { connect } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { WebSocket } from "ws";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
 import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 let nextClientSeq = 1;
@@ -13,25 +13,25 @@ export async function writeTestPlugin(
   version: string,
   source: string,
 ): Promise<string> {
-  const dir = await createTempDir(`paseo-${id}-`);
+  const dir = await createTempDir(`agentlink-${id}-`);
   await writeFile(
-    path.join(dir, "paseo-plugin.json"),
-    JSON.stringify({ id, requirements: { paseo: `>=${version}` } }),
+    path.join(dir, "agentlink-plugin.json"),
+    JSON.stringify({ id, requirements: { agentlink: `>=${version}` } }),
   );
   await writeFile(path.join(dir, "index.server.ts"), source);
   return dir;
 }
 
 /**
- * Writes a server plugin that runs one probe as `ctx.paseo` (RPC `probe-caller`, which needs
- * `workspace.read`) and as `server.paseo` (RPC `probe-service`, which needs `daemon.manage`).
+ * Writes a server plugin that runs one probe as `ctx.agentlink` (RPC `probe-caller`, which needs
+ * `workspace.read`) and as `server.agentlink` (RPC `probe-service`, which needs `daemon.manage`).
  */
 export async function writeProbePlugin(options: {
   id: string;
   version: string;
   /** Module in this directory that the plugin gets a copy of. */
   probeFile: string;
-  /** Its export, called as `probe(paseo, input)`. */
+  /** Its export, called as `probe(agentlink, input)`. */
   probeName: string;
   /** Zod source for that `input`. */
   inputSchema: string;
@@ -40,8 +40,8 @@ export async function writeProbePlugin(options: {
   const dir = await writeTestPlugin(
     id,
     version,
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@agentlink/plugin";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { z } from "zod";
 import { ${probeName} } from "./server/probe";
 
@@ -61,8 +61,8 @@ const probeService = defineRpc({
 });
 
 export default function contribute(server: PluginServerContext) {
-  server.handle(probeCaller, (target, ctx) => ${probeName}(ctx.paseo, target));
-  server.handle(probeService, (target) => ${probeName}(server.paseo, target));
+  server.handle(probeCaller, (target, ctx) => ${probeName}(ctx.agentlink, target));
+  server.handle(probeService, (target) => ${probeName}(server.agentlink, target));
   return () => undefined;
 }
 `,

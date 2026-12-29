@@ -1,6 +1,6 @@
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import { DaemonPermissionSchema } from "@getpaseo/protocol/daemon-permissions";
-import { SessionScopeSchema } from "@getpaseo/protocol/session-scope";
+import type { JsonValue } from "@agentlink/protocol/agent-types";
+import { DaemonPermissionSchema } from "@agentlink/protocol/daemon-permissions";
+import { SessionScopeSchema } from "@agentlink/protocol/session-scope";
 import { z } from "zod";
 
 /**

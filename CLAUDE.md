@@ -1,11 +1,11 @@
 # CLAUDE.md
 
-Paseo monitors and controls local AI coding agents from mobile, web, desktop, and CLI.
+AgentLink monitors and controls local AI coding agents from mobile, web, desktop, and CLI.
 
 ## Guardrails
 
-- **Never restart the main daemon (`6767`)** without permission; it hosts running agents, including yours.
-- Dev uses `.dev/paseo-home` (`6768`); desktop and prod use `~/.paseo` (`6767`). See [docs/development.md](docs/development.md).
+- **Never restart the main daemon (`6797`)** without permission; it hosts running agents, including yours.
+- Dev uses `.dev/agentlink-home` (`6798`); desktop and prod use `~/.agentlink` (`6797`). See [docs/development.md](docs/development.md).
 - **Never run the full test suite locally.** Run single files: `npx vitest run <file> --bail=1`. Never add auth checks to tests.
 - **Cross-package type errors:** rebuild `dist` declarations first: `npm run build:client` (protocol, client) or `npm run build:server` (highlight, relay, protocol, client, server, CLI).
 - **Formatting/lint (`oxlint`, `oxfmt`):** use `npm run typecheck`, `npm run lint`, `npm run format`, `npm run format:check` (file paths after `--`). Never call `oxfmt`, `oxlint`, or `eslint` directly.
@@ -13,7 +13,7 @@ Paseo monitors and controls local AI coding agents from mobile, web, desktop, an
 - **Releases:** merge normal PRs into `main`; see [release base and source](docs/release.md#release-base-and-source).
 - **Protocol:** keep wire compatibility both ways, gate features on `server_info.features.*`, tag shims `COMPAT(name)`. Read [docs/protocol-compatibility.md](docs/protocol-compatibility.md) before touching `packages/protocol`.
 - **Routing:** read [docs/expo-router.md](docs/expo-router.md) before changing routes, startup restore, or workspace selection.
-- **Daemon logs:** `$PASEO_HOME/daemon.log`.
+- **Daemon logs:** `$AGENTLINK_HOME/daemon.log`.
 
 ## Platform gating and hover
 
@@ -28,7 +28,7 @@ Default is cross-platform. Import `isWeb`, `isNative`, and `getIsElectron` from 
 | Hover-to-show UI        | `isHovered \|\| revealsWithoutHover` (`useRevealsWithoutHover()`) |
 | iOS or Android only     | `Platform.OS === "ios"` / `"android"`                             |
 
-Prefer `.web.*`, `.native.*`, and `.electron.*` (`PASEO_WEB_PLATFORM=electron`) over large `if` blocks. `onHoverIn`/`onHoverOut` fail on native iOS/iPad, and iPad Safari reports `isWeb`; use the `View` pattern in [docs/hover.md](docs/hover.md).
+Prefer `.web.*`, `.native.*`, and `.electron.*` (`AGENTLINK_WEB_PLATFORM=electron`) over large `if` blocks. `onHoverIn`/`onHoverOut` fail on native iOS/iPad, and iPad Safari reports `isWeb`; use the `View` pattern in [docs/hover.md](docs/hover.md).
 
 ## Docs index
 

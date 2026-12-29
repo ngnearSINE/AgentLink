@@ -3,11 +3,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 
-import { ProjectRemoveBlockedError } from "@getpaseo/client/internal/daemon-client";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { ProjectRemoveBlockedError } from "@agentlink/client/internal/daemon-client";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import {
+  createTestAgentLinkDaemon,
+  type TestAgentLinkDaemon,
+} from "../test-utils/agentlink-daemon.js";
 
 const roots: string[] = [];
 const cleanups: Array<() => Promise<void>> = [];
@@ -28,13 +31,13 @@ function makeTempDir(prefix: string): string {
 }
 
 function writePlugin(input: { id: string; name?: string; source: string }): string {
-  const directory = makeTempDir(`paseo-${input.id}-`);
+  const directory = makeTempDir(`agentlink-${input.id}-`);
   writeFileSync(
-    path.join(directory, "paseo-plugin.json"),
+    path.join(directory, "agentlink-plugin.json"),
     JSON.stringify({
       id: input.id,
       ...(input.name ? { name: input.name } : {}),
-      requirements: { paseo: ">=0.14.0" },
+      requirements: { agentlink: ">=0.14.0" },
     }),
   );
   writeFileSync(path.join(directory, "index.server.ts"), input.source);
@@ -56,8 +59,8 @@ export default function contribute(server) {
 }`;
 }
 
-async function startDaemon(): Promise<{ daemon: TestPaseoDaemon; client: DaemonClient }> {
-  const daemon = await createTestPaseoDaemon();
+async function startDaemon(): Promise<{ daemon: TestAgentLinkDaemon; client: DaemonClient }> {
+  const daemon = await createTestAgentLinkDaemon();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     capabilities: {
@@ -76,7 +79,7 @@ async function startDaemon(): Promise<{ daemon: TestPaseoDaemon; client: DaemonC
 
 async function createDirectoryWorkspace(client: DaemonClient): Promise<string> {
   const created = await client.createWorkspace({
-    source: { kind: "directory", path: makeTempDir("paseo-archive-before-ws-") },
+    source: { kind: "directory", path: makeTempDir("agentlink-archive-before-ws-") },
   });
   expect(created.error).toBeNull();
   return created.workspace!.id;
@@ -152,7 +155,7 @@ test("plugin workspace.archive.before warning blocks non-forced project.remove.r
     }),
   );
 
-  const projectDir = makeTempDir("paseo-archive-before-project-");
+  const projectDir = makeTempDir("agentlink-archive-before-project-");
   const created = await client.createWorkspace({
     source: { kind: "directory", path: projectDir },
   });
@@ -244,7 +247,7 @@ test("a throwing or invalid plugin check becomes an overridable check_failed war
 
 test("plugins check in parallel and their warnings add up", async () => {
   const { client } = await startDaemon();
-  const rendezvous = makeTempDir("paseo-archive-rendezvous-");
+  const rendezvous = makeTempDir("agentlink-archive-rendezvous-");
   // Each check waits for the other to start, so checks run one at a time would never finish.
   const meetSource = (self: string, other: string) =>
     guardPluginSource(`
@@ -295,7 +298,7 @@ test("a plugin archives through the SDK with structured warnings and force", asy
     writePlugin({
       id: "archiver",
       source: `
-import { defineRpc } from "@getpaseo/plugin";
+import { defineRpc } from "@agentlink/plugin";
 import { z } from "zod";
 const archive = defineRpc({
   name: "archive",
@@ -303,8 +306,8 @@ const archive = defineRpc({
   output: z.unknown(),
 });
 export default function contribute(server) {
-  server.handle(archive, ({ workspaceId, force }, { paseo }) =>
-    paseo.workspaces.archive(workspaceId, { force }),
+  server.handle(archive, ({ workspaceId, force }, { agentlink }) =>
+    agentlink.workspaces.archive(workspaceId, { force }),
   );
   return () => {};
 }`,

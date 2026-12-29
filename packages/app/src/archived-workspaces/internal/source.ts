@@ -1,9 +1,9 @@
-import { matchArchivedWorkspace } from "@getpaseo/protocol/search/archived-workspace-match";
-import { compareMatchClasses, type MatchClass } from "@getpaseo/protocol/search/text-match";
+import { matchArchivedWorkspace } from "@agentlink/protocol/search/archived-workspace-match";
+import { compareMatchClasses, type MatchClass } from "@agentlink/protocol/search/text-match";
 import { onOnlineHostFeaturesChange } from "@/runtime/host-features";
 import type { SearchHit, SearchSource } from "@/search";
 import { useSessionStore } from "@/stores/session-store";
-import { ARCHIVE_HEAD_LIMIT } from "@getpaseo/client";
+import { ARCHIVE_HEAD_LIMIT } from "@agentlink/client";
 import {
   onWorkspaceHeadsChange,
   readWorkspaceHead,

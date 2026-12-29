@@ -1,10 +1,10 @@
-import type { PluginTheme } from "@getpaseo/plugin";
+import type { PluginTheme } from "@agentlink/plugin";
 import type {
   PluginComposerPillItemProps,
   PluginHostProps,
   PluginOpenScreenInput,
   PluginComposerPillPopoverProps,
-} from "@getpaseo/plugin/client";
+} from "@agentlink/plugin/client";
 import {
   useCallback,
   useMemo,

@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import type { DirectEndpoint } from "@getpaseo/protocol/invite-links";
+import type { DirectEndpoint } from "@agentlink/protocol/invite-links";
 import { inviteEndpointsStatusQueryKey } from "@/data/host-connectivity";
 import { useHostQuery } from "@/data/host-query";
 import { useAccessStatus } from "@/devices/access/use-access-status";

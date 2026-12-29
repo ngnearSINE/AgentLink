@@ -27,7 +27,7 @@ function createMemoryStorage(initial: string[] = []): ExternalProtocolStorage & 
 }
 
 describe("shared external protocol policy", () => {
-  it("allows web URLs and rejects blocked or internal paseo:// URLs without prompting", async () => {
+  it("allows web URLs and rejects blocked or internal agentlink:// URLs without prompting", async () => {
     const prompt =
       vi.fn<(request: ExternalProtocolPromptRequest) => Promise<ExternalProtocolPromptResult>>();
     const policy = createExternalProtocolPolicy({
@@ -35,10 +35,10 @@ describe("shared external protocol policy", () => {
       prompt,
     });
 
-    expect(await policy.authorize("https://paseo.sh/docs")).toBe(true);
+    expect(await policy.authorize("https://agentlink.ngnear.dev/docs")).toBe(true);
     expect(await policy.authorize("http://localhost:3000")).toBe(true);
-    expect(await policy.authorize("paseo://h/s1/agent/a1")).toBe(false);
-    expect(await policy.authorize("paseo://pair#offer=abc")).toBe(false);
+    expect(await policy.authorize("agentlink://h/s1/agent/a1")).toBe(false);
+    expect(await policy.authorize("agentlink://pair#offer=abc")).toBe(false);
     expect(await policy.authorize("file:///etc/passwd")).toBe(false);
     expect(await policy.authorize("intent://scan")).toBe(false);
     expect(await policy.authorize("ms-msdt:/id")).toBe(false);
@@ -111,11 +111,11 @@ describe("shared external protocol policy", () => {
   it("filters tampered persisted entries and fails closed on corrupt JSON", () => {
     const json = JSON.stringify({
       version: 1,
-      allowedProtocols: ["file:", "paseo:", "intent:", "VSCODE:", "cursor:", "bad scheme"],
+      allowedProtocols: ["file:", "agentlink:", "intent:", "VSCODE:", "cursor:", "bad scheme"],
     });
     expect(parsePersistedExternalProtocols(json)).toEqual(["cursor:", "vscode:"]);
 
-    const serialized = serializePersistedExternalProtocols(["ZED:", "file:", "paseo:", "zed:"]);
+    const serialized = serializePersistedExternalProtocols(["ZED:", "file:", "agentlink:", "zed:"]);
     expect(parsePersistedExternalProtocols(serialized)).toEqual(["zed:"]);
     expect(() => parsePersistedExternalProtocols("{bad")).toThrow();
     expect(() =>

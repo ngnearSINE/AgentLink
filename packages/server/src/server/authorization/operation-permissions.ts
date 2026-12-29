@@ -1,4 +1,4 @@
-import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
+import { DAEMON_PERMISSIONS } from "@agentlink/protocol/messages";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
 import type { DaemonPermission } from "./index.js";
 
@@ -134,7 +134,7 @@ const INBOUND_PERMISSION = {
   create_agent_request: ["workspace.write", "hub.execute"],
   "agent.create.request": ["workspace.write", "hub.execute"],
   "creation.subscribe.request": "workspace.read",
-  create_paseo_worktree_request: "workspace.manage",
+  create_agentlink_worktree_request: "workspace.manage",
   create_terminal_request: "workspace.write",
   "daemon.auth.password.set.request": { all: ["daemon.manage", "access.manage"] },
   "daemon.clients.list.request": "access.manage",
@@ -198,8 +198,8 @@ const INBOUND_PERMISSION = {
   "network.tunnel.create_ticket.request": "workspace.write",
   open_in_editor_request: "workspace.write",
   open_project_request: "workspace.manage",
-  paseo_worktree_archive_request: "workspace.manage",
-  paseo_worktree_list_request: "workspace.read",
+  agentlink_worktree_archive_request: "workspace.manage",
+  agentlink_worktree_list_request: "workspace.read",
   ping: "daemon.read",
   "plugin.catalog.get.request": ["daemon.read", "daemon.manage"],
   "plugin.directory.inspect.request": "daemon.manage",
@@ -452,7 +452,7 @@ const OUTBOUND_PERMISSION = {
   checkout_switch_branch_response: "workspace.write",
   clear_agent_attention_response: "workspace.write",
   close_items_response: "workspace.manage",
-  create_paseo_worktree_response: "workspace.manage",
+  create_agentlink_worktree_response: "workspace.manage",
   create_terminal_response: "workspace.write",
   "daemon.auth.password.set.response": { all: ["daemon.manage", "access.manage"] },
   "daemon.clients.list.response": "access.manage",
@@ -519,8 +519,8 @@ const OUTBOUND_PERMISSION = {
   "network.tunnel.create_ticket.response": "workspace.write",
   open_in_editor_response: "workspace.read",
   open_project_response: "workspace.manage",
-  paseo_worktree_archive_response: "workspace.manage",
-  paseo_worktree_list_response: "workspace.read",
+  agentlink_worktree_archive_response: "workspace.manage",
+  agentlink_worktree_list_response: "workspace.read",
   "plugin.catalog.get.response": ["daemon.read", "daemon.manage"],
   "plugin.directory.inspect.response": "daemon.manage",
   "plugin.directory.install.response": "daemon.manage",

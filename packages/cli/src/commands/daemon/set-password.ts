@@ -1,15 +1,15 @@
 import path from "node:path";
 import type { Command } from "commander";
 import { isCancel, password as passwordPrompt } from "@clack/prompts";
-import { DaemonRpcError } from "@getpaseo/client/internal/daemon-client-core";
-import type { AccessPolicy } from "@getpaseo/protocol/access";
-import { DAEMON_PASSWORD_MAX_UTF8_BYTES, hashDaemonPassword } from "@getpaseo/server/auth";
+import { DaemonRpcError } from "@agentlink/client/internal/daemon-client-core";
+import type { AccessPolicy } from "@agentlink/protocol/access";
+import { DAEMON_PASSWORD_MAX_UTF8_BYTES, hashDaemonPassword } from "@agentlink/server/auth";
 import {
   readPersistedConfig,
   savePersistedConfig,
   type PersistedConfig,
-} from "@getpaseo/server/configuration";
-import { readDaemonInstance, resolvePaseoHome } from "@getpaseo/server/daemon-control";
+} from "@agentlink/server/configuration";
+import { readDaemonInstance, resolveAgentLinkHome } from "@agentlink/server/daemon-control";
 import { connectToDaemon, resolveDaemonPassword } from "../../utils/client.js";
 import { describeWhoCanConnect } from "../access/sign-in-text.js";
 import type {
@@ -82,8 +82,8 @@ function terminalPasswordPrompt(): PromptPassword {
   if (!process.stdin.isTTY) {
     throw createCommandError(
       "PASSWORD_TTY_REQUIRED",
-      "paseo daemon set-password needs a terminal to read the password",
-      "Run it in an interactive terminal, or set PASEO_PASSWORD in the daemon's environment instead.",
+      "agentlink daemon set-password needs a terminal to read the password",
+      "Run it in an interactive terminal, or set AGENTLINK_PASSWORD in the daemon's environment instead.",
     );
   }
   return (message) => passwordPrompt({ message });
@@ -123,9 +123,9 @@ async function promptForPassword(promptPassword: PromptPassword): Promise<string
   return first;
 }
 
-export function persistDaemonPasswordHash(paseoHome: string, hash: string | null): string {
-  const configPath = path.join(paseoHome, CONFIG_FILENAME);
-  const persisted = readPersistedConfig(paseoHome);
+export function persistDaemonPasswordHash(agentLinkHome: string, hash: string | null): string {
+  const configPath = path.join(agentLinkHome, CONFIG_FILENAME);
+  const persisted = readPersistedConfig(agentLinkHome);
   const nextDaemon: NonNullable<PersistedConfig["daemon"]> = { ...persisted.daemon };
   if (hash !== null) {
     nextDaemon.auth = { ...nextDaemon.auth, password: hash };
@@ -142,7 +142,7 @@ export function persistDaemonPasswordHash(paseoHome: string, hash: string | null
     Object.keys(nextDaemon).length > 0
       ? { ...restPersisted, daemon: nextDaemon }
       : (restPersisted as PersistedConfig);
-  savePersistedConfig(paseoHome, nextConfig);
+  savePersistedConfig(agentLinkHome, nextConfig);
   return configPath;
 }
 
@@ -153,12 +153,12 @@ export async function setDaemonPasswordInConfig(
   if (newPassword !== null) {
     validatePasswordBytes(newPassword);
   }
-  const paseoHome = resolvePaseoHome({ PASEO_HOME: options.home });
+  const agentLinkHome = resolveAgentLinkHome({ AGENTLINK_HOME: options.home });
   const configPath = persistDaemonPasswordHash(
-    paseoHome,
+    agentLinkHome,
     newPassword === null ? null : hashDaemonPassword(newPassword),
   );
-  const restartCommand = `paseo daemon restart --home ${JSON.stringify(paseoHome)}`;
+  const restartCommand = `agentlink daemon restart --home ${JSON.stringify(agentLinkHome)}`;
   const isRemove = newPassword === null;
   const baseLine = isRemove
     ? `Password removed from ${configPath}`
@@ -209,10 +209,10 @@ async function readRunningHostRemovalNote(client: LivePasswordClient): Promise<s
 }
 
 /** Null when the stored access control cannot be read. */
-async function readStoppedHostRemovalNote(paseoHome: string): Promise<string | null> {
+async function readStoppedHostRemovalNote(agentLinkHome: string): Promise<string | null> {
   try {
-    const { readOfflinePolicy } = await import("@getpaseo/server/access-offline");
-    return toRemovalNote(await readOfflinePolicy({ paseoHome }));
+    const { readOfflinePolicy } = await import("@agentlink/server/access-offline");
+    return toRemovalNote(await readOfflinePolicy({ agentLinkHome }));
   } catch {
     return null;
   }
@@ -267,8 +267,8 @@ function toPasswordRpcCommandError(error: DaemonRpcError): CommandError {
   if (error.code === "managed_by_env") {
     return createCommandError(
       "PASSWORD_MANAGED_BY_ENV",
-      "Host password is controlled by PASEO_PASSWORD",
-      "Update or unset PASEO_PASSWORD in the host's environment and restart.",
+      "Host password is controlled by AGENTLINK_PASSWORD",
+      "Update or unset AGENTLINK_PASSWORD in the host's environment and restart.",
     );
   }
   return createCommandError(
@@ -291,8 +291,8 @@ export async function runSetPasswordCommand(
       );
 
   const home = options.daemonTarget.kind === "instance" ? options.daemonTarget.home : undefined;
-  const paseoHome = resolvePaseoHome({ PASEO_HOME: home });
-  const configPath = path.join(paseoHome, CONFIG_FILENAME);
+  const agentLinkHome = resolveAgentLinkHome({ AGENTLINK_HOME: home });
+  const configPath = path.join(agentLinkHome, CONFIG_FILENAME);
 
   const liveConnection = await tryConnectLiveClient(options);
   if (liveConnection) {
@@ -327,7 +327,7 @@ export async function runSetPasswordCommand(
         throw createCommandError(
           "DAEMON_UPDATE_REQUIRED",
           "Remote daemon does not support live password updates",
-          "Update the remote daemon or run paseo daemon set-password directly on that host.",
+          "Update the remote daemon or run agentlink daemon set-password directly on that host.",
         );
       }
       // Older running daemon does not support live password management; write config.json and advise restart.
@@ -352,7 +352,7 @@ export async function runSetPasswordCommand(
   }
 
   const result = await setDaemonPasswordInConfig(newPassword, { home, daemonRunning: false });
-  const removalNote = isRemove ? await readStoppedHostRemovalNote(paseoHome) : null;
+  const removalNote = isRemove ? await readStoppedHostRemovalNote(agentLinkHome) : null;
   return {
     type: "single",
     data: { ...result, message: withNote(result.message, removalNote) },

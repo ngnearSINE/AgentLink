@@ -16,12 +16,12 @@ afterEach(() => {
 });
 
 // The compile cache is process-wide state, so each case that turns it on needs its own process.
-function enableInNewProcess(paseoHome: string, modulePath = MODULE_PATH) {
+function enableInNewProcess(agentLinkHome: string, modulePath = MODULE_PATH) {
   const script = `
     import { execFileSync } from "node:child_process";
     import { getCompileCacheDir } from "node:module";
     const { enableCompileCache } = await import(${JSON.stringify(pathToFileURL(modulePath).href)});
-    enableCompileCache({ PASEO_HOME: ${JSON.stringify(paseoHome)} });
+    enableCompileCache({ AGENTLINK_HOME: ${JSON.stringify(agentLinkHome)} });
     const childSees = execFileSync(process.execPath, ["-p", "process.env.NODE_COMPILE_CACHE ?? ''"], {
       encoding: "utf8",
     }).trim();
@@ -41,9 +41,9 @@ function enableInNewProcess(paseoHome: string, modulePath = MODULE_PATH) {
 
 // Windows leaves the cache off.
 test.skipIf(isPlatform("win32"))(
-  "caches under the Paseo home without handing the cache to child processes",
+  "caches under the AgentLink home without handing the cache to child processes",
   async () => {
-    const home = await createTempDir("paseo-compile-cache-");
+    const home = await createTempDir("agentlink-compile-cache-");
 
     const { directory, childSees } = enableInNewProcess(home);
 
@@ -52,8 +52,8 @@ test.skipIf(isPlatform("win32"))(
   },
 );
 
-test("does not create a Paseo home that does not exist yet", async () => {
-  const home = path.join(await createTempDir("paseo-compile-cache-"), "home");
+test("does not create an AgentLink home that does not exist yet", async () => {
+  const home = path.join(await createTempDir("agentlink-compile-cache-"), "home");
 
   const { directory } = enableInNewProcess(home);
 
@@ -63,11 +63,11 @@ test("does not create a Paseo home that does not exist yet", async () => {
 
 // Node keys the cache by file path, and an AppImage mounts at a new path on every launch.
 test("does not cache a program running from an AppImage mount", async () => {
-  const home = await createTempDir("paseo-compile-cache-");
-  const mount = path.join(await createTempDir("paseo-appimage-"), ".mount_PaseoAbC123");
+  const home = await createTempDir("agentlink-compile-cache-");
+  const mount = path.join(await createTempDir("agentlink-appimage-"), ".mount_AgentLinkAbC123");
   await mkdir(mount);
   await writeFile(path.join(mount, "package.json"), '{ "type": "module" }');
-  for (const file of ["compile-cache.ts", "paseo-home.ts"]) {
+  for (const file of ["compile-cache.ts", "agentlink-home.ts"]) {
     await copyFile(path.join(path.dirname(MODULE_PATH), file), path.join(mount, file));
   }
 
@@ -77,7 +77,7 @@ test("does not cache a program running from an AppImage mount", async () => {
 });
 
 test("leaves the cache off on Windows and schedules no write", async () => {
-  const home = await createTempDir("paseo-compile-cache-");
+  const home = await createTempDir("agentlink-compile-cache-");
   vi.useFakeTimers();
   let enabled = false;
   const runtime = {
@@ -85,12 +85,12 @@ test("leaves the cache off on Windows and schedules no write", async () => {
       enabled = true;
       return { status: 1 };
     },
-    // A NODE_COMPILE_CACHE from the shell has a cache on before Paseo starts.
+    // A NODE_COMPILE_CACHE from the shell has a cache on before AgentLink starts.
     getCompileCacheDir: () => "inherited-cache",
     flushCompileCache: () => {},
   };
 
-  enableCompileCache({ PASEO_HOME: home }, runtime, { platform: "win32" });
+  enableCompileCache({ AGENTLINK_HOME: home }, runtime, { platform: "win32" });
   flushCompileCacheAfterReady(runtime, { platform: "win32" });
 
   expect(enabled).toBe(false);
@@ -98,7 +98,7 @@ test("leaves the cache off on Windows and schedules no write", async () => {
 });
 
 test("starts without a cache when its directory cannot be created", async () => {
-  const home = await createTempDir("paseo-compile-cache-");
+  const home = await createTempDir("agentlink-compile-cache-");
   await writeFile(path.join(home, "cache"), "a file where the cache directory belongs");
 
   const { directory } = enableInNewProcess(home);
@@ -107,11 +107,11 @@ test("starts without a cache when its directory cannot be created", async () => 
 });
 
 test("starts on a Node without a compile cache", async () => {
-  const home = await createTempDir("paseo-compile-cache-");
+  const home = await createTempDir("agentlink-compile-cache-");
   await mkdir(path.join(home, "cache"));
   vi.useFakeTimers();
 
-  enableCompileCache({ PASEO_HOME: home }, {});
+  enableCompileCache({ AGENTLINK_HOME: home }, {});
   flushCompileCacheAfterReady({});
 
   expect(() => vi.runAllTimers()).not.toThrow();

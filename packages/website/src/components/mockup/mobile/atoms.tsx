@@ -3,10 +3,10 @@
 // `--color-mock-tile-*` tokens in styles.css.
 
 import * as React from "react";
-import { PaseoMark as CanonicalPaseoMark } from "../../paseo-brand";
+import { AgentLinkMark as CanonicalAgentLinkMark } from "../../agentlink-brand";
 
-export function PaseoMark({ size = 20, className }: { size?: number; className?: string }) {
-  return <CanonicalPaseoMark width={size} height={size} className={className} />;
+export function AgentLinkMark({ size = 20, className }: { size?: number; className?: string }) {
+  return <CanonicalAgentLinkMark width={size} height={size} className={className} />;
 }
 
 /** A hashed identity tile — one letter on a muted identity fill. */
@@ -33,11 +33,11 @@ const TILE_TONE = {
   teal: "bg-mock-tile-teal",
 } as const;
 
-/** The Paseo project tile — white butterfly on the black app plate. */
-export function PaseoTile() {
+/** The AgentLink project tile — white butterfly on the black app plate. */
+export function AgentLinkTile() {
   return (
     <span className="flex size-[20px] shrink-0 items-center justify-center bg-black text-white">
-      <PaseoMark size={16} />
+      <AgentLinkMark size={16} />
     </span>
   );
 }

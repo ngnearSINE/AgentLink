@@ -18,7 +18,7 @@ function readManifestDefaults() {
   return Object.keys(grammars).filter((id) => grammars[id].default);
 }
 
-function readPaseoAppLanguages() {
+function readAgentLinkAppLanguages() {
   const appPackage = JSON.parse(
     readFileSync(path.join(repoRoot, "packages/app/package.json"), "utf8"),
   );
@@ -91,9 +91,9 @@ test("compiles the manifest defaults with their committed registry when there is
   });
 });
 
-test("generates a registry for the grammars Paseo configures for every platform", () => {
-  inTempDir("enriched-md-paseo-", (work) => {
-    const configured = readPaseoAppLanguages();
+test("generates a registry for the grammars AgentLink configures for every platform", () => {
+  inTempDir("enriched-md-agentlink-", (work) => {
+    const configured = readAgentLinkAppLanguages();
     const { result, customRegistryDir } = resolve(work, {
       extraLanguages: configured,
       appPackageJsonPaths: [

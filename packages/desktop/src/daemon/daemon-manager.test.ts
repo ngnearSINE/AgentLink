@@ -19,7 +19,7 @@ import {
 import { stopDesktopManagedDaemonOnQuitIfNeeded } from "./quit-lifecycle";
 
 const mocks = vi.hoisted(() => ({
-  paseoHome: "",
+  agentLinkHome: "",
   isPackaged: true,
   settingsError: null as Error | null,
   settings: {
@@ -56,7 +56,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("electron", () => ({
   app: {
-    getPath: vi.fn(() => mocks.paseoHome),
+    getPath: vi.fn(() => mocks.agentLinkHome),
     getVersion: vi.fn(() => "1.2.3"),
     get isPackaged() {
       return mocks.isPackaged;
@@ -80,7 +80,7 @@ vi.mock("electron-log/main", () => ({
   },
 }));
 
-vi.mock("@getpaseo/server/daemon-control", async (importOriginal) => ({
+vi.mock("@agentlink/server/daemon-control", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   spawnProcess: mocks.spawnProcess,
   stopDaemonInstance: mocks.stopDaemonInstance,
@@ -108,7 +108,7 @@ vi.mock("../settings/desktop-settings-electron.js", () => ({
 vi.mock("./runtime-paths.js", () => ({
   createNodeEntrypointInvocation: mocks.createNodeEntrypointInvocation,
   resolveDaemonRunnerEntrypoint: vi.fn(() => ({
-    entryPath: path.join(mocks.paseoHome, "daemon.js"),
+    entryPath: path.join(mocks.agentLinkHome, "daemon.js"),
     execArgv: [],
   })),
 }));
@@ -127,13 +127,13 @@ vi.mock("./cli/external.js", async (importOriginal) => ({
 
 describe("daemon-manager commands", () => {
   let fixtureRoot: string;
-  let originalPaseoHome: string | undefined;
+  let originalAgentLinkHome: string | undefined;
 
   beforeEach(() => {
-    fixtureRoot = mkdtempSync(path.join(tmpdir(), "paseo daemon manager "));
-    originalPaseoHome = process.env.PASEO_HOME;
-    mocks.paseoHome = path.join(fixtureRoot, "home");
-    process.env.PASEO_HOME = mocks.paseoHome;
+    fixtureRoot = mkdtempSync(path.join(tmpdir(), "agentlink daemon manager "));
+    originalAgentLinkHome = process.env.AGENTLINK_HOME;
+    mocks.agentLinkHome = path.join(fixtureRoot, "home");
+    process.env.AGENTLINK_HOME = mocks.agentLinkHome;
     mocks.appLogPath = path.join(fixtureRoot, "main.log");
     mocks.settingsError = null;
     mocks.settings = DEFAULT_DESKTOP_SETTINGS;
@@ -152,10 +152,10 @@ describe("daemon-manager commands", () => {
   });
 
   afterEach(() => {
-    if (originalPaseoHome === undefined) {
-      delete process.env.PASEO_HOME;
+    if (originalAgentLinkHome === undefined) {
+      delete process.env.AGENTLINK_HOME;
     } else {
-      process.env.PASEO_HOME = originalPaseoHome;
+      process.env.AGENTLINK_HOME = originalAgentLinkHome;
     }
     rmSync(fixtureRoot, { recursive: true, force: true });
   });
@@ -192,10 +192,10 @@ describe("daemon-manager commands", () => {
   });
 
   it("reports a stopped daemon without launching the CLI when no local daemon runs", async () => {
-    mkdirSync(mocks.paseoHome);
-    writeFileSync(path.join(mocks.paseoHome, "server-id"), "srv_existing\n");
+    mkdirSync(mocks.agentLinkHome);
+    writeFileSync(path.join(mocks.agentLinkHome, "server-id"), "srv_existing\n");
     mocks.runExternalCliJsonCommand.mockResolvedValue({
-      home: mocks.paseoHome,
+      home: mocks.agentLinkHome,
       pid: null,
       startedAt: null,
       listen: null,
@@ -214,16 +214,16 @@ describe("daemon-manager commands", () => {
   });
 
   it("selects owner IPC for a running local daemon even with a wildcard bind", async () => {
-    mkdirSync(mocks.paseoHome);
+    mkdirSync(mocks.agentLinkHome);
     const instance = {
       pid: process.pid,
       startedAt: new Date().toISOString(),
       hostname: hostname(),
       uid: process.getuid?.() ?? 0,
       listen: "0.0.0.0:6799",
-      ownerEndpoint: "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+      ownerEndpoint: "/run/user/1000/agentlink/owner-0123456789abcdef.sock",
     };
-    writeFileSync(path.join(mocks.paseoHome, "paseo.pid"), JSON.stringify(instance));
+    writeFileSync(path.join(mocks.agentLinkHome, "agentlink.pid"), JSON.stringify(instance));
     mocks.runExternalCliJsonCommand.mockResolvedValue({ ...instance, localDaemon: "running" });
     const status = await createDaemonCommandHandlers({
       outputMute: noopOutputMute,
@@ -242,8 +242,8 @@ describe("daemon-manager commands", () => {
     expect(older.listen).toBe(instance.listen);
   });
   it("reports an errored daemon when the local daemon state cannot be read", async () => {
-    mkdirSync(mocks.paseoHome);
-    writeFileSync(path.join(mocks.paseoHome, "paseo.pid"), "garbage");
+    mkdirSync(mocks.agentLinkHome);
+    writeFileSync(path.join(mocks.agentLinkHome, "agentlink.pid"), "garbage");
 
     const status = await createDaemonCommandHandlers({
       outputMute: noopOutputMute,
@@ -304,7 +304,7 @@ describe("daemon-manager commands", () => {
   }, 15_000);
 
   it("awaits outputMute.restoreAll() before stopping the daemon on install_app_update", async () => {
-    mkdirSync(mocks.paseoHome);
+    mkdirSync(mocks.agentLinkHome);
     const instance = {
       pid: process.pid,
       startedAt: new Date().toISOString(),
@@ -313,7 +313,7 @@ describe("daemon-manager commands", () => {
       listen: "127.0.0.1:6799",
       desktopManaged: true,
     };
-    writeFileSync(path.join(mocks.paseoHome, "paseo.pid"), JSON.stringify(instance));
+    writeFileSync(path.join(mocks.agentLinkHome, "agentlink.pid"), JSON.stringify(instance));
 
     const events: string[] = [];
     let markRestoreStarted!: () => void;
@@ -390,23 +390,23 @@ describe("daemon-manager commands", () => {
 describe("starting the built-in daemon", () => {
   let fixtureRoot: string;
   let home: string;
-  let originalPaseoHome: string | undefined;
+  let originalAgentLinkHome: string | undefined;
 
   const publishedLock = {
     hostname: "test-host",
     uid: process.getuid?.() ?? 0,
     listen: "127.0.0.1:6799",
-    ownerEndpoint: "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+    ownerEndpoint: "/run/user/1000/agentlink/owner-0123456789abcdef.sock",
     serverId: "srv_started",
   };
 
   beforeEach(() => {
-    fixtureRoot = mkdtempSync(path.join(tmpdir(), "paseo daemon start "));
-    originalPaseoHome = process.env.PASEO_HOME;
+    fixtureRoot = mkdtempSync(path.join(tmpdir(), "agentlink daemon start "));
+    originalAgentLinkHome = process.env.AGENTLINK_HOME;
     home = path.join(fixtureRoot, "home");
     mkdirSync(home);
-    mocks.paseoHome = home;
-    process.env.PASEO_HOME = home;
+    mocks.agentLinkHome = home;
+    process.env.AGENTLINK_HOME = home;
     mocks.isPackaged = true;
     mocks.settingsError = null;
     mocks.settings = DEFAULT_DESKTOP_SETTINGS;
@@ -417,10 +417,10 @@ describe("starting the built-in daemon", () => {
   });
 
   afterEach(async () => {
-    if (originalPaseoHome === undefined) {
-      delete process.env.PASEO_HOME;
+    if (originalAgentLinkHome === undefined) {
+      delete process.env.AGENTLINK_HOME;
     } else {
-      process.env.PASEO_HOME = originalPaseoHome;
+      process.env.AGENTLINK_HOME = originalAgentLinkHome;
     }
     killFakeSupervisor();
     // Windows reports a killed process gone before it releases its working directory, and only
@@ -454,7 +454,7 @@ describe("starting the built-in daemon", () => {
     }
   }
 
-  // Stands in for the supervisor: publishes a ready paseo.pid and keeps running. Like the real
+  // Stands in for the supervisor: publishes a ready agentlink.pid and keeps running. Like the real
   // one it deletes a stale lock and creates its own, because Windows can refuse to rename over a
   // file the launcher is reading. A held one waits for releaseSupervisor() first, a failing one
   // exits instead of publishing, and a booting one never gets a listen address.
@@ -464,16 +464,16 @@ describe("starting the built-in daemon", () => {
     const script = `
       const { appendFileSync, existsSync, rmSync, writeFileSync } = require("node:fs");
       const { join } = require("node:path");
-      const home = process.env.PASEO_HOME;
+      const home = process.env.AGENTLINK_HOME;
       appendFileSync(join(home, "spawned.pids"), process.pid + "\\n");
       function publish() {
         if (${input.fails === true}) process.exit(1);
-        rmSync(join(home, "paseo.pid"), { force: true });
-        writeFileSync(join(home, "paseo.pid"), JSON.stringify({
+        rmSync(join(home, "agentlink.pid"), { force: true });
+        writeFileSync(join(home, "agentlink.pid"), JSON.stringify({
           ...${JSON.stringify(input.booting ? { ...publishedLock, listen: null } : publishedLock)},
           pid: ${input.lockPid ?? "process.pid"},
           startedAt: new Date().toISOString(),
-          desktopManaged: process.env.PASEO_DESKTOP_MANAGED === "1",
+          desktopManaged: process.env.AGENTLINK_DESKTOP_MANAGED === "1",
         }), { flag: "wx" });
       }
       function publishWhenReleased() {
@@ -499,7 +499,7 @@ describe("starting the built-in daemon", () => {
   }
 
   function readLock(): { pid: number; startedAt: string } {
-    return JSON.parse(readFileSync(path.join(home, "paseo.pid"), "utf8"));
+    return JSON.parse(readFileSync(path.join(home, "agentlink.pid"), "utf8"));
   }
 
   function commandHandlers() {
@@ -521,7 +521,7 @@ describe("starting the built-in daemon", () => {
 
   function writeRunningDaemon(): void {
     writeFileSync(
-      path.join(home, "paseo.pid"),
+      path.join(home, "agentlink.pid"),
       JSON.stringify({
         ...publishedLock,
         pid: process.pid,
@@ -549,7 +549,7 @@ describe("starting the built-in daemon", () => {
     };
   }
 
-  it("reports a daemon it started from paseo.pid without running the CLI", async () => {
+  it("reports a daemon it started from agentlink.pid without running the CLI", async () => {
     useFakeSupervisor();
 
     const status = await startDesktopDaemon();
@@ -567,14 +567,14 @@ describe("starting the built-in daemon", () => {
       serverId: "srv_older",
       desktopManaged: true,
     };
-    writeFileSync(path.join(home, "paseo.pid"), JSON.stringify(older));
+    writeFileSync(path.join(home, "agentlink.pid"), JSON.stringify(older));
     mocks.runExternalCliJsonCommand.mockResolvedValue({
       ...older,
       localDaemon: "running",
       daemonVersion: "1.2.2",
     });
     mocks.stopDaemonInstance.mockImplementation(async () => {
-      rmSync(path.join(home, "paseo.pid"));
+      rmSync(path.join(home, "agentlink.pid"));
       return { action: "stopped", pid: older.pid, forced: false, usedLifecycleRpc: true };
     });
     useFakeSupervisor();
@@ -705,7 +705,7 @@ describe("starting the built-in daemon", () => {
     expect(isAlive(second)).toBe(true);
   });
 
-  it("cancels a start in flight when settings turn management off before paseo.pid exists", async () => {
+  it("cancels a start in flight when settings turn management off before agentlink.pid exists", async () => {
     useFakeSupervisor({ held: true });
     const cancelled = expect(startDesktopDaemon()).rejects.toThrow("management was turned off");
     await supervisorSpawned();
@@ -768,7 +768,7 @@ describe("starting the built-in daemon", () => {
       };
     }
 
-    it("stops a daemon that has not written paseo.pid yet, and starts no other", async () => {
+    it("stops a daemon that has not written agentlink.pid yet, and starts no other", async () => {
       useFakeSupervisor({ held: true });
       const session = await openSession();
       const prestart = session.prestart();
@@ -777,7 +777,7 @@ describe("starting the built-in daemon", () => {
       await session.quit();
 
       expect(isAlive(spawnedPids()[0])).toBe(false);
-      expect(existsSync(path.join(home, "paseo.pid"))).toBe(false);
+      expect(existsSync(path.join(home, "agentlink.pid"))).toBe(false);
       await prestart;
       await expect(session.requestStart()).rejects.toThrow("quitting");
       expect(spawnedPids()).toHaveLength(1);
@@ -839,7 +839,7 @@ describe("desktop stops and terminals", () => {
       hostname: "host",
       uid: 501,
       listen: "127.0.0.1:6799",
-      ownerEndpoint: "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+      ownerEndpoint: "/run/user/1000/agentlink/owner-0123456789abcdef.sock",
     };
     const stopInstance = (async (
       _home: string,
@@ -856,7 +856,7 @@ describe("desktop stops and terminals", () => {
       stops,
       logged,
       input: {
-        home: "/tmp/paseo-home",
+        home: "/tmp/agentlink-home",
         instance,
         stopInstance,
         runCliJson,
@@ -895,7 +895,7 @@ describe("desktop stops and terminals", () => {
         "daemon",
         "stop",
         "--host",
-        "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+        "/run/user/1000/agentlink/owner-0123456789abcdef.sock",
         "--keep-terminals",
         "--json",
       ],
@@ -922,7 +922,7 @@ describe("desktop stops and terminals", () => {
       "daemon",
       "stop",
       "--host",
-      "/run/user/1000/paseo/owner-0123456789abcdef.sock",
+      "/run/user/1000/agentlink/owner-0123456789abcdef.sock",
       "--json",
     ]);
     expect(harness.logged).toContain(
@@ -942,9 +942,9 @@ describe("desktop stops and terminals", () => {
   });
 
   it("scopes attachment writes and garbage collection by sender webContentsId", async () => {
-    const originalPaseoHome = process.env.PASEO_HOME;
-    const tempHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-attachments-"));
-    process.env.PASEO_HOME = tempHome;
+    const originalAgentLinkHome = process.env.AGENTLINK_HOME;
+    const tempHome = mkdtempSync(path.join(tmpdir(), "agentlink-daemon-attachments-"));
+    process.env.AGENTLINK_HOME = tempHome;
     try {
       const attachments = createDesktopAttachmentManager();
       attachments.registerWindow(10);
@@ -977,10 +977,10 @@ describe("desktop stops and terminals", () => {
         handlers.read_file_base64({ path: written.path }, { senderWebContentsId: 10 }),
       ).resolves.toBe(Buffer.from([1, 2, 3]).toString("base64"));
     } finally {
-      if (originalPaseoHome === undefined) {
-        delete process.env.PASEO_HOME;
+      if (originalAgentLinkHome === undefined) {
+        delete process.env.AGENTLINK_HOME;
       } else {
-        process.env.PASEO_HOME = originalPaseoHome;
+        process.env.AGENTLINK_HOME = originalAgentLinkHome;
       }
       rmSync(tempHome, { recursive: true, force: true });
     }

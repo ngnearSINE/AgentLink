@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { createMemoryDeviceKeyStore, generateDeviceKeypair } from "@getpaseo/client";
-import { createFileDeviceKeyStore } from "@getpaseo/client/node";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { DaemonClient } from "@agentlink/client/internal/daemon-client";
+import { createMemoryDeviceKeyStore, generateDeviceKeypair } from "@agentlink/client";
+import { createFileDeviceKeyStore } from "@agentlink/client/node";
+import { CLIENT_CAPS } from "@agentlink/protocol/client-capabilities";
 import { afterAll, afterEach, expect, test } from "vitest";
 import { hashDaemonPassword } from "../auth.js";
 import { authenticateAndResolve, finalizeAdmissionWithRefresh } from "./access-policy.js";
@@ -18,7 +18,7 @@ import {
 } from "./test-fixtures/access-e2e-harness.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "../test-utils/agentlink-daemon.js";
 import { gate } from "../test-utils/gate.js";
 
 const VERSION = resolveDaemonVersion(import.meta.url);
@@ -32,8 +32,8 @@ const makeOwnerClient = (ownerEndpoint: string) =>
 test("registerAccessAuthenticator, access.admit.before narrowing, expiry eviction, break-glass IPC, and HTTP auth", async () => {
   const authDir = await writePlugin(
     "sso-auth",
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@agentlink/plugin";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { z } from "zod";
 
 const events: unknown[] = [];
@@ -90,7 +90,7 @@ export default function contribute(server: PluginServerContext) {
   );
   const narrowDir = await writePlugin(
     "z-narrow",
-    `import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import type { PluginServerContext } from "@agentlink/plugin/server";
 export default function contribute(server: PluginServerContext) {
   server.addHook("access.admit.before", async ({ request }) => {
     if (request.sessionMetadata?.hookOne === true) {
@@ -101,7 +101,7 @@ export default function contribute(server: PluginServerContext) {
 }`,
   );
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     daemonVersion: VERSION,
     pluginsEnabled: true,
     auth: { password: hashDaemonPassword("secret-password") },
@@ -258,11 +258,11 @@ export default function contribute(server: PluginServerContext) {
 }, 60_000);
 
 test("required vs optional plugin errors and coarse blocking policy hooks", async () => {
-  const workspaceDir = await createTempDir("paseo-policy-ws-");
+  const workspaceDir = await createTempDir("agentlink-policy-ws-");
   const gateDir = await writePlugin(
     "gates",
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@agentlink/plugin";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { z } from "zod";
 
 const state = { blockPolicy: true, blockInvite: true, blockMessage: true, permMode: "deny" as "deny" | "allow" | "pass" };
@@ -286,8 +286,8 @@ export default function contribute(server: PluginServerContext) {
   );
   const optErrDir = await writePlugin(
     "opt-err",
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@agentlink/plugin";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { z } from "zod";
 const attempts = { auth: 0, admit: 0 };
 const getAttempts = defineRpc({ name: "attempts", permissions: ["daemon.manage"], input: z.object({}), output: z.object({ auth: z.number(), admit: z.number() }) });
@@ -299,7 +299,7 @@ export default function contribute(server: PluginServerContext) {
 }`,
   );
 
-  const daemon = await createTestPaseoDaemon({
+  const daemon = await createTestAgentLinkDaemon({
     daemonVersion: VERSION,
     pluginsEnabled: true,
     agentClients: { claude: createTestAgentClient("claude") },
@@ -449,13 +449,13 @@ export default function contribute(server: PluginServerContext) {
 test("required plugin errors fail closed without leaking exception details while owner IPC stays break-glass", async () => {
   const reqErrDir = await writePlugin(
     "req-err",
-    `import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import type { PluginServerContext } from "@agentlink/plugin/server";
 export default function contribute(server: PluginServerContext) {
   server.addHook("access.admit.before", async () => { throw new Error("internal-secret-url"); });
   return () => {};
 }`,
   );
-  const reqDaemon = await createTestPaseoDaemon({
+  const reqDaemon = await createTestAgentLinkDaemon({
     daemonVersion: VERSION,
     pluginsEnabled: true,
     plugins: { "req-err": { source: "directory", path: reqErrDir, enabled: true, required: true } },
@@ -476,8 +476,8 @@ export default function contribute(server: PluginServerContext) {
 test("open daemon with unenrolled device client runs registerAccessAuthenticator and preserves custom refusal message", async () => {
   const openAuthDir = await writePlugin(
     "open-sso",
-    `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+    `import { defineRpc } from "@agentlink/plugin";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { z } from "zod";
 let mode: "challenge" | "auth" = "challenge";
 class OpenSsoAuthenticator {
@@ -501,7 +501,7 @@ export default function contribute(server: PluginServerContext) {
   return () => {};
 }`,
   );
-  const openDaemon = await createTestPaseoDaemon({
+  const openDaemon = await createTestAgentLinkDaemon({
     daemonVersion: VERSION,
     pluginsEnabled: true,
     plugins: { "open-sso": { source: "directory", path: openAuthDir, enabled: true } },
@@ -537,8 +537,8 @@ export default function contribute(server: PluginServerContext) {
  * An authenticator that answers as it was last told to, and notes what it was shown. The plugin
  * also notes the sign-in method its admission hook is told.
  */
-const SWITCHABLE_AUTHENTICATOR = `import { defineRpc } from "@getpaseo/plugin";
-import type { PluginServerContext } from "@getpaseo/plugin/server";
+const SWITCHABLE_AUTHENTICATOR = `import { defineRpc } from "@agentlink/plugin";
+import type { PluginServerContext } from "@agentlink/plugin/server";
 import { z } from "zod";
 
 const answer = defineRpc({ name: "answer", permissions: ["daemon.manage"], input: z.object({ verdict: z.string() }), output: z.object({ asked: z.array(z.string()), methods: z.array(z.string()) }) });
@@ -898,7 +898,9 @@ test.each([
 
 /** The current client on its own key files, already signed in to `host` by invitation. */
 async function signInCurrentClient(host: Awaited<ReturnType<typeof startGatedHost>>) {
-  const keys = createFileDeviceKeyStore({ paseoHome: await createTempDir("paseo-client-") });
+  const keys = createFileDeviceKeyStore({
+    agentLinkHome: await createTempDir("agentlink-client-"),
+  });
 
   /** Connects, disconnects, and returns the account the host let the client in as. */
   async function connectAs(

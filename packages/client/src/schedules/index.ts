@@ -3,31 +3,31 @@ import type {
   ScheduleRun,
   ScheduleSummary,
   StoredSchedule,
-} from "@getpaseo/protocol/schedule/types";
+} from "@agentlink/protocol/schedule/types";
 import type {
   CreateScheduleOptions,
   DaemonClient,
   UpdateScheduleOptions,
 } from "../daemon-client.js";
-import type { PaseoAgentConfig } from "../index.js";
+import type { AgentLinkAgentConfig } from "../index.js";
 import { parseProviderModel } from "../provider-model/index.js";
-import { toRequestOptions, type PaseoRequestOptions } from "../request-options/index.js";
+import { toRequestOptions, type AgentLinkRequestOptions } from "../request-options/index.js";
 
 /** A schedule without its run history. */
-export type PaseoScheduleSummary = ScheduleSummary;
+export type AgentLinkScheduleSummary = ScheduleSummary;
 /** A schedule with its run history. */
-export type PaseoSchedule = StoredSchedule;
-export type PaseoScheduleRun = ScheduleRun;
+export type AgentLinkSchedule = StoredSchedule;
+export type AgentLinkScheduleRun = ScheduleRun;
 /** `every` appears only on schedules stored by older clients. New writes take `cron`. */
-export type PaseoScheduleCadence = ScheduleCadence;
+export type AgentLinkScheduleCadence = ScheduleCadence;
 
-type CronCadence = Extract<PaseoScheduleCadence, { type: "cron" }>;
+type CronCadence = Extract<AgentLinkScheduleCadence, { type: "cron" }>;
 
 /** Keeps a reused agent config or wire object from carrying a field the call would drop. */
 type Unsupported<K extends string> = Partial<Record<K, never>>;
 
 type NewAgentConfig = Pick<
-  PaseoAgentConfig,
+  AgentLinkAgentConfig,
   "provider" | "modeId" | "thinkingOptionId" | "options" | "systemPrompt" | "mcpServers"
 > &
   Unsupported<"model" | "providerOptions" | "featureValues" | "toolPolicy"> & {
@@ -60,16 +60,16 @@ type NewAgentConfigPatch = Unsupported<
 };
 
 /** What a run drives: an existing agent, or a new one created for each run. */
-export type PaseoScheduleTarget =
+export type AgentLinkScheduleTarget =
   | { type: "agent"; agentId: string }
   | { type: "new-agent"; config: NewAgentConfig };
 
-export interface PaseoScheduleCreateOptions extends PaseoRequestOptions {
+export interface AgentLinkScheduleCreateOptions extends AgentLinkRequestOptions {
   prompt: string;
   name?: string;
   /** A cron expression without a `timezone` runs in UTC. */
   cadence: CronCadence;
-  target: PaseoScheduleTarget;
+  target: AgentLinkScheduleTarget;
   maxRuns?: number;
   /** ISO 8601 timestamp. */
   expiresAt?: string;
@@ -78,7 +78,7 @@ export interface PaseoScheduleCreateOptions extends PaseoRequestOptions {
 }
 
 /** Fields you omit keep their value. `null` clears `name`, `maxRuns` or `expiresAt`. */
-export interface PaseoScheduleUpdateOptions extends PaseoRequestOptions {
+export interface AgentLinkScheduleUpdateOptions extends AgentLinkRequestOptions {
   name?: string | null;
   prompt?: string;
   /** Without a `timezone`, a cron schedule keeps the one it has. */
@@ -90,24 +90,24 @@ export interface PaseoScheduleUpdateOptions extends PaseoRequestOptions {
 }
 
 /** Every call rejects when the host refuses it, including for an unknown schedule id. */
-export interface PaseoScheduleActions {
-  list(options?: PaseoRequestOptions): Promise<PaseoScheduleSummary[]>;
-  inspect(scheduleId: string, options?: PaseoRequestOptions): Promise<PaseoSchedule | null>;
-  logs(scheduleId: string, options?: PaseoRequestOptions): Promise<PaseoScheduleRun[]>;
-  create(options: PaseoScheduleCreateOptions): Promise<PaseoScheduleSummary>;
-  update(scheduleId: string, patch: PaseoScheduleUpdateOptions): Promise<PaseoSchedule>;
-  pause(scheduleId: string, options?: PaseoRequestOptions): Promise<PaseoScheduleSummary>;
-  resume(scheduleId: string, options?: PaseoRequestOptions): Promise<PaseoScheduleSummary>;
-  delete(scheduleId: string, options?: PaseoRequestOptions): Promise<void>;
+export interface AgentLinkScheduleActions {
+  list(options?: AgentLinkRequestOptions): Promise<AgentLinkScheduleSummary[]>;
+  inspect(scheduleId: string, options?: AgentLinkRequestOptions): Promise<AgentLinkSchedule | null>;
+  logs(scheduleId: string, options?: AgentLinkRequestOptions): Promise<AgentLinkScheduleRun[]>;
+  create(options: AgentLinkScheduleCreateOptions): Promise<AgentLinkScheduleSummary>;
+  update(scheduleId: string, patch: AgentLinkScheduleUpdateOptions): Promise<AgentLinkSchedule>;
+  pause(scheduleId: string, options?: AgentLinkRequestOptions): Promise<AgentLinkScheduleSummary>;
+  resume(scheduleId: string, options?: AgentLinkRequestOptions): Promise<AgentLinkScheduleSummary>;
+  delete(scheduleId: string, options?: AgentLinkRequestOptions): Promise<void>;
   /**
    * Runs the schedule now and resolves when that run ends. Waits without a deadline unless
    * `timeoutMs` is set. A failed run resolves; read its `status` and `error` from `runs`.
    */
-  runOnce(scheduleId: string, options?: PaseoRequestOptions): Promise<PaseoSchedule>;
+  runOnce(scheduleId: string, options?: AgentLinkRequestOptions): Promise<AgentLinkSchedule>;
 }
 
-export function createScheduleActions(client: DaemonClient): PaseoScheduleActions {
-  const target = (scheduleId: string, options: PaseoRequestOptions | undefined) => ({
+export function createScheduleActions(client: DaemonClient): AgentLinkScheduleActions {
+  const target = (scheduleId: string, options: AgentLinkRequestOptions | undefined) => ({
     id: scheduleId,
     ...toRequestOptions(options),
   });
@@ -164,7 +164,7 @@ function requireCron(cadence: CronCadence): void {
   if (cadence.type !== "cron") throw new Error('Schedules take a cadence of type "cron"');
 }
 
-function toDaemonTarget(target: PaseoScheduleTarget): CreateScheduleOptions["target"] {
+function toDaemonTarget(target: AgentLinkScheduleTarget): CreateScheduleOptions["target"] {
   if (target.type === "agent") return target;
   const { provider: selection, options, ...config } = target.config;
   return {

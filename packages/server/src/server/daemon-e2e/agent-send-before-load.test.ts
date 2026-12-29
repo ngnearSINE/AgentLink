@@ -6,7 +6,7 @@ import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { gate } from "../test-utils/gate.js";
-import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestAgentLinkDaemon } from "../test-utils/agentlink-daemon.js";
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -14,8 +14,8 @@ afterEach(async () => {
 });
 
 /** The queued messages on disk, which are what survives a crash. */
-function savedMessages(paseoHome: string): string {
-  const database = new DatabaseSync(join(paseoHome, "paseo.db"), {
+function savedMessages(agentLinkHome: string): string {
+  const database = new DatabaseSync(join(agentLinkHome, "agentlink.db"), {
     readOnly: true,
   });
   try {
@@ -27,9 +27,9 @@ function savedMessages(paseoHome: string): string {
 
 function restartFixture(root: string, release: () => void) {
   return async (options: Parameters<typeof createTestAgentClients>[0]) => {
-    const daemon = await createTestPaseoDaemon({
+    const daemon = await createTestAgentLinkDaemon({
       agentClients: createTestAgentClients(options),
-      paseoHomeRoot: root,
+      agentLinkHomeRoot: root,
       cleanup: false,
     });
     let closed = false;
@@ -55,13 +55,13 @@ function restartFixture(root: string, release: () => void) {
     };
     await client.connect();
     await client.fetchAgents({ subscribe: {} });
-    return { client, close, paseoHome: daemon.paseoHome, port: daemon.port };
+    return { client, close, agentLinkHome: daemon.agentLinkHome, port: daemon.port };
   };
 }
 
 /** A restarted daemon with one stored chat. Loading that chat stops at `load`. */
 async function restartWithStoredChat() {
-  const root = await createTempDir("paseo-send-before-load-", {
+  const root = await createTempDir("agentlink-send-before-load-", {
     cleanup: "manual",
   });
   cleanups.push(() => removeTempDir(root));
@@ -91,7 +91,7 @@ async function restartWithStoredChat() {
 
   return {
     client: second.client,
-    paseoHome: second.paseoHome,
+    agentLinkHome: second.agentLinkHome,
     agentId: agent.id,
     load,
     prompts,
@@ -109,14 +109,14 @@ test.each([
 ] as const)(
   "a $behavior sent to a chat that is not loaded is saved before its history loads (id: $messageId)",
   async ({ behavior, messageId }) => {
-    const { client, paseoHome, agentId, load, prompts } = await restartWithStoredChat();
+    const { client, agentLinkHome, agentId, load, prompts } = await restartWithStoredChat();
 
     const sent = client.sendAgentMessage(agentId, "Second question", {
       activeTurnBehavior: behavior,
       ...(messageId ? { messageId } : {}),
     });
     await load.entered;
-    expect(savedMessages(paseoHome)).toContain("Second question");
+    expect(savedMessages(agentLinkHome)).toContain("Second question");
     expect(prompts).toEqual([]);
 
     load.release();
@@ -141,7 +141,7 @@ test.each([
 test.each(["alone", "slow archive", "same chat", "other chat"])(
   "failed archived load preserves acknowledged messages (%s)",
   async (scenario) => {
-    const root = await createTempDir("paseo-send-before-load-archived-", {
+    const root = await createTempDir("agentlink-send-before-load-archived-", {
       cleanup: "manual",
     });
     cleanups.push(() => removeTempDir(root));
@@ -183,7 +183,7 @@ test.each(["alone", "slow archive", "same chat", "other chat"])(
     });
     const refused = expect(sent).rejects.toThrow("archived history is broken");
     await load.entered;
-    expect(savedMessages(second.paseoHome)).toContain("Wake up");
+    expect(savedMessages(second.agentLinkHome)).toContain("Wake up");
     if (scenario === "slow archive") {
       load.release();
       await archive.entered;
@@ -214,20 +214,20 @@ test.each(["alone", "slow archive", "same chat", "other chat"])(
       load.release();
       await refused;
       expect(visible).toMatchObject([{ text: "Keep me" }]);
-      expect(savedMessages(second.paseoHome)).toContain("Keep me");
+      expect(savedMessages(second.agentLinkHome)).toContain("Keep me");
       return;
     }
     load.release();
 
     await refused;
-    expect(savedMessages(second.paseoHome)).toBe("[]");
+    expect(savedMessages(second.agentLinkHome)).toBe("[]");
     const { entries } = await second.client.fetchAgents();
     expect(entries.find((entry) => entry.agent.id === agent.id)).toBeUndefined();
   },
 );
 
 test("an unloaded chat with held rows saves a direct send first, runs it ahead of held rows, then reopens them", async () => {
-  const root = await createTempDir("paseo-send-before-load-held-", {
+  const root = await createTempDir("agentlink-send-before-load-held-", {
     cleanup: "manual",
   });
   cleanups.push(() => removeTempDir(root));
@@ -273,7 +273,7 @@ test("an unloaded chat with held rows saves a direct send first, runs it ahead o
     messageId: "direct-1",
   });
   await load.entered;
-  expect(savedMessages(second.paseoHome)).toContain("Direct after stop");
+  expect(savedMessages(second.agentLinkHome)).toContain("Direct after stop");
   load.release();
   await sent;
 
