@@ -114,7 +114,8 @@ describe("relay in Node", () => {
     expect(relay.connectionCount()).toBe(2);
     data.socket.terminate();
     expect(await client.closed()).toBe(1012);
-    expect(relay.connectionCount()).toBe(0);
+    // The client can see the close before the relay's own socket has finished closing.
+    await expect.poll(() => relay.connectionCount()).toBe(0);
   });
 
   it("accepts a self-proving route only from the daemon that holds its secret", async () => {
