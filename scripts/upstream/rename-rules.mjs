@@ -4,7 +4,9 @@
 // (hosts, repository, bundle id) are rewritten, and the bare word goes last.
 
 export const PRODUCT = {
-  host: "agentlink.ngnear.dev",
+  // The web app and the links are at the root of this host, the relay at `relayPath`.
+  host: "agent.ngnear.dev",
+  relayPath: "/server",
   repository: "ngnearSINE/AgentLink",
   // Container image names must be lowercase.
   image: "ghcr.io/ngnearsine/agentlink",
@@ -69,8 +71,14 @@ const REPLACEMENTS = [
   [/(?<![\w@./-])getpaseo(?![\w.-])(?!\/\w)/g, REPOSITORY_OWNER],
   [/(?<=github\.com\/)getpaseo(?![\w/-])/g, REPOSITORY_OWNER],
   [/@getpaseo(?=\/|\b)/g, "@agentlink"],
+  // `relay.paseo.sh:443`, with the slash of the path escaped inside a regular expression literal.
   [
-    /(?<![\w-])(?:(?:app|relay)(\\*)\.)?paseo(\\*)\.sh(?![\w-])/g,
+    /(?<![\w-])relay(\\*)\.paseo\\*\.sh(:\d+)?(?![\w-])/g,
+    (_match, escape, port = "") =>
+      `${PRODUCT.host.replaceAll(".", `${escape}.`)}${port}${PRODUCT.relayPath.replaceAll("/", `${escape}/`)}`,
+  ],
+  [
+    /(?<![\w-])(?:app(\\*)\.)?paseo(\\*)\.sh(?![\w-])/g,
     (_match, first, second) =>
       PRODUCT.host.replaceAll(".", `${first || second ? (first ?? second) : ""}.`),
   ],

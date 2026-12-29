@@ -35,6 +35,8 @@ Then run `npm ci`, `npm run typecheck`, `npm run lint`, and the tests for what c
 
 All rules are in `scripts/upstream/rename-rules.mjs`. Change a rule there, not in the renamed files: a hand edit is lost, or conflicts, at the next update.
 
+AgentLink's logo is its own. When Paseo changes its logo, the files under `assets/brand/marks`, `assets/brand/lockups`, and every generated icon conflict: keep AgentLink's side and run the two scripts in `assets/brand`.
+
 Some names must stay as they are: the license, links to Paseo's issues, other people's repositories, and the plugin registry. The rules list them.
 
 ## What keeps working from Paseo
