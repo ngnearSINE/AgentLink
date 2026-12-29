@@ -99,10 +99,8 @@ import {
 } from "../support/helpers/usage-sidebar-item";
 import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
 
-const DISCORD_DESTINATION =
-  /^https:\/\/(?:discord\.gg\/jz8T2uahpH|discord\.com\/invite\/jz8T2uahpH)(?:[/?#]|$)/;
 const GITHUB_ISSUE_DESTINATION =
-  /^https:\/\/github\.com\/(?:ngnearSINE\/agentlink\/issues\/new\?template=bug-report\.yml&agentlink-version=\d+\.\d+\.\d+|login\?return_to=https%3A%2F%2Fgithub\.com%2Fagentlink%2Fagentlink%2Fissues%2Fnew%3Ftemplate%3Dbug-report\.yml%26agentlink-version%3D\d+\.\d+\.\d+)/;
+  /^https:\/\/github\.com\/(?:ngnearSINE\/AgentLink\/issues\/new\?template=bug-report\.yml&agentlink-version=\d+\.\d+\.\d+|login\?return_to=https%3A%2F%2Fgithub\.com%2FngnearSINE%2FAgentLink%2Fissues%2Fnew%3Ftemplate%3Dbug-report\.yml%26agentlink-version%3D\d+\.\d+\.\d+)/;
 const CHANGELOG_DESTINATION = /^https:\/\/agentlink\.ngnear\.dev\/changelog(?:[/?#]|$)/;
 const APP_VERSION = /^AgentLink\s*v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
@@ -481,9 +479,6 @@ test.describe("Sidebar chrome, help, and settings", () => {
       await search.fill("");
       await expect(dialog.getByText("New workspace", { exact: true })).toBeVisible();
       await closeSheet(page, "keyboard-shortcuts-dialog");
-
-      await openHelpMenu(page);
-      await expectExternalPage(page, "sidebar-help-discord", DISCORD_DESTINATION);
 
       await openHelpMenu(page);
       await expectExternalPage(page, "sidebar-help-github", GITHUB_ISSUE_DESTINATION);

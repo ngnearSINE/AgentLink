@@ -3,7 +3,11 @@ import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-const target = process.argv[2] ?? "universal";
+const args = process.argv.slice(2);
+// A release APK for users. The default is a diagnostic build that writes logs to Downloads.
+const release = args.includes("--release");
+const gradleArguments = args.filter((argument) => argument.startsWith("-P"));
+const target = args.find((argument) => !argument.startsWith("-")) ?? "universal";
 const architectures = {
   universal: "armeabi-v7a,arm64-v8a,x86,x86_64",
   arm64: "arm64-v8a",
@@ -17,7 +21,7 @@ const app = path.join(root, "packages/app");
 const env = {
   ...process.env,
   APP_VARIANT: "production",
-  AGENTLINK_WATCHDOG_BUILD: "1",
+  ...(release ? {} : { AGENTLINK_WATCHDOG_BUILD: "1" }),
   AGENTLINK_DIAGNOSTIC_BUILD_TIME: new Date().toISOString(),
   AGENTLINK_DIAGNOSTIC_REVISION:
     execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).trim() +
@@ -25,8 +29,8 @@ const env = {
       ? "-dirty"
       : ""),
 };
-function run(command, args, cwd) {
-  const result = spawnSync(command, args, { cwd, env, stdio: "inherit" });
+function run(command, commandArguments, cwd) {
+  const result = spawnSync(command, commandArguments, { cwd, env, stdio: "inherit" });
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
@@ -43,10 +47,15 @@ run(
     "--max-workers=2",
     "-Dorg.gradle.parallel=false",
     `-PreactNativeArchitectures=${architectures}`,
+    ...gradleArguments,
   ],
   path.join(app, "android"),
 );
-const destination = path.join(root, `artifacts/agentlink-dogfood-${target}.apk`);
+const destination = path.join(
+  root,
+  `artifacts/agentlink-${release ? "release" : "dogfood"}-${target}.apk`,
+);
 mkdirSync(path.dirname(destination), { recursive: true });
 copyFileSync(path.join(app, "android/app/build/outputs/apk/release/app-release.apk"), destination);
-console.log(`\nDiagnostic release APK: ${destination}\nLogs: Downloads/AgentLink diagnostics\n`);
+console.log(`\nAPK: ${destination}`);
+if (!release) console.log("Logs: Downloads/AgentLink diagnostics");

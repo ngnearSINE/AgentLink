@@ -1,3 +1,4 @@
+import { RELEASES_URL } from "@/utils/releases-url";
 import type { AddHostCapabilities, AddHostMethod } from "@/hosts/add-host";
 
 /** `manual` opens the methods the user types or pastes, behind the QR scanner. */
@@ -33,10 +34,13 @@ export function connectButtonRows({ scan, ssh }: AddHostCapabilities): ConnectBu
   ];
 }
 
-export const INSTALL_METHODS = ["npm", "docker", "desktop"] as const;
-export type InstallMethod = (typeof INSTALL_METHODS)[number];
+export type InstallMethod = "npm" | "docker" | "desktop";
+/**
+ * The methods the screen offers. The npm package and the Docker image are not published, and nobody
+ * holds the npm name yet, so telling users to install it could run someone else's code.
+ */
+export const INSTALL_METHODS: readonly InstallMethod[] = ["desktop"];
 
-export const DOWNLOAD_URL = "https://agentlink.ngnear.dev/download";
 export const DOCKER_GUIDE_URL = "https://agentlink.ngnear.dev/docs/server/docker";
 
 // A shell reads the angle brackets as redirections, so pasting this without filling in a password
@@ -103,7 +107,7 @@ export function installSteps(
         {
           textKey: "onboarding.install.desktop.install",
           detail: onPhone
-            ? { kind: "copy", text: "agentlink.ngnear.dev/download", copies: DOWNLOAD_URL }
+            ? { kind: "copy", text: RELEASES_URL.replace("https://", ""), copies: RELEASES_URL }
             : { kind: "download" },
         },
         { textKey: "onboarding.install.desktop.openSettings" },

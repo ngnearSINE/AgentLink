@@ -376,8 +376,6 @@ describe("translation resources", () => {
         "mcpServer.urls.customUrlPlaceholder",
         "message.backgroundWork.shell",
         "newWorkspace.worktreePicker.title",
-        "onboarding.setup.steps.phone.appStore",
-        "onboarding.setup.steps.phone.googlePlay",
         "onboarding.setup.title",
         "pairing.direct.errors.noAdditionalDetails",
         "pairing.direct.modes.uri",
@@ -409,7 +407,6 @@ describe("translation resources", () => {
         "settings.voice.openai.keyPlaceholder",
         "settings.voice.providers.openai",
         "sidebar.help.appName",
-        "sidebar.help.discord",
         "workspaceSwitcher.hints.cycleKey",
       ].sort(),
     );

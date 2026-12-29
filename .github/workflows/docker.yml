@@ -1,11 +1,7 @@
 name: Docker
 
 on:
-  push:
-    branches: [main]
-    tags:
-      - "v*"
-      - "!v*-nightly.*"
+  # Not an AgentLink build target. Starts by hand only, so upstream changes still merge cleanly.
   workflow_dispatch:
     inputs:
       agentlink_version:

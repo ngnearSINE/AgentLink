@@ -139,6 +139,7 @@ module.exports = ({ config } = {}) => {
     : (config?.version ?? pkg.version);
   const nightlyCommit = readTrimmedEnv("AGENTLINK_NIGHTLY_COMMIT");
 
+  const easProjectId = readTrimmedEnv("AGENTLINK_EAS_PROJECT_ID");
   const buildProfile = resolveBuildProfile(isFdroidBuild);
   const variant = resolveVariant(appVariant, isAndroidNightly);
   const appConfigVersion = getAppConfigVersion(nightlyVersionInput, {
@@ -263,10 +264,9 @@ module.exports = ({ config } = {}) => {
       diagnosticRevision: process.env.AGENTLINK_DIAGNOSTIC_REVISION,
       diagnosticBuildTime: process.env.AGENTLINK_DIAGNOSTIC_BUILD_TIME,
       router: {},
-      eas: {
-        projectId: "0e7f65ce-0367-46c8-a238-2b65963d235a",
-      },
+      // Expo delivers push notifications per project. Without one the app never asks for a push token.
+      ...(easProjectId ? { eas: { projectId: easProjectId } } : {}),
     },
-    owner: "ngnearSINE",
+    ...(easProjectId ? { owner: readTrimmedEnv("AGENTLINK_EAS_OWNER") } : {}),
   };
 };

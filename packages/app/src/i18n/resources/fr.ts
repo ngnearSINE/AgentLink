@@ -1608,7 +1608,6 @@ export const fr: TranslationResources = {
       diagnostics: "Lancer le diagnostic",
       shortcuts: "Raccourcis clavier",
       reportIssue: "Signaler un problème",
-      discord: "Discord",
       github: "Créer un ticket GitHub",
       whatsNew: "Nouveautés",
       appName: "AgentLink",
@@ -2154,8 +2153,7 @@ export const fr: TranslationResources = {
           title: "Emportez vos agents partout",
           description:
             "L'application mobile native complète vous permet de contrôler n'importe quel ordinateur AgentLink depuis votre téléphone",
-          appStore: "App Store",
-          googlePlay: "Google Play",
+          androidApp: "Application Android",
         },
       },
     },

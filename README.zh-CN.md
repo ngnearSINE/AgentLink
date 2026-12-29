@@ -18,15 +18,6 @@
   <a href="https://github.com/ngnearSINE/AgentLink/releases">
     <img src="https://img.shields.io/github/v/release/ngnearSINE/AgentLink?style=flat&logo=github" alt="GitHub release">
   </a>
-  <a href="https://x.com/moboudra">
-    <img src="https://img.shields.io/badge/%40moboudra-555?logo=x" alt="X">
-  </a>
-  <a href="https://discord.gg/jz8T2uahpH">
-    <img src="https://img.shields.io/badge/Discord-555?logo=discord" alt="Discord">
-  </a>
-  <a href="https://www.reddit.com/r/AgentLinkAI/">
-    <img src="https://img.shields.io/badge/Reddit-555?logo=reddit" alt="Reddit">
-  </a>
 </p>
 
 <p align="center">Claude Code、Codex、Copilot、OpenCode 和 Pi agents 的统一界面。</p>
@@ -38,6 +29,8 @@
 <p align="center">
   <img src="assets/readme-screenshots/iphone.png" alt="AgentLink mobile app" width="100%">
 </p>
+
+> AgentLink 是 [Paseo](https://github.com/getpaseo/paseo)（作者 Mohamed Boudra 及贡献者）的分支。它面向 Windows、Linux（x64 和 arm64）和 Android 构建，并且仍可加载为 Paseo 编写的插件和 `paseo.json`。它与 Paseo 项目没有隶属关系，也不由其提供支持。
 
 > [!NOTE]
 > 我是独立维护者，不一定每天都能及时处理 GitHub Issues。
@@ -52,24 +45,6 @@
 - **语音控制：** 在语音模式下口述任务或讨论问题。需要免手操作时很方便。
 - **跨设备：** 支持 iOS、Android、桌面端、Web 和 CLI。在桌前开始工作，用手机查看进度，也可以从终端脚本化操作。
 - **隐私优先**：无遥测、无追踪、不强制登录。远程访问可使用可选的端到端加密中继。
-
-## 赞助商
-
-<!-- Sponsors: follow the instructions in packages/website/src/data/sponsors.ts. -->
-<table>
-  <tr valign="top">
-    <td align="center" width="50%"><a href="https://hoplite.sh/?utm_source=agentlink&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/hoplite-on-dark.svg"><img src="packages/website/public/sponsors/hoplite-on-light.svg" alt="Hoplite" height="40"></picture></a><br><sub>Hoplite runs swarms of coding agents in the cloud.</sub></td>
-    <td align="center" width="50%"><a href="https://encore.dev/?utm_source=agentlink&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/encore-on-dark.svg"><img src="packages/website/public/sponsors/encore-on-light.svg" alt="Encore" height="40"></picture></a><br><sub>Encore lets AI agents ship to production safely, at scale, in your own cloud.</sub></td>
-  </tr>
-  <tr valign="top">
-    <td align="center" width="50%"><a href="https://logits.com/?utm_source=agentlink&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/logits-on-dark.svg"><img src="packages/website/public/sponsors/logits-on-light.svg" alt="Logits" height="40"></picture></a><br><sub>Logits is a neolab that trains custom models and offers optimized inference for enterprises.</sub></td>
-    <td align="center" width="50%"><a href="https://my.host/?utm_source=agentlink&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/myhost-on-dark.svg"><img src="packages/website/public/sponsors/myhost-on-light.svg" alt="my.host" height="40"></picture></a><br><sub>my.host offers fast, affordable VPS servers, ready for your AI agents via MCP.</sub></td>
-  </tr>
-  <tr valign="top">
-    <td align="center" width="50%"><a href="https://coreload.com/?utm_source=agentlink&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/coreload-on-dark.svg"><img src="packages/website/public/sponsors/coreload-on-light.svg" alt="Coreload" height="40"></picture></a><br><sub>Agent-scale CI. 2× faster & 14× cheaper than GitHub. Independently verified #1 on runnersbench.com.</sub></td>
-    <td align="center" valign="middle" width="50%"><a href="https://agentlink.ngnear.dev/zh-CN/sponsor">成为 AgentLink 赞助商</a></td>
-  </tr>
-</table>
 
 ## 快速开始
 
@@ -87,17 +62,20 @@ AgentLink 会运行一个名为 daemon 的本地服务，用来管理你的 codi
 
 ### 桌面 app（推荐）
 
-从 [agentlink.ngnear.dev/download](https://agentlink.ngnear.dev/zh-CN/download) 或 [GitHub releases 页面](https://github.com/ngnearSINE/AgentLink/releases)下载。打开 app 后 daemon 会自动启动，不需要再安装其他东西。
+从 [GitHub releases 页面](https://github.com/ngnearSINE/AgentLink/releases)下载。打开 app 后 daemon 会自动启动，不需要再安装其他东西。
 
 如果要从手机连接，在 Settings 中扫描显示的二维码。
 
 ### CLI / 无头模式
 
-安装 CLI 并启动 AgentLink：
+目前还没有 npm 包。请从源代码构建 CLI 并启动 AgentLink：
 
 ```bash
-npm install -g @agentlink/cli
-agentlink
+git clone https://github.com/ngnearSINE/AgentLink.git
+cd AgentLink
+npm ci
+npm run build:server
+node packages/cli/bin/agentlink
 ```
 
 AgentLink 启动后会询问是否启用端到端加密中继以进行设备配对。如果拒绝，可以通过 TCP、Tailscale 或其他 VPN 直接连接。这个方式适合服务器和远程机器。
@@ -169,14 +147,10 @@ npm run build:server
 npm run typecheck
 ```
 
-## 支持 AgentLink
-
-AgentLink 由社区共同塑造，靠使用它的人来资助。你可以通过 [GitHub Sponsors](https://github.com/sponsors/boudra) 支持这项工作。公司也可以按月[赞助 AgentLink](https://agentlink.ngnear.dev/zh-CN/sponsor#spot)，logo 会展示在本 README 顶部，以及 agentlink.ngnear.dev 的首页和文档中。
-
 ## 相关项目
 
-- [getpaseo/paseo-relay](https://github.com/getpaseo/paseo-relay) — 官方分布式 relay，使用 Elixir 编写
-- [agentlink-vscode](https://marketplace.visualstudio.com/items?itemName=hinnes.agentlink-vscode) — VS Code 扩展
+- [getpaseo/paseo](https://github.com/getpaseo/paseo) — AgentLink 所基于的项目
+- [getpaseo/paseo-relay](https://github.com/getpaseo/paseo-relay) — Paseo 的分布式 relay，使用 Elixir 编写
 
 ### 自托管 relay TLS
 
@@ -226,4 +200,4 @@ server {
 
 ## License
 
-Apache-2.0
+Apache-2.0。请参阅 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。

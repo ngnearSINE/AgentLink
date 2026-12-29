@@ -10,8 +10,7 @@ import {
 } from "@/desktop/updates/desktop-updates";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { openExternalUrl } from "@/utils/open-external-url";
-
-const FALLBACK_DOWNLOAD_URL = "https://agentlink.ngnear.dev/download";
+import { RELEASES_URL } from "@/utils/releases-url";
 
 function RosettaCalloutDescription({ t }: { t: ReturnType<typeof useTranslation>["t"] }) {
   return (
@@ -31,8 +30,7 @@ export function RosettaCalloutSource() {
   const isElectronMac = getIsElectronMac();
 
   const openDownload = useStableEvent(() => {
-    const downloadUrl =
-      buildMacAppleSiliconDownloadUrl(runtimeInfo?.appVersion) ?? FALLBACK_DOWNLOAD_URL;
+    const downloadUrl = buildMacAppleSiliconDownloadUrl(runtimeInfo?.appVersion) ?? RELEASES_URL;
     void openExternalUrl(downloadUrl);
   });
 

@@ -18,15 +18,6 @@
   <a href="https://github.com/ngnearSINE/AgentLink/releases">
     <img src="https://img.shields.io/github/v/release/ngnearSINE/AgentLink?style=flat&logo=github" alt="GitHub release">
   </a>
-  <a href="https://x.com/moboudra">
-    <img src="https://img.shields.io/badge/%40moboudra-555?logo=x" alt="X">
-  </a>
-  <a href="https://discord.gg/jz8T2uahpH">
-    <img src="https://img.shields.io/badge/Discord-555?logo=discord" alt="Discord">
-  </a>
-  <a href="https://www.reddit.com/r/AgentLinkAI/">
-    <img src="https://img.shields.io/badge/Reddit-555?logo=reddit" alt="Reddit">
-  </a>
 </p>
 
 <p align="center">
@@ -42,6 +33,8 @@
   <img src="assets/readme-screenshots/iphone.png" alt="AgentLink on an iPhone: the workspace list, an agent chat, a diff, and a terminal" width="100%">
 </p>
 
+> AgentLink is a fork of [Paseo](https://github.com/getpaseo/paseo) by Mohamed Boudra and contributors. It is built for Windows, Linux (x64 and arm64), and Android, and it still loads plugins and `paseo.json` files written for Paseo. It is not affiliated with or supported by the Paseo project.
+
 AgentLink is an open source environment for working with coding agents. Start them, see what each one is doing, review their changes, and merge, all in one place.
 
 - **Your agents and subscriptions:** AgentLink runs Claude Code, Codex, Copilot, OpenCode, Pi, Cursor, Antigravity, Mistral Vibe, Muse Code, and many other agents as you installed them, with your skills and configuration. Switch providers at any time.
@@ -53,24 +46,6 @@ AgentLink is an open source environment for working with coding agents. Start th
 - **Automation:** Use the [CLI](#cli), the [TypeScript SDK](#typescript-sdk), or the [MCP server](https://agentlink.ngnear.dev/docs/mcp). [AgentLink Hub](https://agentlink.ngnear.dev/docs/hub) starts agents on your machines from a GitHub issue, a Slack message, or a schedule.
 - **Voice:** Dictate a task or talk it through in voice mode.
 - **Private:** No telemetry, tracking, or forced login. Your code stays on your machine.
-
-## Sponsors
-
-<!-- Sponsors: follow the instructions in packages/website/src/data/sponsors.ts. -->
-<table>
-  <tr valign="top">
-    <td align="center" width="50%"><a href="https://hoplite.sh/?utm_source=agentlink&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/hoplite-on-dark.svg"><img src="packages/website/public/sponsors/hoplite-on-light.svg" alt="Hoplite" height="56"></picture></a><br><sub>Hoplite runs swarms of coding agents in the cloud.</sub></td>
-    <td align="center" width="50%"><a href="https://encore.dev/?utm_source=agentlink&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/encore-on-dark.svg"><img src="packages/website/public/sponsors/encore-on-light.svg" alt="Encore" height="56"></picture></a><br><sub>Encore lets AI agents ship to production safely, at scale, in your own cloud.</sub></td>
-  </tr>
-  <tr valign="top">
-    <td align="center" width="50%"><a href="https://logits.com/?utm_source=agentlink&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/logits-on-dark.svg"><img src="packages/website/public/sponsors/logits-on-light.svg" alt="Logits" height="56"></picture></a><br><sub>Logits is a neolab that trains custom models and offers optimized inference for enterprises.</sub></td>
-    <td align="center" width="50%"><a href="https://my.host/?utm_source=agentlink&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/myhost-on-dark.svg"><img src="packages/website/public/sponsors/myhost-on-light.svg" alt="my.host" height="56"></picture></a><br><sub>my.host offers fast, affordable VPS servers, ready for your AI agents via MCP.</sub></td>
-  </tr>
-  <tr valign="top">
-    <td align="center" width="50%"><a href="https://coreload.com/?utm_source=agentlink&utm_medium=readme&utm_campaign=sponsor"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/website/public/sponsors/coreload-on-dark.svg"><img src="packages/website/public/sponsors/coreload-on-light.svg" alt="Coreload" height="56"></picture></a><br><sub>Agent-scale CI. 2× faster & 14× cheaper than GitHub. Independently verified #1 on runnersbench.com.</sub></td>
-    <td align="center" valign="middle" width="50%"><a href="https://paseo.sh/sponsor">Become a sponsor</a></td>
-  </tr>
-</table>
 
 ## Terminals
 
@@ -119,17 +94,20 @@ AgentLink also runs Cursor, Gemini CLI, and many other agents. See [Supported pr
 
 ### Desktop app (recommended)
 
-Download it from [agentlink.ngnear.dev/download](https://agentlink.ngnear.dev/download) or the [GitHub releases page](https://github.com/ngnearSINE/AgentLink/releases). The app starts the daemon for you.
+Download it from the [GitHub releases page](https://github.com/ngnearSINE/AgentLink/releases). The app starts the daemon for you.
 
 To connect from your phone, open **Settings → your host → Pair Device**.
 
 ### Server
 
-On a server, a VM, or any machine without the desktop app, install the CLI and start the daemon:
+On a server, a VM, or any machine without the desktop app, build the CLI from source and start the daemon. There is no npm package yet:
 
 ```bash
-npm install -g @agentlink/cli
-agentlink
+git clone https://github.com/ngnearSINE/AgentLink.git
+cd AgentLink
+npm ci
+npm run build:server
+node packages/cli/bin/agentlink
 ```
 
 AgentLink starts, then asks whether to enable the end-to-end encrypted relay for device pairing. If you decline, connect over SSH, Tailscale, or direct TCP.
@@ -145,12 +123,14 @@ For full setup and configuration, see:
 Run the AgentLink daemon and self-hosted web UI in Docker:
 
 ```bash
+docker build -f docker/base/Dockerfile -t agentlink:local .
+
 docker run -d --name agentlink \
   -p 6797:6797 \
   -e AGENTLINK_PASSWORD=change-me \
   -v "$PWD/agentlink-home:/home/agentlink" \
   -v "$PWD:/workspace" \
-  ghcr.io/ngnearsine/agentlink:latest
+  agentlink:local
 ```
 
 Open `http://localhost:6797` after it starts. Extend the base image with the agent CLIs you use, then provide credentials through environment variables or the persistent `/home/agentlink` volume. See the [Docker documentation](https://agentlink.ngnear.dev/docs/server/docker) for full setup details.
@@ -244,15 +224,11 @@ npm run build:server
 npm run typecheck
 ```
 
-## Support AgentLink
-
-AgentLink is an independent project used by tens of thousands of developers daily, shaped by the community and funded by the people who use it. Support the work on [GitHub Sponsors](https://github.com/sponsors/boudra). Companies can [sponsor AgentLink](https://paseo.sh/sponsor#spot) monthly and have their logo shown at the top of this README and on the agentlink.ngnear.dev homepage and docs.
-
 ## Related projects
 
-- [getpaseo/paseo-relay](https://github.com/getpaseo/paseo-relay): the official distributed relay, written in Elixir
-- [agentlink-vscode](https://marketplace.visualstudio.com/items?itemName=hinnes.agentlink-vscode): a VS Code extension
+- [getpaseo/paseo](https://github.com/getpaseo/paseo): the project AgentLink is based on
+- [getpaseo/paseo-relay](https://github.com/getpaseo/paseo-relay): Paseo's distributed relay, written in Elixir
 
 ## License
 
-Apache-2.0
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

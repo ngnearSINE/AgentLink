@@ -1599,7 +1599,6 @@ export const ja: TranslationResources = {
       diagnostics: "診断を実行",
       shortcuts: "キーボードショートカット",
       reportIssue: "問題を報告",
-      discord: "Discord",
       github: "GitHub Issueを作成",
       whatsNew: "新着情報",
       appName: "AgentLink",
@@ -2123,8 +2122,7 @@ export const ja: TranslationResources = {
           title: "エージェントを持ち歩く",
           description:
             "フル機能のネイティブモバイルアプリで、スマートフォンからどの AgentLink コンピューターでも操作できます",
-          appStore: "App Store",
-          googlePlay: "Google Play",
+          androidApp: "Android アプリ",
         },
       },
     },

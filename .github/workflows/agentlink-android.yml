@@ -1,0 +1,103 @@
+name: Android APK
+
+# Builds the Android app on GitHub's runners. Upstream's android-apk-release.yml needs its Expo account.
+on:
+  push:
+    tags:
+      - "v*"
+      - "!v*-nightly.*"
+      - "android-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agentlink-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: node scripts/npm-retry.mjs ci
+
+      # Android refuses an update signed with another key, so a release needs the permanent one.
+      - name: Build APK
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          signing=()
+          suffix="-test-key"
+          if [[ -n "$KEYSTORE_BASE64" ]]; then
+            keystore="$RUNNER_TEMP/release.keystore"
+            base64 --decode <<< "$KEYSTORE_BASE64" > "$keystore"
+            signing=(
+              "-Pandroid.injected.signing.store.file=$keystore"
+              "-Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD"
+              "-Pandroid.injected.signing.key.alias=$KEY_ALIAS"
+              "-Pandroid.injected.signing.key.password=$KEY_PASSWORD"
+            )
+            suffix=""
+          elif [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            echo "::error::Add the ANDROID_KEYSTORE_* secrets before releasing. This build would be signed with a public test key."
+            exit 1
+          fi
+          node scripts/build-apk.mjs universal --release "${signing[@]}"
+          mkdir -p "$RUNNER_TEMP/apk"
+          mv artifacts/agentlink-release-universal.apk "$RUNNER_TEMP/apk/agentlink-${GITHUB_REF_NAME//\//-}-android$suffix.apk"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: android-apk
+          path: ${{ runner.temp }}/apk
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: android-apk
+          path: apk
+
+      # desktop-release.yml creates the draft release and publishes it when every desktop build is up.
+      - name: Upload APK to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          (cd apk && sha256sum ./*.apk > SHA256SUMS-android.txt)
+          for attempt in {1..20}; do
+            if release="$(node scripts/github-release.mjs --repo "$GITHUB_REPOSITORY" --tag "$GITHUB_REF_NAME")"; then
+              gh release upload "$release" apk/* --clobber --repo "$GITHUB_REPOSITORY"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::No release exists for $GITHUB_REF_NAME"
+          exit 1

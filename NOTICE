@@ -1,0 +1,15 @@
+AgentLink
+Copyright 2026 ngnearSINE
+
+AgentLink is a modified version of Paseo (https://github.com/getpaseo/paseo).
+Copyright (c) 2025-present Mohamed Boudra
+
+Paseo is licensed under the Apache License, Version 2.0. See LICENSE.
+
+Changes from Paseo: the product, package, command, protocol, and file names were
+renamed, and files were changed to build AgentLink for Windows, Linux, and
+Android. The Git history lists every change. The branch upstream-agentlink holds
+Paseo with only its names changed.
+
+"Paseo" is used here only to say where this software comes from. AgentLink is not
+affiliated with or endorsed by the Paseo project.

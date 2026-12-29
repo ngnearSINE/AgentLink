@@ -12,14 +12,9 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { isNative } from "@/constants/platform";
 import { getAddHostCapabilities } from "@/hosts/add-host";
 import { openExternalUrl } from "@/utils/open-external-url";
+import { RELEASES_URL } from "@/utils/releases-url";
 import { CommandBlock } from "./command-block";
-import {
-  DOWNLOAD_URL,
-  INSTALL_METHODS,
-  installSteps,
-  type InstallMethod,
-  type InstallStep,
-} from "./model";
+import { INSTALL_METHODS, installSteps, type InstallMethod, type InstallStep } from "./model";
 
 function MonitorIcon({ color, size }: { color: string; size: number }) {
   return <Monitor color={color} size={size} />;
@@ -30,7 +25,7 @@ const METHOD_ICONS = { npm: NpmIcon, docker: DockerIcon, desktop: MonitorIcon };
 /** How to get AgentLink running on a computer: one tab per way to install it. */
 export function InstallGuide() {
   const { t } = useTranslation();
-  const [selected, setSelected] = useState<InstallMethod>("npm");
+  const [selected, setSelected] = useState<InstallMethod>(INSTALL_METHODS[0]);
   const options = useMemo(() => {
     const labels: Record<InstallMethod, string> = {
       npm: "npm",
@@ -46,13 +41,15 @@ export function InstallGuide() {
   }, [t]);
   return (
     <View style={styles.guide}>
-      <SegmentedControl
-        options={options}
-        value={selected}
-        onValueChange={setSelected}
-        fill="content"
-        testID="welcome-install-methods"
-      />
+      {options.length > 1 ? (
+        <SegmentedControl
+          options={options}
+          value={selected}
+          onValueChange={setSelected}
+          fill="content"
+          testID="welcome-install-methods"
+        />
+      ) : null}
       <View style={styles.panels}>
         {INSTALL_METHODS.map((method, index) => (
           <InstallPanel key={method} method={method} index={index} active={method === selected} />
@@ -129,7 +126,7 @@ function Step({ step, number, testID }: { step: InstallStep; number: number; tes
 function DownloadButton() {
   const { t } = useTranslation();
   const open = useCallback(() => {
-    void openExternalUrl(DOWNLOAD_URL);
+    void openExternalUrl(RELEASES_URL);
   }, []);
   return (
     <Button

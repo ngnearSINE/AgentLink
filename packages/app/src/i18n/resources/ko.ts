@@ -1595,7 +1595,6 @@ export const ko: TranslationResources = {
       diagnostics: "진단 실행",
       shortcuts: "키보드 단축키",
       reportIssue: "문제 신고",
-      discord: "Discord",
       github: "GitHub 이슈 만들기",
       whatsNew: "새로운 소식",
       appName: "AgentLink",
@@ -2126,8 +2125,7 @@ export const ko: TranslationResources = {
           title: "어디서나 에이전트와 함께",
           description:
             "모든 기능을 갖춘 네이티브 모바일 앱으로 휴대폰에서 어떤 AgentLink 컴퓨터든 제어할 수 있습니다",
-          appStore: "App Store",
-          googlePlay: "Google Play",
+          androidApp: "Android 앱",
         },
       },
     },

@@ -124,4 +124,6 @@ Enable **Settings → Notifications → Hide notification previews** on mobile t
 
 ## Reporting vulnerabilities
 
-If you discover a security vulnerability, please report it privately by emailing hello@moboudra.com. Do not open a public issue.
+If you discover a security vulnerability, please report it privately through [GitHub security advisories](https://github.com/ngnearSINE/AgentLink/security/advisories/new). Do not open a public issue.
+
+AgentLink is a fork of [Paseo](https://github.com/getpaseo/paseo). If the problem is also in Paseo, please tell its maintainers too.

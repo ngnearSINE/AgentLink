@@ -1598,7 +1598,6 @@ export const ptBR: TranslationResources = {
       diagnostics: "Executar diagnóstico",
       shortcuts: "Atalhos de teclado",
       reportIssue: "Relatar um problema",
-      discord: "Discord",
       github: "Criar issue no GitHub",
       whatsNew: "Novidades",
       appName: "AgentLink",
@@ -2119,8 +2118,7 @@ export const ptBR: TranslationResources = {
           title: "Leve seus agentes com você",
           description:
             "O app móvel nativo completo permite controlar qualquer computador com AgentLink pelo seu celular",
-          appStore: "App Store",
-          googlePlay: "Google Play",
+          androidApp: "App para Android",
         },
       },
     },

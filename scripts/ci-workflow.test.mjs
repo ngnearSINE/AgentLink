@@ -210,7 +210,7 @@ test("CI injects OpenRouter as its only provider inference secret", () => {
 });
 
 test("pull-request checks run for every base branch, including stacked PRs", () => {
-  for (const workflowPath of [ciWorkflowPath, nixWorkflowPath, desktopPackagesWorkflowPath]) {
+  for (const workflowPath of [ciWorkflowPath, desktopPackagesWorkflowPath]) {
     const trigger = readFileSync(workflowPath, "utf8").split("jobs:", 1)[0];
     const pullRequest = trigger.match(/^  pull_request:\n((?:    .*\n)*)/m);
     assert.ok(pullRequest, `${workflowPath.pathname} runs on pull requests`);
@@ -537,62 +537,22 @@ test("Docker checks build every published platform on a native runner without pu
   assert.match(publish, /push: true/);
 });
 
-test("Docker packaging runs on main while Nix verifies packaging PRs on Linux", () => {
-  const docker = readFileSync(dockerWorkflowPath, "utf8");
-  const dockerTrigger = docker.split("jobs:", 1)[0];
-  assert.match(dockerTrigger, /push:\s*\n\s+branches: \[main\]/);
-  assert.doesNotMatch(dockerTrigger, /pull_request/);
-  assert.doesNotMatch(docker, /dorny\/paths-filter/);
-  assert.match(
-    docker,
-    /group: docker-\$\{\{ github\.workflow \}\}-\$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.publish == 'true' && format\('publish-\{0\}', inputs\.agentlink_version \|\| github\.run_id\) \|\| github\.ref \}\}/,
-    "manual Docker release retries use their own concurrency group so main pushes never cancel them",
-  );
-  assert.equal(
-    cancelsInProgress(dockerWorkflowPath, { ref: "refs/tags/v1.0.0" }),
-    false,
-    "tag publishes finish",
-  );
-  const dispatch = (publish) =>
-    cancelsInProgress(dockerWorkflowPath, {
-      ref: "refs/heads/release/1.0",
-      event: "workflow_dispatch",
-      inputs: { publish },
-    });
-  assert.equal(dispatch("true"), false, "manual publishes finish");
-  assert.equal(dispatch("false"), true, "a newer manual check supersedes the running one");
-
-  const nix = readFileSync(nixWorkflowPath, "utf8");
-  const nixTrigger = nix.split("jobs:", 1)[0];
-  assert.match(nixTrigger, /push:\s*\n\s+branches: \[main\]/);
-  assert.match(nixTrigger, /^\s+workflow_dispatch:/m);
-  assert.match(nixTrigger, /pull_request:\s*\n\s+paths:/);
-  for (const expectedPath of [
-    "nix/**",
-    "package.json",
-    "package-lock.json",
-    "patches/**",
-    "packages/server/**",
-    "packages/cli/**",
-    "packages/desktop/**",
-    "scripts/postinstall-patches.mjs",
-    "scripts/trace-daemon.mjs",
-    "scripts/is-main-module.mjs",
-    ".github/workflows/nix.yml",
+test("workflows for targets AgentLink does not build start only by hand", () => {
+  for (const name of [
+    "android-apk-release",
+    "deploy-app",
+    "deploy-relay",
+    "deploy-website",
+    "docker",
+    "nightly",
+    "nix",
+    "npm-release",
+    "release-notes-sync",
   ]) {
-    assert.match(
-      nixTrigger,
-      new RegExp(`- "${expectedPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`),
-      `Nix PR paths include ${expectedPath}`,
-    );
+    const { on, true: parsedOn } = loadWorkflowYaml(`.github/workflows/${name}.yml`);
+    // Psych reads the bare `on` key as the boolean true.
+    assert.deepEqual(Object.keys(on ?? parsedOn), ["workflow_dispatch"], name);
   }
-  assert.match(nixTrigger, /cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/);
-  assert.doesNotMatch(nix, /dorny\/paths-filter/);
-  assert.match(
-    jobBlocks(nix).get("build-desktop-darwin").join("\n"),
-    /^    if: \$\{\{ github\.event_name != 'pull_request' \}\}$/m,
-    "Nix PR checks run the Linux build and daemon smoke without allocating macOS runners",
-  );
 });
 
 test("CI and desktop packaging verify release branches isolated from main traffic", () => {
@@ -1333,7 +1293,6 @@ test("GitHub Actions are pinned to full commit SHAs", () => {
 
 test("npm release uses pinned actions and OIDC without credentials or cache", () => {
   const workflow = readFileSync(new URL(".github/workflows/npm-release.yml", repoRoot), "utf8");
-  assert.match(workflow, /tags:\s*\n\s*- ["']v\*["']/);
   assert.match(workflow, /contents: read/);
   assert.match(workflow, /id-token: write/);
   assert.match(workflow, /runs-on: ubuntu-latest/);

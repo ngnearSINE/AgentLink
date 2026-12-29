@@ -144,17 +144,6 @@ function runningJobs(path, context) {
 
 const NIGHTLY_VERSION = "0.21.8-nightly.20261218.1";
 const NIGHTLY_TAG = nightlyReleaseTag(NIGHTLY_VERSION);
-const PRODUCTION_PUBLISHERS = [
-  ".github/workflows/android-apk-release.yml",
-  ".github/workflows/deploy-app.yml",
-  ".github/workflows/deploy-website.yml",
-  ".github/workflows/desktop-release.yml",
-  ".github/workflows/docker.yml",
-  ".github/workflows/npm-release.yml",
-  ".github/workflows/release-notes-sync.yml",
-  "packages/app/.eas/workflows/release-mobile.yml",
-];
-
 test("a per-Nightly v<version> tag starts zero tag-triggered workflows across GitHub Actions and EAS", () => {
   assert.equal(NIGHTLY_TAG, `v${NIGHTLY_VERSION}`);
   assert.deepEqual(startedWorkflows({ name: "push", tag: NIGHTLY_TAG }), []);
@@ -173,11 +162,8 @@ test("publishing or editing a Nightly prerelease deploys nothing", () => {
   }
 });
 
-test("only the Nightly workflow runs on a schedule, and it stays off until enabled", () => {
-  assert.deepEqual(startedWorkflows({ name: "schedule" }), [".github/workflows/nightly.yml"]);
-  assert.deepEqual(triggersOf(workflows.get(".github/workflows/nightly.yml")).schedule, [
-    { cron: "0 22 * * *" },
-  ]);
+test("nothing runs on a schedule, and a scheduled Nightly would stay off until enabled", () => {
+  assert.deepEqual(startedWorkflows({ name: "schedule" }), []);
   const github = { event_name: "schedule", ref: "refs/heads/main" };
   assert.deepEqual(
     runningJobs(".github/workflows/nightly.yml", { github }).includes("plan"),
@@ -392,7 +378,7 @@ test("a Nightly Android APK dispatch skips ensure-release and builds only the AP
   );
 });
 
-test("a Nightly desktop dispatch builds every platform without creating or finalizing a release", () => {
+test("a Nightly desktop dispatch builds Linux and Windows without creating or finalizing a release", () => {
   const path = ".github/workflows/desktop-release.yml";
   const inputs = {
     tag: NIGHTLY_TAG,
@@ -414,7 +400,6 @@ test("a Nightly desktop dispatch builds every platform without creating or final
     [path],
   );
   assert.deepEqual(runningJobs(path, { github, inputs, needs }), [
-    "publish-macos",
     "publish-linux",
     "publish-windows",
   ]);
@@ -441,23 +426,25 @@ test("a Nightly npm dispatch runs the publish job", () => {
   assert.deepEqual(runningJobs(path, { github, inputs }), ["publish"]);
 });
 
-test("a Stable tag still starts every production release workflow", () => {
+test("a Stable tag starts only the Windows, Linux, and Android releases", () => {
   const tag = "v0.21.4";
+  const github = { event_name: "push", ref: `refs/tags/${tag}`, ref_name: tag, ref_type: "tag" };
   assert.deepEqual(
-    startedWorkflows({ name: "push", tag }),
-    PRODUCTION_PUBLISHERS.filter((path) => !path.endsWith("deploy-website.yml")),
+    startedWorkflows({ name: "push", tag }).filter((path) => path.startsWith(".github/")),
+    [".github/workflows/agentlink-android.yml", ".github/workflows/desktop-release.yml"],
   );
-  const github = { event_name: "push", ref: `refs/tags/${tag}`, ref_name: tag };
-  assert.deepEqual(runningJobs(".github/workflows/npm-release.yml", { github }), ["publish"]);
-
-  const release = { tag_name: tag, prerelease: false, draft: false };
-  assert.deepEqual(startedWorkflows({ name: "release", action: "published" }), [
-    ".github/workflows/deploy-website.yml",
+  assert.deepEqual(startedWorkflows({ name: "release", action: "published" }), []);
+  assert.deepEqual(runningJobs(".github/workflows/agentlink-android.yml", { github }), [
+    "apk",
+    "release",
   ]);
-  assert.ok(
-    runningJobs(".github/workflows/deploy-website.yml", {
-      github: { event_name: "release", event: { action: "published", release } },
-    }).length > 0,
+  const succeeded = { result: "success" };
+  assert.deepEqual(
+    runningJobs(".github/workflows/desktop-release.yml", {
+      github,
+      needs: { "create-release": succeeded },
+    }),
+    ["create-release", "publish-linux", "publish-windows", "finalize-rollout"],
   );
 });
 

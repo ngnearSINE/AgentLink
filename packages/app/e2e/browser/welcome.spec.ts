@@ -1,9 +1,7 @@
 import { expect, metroTest as test } from "../support/fixtures";
 import { startupScenario } from "../support/helpers/startup-dsl";
 import {
-  chooseInstallMethod,
   closeConnection,
-  copyInstallCommand,
   expectConnectButtons,
   expectInstallSteps,
   followExternalLink,
@@ -13,39 +11,11 @@ import {
 const BROWSER_CONNECTIONS = ["Paste invite link", "Direct connection"];
 const DESKTOP_CONNECTIONS = ["Paste invite link", "Direct connection", "Remote SSH"];
 
-test("a new user in the browser installs AgentLink and connects", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("a new user in the browser installs AgentLink and connects", async ({ page }) => {
   const startup = await startupScenario(page).asNewUser().openRoot();
   await startup.expectsWelcomeScreen();
 
-  await test.step("npm is the first way to install", async () => {
-    await expectInstallSteps(page, "npm", [
-      "Install AgentLink on your computer",
-      "Start it",
-      "Enable the relay to get an invite link",
-    ]);
-    await expectConnectButtons(page, BROWSER_CONNECTIONS);
-    expect(await copyInstallCommand(page, "npm", 1)).toBe("npm install -g @agentlink/cli");
-    expect(await copyInstallCommand(page, "npm", 2)).toBe("agentlink");
-  });
-
-  await test.step("Docker shows its command and links the guide", async () => {
-    await chooseInstallMethod(page, "Docker");
-    await expectInstallSteps(page, "docker", [
-      "Set your own password, then run",
-      "Use Direct connection with that password",
-    ]);
-    await expectConnectButtons(page, BROWSER_CONNECTIONS);
-    const command = await copyInstallCommand(page, "docker", 1);
-    expect(command).toContain("docker run -d --name agentlink \\\n");
-    expect(command).toContain("ghcr.io/ngnearsine/agentlink:latest");
-    expect(await followExternalLink(page, /Guide/)).toBe(
-      "https://agentlink.ngnear.dev/docs/server/docker",
-    );
-  });
-
   await test.step("the desktop app is a download", async () => {
-    await chooseInstallMethod(page, "Desktop");
     await expectInstallSteps(page, "desktop", [
       "Install the app on your computer",
       "Open Settings",
@@ -54,7 +24,7 @@ test("a new user in the browser installs AgentLink and connects", async ({ page,
     ]);
     await expectConnectButtons(page, BROWSER_CONNECTIONS);
     expect(await followExternalLink(page, "Download")).toBe(
-      "https://agentlink.ngnear.dev/download",
+      "https://github.com/ngnearSINE/AgentLink/releases",
     );
   });
 

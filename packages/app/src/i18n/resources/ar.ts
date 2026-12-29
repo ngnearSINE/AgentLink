@@ -1634,7 +1634,6 @@ export const ar: TranslationResources = {
       diagnostics: "تشغيل التشخيص",
       shortcuts: "اختصارات لوحة المفاتيح",
       reportIssue: "الإبلاغ عن مشكلة",
-      discord: "Discord",
       github: "إنشاء مشكلة على GitHub",
       whatsNew: "ما الجديد",
       appName: "AgentLink",
@@ -2164,8 +2163,7 @@ export const ar: TranslationResources = {
           title: "خذ وكلاءك معك",
           description:
             "يتيح لك تطبيق الجوال الأصلي كامل الميزات التحكم في أي كمبيوتر يعمل عليه AgentLink من هاتفك",
-          appStore: "App Store",
-          googlePlay: "Google Play",
+          androidApp: "تطبيق Android",
         },
       },
     },

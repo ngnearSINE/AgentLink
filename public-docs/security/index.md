@@ -94,4 +94,4 @@ Logging out of the CLI does not silently remove daemon enrollment unless you exp
 
 ## Reporting vulnerabilities
 
-If you discover a security vulnerability in AgentLink, report it privately by emailing `hello@moboudra.com`. Do not open a public GitHub issue.
+If you discover a security vulnerability in AgentLink, report it privately through [GitHub security advisories](https://github.com/ngnearSINE/AgentLink/security/advisories/new). Do not open a public GitHub issue.

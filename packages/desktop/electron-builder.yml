@@ -65,7 +65,7 @@ linux:
   category: Development
   icon: assets
   artifactName: "AgentLink-${version}-${arch}.${ext}"
-  maintainer: "Mohamed Boudra <hello@moboudra.com>"
+  maintainer: "ngnearSINE <89822770+ngnearSINE@users.noreply.github.com>"
   vendor: "AgentLink"
   extraResources:
     - from: bin/agentlink

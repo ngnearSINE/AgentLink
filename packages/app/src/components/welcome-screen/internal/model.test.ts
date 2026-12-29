@@ -3,13 +3,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  connectButtonRows,
-  DOWNLOAD_URL,
-  INSTALL_METHODS,
-  installSteps,
-  type InstallMethod,
-} from "./model";
+import { RELEASES_URL } from "@/utils/releases-url";
+import { connectButtonRows, installSteps, type InstallMethod } from "./model";
 
 function copiedText(method: InstallMethod, context = { canScan: false, onPhone: false }) {
   return installSteps(method, context).flatMap(({ detail }) =>
@@ -86,14 +81,18 @@ describe("install steps", () => {
   it("downloads on a computer and gives a phone the address to open elsewhere", () => {
     const install = (canScan: boolean, onPhone: boolean) =>
       installSteps("desktop", { canScan, onPhone })[0].detail;
-    const address = { kind: "copy", text: "agentlink.ngnear.dev/download", copies: DOWNLOAD_URL };
+    const address = {
+      kind: "copy",
+      text: "github.com/ngnearSINE/AgentLink/releases",
+      copies: RELEASES_URL,
+    };
     expect(install(false, false)).toEqual({ kind: "download" });
     expect(install(true, true)).toEqual(address);
     expect(install(false, true)).toEqual(address);
   });
 
   it("changes only the pairing and download steps between apps", () => {
-    for (const method of INSTALL_METHODS) {
+    for (const method of ["npm", "docker", "desktop"] as const) {
       const web = installSteps(method, { canScan: false, onPhone: false });
       const phone = installSteps(method, { canScan: true, onPhone: true });
       expect(phone).toHaveLength(web.length);

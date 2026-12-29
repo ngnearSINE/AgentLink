@@ -260,7 +260,8 @@ jobs:
   website-tests:
     name: website-tests
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.full != 'false' || needs.changes.outputs.website != 'false') }}
+    # Not an AgentLink build target.
+    if: ${{ false && !cancelled() && (needs.changes.outputs.full != 'false' || needs.changes.outputs.website != 'false') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -430,7 +431,8 @@ jobs:
   server-tests-macos:
     name: server-tests (macos-latest, file observation)
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.full != 'false' || needs.changes.outputs.server != 'false') }}
+    # Not an AgentLink build target.
+    if: ${{ false && !cancelled() && (needs.changes.outputs.full != 'false' || needs.changes.outputs.server != 'false') }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
