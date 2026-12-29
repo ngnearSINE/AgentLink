@@ -27,6 +27,13 @@ describe("plugin source written for Paseo", () => {
     expect(renameLegacyPluginSource(before)).toBe(after);
   });
 
+  it("keeps a dataset key and its attribute the same name", () => {
+    const page = "document.documentElement.dataset.paseoPlatform; [data-paseo-platform=ios]";
+    expect(renameLegacyPluginSource(page)).toBe(
+      "document.documentElement.dataset.agentlinkPlatform; [data-agentlink-platform=ios]",
+    );
+  });
+
   it.each([
     'import { chip } from "./paseo-chip";',
     'import type { Agent } from "@getpaseo/protocol/messages";',

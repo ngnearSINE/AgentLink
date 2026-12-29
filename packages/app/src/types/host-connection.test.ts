@@ -895,7 +895,7 @@ describe("upsertHostConnectionInProfiles identity replacement", () => {
 });
 
 describe("relay routeId support", () => {
-  const routeA = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+  const routeA = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
   const routeB = "rt-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
   it("maps v: 3 offers with routeId while keeping connection id keyed by endpoint and TLS", () => {

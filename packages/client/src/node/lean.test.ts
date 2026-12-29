@@ -676,7 +676,7 @@ describe("createLeanHostClient", () => {
   it("dials routeId from relay://?route= without logging rt-* as serverId", async () => {
     const daemonKeys = generateKeyPair();
     const daemonPublicKeyB64 = exportPublicKey(daemonKeys.publicKey);
-    const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+    const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
     const dialedUrls: string[] = [];
     const wss = new WebSocketServer({ host: "127.0.0.1", port: 0 });
     await new Promise<void>((resolve) => wss.once("listening", () => resolve()));

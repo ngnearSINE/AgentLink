@@ -117,7 +117,7 @@ describe("matchesAgentHistoryQuery", () => {
 
   it("tolerates a transposed branch name", () => {
     expect(matchesAgentHistoryQuery("mian", candidate({ branch: "main" }))).toBe(true);
-    expect(matchesAgentHistoryQuery("rain", candidate({ branch: "main" }))).toBe(false);
+    expect(matchesAgentHistoryQuery("mzin", candidate({ branch: "main" }))).toBe(false);
   });
 
   it("keeps candidates for a blank query", () => {

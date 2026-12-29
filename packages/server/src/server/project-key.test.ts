@@ -14,12 +14,12 @@ describe("deriveProjectKey", () => {
     "ssh://git@github.com/ngnearSINE/AgentLink.git",
     "git@github.com:ngnearSINE/AgentLink.git",
   ])("normalizes common remote form %s", (remoteUrl) => {
-    expect(derive(remoteUrl)).toBe("remote:github.com/ngnearSINE/AgentLink");
+    expect(derive(remoteUrl)).toBe("remote:github.com/ngnearsine/agentlink");
   });
 
   test("normalizes GitHub casing", () => {
     expect(derive("git@github.com:ngnearSINE/AgentLink.git")).toBe(
-      "remote:github.com/ngnearSINE/AgentLink",
+      "remote:github.com/ngnearsine/agentlink",
     );
   });
 
@@ -81,7 +81,7 @@ describe("deriveProjectKey", () => {
 
     expect(
       deriveProjectKey({ rootPath: worktreeRoot, remoteUrl, worktreeRoot, mainRepoRoot: null }),
-    ).toBe("remote:github.com/ngnearSINE/AgentLink");
+    ).toBe("remote:github.com/ngnearsine/agentlink");
     expect(
       deriveProjectKey({
         rootPath: path.join(worktreeRoot, "packages", "app"),
@@ -89,7 +89,7 @@ describe("deriveProjectKey", () => {
         worktreeRoot,
         mainRepoRoot: null,
       }),
-    ).toBe("remote:github.com/ngnearSINE/AgentLink#subdir:packages/app");
+    ).toBe("remote:github.com/ngnearsine/agentlink#subdir:packages/app");
   });
 
   test("groups the same subproject across different absolute checkout roots", () => {

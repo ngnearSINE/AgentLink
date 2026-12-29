@@ -160,7 +160,7 @@ describe("app diagnostics report", () => {
 
   test("redacts saved connection secrets from collected daemon and desktop text", () => {
     const host = makeHost();
-    const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+    const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
     const otherRouteId = "rt-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     host.connections.push({
       id: "relay:wss:relay.secret.test:443",

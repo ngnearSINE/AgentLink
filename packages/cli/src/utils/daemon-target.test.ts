@@ -54,7 +54,7 @@ test("endpoint descriptions redact pairing material and credentials", () => {
   expect(
     describeDaemonTarget({ kind: "endpoint", host: "https://agentlink.ngnear.dev/#offer=private" }),
   ).not.toContain("private");
-  const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+  const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
   expect(
     describeDaemonTarget({
       kind: "endpoint",

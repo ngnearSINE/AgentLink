@@ -395,9 +395,9 @@ export default function contribute(client: PluginClientContext) {
       expect(entries.sort()).toEqual([
         ".gitignore",
         "OVERVIEW.md",
+        "agentlink-plugin.json",
         "index.server.ts",
         "package.json",
-        "agentlink-plugin.json",
         "server",
         "tsconfig.json",
       ]);

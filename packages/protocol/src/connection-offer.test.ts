@@ -10,7 +10,7 @@ import {
   parseConnectionOfferFromUrl,
 } from "./connection-offer.js";
 
-const VALID_ROUTE_ID = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+const VALID_ROUTE_ID = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
 
 function encodeBase64UrlNoPadUtf8(input: string): string {
   return Buffer.from(input, "utf8")

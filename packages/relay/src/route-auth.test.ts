@@ -10,7 +10,7 @@ import {
 
 // Frozen cross-language test vector (must match Elixir AgentLinkRelay.Admission byte-for-byte).
 const ZERO_SECRET_B64URL = "A".repeat(43); // 0x00 * 32
-const ZERO_ROUTE_ID = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+const ZERO_ROUTE_ID = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
 const ZERO_AUTH_HEADER = `Bearer preimage.v1.${ZERO_SECRET_B64URL}`;
 
 describe("route-auth", () => {

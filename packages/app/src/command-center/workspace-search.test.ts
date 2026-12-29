@@ -138,7 +138,7 @@ describe("workspace ranking", () => {
       title: "agentlink",
       activityAt: new Date("2026-10-01T00:00:00Z"),
     });
-    for (const query of ["p", "pa", "pas", "pase", "agentlink"]) {
+    for (const query of ["a", "ag", "age", "agen", "agentlink"]) {
       expect(ids([newer, older], query), query).toEqual(["newer", "older"]);
     }
   });

@@ -171,7 +171,7 @@ test("one release cycle: versions, notes since Nightly and Stable, and a cherry-
       renderNightlyNotes(recordAll(wednesday.state, wednesday.version, 16), {
         repository: "ngnearSINE/AgentLink",
       }),
-      /Move workspaces into a collapsible sidebar \(\[#201\]\(https:\/\/github\.com\/agentlink\/agentlink\/pull\/201\)\)/,
+      /Move workspaces into a collapsible sidebar \(\[#201\]\(https:\/\/github\.com\/ngnearSINE\/AgentLink\/pull\/201\)\)/,
     );
   } finally {
     repository.cleanup();

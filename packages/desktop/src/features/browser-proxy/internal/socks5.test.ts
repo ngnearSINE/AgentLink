@@ -82,7 +82,7 @@ describe("SOCKS5 handshake", () => {
     const req = Buffer.concat([
       Buffer.from([0x05, 0x01, 0x00, 0x03, domain.length]),
       domain,
-      Buffer.from([0x1a, 0x6f]), // 6797
+      Buffer.from([0x1a, 0x8d]), // 6797
       Buffer.from("GET /"),
     ]);
     client.write(req.subarray(0, 6));

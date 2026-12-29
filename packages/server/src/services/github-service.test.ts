@@ -959,7 +959,7 @@ describe("ForgeService", () => {
     expect(runner.calls[1]?.cwd).toBe("/repo");
     expect(runner.calls[1]?.args.slice(0, 3)).toEqual(["api", "graphql", "-f"]);
     expect(runner.calls[1]?.args).toContain("owner=ngnearSINE");
-    expect(runner.calls[1]?.args).toContain("name=agentlink");
+    expect(runner.calls[1]?.args).toContain("name=AgentLink");
     expect(runner.calls[1]?.args).toContain("number=526");
   });
 

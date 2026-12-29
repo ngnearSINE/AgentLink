@@ -481,7 +481,7 @@ describe("test-daemon-connection connectToDaemon", () => {
 
   it("dials routeId in relay websocket URL when present on RelayHostConnection", async () => {
     const { buildClientConfig } = await import("./test-daemon-connection");
-    const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+    const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
     const config = await buildClientConfig(
       {
         id: "relay:wss:agentlink.ngnear.dev:443",

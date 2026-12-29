@@ -22,6 +22,10 @@ import { createIsolatedTestDaemonEnv } from "../../../../server/src/test-utils/i
 import { withDisabledE2ESpeechEnv } from "./speech-env";
 import { killProcessTree, spawnTsx } from "./spawn-node";
 
+// These tests install an older daemon from npm. The versions they name are Paseo's, and AgentLink
+// has published none, so there is no older AgentLink daemon to stay compatible with yet.
+const AGENTLINK_DAEMONS_ARE_PUBLISHED = false;
+
 const execFileAsync = promisify(execFile);
 
 /** Runs the built CLI. Its ESM graph stays out of Playwright's transforming loader. */
@@ -213,6 +217,7 @@ export async function startIsolatedHostDaemon(
     }
   };
   if (options.publishedVersion) {
+    test.skip(!AGENTLINK_DAEMONS_ARE_PUBLISHED, "No AgentLink daemon has been published to npm.");
     publishedPackageRoot = await mkdtemp(path.join(tmpdir(), "agentlink-e2e-published-server-"));
     await writeFile(
       path.join(publishedPackageRoot, "package.json"),

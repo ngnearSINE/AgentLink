@@ -42,7 +42,7 @@ describe("buildWorkingDirectorySuggestions", () => {
         "/Users/me/projects/agentlink-desktop",
       ],
       serverPaths: [],
-      query: "projects/pso",
+      query: "projects/agl",
     });
 
     expect(results).toEqual([

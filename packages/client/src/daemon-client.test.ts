@@ -1011,7 +1011,7 @@ test("keeps relay upgrade credentials out of the socket request", async () => {
 
 test("omits rt-* routeId from client transition logs", async () => {
   const mock = createMockTransport();
-  const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+  const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
   const logged: string[] = [];
   const logger = {
     debug: (obj: object, msg?: string) => logged.push(JSON.stringify({ obj, msg })),

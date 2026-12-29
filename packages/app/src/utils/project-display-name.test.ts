@@ -18,7 +18,7 @@ describe("projectDisplayNameFromProjectId", () => {
 
 describe("projectIconPlaceholderLabelFromDisplayName", () => {
   it("uses repo name instead of owner for GitHub-style display names", () => {
-    expect(projectIconPlaceholderLabelFromDisplayName("ngnearSINE/AgentLink")).toBe("agentlink");
+    expect(projectIconPlaceholderLabelFromDisplayName("ngnearSINE/AgentLink")).toBe("AgentLink");
   });
 
   it("returns the original display name when it has no path separator", () => {

@@ -51,6 +51,8 @@ export function renameLegacyPluginSource(source: string): string {
     if (kept !== undefined) return renameSdkSpecifier(kept);
     if (match === "PASEO") return "AGENTLINK";
     if (match === "Paseo") return "AgentLink";
+    // `dataset.paseoPlatform` is the `data-paseo-platform` attribute, so its first word stays whole.
+    if (source.endsWith("dataset.", offset)) return "agentlink";
     return /[A-Z]/.test(source[offset + match.length] ?? "") ? "agentLink" : "agentlink";
   });
 }

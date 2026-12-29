@@ -1400,7 +1400,7 @@ describe("ClaudeAgentSession features", () => {
           Object.keys(
             (launches.at(-1)?.options.mcpServers as Record<string, unknown>) ?? {},
           ).sort(),
-        ).toEqual(["docs", "agentlink"]);
+        ).toEqual(["agentlink", "docs"]);
       } finally {
         await fresh.close();
       }
@@ -1671,7 +1671,7 @@ describe("ClaudeAgentSession features", () => {
         expect(launches[0]?.options.mcpServersDelivery).toBe("initialize");
         expect(
           Object.keys((launches[0]?.options.mcpServers as Record<string, unknown>) ?? {}).sort(),
-        ).toEqual(["docs", "agentlink"]);
+        ).toEqual(["agentlink", "docs"]);
         expect(launches[1]?.options.mcpServersDelivery).toBeUndefined();
         expect(
           Object.keys((launches[1]?.options.mcpServers as Record<string, unknown>) ?? {}),

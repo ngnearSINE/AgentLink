@@ -4434,7 +4434,7 @@ held until it has, but the page may register its listener later, so have the pag
 first.
 
 The page cannot use storage, cookies, popups, forms, downloads or navigation, and has no network
-beyond the `csp` origins. It sees `document.documentElement.dataset.agentLinkPlatform` set to `"ios"`,
+beyond the `csp` origins. It sees `document.documentElement.dataset.agentlinkPlatform` set to `"ios"`,
 `"android"` or `"web"`. Only `https` and `wss` origins are accepted; wildcard-only, scheme-only,
 `http`, IP-address and quoted entries are dropped and reported through `onError` (`type: "csp"`). A
 page that navigates itself cannot be stopped before the request on web: on web the frame is replaced

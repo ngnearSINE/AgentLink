@@ -45,13 +45,21 @@ const KEEP_EVERYWHERE = [
 // A numbered link in prose or a comment points at a real upstream discussion. In tests the
 // same URL is fixture data that has to agree with the rest of the fixture.
 const UPSTREAM_REFERENCE =
-  /https:\/\/github\.com\/getpaseo\/paseo\/(?:issues|pull|discussions|commit|compare)\/[\w.#-]+/g;
+  /https:\/\/github\.com\/getpaseo\/paseo\/(?:issues|pull|discussions|commit|compare)\/(?!new\b)[\w.#-]+/g;
 const UPSTREAM_LINK = /https:\/\/github\.com\/getpaseo\/paseo\/(?!releases)[^\s"'`)>\]]*/g;
 
 const REPLACEMENTS = [
+  // Distinct names that would otherwise become the same as another one.
+  [/relay-next\.paseo\.sh/g, `relay-next.${PRODUCT.host}`],
+  [/@paseo\/plugin(?![\w-])/g, "@agent-link/plugin"],
+  // A `data-paseo-…` attribute as a dataset key. An inner capital would become another hyphen.
+  [/(?<=dataset\.)paseo(?=[A-Z])/g, "agentlink"],
+  [/\bpaseo(?=Markdown(?:Tag|Language|ImageSources|Ignore)\b)/g, "agentlink"],
   [/ghcr\.io\/getpaseo\/paseo/g, PRODUCT.image],
   [/(?<!@)\bgetpaseo\/paseo(?![\w-])/g, PRODUCT.repository],
   [/(?<!@)\bGetPaseo\/Paseo(?![\w-])/g, PRODUCT.repository],
+  // Inside a regular expression literal.
+  [/(?<!@)\bgetpaseo\\\/paseo(?![\w-])/g, PRODUCT.repository.replace("/", "\\/")],
   // The same repository written as an owner and a name, such as `owner: "getpaseo", repo: "paseo"`.
   // The updater downloads from it, so a missed one would trust somebody else's releases.
   [
@@ -62,7 +70,7 @@ const REPLACEMENTS = [
   [/(?<=github\.com\/)getpaseo(?![\w/-])/g, REPOSITORY_OWNER],
   [/@getpaseo(?=\/|\b)/g, "@agentlink"],
   [
-    /(?<![\w-])(?:(?:app|relay|relay-next)(\\*)\.)?paseo(\\*)\.sh(?![\w-])/g,
+    /(?<![\w-])(?:(?:app|relay)(\\*)\.)?paseo(\\*)\.sh(?![\w-])/g,
     (_match, first, second) =>
       PRODUCT.host.replaceAll(".", `${first || second ? (first ?? second) : ""}.`),
   ],

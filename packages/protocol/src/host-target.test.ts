@@ -109,7 +109,7 @@ function requireSocketTarget(target: ReturnType<typeof parseHostTarget>) {
 }
 
 test("v3 offers and relay://?route= URIs dial routeId while keeping HostTarget.description free of routeId", () => {
-  const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+  const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
   const v3Offer = {
     v: 3,
     serverId: "srv_host",
@@ -160,7 +160,7 @@ test("keeps HostTarget.description completely free of invite on tcp://, relay://
     relay: {
       endpoint: "agentlink.ngnear.dev:443",
       useTls: true,
-      routeId: "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq",
+      routeId: "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa",
     },
     invite,
   };

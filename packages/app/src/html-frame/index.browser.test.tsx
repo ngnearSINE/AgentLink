@@ -66,7 +66,7 @@ describe("HtmlFrame on web", () => {
     const messages: unknown[] = [];
     await mount({
       html: `<p id="p">hi</p><script>
-        window.parent.postMessage({ platform: document.documentElement.dataset.agentLinkPlatform }, "*");
+        window.parent.postMessage({ platform: document.documentElement.dataset.agentlinkPlatform }, "*");
         window.parent.postMessage([1, 2, 3], "*");
       </script>`,
       onMessage: (message) => messages.push(message),

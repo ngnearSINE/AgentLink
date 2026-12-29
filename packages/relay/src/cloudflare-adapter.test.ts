@@ -435,7 +435,7 @@ describe("relay worker endpoint routing", () => {
     const get = vi.fn(() => ({ fetch }));
     const idFromName = vi.fn(() => ({ toString: () => "id" }));
 
-    const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+    const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
     const response = await relayWorker.fetch(
       new Request(`https://relay.test/ws?serverId=${routeId}&role=server&v=2`),
       { RELAY: { idFromName, get } } as unknown as RelayEnvArg,
@@ -452,7 +452,7 @@ describe("relay worker endpoint routing", () => {
     const get = vi.fn(() => ({ fetch }));
     const idFromName = vi.fn(() => ({ toString: () => "id" }));
 
-    const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+    const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
     const response = await relayWorker.fetch(
       new Request(`https://relay.test/ws?serverId=${routeId}&role=server&v=2`, {
         headers: { Authorization: "Bearer preimage.v1.bad" },
@@ -487,7 +487,7 @@ describe("relay worker endpoint routing", () => {
     const get = vi.fn(() => ({ fetch }));
     const idFromName = vi.fn(() => ({ toString: () => "id" }));
 
-    const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+    const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
     const response = await relayWorker.fetch(
       new Request(`https://relay.test/ws?serverId=${routeId}&role=server&v=2`, {
         headers: { Authorization: `Bearer preimage.v1.${"A".repeat(43)}` },
@@ -505,7 +505,7 @@ describe("relay worker endpoint routing", () => {
     const get = vi.fn(() => ({ fetch }));
     const idFromName = vi.fn(() => ({ toString: () => "id" }));
 
-    const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+    const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
     const response = await relayWorker.fetch(
       new Request(`https://relay.test/ws?serverId=${routeId}&role=client&v=2`),
       { RELAY: { idFromName, get } } as unknown as RelayEnvArg,

@@ -319,26 +319,21 @@ async function expectContributionRemoved(page: Page, title: string): Promise<voi
 }
 
 async function expectPluginSourceDocsOpen(page: Page): Promise<void> {
-  const requestedPage = page
-    .context()
-    .waitForEvent(
-      "request",
-      (request) =>
-        request.isNavigationRequest() && request.url().startsWith("https://agentlink.ngnear.dev/"),
-    );
-  const docsPagePromise = page.context().waitForEvent("page");
+  // The page itself is another deployment, so answer for it and check only where the link leads.
+  const context = page.context();
+  const website = "https://agentlink.ngnear.dev/**";
+  await context.route(website, (route) => route.fulfill({ contentType: "text/html", body: "" }));
+  const docsPagePromise = context.waitForEvent("page");
   await page.getByRole("link", { name: "Docs", exact: true }).click();
-  const request = await requestedPage;
   const docsPage = await docsPagePromise;
   try {
-    expect(new URL(request.url()).pathname).toBe("/docs/plugins/reference");
-    // The deployed site can redirect while the matching website change is still in this PR.
     await docsPage.waitForURL(
-      (url) => url.origin === "https://agentlink.ngnear.dev" && url.hash === "#plugin-sources",
+      "https://agentlink.ngnear.dev/docs/plugins/reference#plugin-sources",
       { waitUntil: "commit" },
     );
   } finally {
     await docsPage.close();
+    await context.unroute(website);
   }
 }
 

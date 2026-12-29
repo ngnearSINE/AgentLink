@@ -342,16 +342,16 @@ describe("FloatingPlusLauncher", () => {
 
     const pills = Array.from(container.querySelectorAll('[data-testid^="floating-pill-srv-"]'));
     expect(pills.map((pill) => pill.getAttribute("data-testid"))).toEqual([
+      "floating-pill-srv-dev:p-agentlink",
       "floating-pill-srv-dev:p-game",
       "floating-pill-srv-dev:p-leads",
-      "floating-pill-srv-dev:p-agentlink",
     ]);
 
-    const iconTexts = ["srv-dev:p-game", "srv-dev:p-leads", "srv-dev:p-agentlink"].map((key) => {
+    const iconTexts = ["srv-dev:p-agentlink", "srv-dev:p-game", "srv-dev:p-leads"].map((key) => {
       const iconNode = container.querySelector(`[data-testid="floating-pill-icon-${key}"]`);
       return iconNode?.textContent?.trim();
     });
-    expect(iconTexts).toEqual(["G", "L", "P"]);
+    expect(iconTexts).toEqual(["A", "G", "L"]);
 
     const hostBadges = container.querySelectorAll('[data-testid="host-badge-srv-dev"]');
     expect(hostBadges).toHaveLength(3);
@@ -397,8 +397,8 @@ describe("FloatingPlusLauncher", () => {
 
     const pills = Array.from(container.querySelectorAll('[data-testid^="floating-pill-srv-"]'));
     expect(pills.map((pill) => pill.getAttribute("data-testid"))).toEqual([
-      "floating-pill-srv-dev:p-leads",
       "floating-pill-srv-dev:p-agentlink",
+      "floating-pill-srv-dev:p-leads",
     ]);
     expect(container.querySelectorAll('[data-testid^="host-badge-"]')).toHaveLength(0);
   });

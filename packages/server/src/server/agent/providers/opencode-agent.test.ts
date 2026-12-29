@@ -1094,7 +1094,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
 
     const custom = modes.find((mode) => mode.id === "agentlink-test-custom");
     expect(custom).toBeDefined();
-    expect(custom!.label).toBe("AgentLink-test-custom");
+    expect(custom!.label).toBe("Agentlink-test-custom");
     expect(custom!.description).toBe("Custom agent defined for AgentLink integration test");
 
     // System agents should not appear as selectable modes

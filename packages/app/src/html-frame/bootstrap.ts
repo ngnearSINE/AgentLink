@@ -15,7 +15,7 @@ const SOURCE = `(function () {
   var PLATFORM = __PLATFORM__;
   var TOKEN = __TOKEN__;
   var root = document.documentElement;
-  root.dataset.agentLinkPlatform = PLATFORM;
+  root.dataset.agentlinkPlatform = PLATFORM;
 
   var send;
   if (PLATFORM === "web") {

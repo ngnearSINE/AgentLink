@@ -443,9 +443,9 @@ const relayPrimary: HostConnection = {
 };
 
 const relayAlternate: HostConnection = {
-  id: "relay:agentlink.ngnear.dev:443",
+  id: "relay:relay-next.agentlink.ngnear.dev:443",
   type: "relay",
-  relayEndpoint: "agentlink.ngnear.dev:443",
+  relayEndpoint: "relay-next.agentlink.ngnear.dev:443",
   daemonPublicKeyB64: "pk_test",
 };
 
@@ -1435,9 +1435,9 @@ describe("HostRuntimeController", () => {
         daemonPublicKeyB64: "pk_test",
       };
       const alternative: HostConnection = {
-        id: "relay:agentlink.ngnear.dev:443",
+        id: "relay:relay-next.agentlink.ngnear.dev:443",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "relay-next.agentlink.ngnear.dev:443",
         daemonPublicKeyB64: "pk_test",
       };
       const host = makeHost({
@@ -1520,9 +1520,9 @@ describe("HostRuntimeController", () => {
       daemonPublicKeyB64: "pk_test",
     };
     const alternative: HostConnection = {
-      id: "relay:agentlink.ngnear.dev:443",
+      id: "relay:relay-next.agentlink.ngnear.dev:443",
       type: "relay",
-      relayEndpoint: "agentlink.ngnear.dev:443",
+      relayEndpoint: "relay-next.agentlink.ngnear.dev:443",
       daemonPublicKeyB64: "pk_test",
     };
     const host = makeHost({
@@ -6109,7 +6109,7 @@ describe("HostRuntimeStore", () => {
     });
 
     it("uses calm changedConnection, updates routeId in place, and keeps password + security pin when v3 offer rotates routeId", async () => {
-      const routeA = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+      const routeA = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
       const routeB = "rt-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
       const savedV3Relay: HostConnection = {
         id: "relay:wss:agentlink.ngnear.dev:443",
@@ -6203,7 +6203,7 @@ describe("HostRuntimeStore", () => {
     });
 
     it("upgrades saved v2 relay connection to v3 routeId via calm changedConnection while preserving password and security pin", async () => {
-      const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+      const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
       const savedV2Relay: HostConnection = {
         id: "relay:wss:agentlink.ngnear.dev:443",
         type: "relay",
@@ -6268,7 +6268,7 @@ describe("HostRuntimeStore", () => {
     });
 
     it("handles saved v3 relay connection receiving a v2 offer via calm changedConnection, clearing routeId and preserving password and security pin", async () => {
-      const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+      const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
       const savedV3Relay: HostConnection = {
         id: "relay:wss:agentlink.ngnear.dev:443",
         type: "relay",
@@ -6342,7 +6342,7 @@ describe("HostRuntimeStore", () => {
     });
 
     it("still triggers red keyChanged and wipes saved password when v3 offer has a different key", async () => {
-      const routeA = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+      const routeA = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
       const routeB = "rt-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
       const savedV3Relay: HostConnection = {
         id: "relay:wss:agentlink.ngnear.dev:443",
@@ -6405,7 +6405,7 @@ describe("HostRuntimeStore", () => {
     });
 
     it("does not send a direct-only host's saved password when probing an unverified relay key", async () => {
-      const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+      const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
       const directOnly: HostConnection = {
         id: "direct:127.0.0.1:6797",
         type: "directTcp",
@@ -6446,7 +6446,7 @@ describe("HostRuntimeStore", () => {
     });
 
     it("does not send saved password during probe when saved profile has mixed relay keys", async () => {
-      const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+      const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
       const matchingRelay: HostConnection = {
         id: "relay:wss:agentlink.ngnear.dev:443",
         type: "relay",

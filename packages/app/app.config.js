@@ -125,6 +125,16 @@ function resolveVariant(appVariant, isAndroidNightly) {
   return variants[appVariant] ?? variants.production;
 }
 
+// Expo delivers push notifications per project. Without one the app never asks for a push token.
+function resolveExpoProject() {
+  const projectId = readTrimmedEnv("AGENTLINK_EAS_PROJECT_ID");
+  if (!projectId) return { extra: {}, config: {} };
+  return {
+    extra: { eas: { projectId } },
+    config: { owner: readTrimmedEnv("AGENTLINK_EAS_OWNER") },
+  };
+}
+
 module.exports = ({ config } = {}) => {
   const appVariant = process.env.APP_VARIANT ?? "production";
   const isFdroidBuild = process.env.AGENTLINK_FDROID_BUILD === "1";
@@ -139,7 +149,7 @@ module.exports = ({ config } = {}) => {
     : (config?.version ?? pkg.version);
   const nightlyCommit = readTrimmedEnv("AGENTLINK_NIGHTLY_COMMIT");
 
-  const easProjectId = readTrimmedEnv("AGENTLINK_EAS_PROJECT_ID");
+  const expoProject = resolveExpoProject();
   const buildProfile = resolveBuildProfile(isFdroidBuild);
   const variant = resolveVariant(appVariant, isAndroidNightly);
   const appConfigVersion = getAppConfigVersion(nightlyVersionInput, {
@@ -264,9 +274,8 @@ module.exports = ({ config } = {}) => {
       diagnosticRevision: process.env.AGENTLINK_DIAGNOSTIC_REVISION,
       diagnosticBuildTime: process.env.AGENTLINK_DIAGNOSTIC_BUILD_TIME,
       router: {},
-      // Expo delivers push notifications per project. Without one the app never asks for a push token.
-      ...(easProjectId ? { eas: { projectId: easProjectId } } : {}),
+      ...expoProject.extra,
     },
-    ...(easProjectId ? { owner: readTrimmedEnv("AGENTLINK_EAS_OWNER") } : {}),
+    ...expoProject.config,
   };
 };

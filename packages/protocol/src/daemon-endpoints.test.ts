@@ -144,7 +144,7 @@ describe("relay websocket URL versioning", () => {
   });
 
   test("uses routeId in ?serverId= when provided and falls back to serverId", () => {
-    const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+    const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
     const withRoute = new URL(
       buildRelayWebSocketUrl({
         endpoint: "agentlink.ngnear.dev:443",
@@ -310,7 +310,7 @@ describe("relay connection URI security mode", () => {
   });
 
   test("round-trips v: 3 route= query parameter through relay:// and #connect= URIs", () => {
-    const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+    const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
     const parts = {
       offer: {
         v: 3 as const,
@@ -333,7 +333,7 @@ describe("relay connection URI security mode", () => {
   });
 
   test("applies port-443 TLS default when serializing v3 offers that omit useTls while preserving explicit false", () => {
-    const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+    const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
     const omittedTlsUri = serializeRelayConnectionUri({
       offer: {
         v: 3,
@@ -361,13 +361,13 @@ describe("relay connection URI security mode", () => {
     "relay://relay.example.com:443/srv_test?key=k&route=",
     "relay://relay.example.com:443/srv_test?key=k&route=srv_other",
     "relay://relay.example.com:443/srv_test?key=k&route=rt-bad",
-    "relay://relay.example.com:443/srv_test?key=k&route=rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq&route=rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq",
+    "relay://relay.example.com:443/srv_test?key=k&route=rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa&route=rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa",
   ])("rejects invalid route parameter in %s", (badUri) => {
     expect(() => parseRelayConnectionUri(badUri)).toThrow();
   });
 
   test("round-trips invite query parameter on relay:// URIs", () => {
-    const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+    const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
     const parts = {
       offer: {
         v: 3 as const,
@@ -385,7 +385,7 @@ describe("relay connection URI security mode", () => {
   });
 
   test("serializes the relay invitation from the offer only", () => {
-    const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+    const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
     const offer = {
       v: 3 as const,
       serverId: "srv_test",
