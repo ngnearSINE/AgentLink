@@ -77,7 +77,7 @@ describe("cutover proxy", () => {
     expect(origin.received()).toEqual([
       {
         method: "GET",
-        path: "/ws?serverId=srv_prod&role=server&v=2",
+        path: "/server/ws?serverId=srv_prod&role=server&v=2",
         probe: "production",
       },
     ]);

@@ -325,7 +325,7 @@ describe("relay connection URI security mode", () => {
 
     const uri = serializeRelayConnectionUri(parts);
     const parsedUrl = new URL(uri);
-    expect(parsedUrl.pathname).toBe("/srv_test");
+    expect(parsedUrl.pathname).toBe("/server/srv_test");
     expect(parsedUrl.searchParams.get("route")).toBe(routeId);
     expect(parseRelayConnectionUri(uri)).toEqual(parts);
     expect(
