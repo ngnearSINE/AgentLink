@@ -41,6 +41,7 @@ import {
   pluginRequirements,
   withInstalledPreparedPlugins,
 } from "../support/helpers/plugin-fixture";
+import { answerForWebsite } from "../support/helpers/website";
 import {
   backToPlugins,
   clearSearch,
@@ -319,11 +320,8 @@ async function expectContributionRemoved(page: Page, title: string): Promise<voi
 }
 
 async function expectPluginSourceDocsOpen(page: Page): Promise<void> {
-  // The page itself is another deployment, so answer for it and check only where the link leads.
-  const context = page.context();
-  const website = "https://agentlink.ngnear.dev/**";
-  await context.route(website, (route) => route.fulfill({ contentType: "text/html", body: "" }));
-  const docsPagePromise = context.waitForEvent("page");
+  await answerForWebsite(page.context());
+  const docsPagePromise = page.context().waitForEvent("page");
   await page.getByRole("link", { name: "Docs", exact: true }).click();
   const docsPage = await docsPagePromise;
   try {
@@ -333,7 +331,6 @@ async function expectPluginSourceDocsOpen(page: Page): Promise<void> {
     );
   } finally {
     await docsPage.close();
-    await context.unroute(website);
   }
 }
 

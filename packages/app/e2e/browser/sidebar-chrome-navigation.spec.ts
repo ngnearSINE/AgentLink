@@ -62,6 +62,7 @@ import {
   openFooterOverflow,
   seedDockedSidebarWidth,
 } from "../support/helpers/sidebar-footer-overflow";
+import { answerForWebsite } from "../support/helpers/website";
 import {
   expectFooterIconRow,
   expectFooterItemHidden,
@@ -427,6 +428,8 @@ test.describe("Sidebar chrome, help, and settings", () => {
       "- Fixed an older thing",
       "",
     ]);
+
+    await answerForWebsite(page.context());
 
     await gotoAppShell(page);
 
