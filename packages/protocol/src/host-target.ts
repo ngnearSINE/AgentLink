@@ -7,8 +7,8 @@ import {
   parseConnectionUri,
   parseRelayConnectionUri,
   shouldUseTlsForDefaultHostedRelay,
+  splitRelayEndpoint,
 } from "./daemon-endpoints.js";
-import { splitRelayEndpoint } from "./relay-endpoints.js";
 import { parseSshTransportUri, type SshTransportTarget } from "./ssh-transport.js";
 
 export type HostTarget =

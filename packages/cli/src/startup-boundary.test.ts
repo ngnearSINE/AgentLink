@@ -130,7 +130,8 @@ describe("CLI startup import boundary", () => {
         .filter((url) => url.startsWith("file://"));
       expect(loadedFileUrls.length).toBeGreaterThan(0);
       // The entry resolves the AgentLink home for the compile cache before it loads run.js.
-      expect(loadedFileUrls.length).toBeLessThan(13);
+      // Relay settings share the endpoint code, so the bundler gives it a small chunk of its own.
+      expect(loadedFileUrls.length).toBeLessThan(14);
       const forbiddenLoaded = loadedFileUrls.filter(isForbiddenImport);
       expect(forbiddenLoaded).toEqual([]);
     },

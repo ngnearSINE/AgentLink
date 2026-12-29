@@ -1,3 +1,5 @@
+import { normalizeRelayPath, splitRelayEndpoint } from "./daemon-endpoints.js";
+
 export const DEFAULT_RELAY_ENDPOINT = "agent.ngnear.dev:443/server";
 
 export interface RelayEndpoint {
@@ -28,27 +30,6 @@ function schemeUsesTls(scheme: string): boolean | undefined {
 export type RelayAddressResult =
   | { ok: true; endpoint: string; impliedUseTls: boolean | null }
   | { ok: false; error: string };
-
-const RELAY_PATH = /^(?:\/[\w.~-]+)+$/;
-
-/**
- * The part of a relay address after its port, without the `/ws` that its socket adds. Empty for a
- * relay that has its host to itself, null when it cannot be a path.
- */
-function normalizeRelayPath(raw: string): string | null {
-  const path = raw.replace(/\/$/, "").replace(/\/ws$/, "");
-  if (path === "") return "";
-  const climbs = path.split("/").some((segment) => segment === "." || segment === "..");
-  return RELAY_PATH.test(path) && !climbs ? path : null;
-}
-
-/** Takes a relay endpoint apart. Throws when what follows the port is not a relay's path. */
-export function splitRelayEndpoint(endpoint: string): { hostPort: string; path: string } {
-  const [hostPort] = endpoint.split("/", 1);
-  const path = normalizeRelayPath(endpoint.slice(hostPort.length));
-  if (path === null) throw new Error("Invalid relay path");
-  return { hostPort, path };
-}
 
 interface RelayAuthority {
   host: string;

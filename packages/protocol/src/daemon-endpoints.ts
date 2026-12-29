@@ -3,7 +3,6 @@ import {
   isRelayPreimageRouteId,
   type ConnectionOffer,
 } from "./connection-offer-wire.js";
-import { splitRelayEndpoint } from "./relay-endpoints.js";
 
 export interface HostPortParts {
   host: string;
@@ -187,6 +186,27 @@ export function parseHostPort(input: string): HostPortParts {
 export function normalizeHostPort(input: string): string {
   const { host, port, isIpv6 } = parseHostPort(input);
   return isIpv6 ? `[${host}]:${port}` : `${host}:${port}`;
+}
+
+const RELAY_PATH = /^(?:\/[\w.~-]+)+$/;
+
+/**
+ * The part of a relay address after its port, without the `/ws` that its socket adds. Empty for a
+ * relay that has its host to itself, null when it cannot be a path.
+ */
+export function normalizeRelayPath(raw: string): string | null {
+  const path = raw.replace(/\/$/, "").replace(/\/ws$/, "");
+  if (path === "") return "";
+  const climbs = path.split("/").some((segment) => segment === "." || segment === "..");
+  return RELAY_PATH.test(path) && !climbs ? path : null;
+}
+
+/** Takes a relay endpoint apart. Throws when what follows the port is not a relay's path. */
+export function splitRelayEndpoint(endpoint: string): { hostPort: string; path: string } {
+  const [hostPort] = endpoint.split("/", 1);
+  const path = normalizeRelayPath(endpoint.slice(hostPort.length));
+  if (path === null) throw new Error("Invalid relay path");
+  return { hostPort, path };
 }
 
 /** {@link normalizeHostPort} for a relay, which may have a path after its port. */
