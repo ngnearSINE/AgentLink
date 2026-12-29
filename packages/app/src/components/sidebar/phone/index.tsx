@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import {
   AGENTLINK_LOCKUP_HEIGHT,
-  AGENTLINK_LOCKUP_STROKE_WIDTH,
+  AGENTLINK_LOCKUP_INK_LEFT,
   AgentLinkLockup,
 } from "@/components/icons/agentlink-logo";
 import { useRetainedPanelActive } from "@/components/retained-panel";
@@ -169,15 +169,12 @@ export const PhoneSidebarChrome = memo(function PhoneSidebarChrome({
  * flush in the line and stays vertically centred with the AgentLink lockup.
  */
 const TOP_LINE_HEIGHT = FLOATING_CONTROL_SIZE;
-/** Matches the website's `SiteHeader` and `DocsSidebar` lockup height (`h-[22px]`). */
-const LOCKUP_HEIGHT = 22;
-/**
- * Visible left ink inset of the canonical 580×144 AgentLink lockup (`minX 13.29` minus half-stroke
- * `12.49 / 2`), scaled to `LOCKUP_HEIGHT`, so the butterfly's visible ink aligns to the 16pt
- * project-tile rail below.
- */
+/** Matches the website's `SiteHeader` and `DocsSidebar` lockup height (`h-[24px]`). */
+const LOCKUP_HEIGHT = 24;
+/** The lockup's left ink inset at `LOCKUP_HEIGHT`, so the mark's visible ink aligns to the 16pt
+ * project-tile rail below. */
 const LOCKUP_INK_LEFT_OFFSET =
-  ((13.29 - AGENTLINK_LOCKUP_STROKE_WIDTH / 2) * LOCKUP_HEIGHT) / AGENTLINK_LOCKUP_HEIGHT;
+  (AGENTLINK_LOCKUP_INK_LEFT * LOCKUP_HEIGHT) / AGENTLINK_LOCKUP_HEIGHT;
 
 /**
  * The top line (AgentLink lockup on the 16pt left rail and, when not hosted in `VerticalBarSlot`, the
@@ -265,7 +262,7 @@ const styles = StyleSheet.create((theme) => ({
     paddingRight: FLOATING_RAIL,
   },
   logoSlot: {
-    // Optical: pulls the 22pt lockup left so the butterfly's visible ink sits on the 16pt rail.
+    // Optical: pulls the lockup left so the mark's visible ink sits on the 16pt rail.
     marginLeft: -LOCKUP_INK_LEFT_OFFSET,
     flexShrink: 1,
     minWidth: 0,

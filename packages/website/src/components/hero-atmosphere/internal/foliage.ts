@@ -17,7 +17,6 @@ import {
   quadAt,
   radians,
   smoothPath,
-  vec,
 } from "./geometry";
 
 export type LeafShape = "ovate" | "lance";
@@ -183,8 +182,6 @@ export interface SprayOptions {
 
 export interface Spray {
   svg: string;
-  /** A point near the tip of each leaf, where a butterfly could sit. */
-  tips: Vec[];
   leaves: LeafAxis[];
 }
 
@@ -231,7 +228,6 @@ export function spray(origin: Vec, o: SprayOptions, random: Random, depth = 0): 
     });
   }
 
-  const tips: Vec[] = [];
   const leaves: LeafAxis[] = [];
   let leafSvg = "";
   for (let i = 0; i < o.leaves; i++) {
@@ -279,7 +275,6 @@ export function spray(origin: Vec, o: SprayOptions, random: Random, depth = 0): 
       },
       random,
     );
-    tips.push(vec(lerp(grown.mid.x, grown.tip.x, 0.62), lerp(grown.mid.y, grown.tip.y, 0.62)));
     leaves.push({ mid: grown.mid, tip: grown.tip });
     let stalk = "";
     if (petiole) {
@@ -307,10 +302,9 @@ export function spray(origin: Vec, o: SprayOptions, random: Random, depth = 0): 
       depth + 1,
     );
     branchSvg += child.svg;
-    tips.push(...child.tips);
     leaves.push(...child.leaves);
   }
 
   // Leaves toward the tip sit above earlier ones.
-  return { svg: `<g>${branchSvg}${stem}${leafSvg}</g>`, tips, leaves };
+  return { svg: `<g>${branchSvg}${stem}${leafSvg}</g>`, leaves };
 }

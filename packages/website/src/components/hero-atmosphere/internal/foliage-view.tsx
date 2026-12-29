@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { UNDERSTORY_ATTR } from "./motion";
+import { SPRAY_ATTR } from "./motion";
 import { CLEARING, type Layer, type SceneSpray, understoryScene } from "./scene";
 
 // The scene is generated once, when this chunk loads in the browser.
@@ -16,10 +16,8 @@ const FOLIAGE_STYLE: StyleWithVariables = {
 
 interface SprayView {
   index: number;
-  spray: SceneSpray;
   style: CSSProperties;
   svg: { __html: string };
-  perchStyles: Map<string, CSSProperties>;
 }
 
 const SPRAYS_BY_LAYER = new Map<Layer, SprayView[]>(
@@ -32,10 +30,8 @@ const SPRAYS_BY_LAYER = new Map<Layer, SprayView[]>(
       return [
         {
           index,
-          spray,
           style: sprayStyle(spray),
           svg: { __html: spray.svg },
-          perchStyles: new Map(spray.perches.map((p) => [p.id, { left: p.x, top: p.y }])),
         },
       ];
     }),
@@ -69,7 +65,7 @@ export function Foliage() {
 }
 
 function SprayElement({ view }: { view: SprayView }) {
-  const attributes = { [UNDERSTORY_ATTR.spray]: view.index };
+  const attributes = { [SPRAY_ATTR]: view.index };
   return (
     <div {...attributes} className="understory-spray" style={view.style}>
       <svg
@@ -81,14 +77,6 @@ function SprayElement({ view }: { view: SprayView }) {
         strokeLinejoin="round"
         dangerouslySetInnerHTML={view.svg}
       />
-      {view.spray.perches.map((perch) => (
-        <i
-          key={perch.id}
-          {...{ [UNDERSTORY_ATTR.perch]: perch.id }}
-          className="understory-perch"
-          style={view.perchStyles.get(perch.id)}
-        />
-      ))}
     </div>
   );
 }

@@ -33,7 +33,7 @@ describe("agentlink brand assets", () => {
 
     expect(agentLinkHtml).toContain('viewBox="0 0 700 700"');
     expect(agentLinkHtml).toContain('stroke="currentColor"');
-    expect(agentLinkHtml).toContain('stroke-width="50"');
+    expect(agentLinkHtml).toContain('stroke-width="60"');
     expect(extractPathData(agentLinkHtml)).toEqual(extractPathData(canonicalAgentLink));
 
     expect(hubHtml).toContain('viewBox="0 0 700 700"');
@@ -42,10 +42,10 @@ describe("agentlink brand assets", () => {
     expect(extractPathData(hubHtml)).toEqual(extractPathData(canonicalHub));
   });
 
-  it("renders canonical AgentLink, AgentLink Hub, and Hub lockups at shared 144-unit height", () => {
+  it("renders canonical AgentLink, AgentLink Hub, and Hub lockups at shared 156-unit height", () => {
     const cases = [
-      { Component: AgentLinkLockup, file: "lockups/agentlink-white.svg", width: 580 },
-      { Component: AgentLinkHubLockup, file: "lockups/agentlink-hub-white.svg", width: 842 },
+      { Component: AgentLinkLockup, file: "lockups/agentlink-white.svg", width: 806 },
+      { Component: AgentLinkHubLockup, file: "lockups/agentlink-hub-white.svg", width: 1073 },
       { Component: HubLockup, file: "lockups/hub-white.svg", width: 461 },
     ];
 
@@ -53,9 +53,9 @@ describe("agentlink brand assets", () => {
       const html = renderToStaticMarkup(<Component className="h-6 w-auto" />);
       const canonical = readFileSync(path.join(BRAND_ROOT, file), "utf8");
 
-      expect(html).toContain(`viewBox="0 0 ${width} 144"`);
+      expect(html).toContain(`viewBox="0 0 ${width} 156"`);
       expect(html).toContain(`width="${width}"`);
-      expect(html).toContain('height="144"');
+      expect(html).toContain('height="156"');
       expect(html).toContain('stroke="currentColor"');
       expect(html).toContain('fill="currentColor"');
       expect(extractPathData(html)).toEqual(extractPathData(canonical));
@@ -71,8 +71,8 @@ describe("agentlink brand assets", () => {
       "utf8",
     );
 
-    expect(html).toContain('viewBox="0 0 798 144"');
-    expect(html).toContain('width="798"');
+    expect(html).toContain('viewBox="0 0 1029 156"');
+    expect(html).toContain('width="1029"');
     expect(html).toContain('transform="translate(-44 0)"');
     expect(extractPathData(html)).toEqual(extractPathData(canonical));
   });

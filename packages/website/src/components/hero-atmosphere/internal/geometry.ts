@@ -33,11 +33,6 @@ export function clamp(x: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, x));
 }
 
-/** The shortest turn, in degrees from -180 to 180, from one heading to another. Headings may be any size. */
-export function turnTo(from: number, to: number): number {
-  return ((((to - from) % 360) + 540) % 360) - 180;
-}
-
 function normalize(a: Vec): Vec {
   const length = Math.hypot(a.x, a.y) || 1;
   return vec(a.x / length, a.y / length);

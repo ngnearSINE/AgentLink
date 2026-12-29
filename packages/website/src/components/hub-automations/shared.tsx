@@ -118,7 +118,7 @@ export function MoAvatar({
 }
 
 /**
- * AgentLink bot avatar using the canonical AgentLink butterfly mark (`AgentLinkMark`).
+ * AgentLink bot avatar using the canonical AgentLink mark (`AgentLinkMark`).
  * Used consistently for `agentlink-bot` across Slack, GitHub, Linear, Discord, Schedules, and Webhooks.
  */
 export function AgentLinkBotAvatar({

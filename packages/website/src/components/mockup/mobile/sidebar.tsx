@@ -66,7 +66,7 @@ export function MobileSidebar() {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-mock-surface0 [&>*]:shrink-0 px-[16px] pt-[6px] text-[15px]">
       <div className="flex items-center justify-between">
-        <AgentLinkLockup height={22} width={89} />
+        <AgentLinkLockup height={24} width={124} />
         <GlassCapsule>
           <FilterGlyph />
           <HostsGlyph />

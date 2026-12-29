@@ -68,7 +68,7 @@ export function HubLandingFlow() {
 
       <div className="rounded-xl bg-surface-active px-5 py-5 text-center">
         <p className="flex justify-center">
-          <HubLockup className="h-5 w-auto text-foreground" />
+          <HubLockup className="h-[22px] w-auto text-foreground" />
           <span className="sr-only">{t("hub.shape.hub")}</span>
         </p>
         <p className="mt-2 text-[13px] text-muted-foreground">{t("hub.shape.hubHosting")}</p>
@@ -122,7 +122,7 @@ export function HubArchitectureDiagram() {
 
         <div className="w-full max-w-xs rounded-xl border border-emphasis/50 bg-emphasis/[0.10] px-6 py-5 text-center">
           <p className="flex justify-center">
-            <HubLockup className="h-[22px] w-auto text-foreground" />
+            <HubLockup className="h-[24px] w-auto text-foreground" />
             <span className="sr-only">{t("hub.shape.hub")}</span>
           </p>
           <p className="mt-1.5 text-xs text-muted-foreground">{t("hub.shape.hubHosting")}</p>

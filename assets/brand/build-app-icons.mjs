@@ -1,8 +1,8 @@
-// Generates every AgentLink app icon from the canonical butterfly mark.
+// Generates every AgentLink app icon, favicon, and the website's share image from the canonical mark.
 //
 //   node assets/brand/build-app-icons.mjs
 //
-// The artwork is the white butterfly on a black tile. A desktop development build gets the same
+// The artwork is the white mark on a black tile. A desktop development build gets the same
 // tile drawn as a blueprint, so it is never mistaken for an installed app.
 //
 // The icons that ship are flat. Each platform masks and lights its own icons, and artwork that
@@ -39,24 +39,21 @@ const LINUX_TILE_ON_CANVAS = 928 / CANVAS;
 const TILE = 700;
 const TILE_RADIUS = 185;
 const MARK_INK = 527;
-// Desktop keeps extra breathing room on the macOS Dock tile (824/1024 canvas).
-const DESKTOP_MARK_SCALE = 0.9;
-const DESKTOP_MARK_INK_ON_TILE = (MARK_INK * DESKTOP_MARK_SCALE) / TILE;
-
-// iOS and full-bleed square tiles size the open single-stroke butterfly close to Apple's ~80%
-// safe-area keyline (~11% edge margin, matching neighboring icons on the Home Screen).
-const MOBILE_MARK_INK_ON_TILE = 0.78;
+// The mark is a tall letter that stands on two feet near the corners, so it needs more air on a
+// tile than a round glyph of the same height would.
+const DESKTOP_MARK_INK_ON_TILE = 0.64;
+const DESKTOP_MARK_SCALE = (DESKTOP_MARK_INK_ON_TILE * TILE) / MARK_INK;
+const MOBILE_MARK_INK_ON_TILE = 0.64;
 const MOBILE_MARK_SCALE = (MOBILE_MARK_INK_ON_TILE * TILE) / MARK_INK;
 
-// Android adaptive icons use a 108dp canvas with a 72dp visible viewport and a 66dp circular safe
-// zone. Because the butterfly's diagonal span is ~1.16x its bounding box, 56dp height fills 77.8%
-// of the 72dp visible area while keeping its 65dp circumscribed circle inside the 66dp safe zone.
-const ANDROID_ADAPTIVE_MARK_INK = 56 / 108;
-// W3C maskable PWA icons guarantee an inner safe circle of 80% diameter. At 68% bounding-box ink,
-// the butterfly's circumscribed circle is 79% of the canvas.
-const PWA_MASKABLE_MARK_INK_ON_TILE = 0.68;
+// The mark's circumscribed circle is 1.32x its ink height. Android adaptive icons use a 108dp
+// canvas with a 66dp circular safe zone, which a 48dp mark (63dp circle) stays inside.
+const ANDROID_ADAPTIVE_MARK_INK = 48 / 108;
+// W3C maskable PWA icons guarantee an inner safe circle of 80% diameter; at 58% ink the circle is
+// 77% of the canvas.
+const PWA_MASKABLE_MARK_INK_ON_TILE = 0.58;
 const PWA_MASKABLE_MARK_SCALE = (PWA_MASKABLE_MARK_INK_ON_TILE * TILE) / MARK_INK;
-const NOTIFICATION_MARK_INK = 0.75;
+const NOTIFICATION_MARK_INK = 0.84;
 
 // Apple's continuous corner. Each pair is a distance back along the incoming edge and a distance
 // along the outgoing edge, in units of the corner radius.
@@ -376,12 +373,12 @@ async function encodeIcns(icon) {
 // tile: the OS adds the mask, margin, Liquid Glass lighting, and dark/tinted/clear variants. The
 // mark stays opaque so it reads as solid white on the black tile.
 function iconComposerFiles({ inkOnTile, squares }) {
-  const layer = "butterfly.svg";
+  const layer = "mark.svg";
   const document = {
     fill: { solid: "srgb:0.00000,0.00000,0.00000,1.00000" },
     groups: [
       {
-        layers: [{ "image-name": layer, name: "butterfly" }],
+        layers: [{ "image-name": layer, name: "mark" }],
         shadow: { kind: "neutral", opacity: 0.5 },
         translucency: { enabled: false, value: 0.5 },
       },
@@ -491,6 +488,56 @@ async function buildMobileIcons() {
   write("fastlane/metadata/android/en-US/images/icon.png", await square.opaquePng(512));
 }
 
+// A browser tab draws these at 16 to 32 pixels, so the mark fills more of the tile than it does on
+// an app icon. The dot in the corner tells whether agents are running or need attention.
+const FAVICON_TILE_RADIUS = 156;
+const FAVICON_SIZE = 48;
+const FAVICON_STATUS_DOTS = { "": null, "-running": "#3b82f6", "-attention": "#22c55e" };
+
+function faviconSvg(dot) {
+  return [
+    `<svg width="${FAVICON_SIZE}" height="${FAVICON_SIZE}" viewBox="0 0 ${TILE} ${TILE}" fill="none" xmlns="http://www.w3.org/2000/svg">`,
+    `  <rect width="${TILE}" height="${TILE}" rx="${FAVICON_TILE_RADIUS}" fill="#000000" />`,
+    `  ${brandMark("#FFFFFF")}`,
+    ...(dot ? [`  <circle cx="570" cy="570" r="130" fill="${dot}" />`] : []),
+    "</svg>",
+    "",
+  ].join("\n");
+}
+
+async function buildFavicons() {
+  const plain = rasterizer(faviconSvg(null));
+  const images = "packages/app/assets/images";
+  write(`${images}/favicon.png`, await plain.png(FAVICON_SIZE));
+  for (const [suffix, dot] of Object.entries(FAVICON_STATUS_DOTS)) {
+    const png = await rasterizer(faviconSvg(dot)).png(FAVICON_SIZE);
+    for (const scheme of ["dark", "light"]) {
+      write(`${images}/favicon-${scheme}${suffix}.png`, png);
+    }
+  }
+  const icoEntries = [];
+  for (const size of [48, 32, 16]) {
+    icoEntries.push({ size, png: await plain.png(size) });
+  }
+  write("packages/website/public/favicon.ico", encodeIco(icoEntries));
+  write("packages/website/public/favicon.svg", faviconSvg(null));
+  write("packages/website/public/logo.svg", readFileSync(brandMarkPath));
+}
+
+// The picture a link to the website unfurls into: the lockup, centred on black.
+async function buildShareImage() {
+  const [width, height] = [1200, 630];
+  const lockup = await sharp(path.join(brandDir, "lockups/agentlink-white.svg"), { density: 300 })
+    .resize({ width: 640 })
+    .png()
+    .toBuffer();
+  const image = await sharp({ create: { width, height, channels: 3, background: "#0a0a0a" } })
+    .composite([{ input: lockup, gravity: "centre" }])
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+  write("packages/website/public/og-image.png", image);
+}
+
 async function buildLitIcons() {
   for (const [file, artwork] of [
     ["agentlink-lit.png", PRODUCTION],
@@ -503,4 +550,6 @@ async function buildLitIcons() {
 
 await buildDesktopIcons();
 await buildMobileIcons();
+await buildFavicons();
+await buildShareImage();
 await buildLitIcons();

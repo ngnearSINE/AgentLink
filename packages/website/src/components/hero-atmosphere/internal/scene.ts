@@ -1,29 +1,11 @@
-// The Understory scene: botanical sprays framing the hero edges in three depths, the leaf tips a
-// butterfly may land on, and where each butterfly starts. Generated from a fixed seed, so every
-// visit draws the same picture.
-import { type LeafAxis, type Spray, type SprayOptions, spray } from "./foliage";
-import { type Vec, fmt, seededRandom, vec } from "./geometry";
+// The Understory scene: botanical sprays framing the hero edges in three depths. Generated from a
+// fixed seed, so every visit draws the same picture.
+import { type Spray, type SprayOptions, spray } from "./foliage";
+import { fmt, seededRandom, vec } from "./geometry";
 
-import {
-  type Anchor,
-  BUTTERFLIES,
-  type Layer,
-  SPRAYS,
-  type Side,
-  type SpraySpec,
-} from "./arrangement";
+import { type Anchor, type Layer, SPRAYS } from "./arrangement";
 
-export type { Layer, Side } from "./arrangement";
-
-/** A leaf tip a butterfly can sit on, in its spray's coordinates. */
-export interface ScenePerch {
-  id: string;
-  side: Side;
-  x: number;
-  y: number;
-  /** Heading, in degrees, that sits along the leaf. */
-  heading: number;
-}
+export type { Layer } from "./arrangement";
 
 /** Where the cursor can push a spray: sample points along its leaves and their reach. */
 export interface SprayHit {
@@ -53,36 +35,19 @@ export interface SceneSpray {
   top: number;
   sway: IdleSway;
   svg: string;
-  perches: ScenePerch[];
   /** Absent for the out-of-focus foreground, which never reacts. */
   hit: SprayHit | null;
 }
 
-export interface SceneButterfly {
-  perch: string;
-  heading: number;
-  size: number;
-}
-
 export interface Scene {
   sprays: SceneSpray[];
-  butterflies: SceneButterfly[];
 }
-
-/** A butterfly's home range on its side, measured inward from that side's edge of the hero. */
-export const BUTTERFLY_RANGE = { edgeMin: 16, edgeMax: 300, top: 108, bottom: 604 } as const;
 
 /**
  * The clearing the foliage fades out around the headline: an ellipse centred across the hero,
- * `centerY` from its top. The view draws it as the foliage mask; the planner keeps perches out of it.
+ * `centerY` from its top. The view draws it as the foliage mask.
  */
 export const CLEARING = { centerY: 325, radiusX: 560, radiusY: 350 } as const;
-
-/**
- * Perches are chosen once, for a hero this wide. At other widths the clearing keeps its size, so
- * the live zones decide which of them a butterfly may use.
- */
-const REFERENCE_WIDTH = 1440;
 
 const SEED = 20260114;
 const LIGHT = vec(-0.5, 0.85);
@@ -150,12 +115,6 @@ function cssLeft(anchor: Anchor, x: number): string {
   return `calc(50% + ${x}px)`;
 }
 
-/** Heading, in degrees, of a butterfly sitting along the leaf. */
-function headingAlong(leaf: LeafAxis): number {
-  const degrees = (Math.atan2(leaf.tip.y - leaf.mid.y, leaf.tip.x - leaf.mid.x) * 180) / Math.PI;
-  return Number(fmt(degrees + 90));
-}
-
 function hitFor(layer: Layer, grown: Spray, options: SprayOptions): SprayHit | null {
   const base = HIT[layer];
   if (!base) {
@@ -173,94 +132,11 @@ function hitFor(layer: Layer, grown: Spray, options: SprayOptions): SprayHit | n
   return { ...base, radius: Math.round(options.leafLength * options.leafWidth + 12), points };
 }
 
-class PerchPlanner {
-  private readonly taken: Record<Side, Vec[]> = { left: [], right: [] };
-  /** Butterflies may start on these: the two leaf tips furthest out on each in-focus spray. */
-  readonly starts: Record<Side, string[]> = { left: [], right: [] };
-  private chosen = 0;
-  private extras = 0;
-
-  plan(spec: SpraySpec, grown: Spray): ScenePerch[] {
-    if (spec.layer !== "mid" || spec.anchor === "center") {
-      return [];
-    }
-    const side = spec.anchor;
-    const inward = side === "left" ? 1 : -1;
-    const fromEdge = (p: Vec) => vec(spec.x + inward * p.x, spec.y + p.y);
-    const perch = (index: number, id: string): ScenePerch => {
-      const tip = grown.tips[index];
-      return {
-        id,
-        side,
-        x: Number(fmt(tip.x)),
-        y: Number(fmt(tip.y)),
-        heading: headingAlong(grown.leaves[index]),
-      };
-    };
-    const indices = grown.tips.map((_, index) => index);
-
-    const candidates = indices.filter((index) => {
-      const at = fromEdge(grown.tips[index]);
-      return at.x > 70 && at.x < 225 && at.y > 120 && at.y < 570;
-    });
-    candidates.sort((a, b) => Math.abs(grown.tips[b].x) - Math.abs(grown.tips[a].x));
-    const chosen: number[] = [];
-    for (const index of candidates) {
-      const p = grown.tips[index];
-      const apart = chosen.every(
-        (c) => Math.hypot(grown.tips[c].x - p.x, grown.tips[c].y - p.y) > 80,
-      );
-      if (chosen.length < 2 && apart) {
-        chosen.push(index);
-      }
-    }
-    const perches = chosen.map((index) => {
-      const id = `p${this.chosen++}`;
-      this.starts[side].push(id);
-      this.taken[side].push(fromEdge(grown.tips[index]));
-      return perch(index, id);
-    });
-
-    // More landing spots on the in-focus leaves, so a nearby leaf is always close by.
-    for (const index of indices) {
-      const at = fromEdge(grown.tips[index]);
-      if (this.isLandable(side, at)) {
-        this.taken[side].push(at);
-        perches.push(perch(index, `x${this.extras++}`));
-      }
-    }
-    return perches;
-  }
-
-  private isLandable(side: Side, at: Vec): boolean {
-    const range = BUTTERFLY_RANGE;
-    if (
-      at.x < 40 ||
-      at.x > range.edgeMax - 38 ||
-      at.y < range.top + 18 ||
-      at.y > range.bottom - 18
-    ) {
-      return false;
-    }
-    // Leaves fading into the clearing around the headline are out.
-    const clearing = Math.hypot(
-      (REFERENCE_WIDTH / 2 - at.x) / CLEARING.radiusX,
-      (at.y - CLEARING.centerY) / CLEARING.radiusY,
-    );
-    if (clearing < 0.93) {
-      return false;
-    }
-    return !this.taken[side].some((q) => Math.hypot(q.x - at.x, q.y - at.y) < 54);
-  }
-}
-
 export function understoryScene(): Scene {
   const random = seededRandom(SEED);
-  const planner = new PerchPlanner();
   const sprays = SPRAYS.map((spec): SceneSpray => {
     const options: SprayOptions = { ...BASE[spec.layer], ...spec.shape };
     const grown = spray(vec(0, 0), options, random);
-    const perches = planner.plan(spec, grown);
     const duration = random.range(7.5, 12.5) * IDLE.slow;
     const delay = -random.range(0, 12);
     return {
@@ -274,21 +150,8 @@ export function understoryScene(): Scene {
         driftDuration: Number(fmt(duration * 1.37)),
       },
       svg: grown.svg,
-      perches,
       hit: hitFor(spec.layer, grown, options),
     };
   });
-  // One butterfly per side: the first leaf tip chosen on the left, the last on the right.
-  const left = planner.starts.left[0];
-  const right = planner.starts.right.at(-1);
-  if (!left || !right) {
-    throw new Error("The Understory scene has no leaf for a butterfly to start on");
-  }
-  return {
-    sprays,
-    butterflies: [
-      { perch: left, ...BUTTERFLIES.left },
-      { perch: right, ...BUTTERFLIES.right },
-    ],
-  };
+  return { sprays };
 }

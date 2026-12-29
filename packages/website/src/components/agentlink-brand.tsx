@@ -100,7 +100,7 @@ function BrandMark({ asset, props }: { asset: ParsedMark; props: React.SVGProps<
 }
 
 /**
- * Optical horizontal tightening (in 144-unit lockup coordinates) for display-scale lockups.
+ * Optical horizontal tightening (in 156-unit lockup coordinates) for display-scale lockups.
  * Canonical lockups have a ~91-unit ink-to-ink gap calibrated for ~18–22px header sizes; at
  * 36–48px display sizes that gap reads ~25–30px wide, so `size="display"` pulls the wordmark
  * 44 units closer (~14–16px visual gap, ~1/3 of the mark width) and trims the viewBox to match.
@@ -144,7 +144,7 @@ function BrandLockup({ asset, props }: { asset: ParsedLockup; props: BrandLockup
   );
 }
 
-/** Canonical AgentLink butterfly mark (700x700 viewBox, stroked with currentColor). */
+/** Canonical AgentLink mark (700x700 viewBox, stroked with currentColor). */
 export function AgentLinkMark(props: React.SVGProps<SVGSVGElement>) {
   return <BrandMark asset={AGENTLINK_MARK} props={props} />;
 }
@@ -154,7 +154,7 @@ export function AgentLinkHubMark(props: React.SVGProps<SVGSVGElement>) {
   return <BrandMark asset={AGENTLINK_HUB_MARK} props={props} />;
 }
 
-/** Canonical AgentLink lockup (butterfly mark at 94% optical scale + Plus Jakarta Sans SemiBold). */
+/** Canonical AgentLink lockup (mark at 94% optical scale + Plus Jakarta Sans SemiBold). */
 export function AgentLinkLockup(props: BrandLockupProps) {
   return <BrandLockup asset={AGENTLINK_LOCKUP} props={props} />;
 }

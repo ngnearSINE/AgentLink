@@ -170,9 +170,3 @@ export const SPRAYS: SpraySpec[] = [
     sway: 0.5,
   },
 ];
-
-/** Where each side's butterfly faces and how large it is drawn. */
-export const BUTTERFLIES = {
-  left: { heading: -38, size: 27 },
-  right: { heading: 28, size: 23 },
-} as const;

@@ -12,7 +12,7 @@ export function HubSection() {
   const localize = useLocalizePath();
   return (
     <Section>
-      <AgentLinkHubLockup size="display" className="mb-5.5 h-7 w-auto text-foreground" />
+      <AgentLinkHubLockup size="display" className="mb-5.5 h-[30px] w-auto text-foreground" />
       <SectionHead
         title={t("landing.hubSection.title")}
         description={t("landing.hubSection.description")}

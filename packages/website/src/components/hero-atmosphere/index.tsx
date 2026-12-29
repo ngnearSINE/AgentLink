@@ -27,14 +27,14 @@ const CLEARING_ROOM_CLASS = "hidden h-34 min-[1101px]:block forced-colors:hidden
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 interface HeroAtmosphereProps {
-  /** The hero headline: the butterflies keep to either side of its text. */
+  /** The hero headline: the cursor over its column never disturbs the scene. */
   headlineRef: RefObject<HTMLElement | null>;
   /** The product mockup: the cursor over it never disturbs the scene. */
   mockupRef: RefObject<HTMLElement | null>;
 }
 
 /**
- * Decorative foliage and butterflies behind the landing hero. Render it as the first child of a
+ * Decorative foliage behind the landing hero. Render it as the first child of a
  * `relative` page container, followed by the page content in a positioned element: the content
  * then paints in front of it. It never takes pointer input. Nothing renders on the server, so
  * hydration never sees it.

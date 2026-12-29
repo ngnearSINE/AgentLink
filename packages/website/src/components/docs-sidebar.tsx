@@ -26,7 +26,7 @@ function HomeLink() {
       aria-label="AgentLink"
       className="inline-flex items-center rounded-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-text"
     >
-      <AgentLinkLockup className="h-[22px] w-auto" />
+      <AgentLinkLockup className="h-[24px] w-auto" />
     </Link>
   );
 }

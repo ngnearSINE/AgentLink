@@ -33,7 +33,7 @@ const TILE_TONE = {
   teal: "bg-mock-tile-teal",
 } as const;
 
-/** The AgentLink project tile — white butterfly on the black app plate. */
+/** The AgentLink project tile — white mark on the black app plate. */
 export function AgentLinkTile() {
   return (
     <span className="flex size-[20px] shrink-0 items-center justify-center bg-black text-white">

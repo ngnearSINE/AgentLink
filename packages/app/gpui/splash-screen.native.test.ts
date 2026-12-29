@@ -50,33 +50,7 @@ function collectLogoMetrics(image: ElementCapture, bg: readonly [number, number,
   return { glyphPixels, maxDist };
 }
 
-/** Counts pixels belonging to the masked glyph whose color shifted visibly between captures. */
-function countModulatedGlyphPixels(
-  baseline: ElementCapture,
-  current: ElementCapture,
-  bg: readonly [number, number, number],
-): number {
-  let modulated = 0;
-  for (let i = 0; i < baseline.data.length; i += baseline.channels) {
-    const a: [number, number, number] = [
-      baseline.data[i]!,
-      baseline.data[i + 1]!,
-      baseline.data[i + 2]!,
-    ];
-    const b: [number, number, number] = [
-      current.data[i]!,
-      current.data[i + 1]!,
-      current.data[i + 2]!,
-    ];
-    if (rgbDistance(a, bg) <= 15 && rgbDistance(b, bg) <= 15) continue;
-    if (rgbDistance(a, b) > 20) {
-      modulated += 1;
-    }
-  }
-  return modulated;
-}
-
-function expectMaskedCornersMatch(
+function expectClearCorners(
   frame: Awaited<ReturnType<typeof captureNode>>,
   bg: readonly [number, number, number],
 ): void {
@@ -86,7 +60,7 @@ function expectMaskedCornersMatch(
 }
 
 test.skipIf(!endpoint || !splashScene)(
-  "GPUI splash renders a centered 96x96 masked logo with animated shimmer in dark and light themes",
+  "GPUI splash renders a centered, still 96x96 logo in dark and light themes",
   async () => {
     mkdirSync(screenshotDirectory, { recursive: true });
 
@@ -111,42 +85,17 @@ test.skipIf(!endpoint || !splashScene)(
       const sceneShot = await captureNode(driver, "scene");
       writeFileSync(path.join(screenshotDirectory, `splash-${themeName}.png`), sceneShot.bytes);
 
-      const baseline = await captureNode(driver, "startup-splash-logo");
-      writeFileSync(path.join(screenshotDirectory, `logo-${themeName}-base.png`), baseline.bytes);
-      expectMaskedCornersMatch(baseline, bg);
-      const baseMetrics = collectLogoMetrics(baseline, bg);
-      expect(baseMetrics.glyphPixels).toBeGreaterThan(200);
-      expect(baseMetrics.maxDist).toBeGreaterThan(80);
-
-      // Poll until the sweeping shimmer visibly modulates a broad region of the masked glyph,
-      // while corners outside the butterfly stroke remain untouched at surface0.
-      let shiftedFrame: Awaited<ReturnType<typeof captureNode>> | null = null;
-      await expect
-        .poll(
-          async () => {
-            const current = await captureNode(driver, "startup-splash-logo");
-            expectMaskedCornersMatch(current, bg);
-            const metrics = collectLogoMetrics(current, bg);
-            expect(metrics.glyphPixels).toBeGreaterThan(200);
-            const modulated = countModulatedGlyphPixels(baseline, current, bg);
-            if (modulated >= 50) shiftedFrame = current;
-            return modulated;
-          },
-          { timeout: 5_000, interval: 100 },
-        )
-        .toBeGreaterThanOrEqual(50);
-
-      if (shiftedFrame) {
-        writeFileSync(
-          path.join(screenshotDirectory, `logo-${themeName}-shifted.png`),
-          (shiftedFrame as Awaited<ReturnType<typeof captureNode>>).bytes,
-        );
-      }
+      const logoShot = await captureNode(driver, "startup-splash-logo");
+      writeFileSync(path.join(screenshotDirectory, `logo-${themeName}.png`), logoShot.bytes);
+      expectClearCorners(logoShot, bg);
+      const metrics = collectLogoMetrics(logoShot, bg);
+      expect(metrics.glyphPixels).toBeGreaterThan(200);
+      expect(metrics.maxDist).toBeGreaterThan(80);
     };
 
     await verifyTheme("dark");
 
-    // Switch to light theme and verify light mode parity + shimmer too.
+    // Switch to light theme and verify light mode parity too.
     const toggle = await driver.nodeWithId("toggle-theme", true);
     await driver.click(toggle.tag);
     await expect

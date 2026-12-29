@@ -67,7 +67,7 @@ export function SiteHeader() {
         aria-label="AgentLink"
         className="inline-flex items-center rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <AgentLinkLockup className="h-[20px] w-auto" />
+        <AgentLinkLockup className="h-[22px] w-auto" />
       </a>
     ),
     [closeMenu, localize],
@@ -80,7 +80,7 @@ export function SiteHeader() {
         aria-label="AgentLink"
         className="inline-flex shrink-0 items-center justify-self-start rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <AgentLinkLockup className="h-[22px] w-auto" />
+        <AgentLinkLockup className="h-[24px] w-auto" />
       </a>
 
       {/* Below xl the links close up, so the row still fits centered between the two sides. */}

@@ -1,65 +1,29 @@
 // Runs the Understory on the page: reads where the hero's content and the leaves are, feeds the
-// cursor to the butterflies and sprays it reaches, and draws each frame. Nothing reacts to the
-// cursor unless it is in the foliage itself; over the header, the headline column or the mockup it
-// counts as away.
-import {
-  type Butterfly,
-  type Perch,
-  type Perches,
-  type Pose,
-  createButterfly,
-  fitToLayout,
-  restingPose,
-  stepButterfly,
-} from "./flight";
+// cursor to the sprays it reaches, and draws each frame. Nothing reacts to the cursor unless it is
+// in the foliage itself; over the header, the headline column or the mockup it counts as away.
 import { type Vec, clamp, vec } from "./geometry";
-import { layoutRect } from "~/layout-rect";
-import type { Scene, SceneButterfly, Side } from "./scene";
+import type { Scene } from "./scene";
 import { type SwayingSpray, brushSprays, createSwayingSpray, settleSprays } from "./sway";
-import { BUTTERFLY_VIEWBOX, type WingSide, projectWing } from "./wings";
-import { type MockupBox, type Span, type Zone, sideZones } from "./zone";
 
-/** Data attributes the scene view puts on its elements so the runtime can find them. */
-export const UNDERSTORY_ATTR = {
-  spray: "data-understory-spray",
-  perch: "data-understory-perch",
-  butterfly: "data-understory-butterfly",
-  wing: "data-understory-wing",
-  visible: "data-visible",
-} as const;
+/** Data attribute the scene view puts on each spray so the runtime can find it. */
+export const SPRAY_ATTR = "data-understory-spray";
 
-/** Page content the butterflies stay clear of and the cursor is ignored over. */
+/** Page content the cursor is ignored over. */
 export interface KeepClear {
   headline: HTMLElement;
   mockup: HTMLElement | null;
 }
 
-export interface UnderstoryOptions {
-  /** False for reduced motion: the picture is drawn once, at rest, and nothing reacts. */
-  animate: boolean;
-}
-
 /** Starts the scene inside `host`. Returns a function that stops it and removes its listeners. */
-export function startUnderstory(
-  host: HTMLElement,
-  scene: Scene,
-  keepClear: KeepClear,
-  options: UnderstoryOptions,
-): () => void {
+export function startUnderstory(host: HTMLElement, scene: Scene, keepClear: KeepClear): () => void {
   const stage = new Stage(host, scene, keepClear);
   const resizeObserver = new ResizeObserver(() => stage.relayout());
   resizeObserver.observe(host);
   resizeObserver.observe(keepClear.headline);
-  if (keepClear.mockup) {
-    resizeObserver.observe(keepClear.mockup);
-  }
   // Webfonts change the headline's width once they arrive.
   const onFontsLoaded = () => stage.relayout();
   document.fonts.addEventListener("loadingdone", onFontsLoaded);
-  let stopAnimation = () => {};
-  if (options.animate) {
-    stopAnimation = animate(host, stage);
-  }
+  const stopAnimation = animate(host, stage);
   return () => {
     document.fonts.removeEventListener("loadingdone", onFontsLoaded);
     resizeObserver.disconnect();
@@ -100,7 +64,7 @@ function animate(host: HTMLElement, stage: Stage): () => void {
     if (client) {
       previous = { ...client };
     }
-    stage.step(dt, now / 1000, client, cursorVelocity);
+    stage.step(dt, client, cursorVelocity);
     frame = requestAnimationFrame(tick);
   };
   const run = () => {
@@ -145,35 +109,22 @@ const CALM = {
   mockupGap: 12,
 } as const;
 
-interface PerchElement extends Perch {
-  side: Side;
-  element: HTMLElement;
-}
-
 interface SprayElement {
   model: SwayingSpray;
   element: HTMLElement;
 }
 
-interface Flyer {
-  model: Butterfly;
-  side: Side;
-  element: HTMLElement;
-  wings: Record<WingSide, SVGPathElement[]>;
-  /** Last drawn wing angles, so an unchanged wing is not redrawn. */
-  drawn: Record<WingSide, number>;
-  /** No room to fly on this side at the current width: hidden and still. */
-  isGrounded: boolean;
+/** Where the headline's text starts and ends, across the hero. */
+interface Span {
+  left: number;
+  right: number;
 }
 
 /** The scene's elements and the page layout around them, in coordinates relative to the host. */
 class Stage {
   private hostRect: DOMRect;
   private headline: Span = { left: 0, right: 0 };
-  private zones: Record<Side, Zone | null> = { left: null, right: null };
-  private readonly perches: Record<Side, Perches>;
   private readonly sprays: SprayElement[];
-  private readonly flyers: Flyer[];
 
   constructor(
     private readonly host: HTMLElement,
@@ -181,28 +132,16 @@ class Stage {
     private readonly keepClear: KeepClear,
   ) {
     this.hostRect = host.getBoundingClientRect();
-    const perches = this.collectPerches(scene);
-    this.perches = {
-      left: this.perchesOn("left", perches),
-      right: this.perchesOn("right", perches),
-    };
     this.sprays = this.collectSprays(scene);
-    this.flyers = this.collectFlyers(scene, perches);
     this.relayout();
   }
 
-  /** Measures the page again and puts each butterfly back on a leaf it may sit on. */
+  /** Measures the page again. */
   relayout(): void {
     this.hostRect = this.host.getBoundingClientRect();
-    this.measureContent();
+    this.measureHeadline();
     for (const spray of this.sprays) {
       spray.model.origin = this.relative(spray.element);
-    }
-    for (const flyer of this.flyers) {
-      this.reseat(flyer);
-      if (flyer.model.mode === "perch") {
-        this.draw(flyer, restingPose(flyer.model));
-      }
     }
   }
 
@@ -213,7 +152,7 @@ class Stage {
     }
   }
 
-  step(dt: number, time: number, client: Vec | null, cursorVelocity: Vec): void {
+  step(dt: number, client: Vec | null, cursorVelocity: Vec): void {
     this.hostRect = this.host.getBoundingClientRect();
     const cursor = this.cursorInFoliage(client);
     if (cursor && Math.abs(cursorVelocity.x) + Math.abs(cursorVelocity.y) > 4) {
@@ -235,14 +174,6 @@ class Stage {
         transform = `rotate(${angle.toFixed(3)}deg)`;
       }
       spray.element.style.transform = transform;
-    }
-    for (const flyer of this.flyers) {
-      const zone = this.zones[flyer.side];
-      if (flyer.isGrounded || !zone) {
-        continue;
-      }
-      const world = { dt, time, cursor, cursorVelocity, zone, perches: this.perches[flyer.side] };
-      this.draw(flyer, stepButterfly(flyer.model, world));
     }
   }
 
@@ -275,8 +206,8 @@ class Stage {
     return vec(x, y);
   }
 
-  /** The headline's text extent and each side's zone, which ends short of the headline and the mockup. */
-  private measureContent(): void {
+  /** The headline's text extent. */
+  private measureHeadline(): void {
     const range = document.createRange();
     range.selectNodeContents(this.keepClear.headline);
     const lines = Array.from(range.getClientRects()).filter((r) => r.width > 1);
@@ -287,44 +218,6 @@ class Stage {
       const right = Math.max(...lines.map((r) => r.right));
       this.headline = { left: left - this.hostRect.left, right: right - this.hostRect.left };
     }
-    this.zones = sideZones({ width, headline: this.headline, mockup: this.settledMockup() });
-  }
-
-  /** The mockup slides up as the page loads, and the scene can measure before it stops. */
-  private settledMockup(): MockupBox | null {
-    if (!this.keepClear.mockup) {
-      return null;
-    }
-    const box = layoutRect(this.keepClear.mockup);
-    return {
-      left: box.left - this.hostRect.left,
-      right: box.right - this.hostRect.left,
-      top: box.top - this.hostRect.top,
-    };
-  }
-
-  private reseat(flyer: Flyer): void {
-    const zone = this.zones[flyer.side];
-    flyer.isGrounded = !zone || !fitToLayout(flyer.model, zone, this.perches[flyer.side]);
-    flyer.element.toggleAttribute(UNDERSTORY_ATTR.visible, !flyer.isGrounded);
-  }
-
-  private draw(flyer: Flyer, pose: Pose): void {
-    this.drawWing(flyer, "left", pose.wings[0]);
-    this.drawWing(flyer, "right", pose.wings[1]);
-    const { x, y, heading } = pose;
-    flyer.element.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${heading.toFixed(2)}deg)`;
-  }
-
-  private drawWing(flyer: Flyer, side: WingSide, degrees: number): void {
-    if (Math.abs(degrees - flyer.drawn[side]) < 0.004) {
-      return;
-    }
-    flyer.drawn[side] = degrees;
-    const paths = projectWing(degrees, side);
-    flyer.wings[side].forEach((path, i) => {
-      path.setAttribute("d", paths[i] ?? "");
-    });
   }
 
   private relative(element: Element): Vec {
@@ -332,90 +225,14 @@ class Stage {
     return vec(r.left - this.hostRect.left, r.top - this.hostRect.top);
   }
 
-  private elements(attribute: string): HTMLElement[] {
-    return Array.from(this.host.querySelectorAll<HTMLElement>(`[${attribute}]`));
-  }
-
-  private collectPerches(scene: Scene): PerchElement[] {
-    const byId = new Map(scene.sprays.flatMap((s) => s.perches).map((p) => [p.id, p]));
-    return this.elements(UNDERSTORY_ATTR.perch).flatMap((element) => {
-      const perch = byId.get(element.getAttribute(UNDERSTORY_ATTR.perch) ?? "");
-      if (!perch) {
-        return [];
-      }
-      return [{ id: perch.id, heading: perch.heading, side: perch.side, element }];
-    });
-  }
-
-  private perchesOn(side: Side, perches: PerchElement[]): Perches {
-    const list = perches.filter((p) => p.side === side);
-    const elements = new Map(list.map((p) => [p.id, p.element]));
-    return {
-      list,
-      positionOf: (id) => {
-        const element = elements.get(id);
-        if (!element) {
-          throw new Error(`No ${side} perch with id ${id}`);
-        }
-        return this.relative(element);
-      },
-    };
-  }
-
   private collectSprays(scene: Scene): SprayElement[] {
-    return this.elements(UNDERSTORY_ATTR.spray).flatMap((element) => {
-      const hit = scene.sprays[Number(element.getAttribute(UNDERSTORY_ATTR.spray))]?.hit;
+    const elements = this.host.querySelectorAll<HTMLElement>(`[${SPRAY_ATTR}]`);
+    return Array.from(elements).flatMap((element) => {
+      const hit = scene.sprays[Number(element.getAttribute(SPRAY_ATTR))]?.hit;
       if (!hit) {
         return [];
       }
       return [{ model: createSwayingSpray(hit), element }];
     });
   }
-
-  private collectFlyers(scene: Scene, perches: PerchElement[]): Flyer[] {
-    return this.elements(UNDERSTORY_ATTR.butterfly).flatMap((element, index) => {
-      const spec = scene.butterflies[Number(element.getAttribute(UNDERSTORY_ATTR.butterfly))];
-      const perch = perches.find((p) => p.id === spec?.perch);
-      if (!spec || !perch) {
-        return [];
-      }
-      const seat = openingSeat(spec);
-      const at = this.relative(perch.element);
-      const wings = (side: WingSide) =>
-        Array.from(
-          element.querySelectorAll<SVGPathElement>(`[${UNDERSTORY_ATTR.wing}="${side}"] path`),
-        );
-      const model = createButterfly({
-        perch,
-        position: vec(at.x + seat.x, at.y + seat.y),
-        seat,
-        heading: spec.heading,
-        phase: 1.3 + index * 2.1,
-        seed: 1.7 + index * 3.9,
-      });
-      const flyer: Flyer = {
-        model,
-        side: perch.side,
-        element,
-        wings: { left: wings("left"), right: wings("right") },
-        drawn: { left: Number.NaN, right: Number.NaN },
-        isGrounded: false,
-      };
-      return [flyer];
-    });
-  }
-}
-
-/**
- * The butterfly turns about its body. The approved picture placed it as if turned about the corner
- * of its box, a few px off the leaf point; this offset keeps that opening pose.
- */
-function openingSeat(spec: SceneButterfly): Vec {
-  const cx = spec.size / 2;
-  const cy = (spec.size * BUTTERFLY_VIEWBOX.height) / BUTTERFLY_VIEWBOX.width / 2;
-  const hr = (spec.heading * Math.PI) / 180;
-  return vec(
-    cx - (cx * Math.cos(hr) - cy * Math.sin(hr)),
-    cy - (cx * Math.sin(hr) + cy * Math.cos(hr)),
-  );
 }

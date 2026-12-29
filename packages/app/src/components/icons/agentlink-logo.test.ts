@@ -19,7 +19,7 @@ const CANONICAL_LOCKUP_MARK_PATH = CANONICAL_LOCKUP_PATHS[0] ?? "";
 const CANONICAL_LOCKUP_WORDMARK_PATH = CANONICAL_LOCKUP_PATHS[1] ?? "";
 
 describe("AgentLinkLogo", () => {
-  it("renders the canonical single-line stroked butterfly mark and tracks theme foreground color", async () => {
+  it("renders the canonical single-line stroked mark and tracks theme foreground color", async () => {
     const result = await renderWebProbe(`
       import React from "react";
       import { renderToStaticMarkup } from "react-dom/server";
@@ -56,13 +56,13 @@ describe("AgentLinkLogo", () => {
     expect(rendered.explicit).toContain('viewBox="0 0 700 700"');
     expect(rendered.explicit).toContain(`d="${CANONICAL_PATH}"`);
     expect(rendered.explicit).toContain('stroke="#123456"');
-    expect(rendered.explicit).toContain('stroke-width="50"');
+    expect(rendered.explicit).toContain('stroke-width="60"');
     expect(rendered.explicit).toContain('stroke-linecap="round"');
     expect(rendered.explicit).toContain('stroke-linejoin="round"');
     expect(rendered.explicit).toContain('fill="none"');
 
     expect(rendered.cropped).toContain('width="72"');
-    expect(rendered.cropped).toContain('viewBox="86.4 86.4 527.4 527.4"');
+    expect(rendered.cropped).toContain('viewBox="86.5 86.5 527 527"');
 
     expect(rendered.light).toContain('width="32"');
     expect(rendered.light).toContain('stroke="#111111"');
@@ -101,11 +101,11 @@ describe("AgentLinkLogo", () => {
     expect(CANONICAL_LOCKUP_MARK_PATH.length).toBeGreaterThan(0);
     expect(CANONICAL_LOCKUP_WORDMARK_PATH.length).toBeGreaterThan(0);
     expect(rendered.explicit).toContain('height="22"');
-    expect(rendered.explicit).toContain('viewBox="0 0 580 144"');
+    expect(rendered.explicit).toContain('viewBox="0 0 806 156"');
     expect(rendered.explicit).toContain(`d="${CANONICAL_LOCKUP_MARK_PATH}"`);
     expect(rendered.explicit).toContain(`d="${CANONICAL_LOCKUP_WORDMARK_PATH}"`);
     expect(rendered.explicit).toContain('stroke="#123456"');
-    expect(rendered.explicit).toContain('stroke-width="12.49"');
+    expect(rendered.explicit).toContain('stroke-width="14.98"');
     expect(rendered.explicit).toContain('fill="#123456"');
 
     expect(rendered.light).toContain('stroke="#111111"');

@@ -3,7 +3,7 @@
 import { OpenCodeIcon as OpenCodeBrandIcon, PiIcon as PiBrandIcon } from "../agent-icons";
 import { AgentLinkMark as CanonicalAgentLinkMark } from "../agentlink-brand";
 
-/** The AgentLink butterfly mark, drawn as a small sidebar avatar or tool-call mark. */
+/** The AgentLink mark, drawn as a small sidebar avatar or tool-call mark. */
 export function AgentLinkMark({ size = 13, className }: { size?: number; className?: string }) {
   return <CanonicalAgentLinkMark width={size} height={size} className={className} />;
 }
