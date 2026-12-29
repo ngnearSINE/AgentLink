@@ -346,9 +346,10 @@ describe("translation resources", () => {
   });
 
   it("translates generic product terms inside Chinese sentences", () => {
+    // A term followed by a dot and a letter is part of a host name, such as agent.ngnear.dev.
     const untranslated = Object.entries(flattenStrings(zhCN))
       .filter(([, text]) =>
-        /(?<![-{])\b(?:agent|host|provider|model|workspace|project|push|(?:pull|merge) requests?)\b/i.test(
+        /(?<![-{])\b(?:agent|host|provider|model|workspace|project|push|(?:pull|merge) requests?)\b(?!\.\w)/i.test(
           text,
         ),
       )
