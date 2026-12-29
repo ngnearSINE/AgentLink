@@ -546,7 +546,6 @@ export type Value = string;`,
   });
 
   it.each([
-    "@agentlink/plugin",
     "@agentlink/plugin/react-native",
     "@agentlink/plugin/ui",
     "@agentlink/plugin/provider",
@@ -1195,6 +1194,43 @@ it("preserves manifest validation errors across the compiler boundary", async ()
   await expect(compileDirectoryPlugin(directory, "0.13.2")).rejects.toBeInstanceOf(SyntaxError);
 });
 
+it("compiles a plugin written for Paseo against the AgentLink SDK", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "agentlink-legacy-plugin-"));
+  temporaryDirectories.push(directory);
+  await mkdir(path.join(directory, "client"));
+  const files = {
+    "paseo-plugin.json": JSON.stringify({ id: "legacy", requirements: { paseo: ">=0.8.0" } }),
+    "index.client.tsx": `import type { PaseoClient } from "@getpaseo/plugin/client";
+import { Chip } from "./client/paseo-chip";
+export default function contribute(client: PaseoClient) { client.addSurface("chip", Chip); }`,
+    "client/paseo-chip.tsx": `import { usePaseo } from "@getpaseo/plugin/client";
+import type { AgentSnapshot } from "@getpaseo/protocol/messages";
+export function Chip(props: { agent: AgentSnapshot }) { return usePaseo().agents.get(props.agent.id); }`,
+    "index.server.ts": `import { definePlugin } from "@getpaseo/plugin/server";
+export default ({ paseo }) => { definePlugin(paseo, process.env.PASEO_HOME); };`,
+  };
+  for (const [name, source] of Object.entries(files)) {
+    await writeFile(path.join(directory, name), source);
+  }
+
+  const { clientBundle, serverBundle, manifest } = await compileDirectoryPlugin(
+    directory,
+    "0.23.0",
+  );
+  expect(manifest).toEqual({ id: "legacy", requirements: { agentlink: ">=0.8.0" } });
+  expect(clientBundle).toContain('require("@agentlink/plugin/client")');
+  expect(clientBundle).toContain("useAgentLink");
+  expect(serverBundle).toContain("AGENTLINK_HOME");
+  expect(`${clientBundle}${serverBundle}`).not.toMatch(/getpaseo|usePaseo|PASEO_/);
+
+  // The plugin's own AgentLink manifest wins, and then its source is compiled as written.
+  await writeFile(
+    path.join(directory, "agentlink-plugin.json"),
+    JSON.stringify({ id: "legacy", requirements: { agentlink: ">=0.8.0" } }),
+  );
+  await expect(compileDirectoryPlugin(directory, "0.23.0")).rejects.toThrow("@getpaseo/plugin");
+});
+
 it("preserves filesystem error metadata for a missing entry", async () => {
   const { server } = await createSplitPlugin();
   await rm(server);
@@ -1408,7 +1444,7 @@ describe("pinned client bundle hashes", () => {
   it.each([
     {
       shape: "a React and plugin SDK UI",
-      hash: "90ad850fe71626583c056d6dffacb4db3a94fd63abfba9c19f788cd24b08d4eb",
+      hash: "c0c1f0804a27083f70cf3779de61c6f4c57a626f4d931f82af75da1091e6a236",
       files: {
         "index.client.tsx": `import { Counter } from "./client/counter";
 export default function contribute(client) {

@@ -10,6 +10,7 @@ import {
 } from "../../../git-metadata/index.js";
 import { READ_ONLY_GIT_ENV } from "../../checkout-git-utils.js";
 import { parseConfigText } from "../../daemon-config-layout.js";
+import { CONFIG_FILE_NAMES } from "../../../utils/agentlink-config-file.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 
 const MISSING_IN_REV_PATTERN =
@@ -59,20 +60,20 @@ async function readCommittedSetupFromGit(
   repoRoot: string,
   revision: string,
 ): Promise<readonly string[]> {
-  try {
-    const { stdout } = await runGitCommand(["show", `${revision}:./agentlink.json`], {
-      cwd: repoRoot,
-      envOverlay: GIT_SHOW_ENV,
-    });
-    const parsed = AgentLinkConfigRawSchema.parse(parseConfigText(stdout));
-    return normalizeLifecycleCommands(parsed.worktree?.setup);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (MISSING_IN_REV_PATTERN.test(message)) {
-      return [];
+  for (const name of CONFIG_FILE_NAMES) {
+    try {
+      const { stdout } = await runGitCommand(["show", `${revision}:./${name}`], {
+        cwd: repoRoot,
+        envOverlay: GIT_SHOW_ENV,
+      });
+      const parsed = AgentLinkConfigRawSchema.parse(parseConfigText(stdout));
+      return normalizeLifecycleCommands(parsed.worktree?.setup);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!MISSING_IN_REV_PATTERN.test(message)) throw error;
     }
-    throw error;
   }
+  return [];
 }
 
 async function resolveCommittedWorktreeSetup(repoRoot: string): Promise<readonly string[]> {

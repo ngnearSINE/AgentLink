@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -28,8 +29,10 @@ import {
   getWorktreeSetupCommands,
   getWorktreeTeardownCommands,
   getWorktreeTeardownTimeoutMs,
+  seedAgentLinkConfigFile,
 } from "./worktree.js";
 import {
+  CONFIG_FILE_NAMES,
   ProjectConfigStore,
   type ProjectConfigFileObserver,
   statAgentLinkConfigPath,
@@ -93,6 +96,39 @@ describe("agentlink config file substrate", () => {
   afterEach(() => {
     store.dispose();
     rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  it("reads paseo.json when a project has no agentlink.json, and saves to agentlink.json", async () => {
+    const legacyPath = join(tempDir, "paseo.json");
+    const legacyText = JSON.stringify({ worktree: { setup: "npm ci" } });
+    writeConfigFile(legacyPath, legacyText);
+
+    const read = await store.readForEdit(tempDir);
+    expect(read).toMatchObject({ ok: true, config: { worktree: { setup: "npm ci" } } });
+    if (!read.ok) throw new Error("expected a readable config");
+
+    const config = { worktree: { setup: "npm install" } };
+    const written = await store.write({
+      repoRoot: tempDir,
+      config,
+      expectedRevision: read.revision,
+    });
+    expect(written).toMatchObject({ ok: true, config });
+    expect(readFileSync(legacyPath, "utf8")).toBe(legacyText);
+    expect(JSON.parse(readFileSync(join(tempDir, "agentlink.json"), "utf8"))).toEqual(config);
+    expect(await store.readForEdit(tempDir)).toMatchObject({ ok: true, config });
+  });
+
+  it.each([
+    { files: ["paseo.json"], copied: "paseo.json" },
+    { files: ["agentlink.json", "paseo.json"], copied: "agentlink.json" },
+  ])("seeds a worktree with $copied when the checkout has $files", async ({ files, copied }) => {
+    const targetCwd = join(tempDir, "worktree");
+    mkdirSync(targetCwd);
+    for (const file of files) writeFileSync(join(tempDir, file), file);
+    await seedAgentLinkConfigFile({ sourceCwd: tempDir, targetCwd });
+    expect(readdirSync(targetCwd)).toEqual([copied]);
+    expect(readFileSync(join(targetCwd, copied), "utf8")).toBe(copied);
   });
 
   it("rejects an oversized config before parsing its otherwise valid JSON", async () => {
@@ -652,6 +688,29 @@ describe("ProjectConfigStore observation and projection", () => {
     unsubWithout();
   });
 
+  it("follows a watched root when paseo.json appears and agentlink.json replaces it", async () => {
+    const root = makeRoot();
+    const observer = new ControlledFileObserver();
+    const store = makeStore(observer);
+    let notifications = 0;
+    store.observe({ repoRoot: root, onChange: () => (notifications += 1) });
+    await waitUntilWatchedReady(store, root);
+
+    writeConfigFile(join(root, "paseo.json"), JSON.stringify({ worktree: { setup: "old" } }));
+    observer.emitChange(root);
+    await vi.waitFor(() => expect(notifications).toBe(1));
+    expect(await getWorktreeSetupCommands({ repoRoot: root, projectConfigStore: store })).toEqual([
+      "old",
+    ]);
+
+    writeConfigFile(join(root, "agentlink.json"), JSON.stringify({ worktree: { setup: "new" } }));
+    observer.emitChange(root);
+    await vi.waitFor(() => expect(notifications).toBe(2));
+    expect(await getWorktreeSetupCommands({ repoRoot: root, projectConfigStore: store })).toEqual([
+      "new",
+    ]);
+  });
+
   it("does not fire a spurious connect-time onChange burst for already-cached unchanged agentlink.json", async () => {
     const root = makeRoot();
     writeFileSync(
@@ -673,13 +732,13 @@ describe("ProjectConfigStore observation and projection", () => {
     const unsub2 = store.observe({ repoRoot: root, onChange: () => changes.push(2) });
     await store.read(root);
 
-    expect(observer.subscribeCalls).toHaveLength(1);
+    expect(observer.subscribeCalls.map((call) => call.path)).toEqual([...CONFIG_FILE_NAMES]);
     expect(changes).toEqual([]);
 
     unsub1();
     expect(observer.unsubscribeCalls).toEqual([]);
     unsub2();
-    expect(observer.unsubscribeCalls).toEqual([root]);
+    expect(observer.unsubscribeCalls).toEqual([root, root]);
   });
 
   it("reloads and fires onChange on external create, edit, invalid JSON, repair, and delete on a watched root", async () => {
@@ -923,7 +982,9 @@ describe("ProjectConfigStore observation and projection", () => {
 
     const unsubFailed = store.observe({ repoRoot: failedWatch, onChange: () => undefined });
     const unsubMissing = store.observe({ repoRoot: missingDir, onChange: () => undefined });
-    await vi.waitFor(() => expect(observer.subscribeCalls).toHaveLength(2));
+    await vi.waitFor(() =>
+      expect(observer.subscribeCalls).toHaveLength(2 * CONFIG_FILE_NAMES.length),
+    );
 
     expect(await store.readForProjection(unwatched)).toEqual({
       ok: true,
@@ -975,7 +1036,7 @@ describe("ProjectConfigStore observation and projection", () => {
     expect(observer.unsubscribeCalls).toEqual([]);
 
     observer.releasePendingSubscribes();
-    await vi.waitFor(() => expect(observer.unsubscribeCalls).toEqual([root]));
+    await vi.waitFor(() => expect(observer.unsubscribeCalls).toEqual([root, root]));
 
     expect(observer.activeWatchCount(root)).toBe(0);
     expect(notifications).toBe(0);
@@ -1301,7 +1362,7 @@ describe("ProjectConfigStore observation and projection", () => {
     const unsubWatch = store.observe({ repoRoot: root, onChange: () => undefined });
     try {
       await waitUntilWatchedReady(store, root);
-      expect(observer.subscribeCalls).toHaveLength(1);
+      expect(observer.subscribeCalls).toHaveLength(CONFIG_FILE_NAMES.length);
       expect(changedRoots).toEqual([]);
 
       writeConfigFile(configPath, JSON.stringify({ scripts: { web: { command: "npm run web" } } }));

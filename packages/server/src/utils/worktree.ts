@@ -11,7 +11,8 @@ import {
   createStringCommandShellEnv,
   type StringCommandShellInvocation,
 } from "./string-command-shell.js";
-import type { ProjectConfigStore } from "./agentlink-config-file.js";
+import { withLegacyScriptEnv } from "@agentlink/protocol/legacy-paseo";
+import { locateAgentLinkConfigFile, type ProjectConfigStore } from "./agentlink-config-file.js";
 export {
   AgentLinkConfigRawSchema,
   AgentLinkLifecycleCommandRawSchema,
@@ -855,7 +856,7 @@ export async function resolveWorktreeRuntimeEnv(options: {
     await assertPortAvailable(worktreePort);
   }
 
-  return {
+  return withLegacyScriptEnv({
     // Source checkout path is the original git repo root (shared across worktrees), not the
     // worktree itself. This allows setup scripts to copy local files (e.g. .env) from the
     // source checkout.
@@ -865,7 +866,7 @@ export async function resolveWorktreeRuntimeEnv(options: {
     AGENTLINK_WORKTREE_PATH: options.worktreePath,
     AGENTLINK_BRANCH_NAME: branchName,
     AGENTLINK_WORKTREE_PORT: String(worktreePort),
-  };
+  });
 }
 
 export async function runWorktreeTeardownCommands(options: {
@@ -894,7 +895,7 @@ export async function runWorktreeTeardownCommands(options: {
     options.branchName ?? (await resolveBranchNameForWorktreePath(options.worktreePath));
   const worktreePort = await readAgentLinkWorktreeRuntimePort(options.worktreePath);
 
-  const runtimeEnv: Record<string, string> = {
+  const runtimeEnv: Record<string, string> = withLegacyScriptEnv({
     // Source checkout path is the original git repo root (shared across worktrees), not the
     // worktree itself. This allows lifecycle scripts to copy or clean resources using paths
     // from the source checkout.
@@ -904,7 +905,7 @@ export async function runWorktreeTeardownCommands(options: {
     AGENTLINK_WORKTREE_PATH: options.worktreePath,
     AGENTLINK_BRANCH_NAME: branchName,
     ...(worktreePort !== null ? { AGENTLINK_WORKTREE_PORT: String(worktreePort) } : {}),
-  };
+  });
 
   // One deadline covers every command. Reaching it counts as failure and keeps the worktree.
   const timeoutMs = await getWorktreeTeardownTimeoutMs({
@@ -954,9 +955,10 @@ export async function seedAgentLinkConfigFile(options: {
   sourceCwd: string;
   targetCwd: string;
 }): Promise<void> {
-  const sourceConfigPath = join(options.sourceCwd, "agentlink.json");
-  const targetConfigPath = join(options.targetCwd, "agentlink.json");
-  await copyFile(sourceConfigPath, targetConfigPath, fsConstants.COPYFILE_EXCL).catch((error) => {
+  const source = await locateAgentLinkConfigFile(options.sourceCwd);
+  if (!source) return;
+  const target = join(options.targetCwd, basename(source.path));
+  await copyFile(source.path, target, fsConstants.COPYFILE_EXCL).catch((error) => {
     const code = (error as NodeJS.ErrnoException).code;
     if (code !== "EEXIST" && code !== "ENOENT") throw error;
   });

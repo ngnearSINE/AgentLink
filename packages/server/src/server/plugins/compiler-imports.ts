@@ -1,4 +1,4 @@
-import { readFileSync, realpathSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import type { ImportKind } from "esbuild";
@@ -16,7 +16,7 @@ interface ModuleImport {
 
 // Keep the TypeScript compiler off daemon startup. esbuild erases these edges, so
 // ownership validation needs the original syntax and declaration-aware resolution.
-export function createPluginImportReader(directory: string) {
+export function createPluginImportReader(directory: string, readSource: (file: string) => string) {
   const ts = nodeRequire("typescript") as typeof import("typescript");
   const configFile = ts.findConfigFile(directory, ts.sys.fileExists);
   const config = configFile
@@ -56,12 +56,7 @@ export function createPluginImportReader(directory: string) {
       return resolved ? realpathSync.native(resolved) : undefined;
     },
     read(file: string): ModuleImport[] {
-      const source = ts.createSourceFile(
-        file,
-        readFileSync(file, "utf8"),
-        ts.ScriptTarget.Latest,
-        true,
-      );
+      const source = ts.createSourceFile(file, readSource(file), ts.ScriptTarget.Latest, true);
       const imports: ModuleImport[] = [];
       function add(
         node: Node | undefined,

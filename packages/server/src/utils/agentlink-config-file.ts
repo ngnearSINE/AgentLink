@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import pLimit from "p-limit";
 import { parseConfigText } from "../server/daemon-config-layout.js";
+import { LEGACY_CONFIG_FILE_NAME } from "@agentlink/protocol/legacy-paseo";
 import { withTimeout } from "./promise-timeout.js";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { randomUUID } from "node:crypto";
@@ -24,6 +25,8 @@ export {
 } from "@agentlink/protocol/agentlink-config-schema";
 
 export const AGENTLINK_CONFIG_FILE_NAME = "agentlink.json";
+/** The names a project's configuration can have. The first one that exists is the configuration. */
+export const CONFIG_FILE_NAMES = [AGENTLINK_CONFIG_FILE_NAME, LEGACY_CONFIG_FILE_NAME] as const;
 // Configuration is deliberately small. Bound both IO and main-thread JSON/schema work.
 export const MAX_AGENTLINK_CONFIG_BYTES = 256 * 1024;
 
@@ -63,6 +66,7 @@ export interface ObserveProjectConfigOptions {
   onChange: () => void;
 }
 
+/** Where AgentLink saves a project's configuration. It can be read from another of `CONFIG_FILE_NAMES`. */
 export function resolveAgentLinkConfigPath(repoRoot: string): string {
   return join(repoRoot, AGENTLINK_CONFIG_FILE_NAME);
 }
@@ -71,30 +75,41 @@ function revision(stats: Stats): AgentLinkConfigRevision {
   return { mtimeMs: stats.mtimeMs, size: stats.size };
 }
 
+/** The project's configuration file, without following a symlink, or null when it has none. */
+export async function locateAgentLinkConfigFile(
+  repoRoot: string,
+): Promise<{ path: string; linkStats: Stats } | null> {
+  for (const name of CONFIG_FILE_NAMES) {
+    const path = join(repoRoot, name);
+    try {
+      return { path, linkStats: await lstat(path) };
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+  }
+  return null;
+}
+
 interface InspectedConfigPath {
+  configPath: string;
   stats: Stats | null;
   isSymlink: boolean;
 }
 
 async function inspect(repoRoot: string): Promise<InspectedConfigPath> {
-  const configPath = resolveAgentLinkConfigPath(repoRoot);
-  let linkStats: Stats;
-  try {
-    linkStats = await lstat(configPath);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return { stats: null, isSymlink: false };
-    }
-    throw error;
+  const located = await locateAgentLinkConfigFile(repoRoot);
+  if (!located) {
+    return { configPath: resolveAgentLinkConfigPath(repoRoot), stats: null, isSymlink: false };
   }
+  const { path: configPath, linkStats } = located;
   if (!linkStats.isSymbolicLink()) {
-    return { stats: linkStats, isSymlink: false };
+    return { configPath, stats: linkStats, isSymlink: false };
   }
   try {
-    return { stats: await stat(configPath), isSymlink: true };
+    return { configPath, stats: await stat(configPath), isSymlink: true };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return { stats: null, isSymlink: true };
+      return { configPath, stats: null, isSymlink: true };
     }
     throw error;
   }
@@ -379,15 +394,12 @@ export class ProjectConfigStore {
     delay = 1000,
   ): Promise<void> {
     const { root, entry } = options;
-    let subscription: { initial: FileVersion; unsubscribe: () => void };
+    let subscription: { unsubscribe: () => void };
     try {
-      subscription = await this.fileObserver.subscribe(
-        { cwd: root, path: AGENTLINK_CONFIG_FILE_NAME },
-        () => {
-          if (entry.released || this.disposed || this.watches.get(root) !== entry) return;
-          this.triggerWatchReload({ root, entry });
-        },
-      );
+      subscription = await this.subscribeToConfigFiles(root, () => {
+        if (entry.released || this.disposed || this.watches.get(root) !== entry) return;
+        this.triggerWatchReload({ root, entry });
+      });
     } catch (error) {
       if (!entry.released && !this.disposed && this.watches.get(root) === entry) {
         entry.status = "failed";
@@ -422,6 +434,27 @@ export class ProjectConfigStore {
     ) {
       this.triggerWatchReload({ root, entry });
     }
+  }
+
+  /** Watches every name, so creating or deleting one moves the project to the right file. */
+  private async subscribeToConfigFiles(
+    root: string,
+    onChange: () => void,
+  ): Promise<{ unsubscribe: () => void }> {
+    const results = await Promise.allSettled(
+      CONFIG_FILE_NAMES.map((path) => this.fileObserver.subscribe({ cwd: root, path }, onChange)),
+    );
+    const unsubscribe = () => {
+      for (const result of results) {
+        if (result.status === "fulfilled") result.value.unsubscribe();
+      }
+    };
+    const failure = results.find((result) => result.status === "rejected");
+    if (failure) {
+      unsubscribe();
+      throw failure.reason;
+    }
+    return { unsubscribe };
   }
 
   private triggerWatchReload(options: { root: string; entry: WatchedRoot }): void {
@@ -683,8 +716,7 @@ export class ProjectConfigStore {
   }
 
   private async load(root: string): Promise<Snapshot> {
-    const configPath = resolveAgentLinkConfigPath(root);
-    const { stats, isSymlink } = await inspect(root);
+    const { configPath, stats, isSymlink } = await inspect(root);
     const key = fingerprint({ stats, isSymlink });
     const cached = this.snapshots.get(root);
     if (cached?.fingerprint === key) {

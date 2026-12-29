@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { withLegacyScriptEnv } from "@agentlink/protocol/legacy-paseo";
 
 import { buildWorkspaceServiceEnv, normalizeServiceEnvName } from "./workspace-service-env.js";
 
@@ -53,15 +54,17 @@ describe("buildWorkspaceServiceEnv", () => {
           { scriptName: "web", port: 5173 },
         ],
       }),
-    ).toEqual({
-      HOST: "127.0.0.1",
-      AGENTLINK_PORT: "5173",
-      AGENTLINK_URL: "http://localhost:5173",
-      AGENTLINK_SERVICE_API_PORT: "4000",
-      AGENTLINK_SERVICE_API_URL: "http://localhost:4000",
-      AGENTLINK_SERVICE_WEB_PORT: "5173",
-      AGENTLINK_SERVICE_WEB_URL: "http://localhost:5173",
-    });
+    ).toEqual(
+      withLegacyScriptEnv({
+        HOST: "127.0.0.1",
+        AGENTLINK_PORT: "5173",
+        AGENTLINK_URL: "http://localhost:5173",
+        AGENTLINK_SERVICE_API_PORT: "4000",
+        AGENTLINK_SERVICE_API_URL: "http://localhost:4000",
+        AGENTLINK_SERVICE_WEB_PORT: "5173",
+        AGENTLINK_SERVICE_WEB_URL: "http://localhost:5173",
+      }),
+    );
   });
 
   it("omits PORT while keeping AGENTLINK_PORT", () => {

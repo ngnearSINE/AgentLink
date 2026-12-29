@@ -1,10 +1,15 @@
 import { stat } from "node:fs/promises";
-import { readDaemonPluginManifest } from "./manifest.js";
+import {
+  isProtocolTypeSpecifier,
+  renameLegacyPluginSource,
+  usesLegacyPluginSdk,
+} from "@agentlink/protocol/legacy-paseo";
+import { isLegacyPlugin, readDaemonPluginManifest } from "./manifest.js";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { isBuiltin } from "node:module";
 import path from "node:path";
 import { createPluginImportReader, type PluginImportKind } from "./compiler-imports.js";
-import type { Metafile, OnResolveResult, Plugin } from "esbuild";
+import type { Loader, Metafile, OnResolveResult, Plugin } from "esbuild";
 import {
   isPluginClientOnlySdkSpecifier,
   isPluginServerOnlySdkSpecifier,
@@ -126,14 +131,39 @@ function lexicalBoundaryError(
   }
 }
 
-function createRuntimeBoundaryPlugin(target: PluginBuildTarget, pluginDirectory: string): Plugin {
+/** Reads modules under the names AgentLink's SDK uses, whichever product the plugin was written for. */
+function createSourceReader(pluginDirectory: string, legacy: boolean): (file: string) => string {
+  return (file) => {
+    const source = readFileSync(file, "utf8");
+    const owned = directoryTarget(file, pluginDirectory);
+    const authored = owned !== null && owned !== "invalid";
+    return legacy && (authored || usesLegacyPluginSdk(source))
+      ? renameLegacyPluginSource(source)
+      : source;
+  };
+}
+
+function sourceLoader(file: string): Loader {
+  const extension = path.extname(file).replace(/^\.[cm]/, ".");
+  if (extension === ".tsx") return "tsx";
+  if (extension === ".ts") return "ts";
+  // esbuild accepts JSX syntax in .jsx only, and so does this loader.
+  return extension === ".jsx" ? "jsx" : "js";
+}
+
+function createRuntimeBoundaryPlugin(
+  target: PluginBuildTarget,
+  pluginDirectory: string,
+  legacy: boolean,
+): Plugin {
   const boundaryResolution = {};
   const linkedDependencyRoots = new Set<string>();
   return {
     name: `agentlink-plugin-${target}-runtime-boundary`,
     setup(buildContext) {
       const checked = new Set<string>();
-      const imports = createPluginImportReader(pluginDirectory);
+      const readSource = createSourceReader(pluginDirectory, legacy);
+      const imports = createPluginImportReader(pluginDirectory, readSource);
       function resolvedBoundaryError(
         resolvedFile: string,
         specifier: string,
@@ -205,7 +235,7 @@ function createRuntimeBoundaryPlugin(target: PluginBuildTarget, pluginDirectory:
           // Protocol types are shared host contracts, also exposed by the SDK's peer
           // dependency during development. Erased imports need no plugin-local install;
           // runtime imports still go through normal dependency resolution below.
-          if (typeOnly && specifier.startsWith("@agentlink/protocol/")) continue;
+          if (typeOnly && isProtocolTypeSpecifier(specifier)) continue;
           // Host modules have separately enforced SDK boundaries and need no local installation.
           if (
             (PLUGIN_SDK_SPECIFIERS as readonly string[]).includes(specifier) ||
@@ -224,9 +254,11 @@ function createRuntimeBoundaryPlugin(target: PluginBuildTarget, pluginDirectory:
         }
         return null;
       }
-      buildContext.onLoad({ filter: /\.[cm]?[jt]sx?$/ }, (args) =>
-        checkSourceImports(args.path, target),
-      );
+      buildContext.onLoad({ filter: /\.[cm]?[jt]sx?$/ }, async (args) => {
+        const error = await checkSourceImports(args.path, target);
+        if (error || !legacy) return error;
+        return { contents: readSource(args.path), loader: sourceLoader(args.path) };
+      });
       buildContext.onResolve({ filter: /.*/ }, async (args) => {
         if (args.kind === "entry-point") return null;
         if (args.pluginData === boundaryResolution) return null;
@@ -299,10 +331,7 @@ function runtimeSpecifierError(
   let kind: string | null = null;
   if (specifier === "@agentlink/plugin/client/host") kind = "host-private";
   else if (
-    (specifier === "@agentlink/plugin" ||
-      specifier.startsWith("@agentlink/plugin/") ||
-      specifier === "@agentlink/plugin" ||
-      specifier.startsWith("@agentlink/plugin/")) &&
+    (specifier === "@agentlink/plugin" || specifier.startsWith("@agentlink/plugin/")) &&
     !(PLUGIN_SDK_SPECIFIERS as readonly string[]).includes(specifier)
   )
     kind = "Unknown SDK";
@@ -360,7 +389,11 @@ function checkSharedDependencies(inputs: Metafile["inputs"], pluginDirectory: st
   }
 }
 
-async function compileTarget(entryPath: string, target: PluginBuildTarget): Promise<string> {
+async function compileTarget(
+  entryPath: string,
+  target: PluginBuildTarget,
+  legacy: boolean,
+): Promise<string> {
   const { build } = loadEsbuild();
   // Use native canonical paths throughout: TypeScript expands Windows short names
   // when resolving type references, while the JS realpath implementation retains them.
@@ -394,7 +427,7 @@ async function compileTarget(entryPath: string, target: PluginBuildTarget): Prom
             "zod",
           ]
         : SERVER_HOST_MODULES,
-    plugins: [createRuntimeBoundaryPlugin(target, pluginDirectory)],
+    plugins: [createRuntimeBoundaryPlugin(target, pluginDirectory, legacy)],
     metafile: true,
     logLevel: "silent",
     treeShaking: true,
@@ -409,18 +442,19 @@ async function compileTarget(entryPath: string, target: PluginBuildTarget): Prom
   return wrapCommonJsBundle(prepared);
 }
 
-export async function compilePlugin(entryPaths: {
-  client: string | null;
-  server: string | null;
-}): Promise<{
+export async function compilePlugin(
+  entryPaths: { client: string | null; server: string | null },
+  options: { legacy?: boolean } = {},
+): Promise<{
   clientBundle: string | null;
   serverBundle: string | null;
 }> {
+  const legacy = options.legacy ?? false;
   // Settle both targets before rethrowing so the compiler worker has no build
   // left in flight when it replies with an error and can stay warm for reuse.
   const [clientResult, serverResult] = await Promise.allSettled([
-    entryPaths.client ? compileTarget(entryPaths.client, "client") : Promise.resolve(null),
-    entryPaths.server ? compileTarget(entryPaths.server, "server") : Promise.resolve(null),
+    entryPaths.client ? compileTarget(entryPaths.client, "client", legacy) : Promise.resolve(null),
+    entryPaths.server ? compileTarget(entryPaths.server, "server", legacy) : Promise.resolve(null),
   ]);
   if (clientResult.status === "rejected") throw clientResult.reason;
   if (serverResult.status === "rejected") throw serverResult.reason;
@@ -464,6 +498,8 @@ export async function compileDirectoryPlugin(
   builtinId?: string,
 ) {
   const manifest = await readDaemonPluginManifest({ directory, version, builtinId });
-  const bundles = await compilePlugin(await resolveEntryPaths(directory));
+  const bundles = await compilePlugin(await resolveEntryPaths(directory), {
+    legacy: await isLegacyPlugin(directory),
+  });
   return { ...bundles, manifest };
 }

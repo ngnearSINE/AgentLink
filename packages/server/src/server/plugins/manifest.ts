@@ -1,6 +1,10 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+import {
+  LEGACY_PLUGIN_MANIFEST_FILENAME,
+  upgradeLegacyRequirements,
+} from "@agentlink/protocol/legacy-paseo";
 import { PluginIdSchema, PluginRequirementsSchema } from "@agentlink/protocol/messages";
 import {
   assertPluginCompatibility,
@@ -42,11 +46,26 @@ const KNOWN_REQUIREMENT_KEYS = new Set(Object.keys(PluginRequirementsSchema.shap
 
 export type PluginManifest = z.infer<typeof PluginManifestSchema>;
 
+async function isFile(filePath: string): Promise<boolean> {
+  const info = await stat(filePath).catch(() => null);
+  return info?.isFile() ?? false;
+}
+
+/** Whether a plugin was written for Paseo and has no AgentLink manifest. */
+export async function isLegacyPlugin(directory: string): Promise<boolean> {
+  if (await isFile(path.join(directory, MANIFEST_FILENAME))) return false;
+  return isFile(path.join(directory, LEGACY_PLUGIN_MANIFEST_FILENAME));
+}
+
 export async function readPluginManifest(directory: string): Promise<PluginManifest> {
-  const manifestPath = path.join(directory, MANIFEST_FILENAME);
-  const info = await stat(manifestPath).catch(() => null);
-  if (!info?.isFile()) throw new Error(`Plugin manifest is missing: ${manifestPath}`);
-  const raw: unknown = JSON.parse(await readFile(manifestPath, "utf8"));
+  const legacy = await isLegacyPlugin(directory);
+  const manifestPath = path.join(
+    directory,
+    legacy ? LEGACY_PLUGIN_MANIFEST_FILENAME : MANIFEST_FILENAME,
+  );
+  if (!(await isFile(manifestPath))) throw new Error(`Plugin manifest is missing: ${manifestPath}`);
+  const document: unknown = JSON.parse(await readFile(manifestPath, "utf8"));
+  const raw = legacy ? upgradeLegacyRequirements(document) : document;
   const rawRequirements =
     typeof raw === "object" && raw !== null ? Reflect.get(raw, "requirements") : undefined;
   if (

@@ -68,16 +68,15 @@ export function rebrandCommit(commit, rebrander = createRebrander()) {
     const before = blobs.get(entry.sha);
     // A NUL byte in the first 8000 bytes is git's own test for a binary file.
     if (!before || before.subarray(0, 8000).includes(0)) {
-      return { ...entry, sourcePath: entry.path, path, content: null };
+      return Object.assign(entry, { sourcePath: entry.path, path, content: null });
     }
     const text = before.toString("utf8");
     const renamed = rebrander.renameText(text, entry.path);
-    return {
-      ...entry,
+    return Object.assign(entry, {
       sourcePath: entry.path,
       path,
       content: renamed === text ? null : Buffer.from(renamed, "utf8"),
-    };
+    });
   });
 }
 

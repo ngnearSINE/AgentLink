@@ -158,7 +158,7 @@
               // Build child process: select the esbuild binary for the isolated plugin compiler.
               "server/plugins/compiler-esbuild.ts": ["existsSync"],
               // Build child process: TypeScript resolution and source reads run in the isolated plugin compiler.
-              "server/plugins/compiler-imports.ts": ["readFileSync", "realpathSync"],
+              "server/plugins/compiler-imports.ts": ["realpathSync"],
               // TODO: plugin install/update/remove commits sources.json synchronously; preserve record/write ordering with an async mutation queue.
               "server/plugins/managed-source.ts": ["existsSync", "readFileSync"],
               // TODO: shared synchronous persistence supports startup identity plus Hub/plugin/push runtime writers; migrate those owners before removing these exports.

@@ -1,3 +1,5 @@
+import { withLegacyScriptEnv } from "@agentlink/protocol/legacy-paseo";
+
 export interface WorkspaceServicePeer {
   scriptName: string;
   port: number;
@@ -43,7 +45,7 @@ export function buildWorkspaceServiceEnv(
     env[`AGENTLINK_SERVICE_${envName}_URL`] = buildLocalServiceUrl(peer.port);
   }
 
-  return env;
+  return withLegacyScriptEnv(env);
 }
 
 export function resolveServiceBindHost(daemonListenHost: string | null | undefined): string {

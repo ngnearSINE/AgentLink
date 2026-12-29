@@ -9,6 +9,7 @@ import {
   type PluginRegistryIndex,
   type PluginRegistryIdentity,
 } from "@agentlink/protocol/plugin-registry";
+import { upgradeLegacyRequirements } from "@agentlink/protocol/legacy-paseo";
 import type { PluginUpdateTarget } from "@agentlink/protocol/messages";
 import { z } from "zod";
 
@@ -72,7 +73,7 @@ export async function listRegistryPlugins(options: RegistryOptions): Promise<Plu
     await readRegistryDocument(options, "index.json"),
   );
   const plugins = index.plugins.flatMap((listing) => {
-    const parsed = PublishedPluginSchema.safeParse(listing);
+    const parsed = PublishedPluginSchema.safeParse(upgradeLegacyRequirements(listing));
     return parsed.success ? [parsed.data] : [];
   });
   return { ...index, plugins };
@@ -82,7 +83,7 @@ export async function listRegistryPlugins(options: RegistryOptions): Promise<Plu
 export async function getRegistryPlugin(id: string, options: RegistryOptions) {
   const pluginId = PluginRegistryIdSchema.parse(id);
   const plugin = PublishedPluginDetailSchema.parse(
-    await readRegistryDocument(options, `plugins/${pluginId}.json`),
+    upgradeLegacyRequirements(await readRegistryDocument(options, `plugins/${pluginId}.json`)),
   );
   if (plugin.id !== pluginId) throw new Error("Registry returned a different plugin ID");
   return plugin;
