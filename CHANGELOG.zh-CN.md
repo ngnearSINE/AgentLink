@@ -4,7 +4,7 @@
 
 > **体验原生桌面端应用 (GPUI)**
 >
-> 基于 GPUI（而非 Electron）构建的实验性原生 AgentLink 桌面端现已推出，支持 macOS (Apple Silicon) 与 Linux。[下载最新 Nightly](https://agentlink.ngnear.dev/download#native)，并在 [Discord](https://discord.gg/jz8T2uahpH) 或 [GitHub](https://github.com/getpaseo/paseo/issues) 提交反馈。
+> 基于 GPUI（而非 Electron）构建的实验性原生 AgentLink 桌面端现已推出，支持 macOS (Apple Silicon) 与 Linux。[下载最新 Nightly](https://agent.ngnear.dev/download#native)，并在 [Discord](https://discord.gg/jz8T2uahpH) 或 [GitHub](https://github.com/getpaseo/paseo/issues) 提交反馈。
 >
 > 标准 Electron 桌面端将继续照常运行。
 
@@ -324,7 +324,7 @@
 - **更顺滑的侧边栏与切换**：侧边栏分组与移动端抽屉过渡在连续快速滑动下保持流畅，重新打开抽屉时维持当前高亮，并消除冷启动时的空状态闪烁。([#13437](https://github.com/getpaseo/paseo/pull/13437), [#13456](https://github.com/getpaseo/paseo/pull/13456), [#13459](https://github.com/getpaseo/paseo/pull/13459), [#13467](https://github.com/getpaseo/paseo/pull/13467), [#13470](https://github.com/getpaseo/paseo/pull/13470), [#13542](https://github.com/getpaseo/paseo/pull/13542), [#13595](https://github.com/getpaseo/paseo/pull/13595)，贡献者：[@LiebeLee](https://github.com/LiebeLee))
 - **标签页与子 Agent 归档**：快速关闭并重新打开标签页时不再重启 Agent，跨工作区的子 Agent 标签页在重新加载后保持关闭，已完成的 Provider 子 Agent 会在各设备间持久归档。([#13535](https://github.com/getpaseo/paseo/pull/13535))
 - **单行附件条**：Composer 与已发送消息中的附件在任意宽度下均保持紧凑单行显示，不再堆叠为多行胶囊列表。([#12986](https://github.com/getpaseo/paseo/pull/12986), [#13464](https://github.com/getpaseo/paseo/pull/13464))
-- **私有本地 daemon IPC**：本地 CLI 与桌面端现通过私有 Unix socket 或 Windows 命名管道连接 daemon，不再使用可重放的令牌文件。已设置密码的 daemon 在通过 localhost TCP 连接时现要求输入 daemon 密码，详见 [密码验证](https://agentlink.ngnear.dev/zh-CN/docs/configuration#password-authentication)。([#13415](https://github.com/getpaseo/paseo/pull/13415), [#13671](https://github.com/getpaseo/paseo/pull/13671), [#13674](https://github.com/getpaseo/paseo/pull/13674), [#13862](https://github.com/getpaseo/paseo/pull/13862))
+- **私有本地 daemon IPC**：本地 CLI 与桌面端现通过私有 Unix socket 或 Windows 命名管道连接 daemon，不再使用可重放的令牌文件。已设置密码的 daemon 在通过 localhost TCP 连接时现要求输入 daemon 密码，详见 [密码验证](https://agent.ngnear.dev/zh-CN/docs/configuration#password-authentication)。([#13415](https://github.com/getpaseo/paseo/pull/13415), [#13671](https://github.com/getpaseo/paseo/pull/13671), [#13674](https://github.com/getpaseo/paseo/pull/13674), [#13862](https://github.com/getpaseo/paseo/pull/13862))
 - **Nightly 发布通道**：可在桌面端、npm、Android APK、iOS TestFlight 以及实验性原生 GPUI 桌面构建中选择加入每日 Nightly 构建。([#13290](https://github.com/getpaseo/paseo/pull/13290), [#13339](https://github.com/getpaseo/paseo/pull/13339), [#13419](https://github.com/getpaseo/paseo/pull/13419), [#13792](https://github.com/getpaseo/paseo/pull/13792), [#13844](https://github.com/getpaseo/paseo/pull/13844))
 - **Antigravity 子 Agent 与待办**：Antigravity 子 Agent 现以可浏览的子会话呈现并带有实时时间线，Antigravity 任务更新也会渲染为 AgentLink 待办项。([#11981](https://github.com/getpaseo/paseo/pull/11981), [#11990](https://github.com/getpaseo/paseo/pull/11990)，贡献者：[@mcowger](https://github.com/mcowger))
 
@@ -821,7 +821,7 @@
 
 ### 破坏性变更
 
-- 使用 MCP 服务器的 Claude Code 会话现在需要 [Claude Code 2.1.326 或更高版本](https://agentlink.ngnear.dev/zh-CN/docs/supported-providers/claude-code)，以便通过 stdin 而不是启动参数传递 MCP 凭据，低于该版本的会话会被拒绝直至更新 ([#11911](https://github.com/getpaseo/paseo/pull/11911))
+- 使用 MCP 服务器的 Claude Code 会话现在需要 [Claude Code 2.1.326 或更高版本](https://agent.ngnear.dev/zh-CN/docs/supported-providers/claude-code)，以便通过 stdin 而不是启动参数传递 MCP 凭据，低于该版本的会话会被拒绝直至更新 ([#11911](https://github.com/getpaseo/paseo/pull/11911))
 
 ### 安全
 
@@ -853,7 +853,7 @@
 ### 插件
 
 - 通过独立的 Plugin Helper，使打包版 macOS 桌面应用中的插件可以加载原生 `.node` 扩展 ([#11958](https://github.com/getpaseo/paseo/pull/11958))
-- 通过 `translations.<locale>.media` 在应用插件库和 agentlink.ngnear.dev 上支持多语言插件商店截图 ([#12210](https://github.com/getpaseo/paseo/pull/12210))
+- 通过 `translations.<locale>.media` 在应用插件库和 agent.ngnear.dev 上支持多语言插件商店截图 ([#12210](https://github.com/getpaseo/paseo/pull/12210))
 - 为工作区面板和 Agent 面板新增作者定义的 Zod `params` 模式与 `identity` 键，支持打开带键标签页或就地更新参数 ([#12026](https://github.com/getpaseo/paseo/pull/12026))
 - 新增 `tab.setTitle`，使已挂载的工作区、Agent 和文件面板可在运行时动态更新标签页标题 ([#12020](https://github.com/getpaseo/paseo/pull/12020))
 - 在插件面板和页面属性中新增 `openScreen`，用于跳转至同一插件的其他页面 ([#12021](https://github.com/getpaseo/paseo/pull/12021))
@@ -992,7 +992,7 @@
 - **排队消息重启不丢失**：排队消息现在保存在主机上，应用重新加载、切换设备或 daemon 重启后都不会丢失。([#11424](https://github.com/getpaseo/paseo/pull/11424), [#11566](https://github.com/getpaseo/paseo/pull/11566), [#11740](https://github.com/getpaseo/paseo/pull/11740))
 - **一键开关 Agent 工具**：Agent 工具现在由一个 **启用工具** 设置统一控制，包含编排、定时任务、PR 监控和浏览器分组，并默认开启。([#11189](https://github.com/getpaseo/paseo/pull/11189))
 - **已连接设备列表**：**设置 → 设备** 现在会显示哪些客户端和主机已连接，以及各自可以访问的内容。([#11209](https://github.com/getpaseo/paseo/pull/11209))
-- **插件评分卡**：应用和 agentlink.ngnear.dev 上的插件页面现在会显示评分卡、更新历史、相关插件和赞助链接。([#11563](https://github.com/getpaseo/paseo/pull/11563), [#11674](https://github.com/getpaseo/paseo/pull/11674), [#11691](https://github.com/getpaseo/paseo/pull/11691))
+- **插件评分卡**：应用和 agent.ngnear.dev 上的插件页面现在会显示评分卡、更新历史、相关插件和赞助链接。([#11563](https://github.com/getpaseo/paseo/pull/11563), [#11674](https://github.com/getpaseo/paseo/pull/11674), [#11691](https://github.com/getpaseo/paseo/pull/11691))
 - **插件运行确认**：应用现在会在首次运行某个主机上插件的代码前询问一次，也可以在 **通用** 设置中关闭此提示。([#11717](https://github.com/getpaseo/paseo/pull/11717))
 - **通过隧道共享服务**：可从 Scripts 菜单将正在运行的工作区服务共享到公网地址，开发服务器也会保留实时重载连接。服务现在通过 `localhost:<port>` 打开，`*.localhost` 服务地址已移除。([#11490](https://github.com/getpaseo/paseo/pull/11490))
 - **Agent 运行时更省资源**：运行中的 Agent 占用的 CPU、GPU 和电量大幅减少，状态环、加载指示器和工具调用动画也更轻量。([#11456](https://github.com/getpaseo/paseo/pull/11456), [#11474](https://github.com/getpaseo/paseo/pull/11474), [#11564](https://github.com/getpaseo/paseo/pull/11564), [#11586](https://github.com/getpaseo/paseo/pull/11586), [#11591](https://github.com/getpaseo/paseo/pull/11591)，贡献者：[@djbclark](https://github.com/djbclark), [@luoph](https://github.com/luoph), [@mariotaku](https://github.com/mariotaku))
@@ -1004,7 +1004,7 @@
 ### 破坏性变更
 
 - AgentLink CLI 和 daemon 现在需要 Node.js 22.16.0 或更高版本 ([#11410](https://github.com/getpaseo/paseo/pull/11410))
-- 中继连接现在默认要求[受保护的端到端加密](https://agentlink.ngnear.dev/zh-CN/docs/security)，因此 0.13.0 之前的应用无法再通过中继连接 ([#11864](https://github.com/getpaseo/paseo/pull/11864))
+- 中继连接现在默认要求[受保护的端到端加密](https://agent.ngnear.dev/zh-CN/docs/security)，因此 0.13.0 之前的应用无法再通过中继连接 ([#11864](https://github.com/getpaseo/paseo/pull/11864))
 
 ### 安全
 
@@ -1285,7 +1285,7 @@
 
 ### 变更
 
-- ACP Provider 现在会在 daemon 重启间将已发现的模型目录缓存到磁盘，不再在后台轮询，同时清理了多余的 Antigravity ACP 参数和元数据。需要 [Antigravity CLI 1.5.1 或更高版本](https://agentlink.ngnear.dev/zh-CN/docs/supported-providers/antigravity) ([#10992](https://github.com/getpaseo/paseo/pull/10992))
+- ACP Provider 现在会在 daemon 重启间将已发现的模型目录缓存到磁盘，不再在后台轮询，同时清理了多余的 Antigravity ACP 参数和元数据。需要 [Antigravity CLI 1.5.1 或更高版本](https://agent.ngnear.dev/zh-CN/docs/supported-providers/antigravity) ([#10992](https://github.com/getpaseo/paseo/pull/10992))
 
 ### 修复
 
@@ -1439,7 +1439,7 @@
 
 ## 0.17.1 - 2026-11-21
 
-- **Antigravity 审批和历史记录**：选择权限模式、回复工具审批，以及导入或重新打开会话。需要 [Antigravity CLI 1.5.0 或更高版本](https://agentlink.ngnear.dev/zh-CN/docs/supported-providers/antigravity)。([#10193](https://github.com/getpaseo/paseo/pull/10193))
+- **Antigravity 审批和历史记录**：选择权限模式、回复工具审批，以及导入或重新打开会话。需要 [Antigravity CLI 1.5.0 或更高版本](https://agent.ngnear.dev/zh-CN/docs/supported-providers/antigravity)。([#10193](https://github.com/getpaseo/paseo/pull/10193))
 - **使用现有 worktree**：在已有的 worktree 中启动工作区，或从分支或 PR 创建 worktree。([#10190](https://github.com/getpaseo/paseo/pull/10190))
 - **在 AgentLink 中更新 Provider**：查看各 Provider 的状态和已安装版本，并在应用内更新受支持的 CLI。([#9568](https://github.com/getpaseo/paseo/pull/9568), [#9661](https://github.com/getpaseo/paseo/pull/9661))
 - **Provider 配额预测**：“使用情况”页面会显示配额按当前使用速度将在重置前何时用完。([#10289](https://github.com/getpaseo/paseo/pull/10289), [#10385](https://github.com/getpaseo/paseo/pull/10385))
@@ -1571,7 +1571,7 @@
 - **插件侧边栏视图**：插件可以用自己的布局替换侧边栏，展示已连接主机上的工作区和 Agent。在“设置 → 侧边栏”中为每台设备选择视图。 ([#8906](https://github.com/getpaseo/paseo/pull/8906))
 - **插件 Composer 控件**：插件可以添加 Composer 控件、编辑草稿和附件，以及更改 Agent 设置。插件还可以添加“新建工作区”条目，并在 Agent 和工作区上保存元数据。 ([#8744](https://github.com/getpaseo/paseo/pull/8744), [#9209](https://github.com/getpaseo/paseo/pull/9209), [#9207](https://github.com/getpaseo/paseo/pull/9207), [#9734](https://github.com/getpaseo/paseo/pull/9734)，贡献者：[@michaelmwu](https://github.com/michaelmwu))
 - **排列用量卡片**：拖动 Provider 卡片来调整顺序，并关闭不想在侧边栏摘要中显示的卡片。在用量设置中选择主机。 ([#9660](https://github.com/getpaseo/paseo/pull/9660), [#9740](https://github.com/getpaseo/paseo/pull/9740), [#9748](https://github.com/getpaseo/paseo/pull/9748), [#9780](https://github.com/getpaseo/paseo/pull/9780))
-- **fx Provider**：在 AgentLink 中运行 Vercel Labs 的编程 Agent [fx](https://agentlink.ngnear.dev/zh-CN/docs/supported-providers/fx)。在“设置 → Hosts → 提供方”的 Provider 目录中添加。 ([#9160](https://github.com/getpaseo/paseo/pull/9160))
+- **fx Provider**：在 AgentLink 中运行 Vercel Labs 的编程 Agent [fx](https://agent.ngnear.dev/zh-CN/docs/supported-providers/fx)。在“设置 → Hosts → 提供方”的 Provider 目录中添加。 ([#9160](https://github.com/getpaseo/paseo/pull/9160))
 - **返回应用时更少提示**：返回没有变化的聊天时，不再闪现“正在更新消息”。AgentLink 会保留可用的连接，并在你返回时恢复断开的连接。重连后，已是最新状态的聊天也不再显示额外的更新提示。 ([#9242](https://github.com/getpaseo/paseo/pull/9242), [#8651](https://github.com/getpaseo/paseo/pull/8651), [#9086](https://github.com/getpaseo/paseo/pull/9086), [#8855](https://github.com/getpaseo/paseo/pull/8855), [#9116](https://github.com/getpaseo/paseo/pull/9116), [#9558](https://github.com/getpaseo/paseo/pull/9558)，贡献者：[@adamcstephens](https://github.com/adamcstephens))
 - **重建移动端聊天**：在 iOS 和 Android 上展开轮次摘要、待办卡片和工具组时，阅读位置保持不变。滚动期间发送消息会移到新提示词处。 ([#8717](https://github.com/getpaseo/paseo/pull/8717), [#9085](https://github.com/getpaseo/paseo/pull/9085), [#9806](https://github.com/getpaseo/paseo/pull/9806), [#9693](https://github.com/getpaseo/paseo/pull/9693))
 - **更快的 diff 加载**：“更改”在文件内容加载完成前先显示文件树。大型 diff 分批加载，且优先于后台 worktree 扫描。 ([#8907](https://github.com/getpaseo/paseo/pull/8907), [#9241](https://github.com/getpaseo/paseo/pull/9241), [#9243](https://github.com/getpaseo/paseo/pull/9243), [#9584](https://github.com/getpaseo/paseo/pull/9584))
@@ -1965,7 +1965,7 @@ agentlink host add 'relay://...' --label laptop
 
 - 新增对 iPhone Duo 等折叠屏手机的支持，展开后切换到宽屏布局 ([#7424](https://github.com/getpaseo/paseo/pull/7424), [#7705](https://github.com/getpaseo/paseo/pull/7705))
 - 新增已连接主机，Agent 可以在其他机器上创建、提示和监控 Agent，并在 Subagents 中查看它们 ([#7370](https://github.com/getpaseo/paseo/pull/7370), [#7593](https://github.com/getpaseo/paseo/pull/7593))
-- 新增简体中文版 agentlink.ngnear.dev，地址为 [agentlink.ngnear.dev/zh-CN](https://agentlink.ngnear.dev/zh-CN) ([#7373](https://github.com/getpaseo/paseo/pull/7373))
+- 新增简体中文版 agent.ngnear.dev，地址为 [agent.ngnear.dev/zh-CN](https://agent.ngnear.dev/zh-CN) ([#7373](https://github.com/getpaseo/paseo/pull/7373))
 - Changes 窗格新增 All changes 并设为默认，在一个 diff 中显示自分支基点以来已提交和未提交的工作 ([#7576](https://github.com/getpaseo/paseo/pull/7576))
 - 如果进入 Plan 前开启了 Auto，Claude 计划审批新增 Implement with Auto mode ([#7453](https://github.com/getpaseo/paseo/pull/7453))
 - 新增在终端中粘贴图片和拖放文件，Claude Code、Codex 等 Agent TUI 可以读取它们，远程主机同样适用 ([#3795](https://github.com/getpaseo/paseo/pull/3795) by [@gerardbalaoro](https://github.com/gerardbalaoro))
@@ -1992,9 +1992,9 @@ agentlink host add 'relay://...' --label laptop
 
 ### 插件
 
-- 新增[文件面板](https://agentlink.ngnear.dev/zh-CN/docs/plugins/reference#file-panels)，插件可以在文件标签页中打开匹配的文件，例如 PDF 查看器或富文本 Markdown 编辑器 ([#7411](https://github.com/getpaseo/paseo/pull/7411), [#7366](https://github.com/getpaseo/paseo/pull/7366), [#7614](https://github.com/getpaseo/paseo/pull/7614))
+- 新增[文件面板](https://agent.ngnear.dev/zh-CN/docs/plugins/reference#file-panels)，插件可以在文件标签页中打开匹配的文件，例如 PDF 查看器或富文本 Markdown 编辑器 ([#7411](https://github.com/getpaseo/paseo/pull/7411), [#7366](https://github.com/getpaseo/paseo/pull/7366), [#7614](https://github.com/getpaseo/paseo/pull/7614))
 - 新增 `useTabState`，用于保存每个标签页的面板状态并在重新加载后恢复，并新增 `addAgentPanel`；工作区、Agent 和文件面板共用 `workspaceId`、`params`、`revision` 和 `tab` 属性 ([#7685](https://github.com/getpaseo/paseo/pull/7685))
-- 新增[插件翻译](https://agentlink.ngnear.dev/zh-CN/docs/plugins/reference#runtime-translations)，插件内容和标签会跟随应用的语言 ([#7478](https://github.com/getpaseo/paseo/pull/7478))
+- 新增[插件翻译](https://agent.ngnear.dev/zh-CN/docs/plugins/reference#runtime-translations)，插件内容和标签会跟随应用的语言 ([#7478](https://github.com/getpaseo/paseo/pull/7478))
 - 新增插件列表翻译，可通过 `agentlink-plugin.json` 中的 `translations` 和 `OVERVIEW.zh-CN.md` 提供 ([#7373](https://github.com/getpaseo/paseo/pull/7373))
 - `@agentlink/plugin/client/ui` 新增 `Markdown`，可使用 AgentLink 的渲染器渲染 Markdown ([#7579](https://github.com/getpaseo/paseo/pull/7579))
 - 所有插件 `icon` 新增对内联 SVG 和组件图标的支持 ([#7368](https://github.com/getpaseo/paseo/pull/7368))
@@ -2256,7 +2256,7 @@ agentlink host add 'relay://...' --label laptop
 
 ## 0.11.0 - 2026-10-07
 
-AgentLink 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你可以在那里浏览社区插件，用 `agentlink plugin add owner/slug` 安装插件，或者[提交你自己的插件](https://agentlink.ngnear.dev/docs/plugins/publishing#plugin-registry)。
+AgentLink 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。你可以在那里浏览社区插件，用 `agentlink plugin add owner/slug` 安装插件，或者[提交你自己的插件](https://agent.ngnear.dev/docs/plugins/publishing#plugin-registry)。
 
 **升级前须知**：`agentlink plugin add owner/repo` 现在从注册表安装，因此直接从 GitHub 安装请使用 `github:owner/repo`，安装本地目录请使用 `./path`。
 
@@ -2281,7 +2281,7 @@ AgentLink 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。�
 ### 插件
 
 - `agentlink plugin add owner/slug` 现在从插件注册表安装经过审核的插件，因此本地目录需要使用 `./slug` 这样的路径，直接从 GitHub 安装需要使用 `github:owner/repo` ([#6224](https://github.com/getpaseo/paseo/pull/6224))
-- 插件 SDK 新增[界面以及侧边栏顶部和底部项](https://agentlink.ngnear.dev/docs/plugins/reference#screens-and-sidebar-items) ([#5685](https://github.com/getpaseo/paseo/pull/5685))
+- 插件 SDK 新增[界面以及侧边栏顶部和底部项](https://agent.ngnear.dev/docs/plugins/reference#screens-and-sidebar-items) ([#5685](https://github.com/getpaseo/paseo/pull/5685))
 - 插件 SDK 新增用量来源 ([#5465](https://github.com/getpaseo/paseo/pull/5465), [#5876](https://github.com/getpaseo/paseo/pull/5876))
 - 插件 SDK 新增 `spawnProcess()`、`execCommand()` 和 `terminateProcess()`，用于启动 CLI，包括 Windows 的 `.cmd` 和 `.bat` 脚本 ([#6151](https://github.com/getpaseo/paseo/pull/6151))
 - 插件 SDK 新增 `client.playAudio()`，用于在每个客户端上播放音频 ([#5976](https://github.com/getpaseo/paseo/pull/5976))
@@ -2644,7 +2644,7 @@ AgentLink 0.11 新增对[插件注册表](https://paseo.sh/plugins)的支持。�
 
 AgentLink 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的聊天组件，同时修复了桌面端更新和移动端键盘的问题。
 
-**升级前须知**：macOS 桌面应用现在需要 macOS 13 或更新版本；Linux 和 Windows 的支持不变。为 0.7 编写的插件需要参考 [0.8 迁移指南](https://agentlink.ngnear.dev/docs/plugins/v0.8/migration)，包括分离的客户端/服务端入口以及修订后的 Composer 胶囊 API。
+**升级前须知**：macOS 桌面应用现在需要 macOS 13 或更新版本；Linux 和 Windows 的支持不变。为 0.7 编写的插件需要参考 [0.8 迁移指南](https://agent.ngnear.dev/docs/plugins/v0.8/migration)，包括分离的客户端/服务端入口以及修订后的 Composer 胶囊 API。
 
 ### 新增
 
@@ -3264,7 +3264,7 @@ AgentLink 0.8 新增插件标题栏按钮、自定义 Provider 和更丰富的�
 
 > **重要更新通知**
 >
-> 如果你安装的是 AgentLink Desktop 0.1.108，需要[手动下载并重新安装 AgentLink](https://agentlink.ngnear.dev/download) 才能获得此修复。0.1.108 中的缺陷导致其自动更新程序无法安装 0.1.109。使用 0.1.107 或更早版本的用户可以正常更新。
+> 如果你安装的是 AgentLink Desktop 0.1.108，需要[手动下载并重新安装 AgentLink](https://agent.ngnear.dev/download) 才能获得此修复。0.1.108 中的缺陷导致其自动更新程序无法安装 0.1.109。使用 0.1.107 或更早版本的用户可以正常更新。
 
 ### 修复
 
@@ -4374,8 +4374,8 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 新增
 
-- Provider 配置中的 `additionalModels` 选项可以添加模型或重新命名模型，而无需替换整个列表——条目会与运行时发现的模型（ACP）或你的静态 `models` 列表合并。参见 [Provider 文档](https://agentlink.ngnear.dev/docs/providers)
-- 新的 [Provider 文档页面](https://agentlink.ngnear.dev/docs/providers)，在一处涵盖一流 Provider 和所有自定义 Provider 的配置模式
+- Provider 配置中的 `additionalModels` 选项可以添加模型或重新命名模型，而无需替换整个列表——条目会与运行时发现的模型（ACP）或你的静态 `models` 列表合并。参见 [Provider 文档](https://agent.ngnear.dev/docs/providers)
+- 新的 [Provider 文档页面](https://agent.ngnear.dev/docs/providers)，在一处涵盖一流 Provider 和所有自定义 Provider 的配置模式
 
 ### 改进
 
@@ -4387,7 +4387,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 
 ### 新增
 
-- 每个 worktree 的脚本和服务——在 `agentlink.json` 中定义命名命令，长时间运行的服务会被托管，拥有自己的端口和像 `http://web.my-app.localhost:6767` 这样友好的代理 URL。参见 [worktree 指南](https://agentlink.ngnear.dev/docs/worktrees)
+- 每个 worktree 的脚本和服务——在 `agentlink.json` 中定义命名命令，长时间运行的服务会被托管，拥有自己的端口和像 `http://web.my-app.localhost:6767` 这样友好的代理 URL。参见 [worktree 指南](https://agent.ngnear.dev/docs/worktrees)
 - 直接从工作区标题栏为 worktree 启动脚本和服务
 - 每个工作区中新增 Setup 标签页，实时显示 setup、teardown 和脚本进度
 - 资源管理器侧边栏中显示 GitHub 检查和 PR 审查，并提供展示完整明细的悬停卡片
@@ -4674,7 +4674,7 @@ _此版本只修复了一个 Android 问题，桌面端用户无需更新。_
 - 桌面端 Integrations 设置——直接在应用中安装 AgentLink CLI 和编排技能，无需动用终端
 - 桌面设置中的 daemon 状态对话框，用于快速检查运行状况
 - 版本不匹配时自动重启 daemon——桌面应用会检测到运行中的 daemon 已过时并自动重启它
-- 移动端欢迎屏幕上的设置提示和 agentlink.ngnear.dev 链接，让新的 App Store 用户知道下一步该做什么
+- 移动端欢迎屏幕上的设置提示和 agent.ngnear.dev 链接，让新的 App Store 用户知道下一步该做什么
 
 ### 改进
 

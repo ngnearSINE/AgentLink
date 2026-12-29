@@ -13,6 +13,6 @@ export function createFxProvider(): ProviderRegistration {
       command: ["fx", "acp"],
       transformers: [fileToolTransformer],
     }),
-    docsUrl: "https://agentlink.ngnear.dev/docs/supported-providers/fx",
+    docsUrl: "https://agent.ngnear.dev/docs/supported-providers/fx",
   };
 }

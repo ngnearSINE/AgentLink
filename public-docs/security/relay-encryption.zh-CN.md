@@ -31,12 +31,12 @@ nav: 中继加密
 配对过程通过二维码或配对链接带外分发 daemon 的静态公钥：
 
 ```text
-https://agentlink.ngnear.dev/#offer=<base64url>
+https://agent.ngnear.dev/#offer=<base64url>
 ```
 
 base64url 负载是一个 `ConnectionOfferV2` 对象，包含 `serverId`、`daemonPublicKeyB64`、`relay` 和 `minimumSecurityMode`。
 
-浏览器永远不会在 HTTP 请求中发送 URL 片段（`#...`）。打开配对链接时，浏览器会加载 `agentlink.ngnear.dev` 的静态页面，并由客户端脚本在本地解析 `#offer=...`。`agentlink.ngnear.dev` 和中继服务器都不会从该链接获知 daemon 的公钥。
+浏览器永远不会在 HTTP 请求中发送 URL 片段（`#...`）。打开配对链接时，浏览器会加载 `agent.ngnear.dev` 的静态页面，并由客户端脚本在本地解析 `#offer=...`。`agent.ngnear.dev` 和中继服务器都不会从该链接获知 daemon 的公钥。
 
 应用中每条已保存的主机记录都会固定一个 daemon 公钥。如果为已有主机打开了携带不同公钥的配对链接，应用会显示 **Host identity changed** 警告，同时列出已保存的 `sha256:<hex>` 指纹和新指纹。确认替换身份会清除该主机已保存的密码，防止把为一台 daemon 保存的密码发送给另一台 daemon。
 

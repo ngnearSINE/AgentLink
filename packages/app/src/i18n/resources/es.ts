@@ -2288,7 +2288,7 @@ export const es: TranslationResources = {
       server: {
         title: "Servidor de relé",
         default: "Predeterminado",
-        defaultHint: "agentlink.ngnear.dev (alojado por AgentLink)",
+        defaultHint: "agent.ngnear.dev/server (alojado por AgentLink)",
         custom: "Personalizado",
         customHint: "Tu propio servidor de relé",
         encryption: "El tráfico está cifrado de extremo a extremo. El relé no puede leerlo.",

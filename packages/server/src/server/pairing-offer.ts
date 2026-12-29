@@ -40,7 +40,7 @@ export async function generateLocalPairingOffer(args: {
     useTls: args.relayUseTls,
     publicUseTls: args.relayPublicUseTls,
   });
-  const appBaseUrl = args.appBaseUrl ?? "https://agentlink.ngnear.dev";
+  const appBaseUrl = args.appBaseUrl ?? "https://agent.ngnear.dev";
   const serverId = getOrCreateServerId(args.agentLinkHome, { logger: args.logger });
   const daemonKeyPair = await loadOrCreateDaemonKeyPair(args.agentLinkHome, args.logger);
   const offer = await createConnectionOfferV2({

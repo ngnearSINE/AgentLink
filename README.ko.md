@@ -76,9 +76,9 @@ AgentLink가 로컬에서 시작된 뒤 기기 페어링을 위한 종단 간 �
 
 자세한 설치와 설정은 아래 문서를 참고하세요.
 
-- [문서](https://agentlink.ngnear.dev/docs)
-- [연결 가이드](https://agentlink.ngnear.dev/docs/connectivity)
-- [설정 레퍼런스](https://agentlink.ngnear.dev/docs/configuration)
+- [문서](https://agent.ngnear.dev/docs)
+- [연결 가이드](https://agent.ngnear.dev/docs/connectivity)
+- [설정 레퍼런스](https://agent.ngnear.dev/docs/configuration)
 
 ### Docker
 
@@ -95,7 +95,7 @@ docker run -d --name agentlink \
   agentlink:local
 ```
 
-컨테이너가 시작되면 `http://localhost:6797`을 여세요. 사용하는 에이전트 CLI를 기본 이미지에 추가한 뒤, 환경 변수나 영구 `/home/agentlink` 볼륨으로 인증 정보를 설정하세요. 자세한 내용은 [Docker 문서](https://agentlink.ngnear.dev/docs/server/docker)를 참고하세요.
+컨테이너가 시작되면 `http://localhost:6797`을 여세요. 사용하는 에이전트 CLI를 기본 이미지에 추가한 뒤, 환경 변수나 영구 `/home/agentlink` 볼륨으로 인증 정보를 설정하세요. 자세한 내용은 [Docker 문서](https://agent.ngnear.dev/docs/server/docker)를 참고하세요.
 
 ## CLI
 
@@ -113,7 +113,7 @@ agentlink send abc123 "also add tests" # 후속 작업 전송
 agentlink --host workstation.local:6797 run "run the full test suite"
 ```
 
-자세한 내용은 [전체 CLI 레퍼런스](https://agentlink.ngnear.dev/docs/cli)를 참고하세요.
+자세한 내용은 [전체 CLI 레퍼런스](https://agent.ngnear.dev/docs/cli)를 참고하세요.
 
 ## 스킬
 
@@ -138,7 +138,7 @@ npx skills add ngnearSINE/AgentLink
 - `packages/cli`: `agentlink` CLI(데몬과 에이전트 워크플로)
 - `packages/desktop`: Electron 데스크톱 앱
 - `packages/relay`: 데몬과 클라이언트가 쓰는 릴레이 전송 및 암호화 패키지
-- `packages/website`: 마케팅 사이트 및 문서(`agentlink.ngnear.dev`)
+- `packages/website`: 마케팅 사이트 및 문서(`agent.ngnear.dev`)
 
 자주 쓰는 명령:
 

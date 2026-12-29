@@ -187,7 +187,7 @@ export function encodeConnectionOffer(offer: ConnectionOffer): string {
 }
 
 /**
- * Parse a pairing-offer URL of the form `https://agentlink.ngnear.dev/#offer=<base64url>`.
+ * Parse a pairing-offer URL of the form `https://agent.ngnear.dev/#offer=<base64url>`.
  *
  * Returns `null` if the input has no `#offer=` fragment. Throws if the fragment
  * exists but the payload is malformed or fails validation.

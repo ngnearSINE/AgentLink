@@ -51,9 +51,9 @@ export function createMuseProvider(
     command: ["muse"],
     // Each session starts its own `muse serve`, so it can run behind that session's wrap.
     launchWrap: true,
-    docsUrl: "https://agentlink.ngnear.dev/docs/supported-providers/muse-code",
+    docsUrl: "https://agent.ngnear.dev/docs/supported-providers/muse-code",
     installation: {
-      installUrl: "https://agentlink.ngnear.dev/docs/muse-code",
+      installUrl: "https://agent.ngnear.dev/docs/muse-code",
       async inspect({ launch, signal }) {
         if (!launch?.resolved) return { status: "not_installed" };
         const version = await readVersion(launch, signal);

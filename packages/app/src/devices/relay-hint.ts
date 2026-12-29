@@ -14,7 +14,7 @@ export function describeRelayLock(source: string | undefined, t: TFunction): str
 
 /** The port only matters when it is not the usual one. */
 function relayHost(endpoint: string): string {
-  return endpoint.replace(/:443$/, "");
+  return endpoint.replace(/:443(?=\/|$)/, "");
 }
 
 /** The line under the Relay label: how the connection is doing, then what fixed Relay at startup. */

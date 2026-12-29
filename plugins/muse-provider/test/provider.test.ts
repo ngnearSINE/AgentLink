@@ -230,7 +230,7 @@ test("installation links to the Muse guide and reports the installed version", a
     env: { MUSE_TEST_VERSION: "1.7.2" },
   };
   const signal = new AbortController().signal;
-  expect(provider.installation?.installUrl).toBe("https://agentlink.ngnear.dev/docs/muse-code");
+  expect(provider.installation?.installUrl).toBe("https://agent.ngnear.dev/docs/muse-code");
   await expect(
     provider.installation?.inspect?.({ launch: { ...launch, resolved: true }, signal }),
   ).resolves.toEqual({ status: "installed", version: "1.7.2" });

@@ -3,4 +3,4 @@ Fixed
 - Fixed AgentLink failing to start when a saved workspace label has an unsupported color, falling back to the default violet color while keeping its name and assignments
 - Fixed display math blocks ($$ ... $$) rendering as blank space in Android release builds
 
-Full notes: https://agentlink.ngnear.dev/changelog
+Full notes: https://agent.ngnear.dev/changelog

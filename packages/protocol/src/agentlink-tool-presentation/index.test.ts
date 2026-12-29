@@ -44,9 +44,9 @@ describe("AgentLink tool display", () => {
     ["create_schedule", { prompt: "Check CI", cron: "0 9 * * 1" }, "Create schedule", "0 9 * * 1"],
     [
       "browser_navigate",
-      { url: "https://agentlink.ngnear.dev" },
+      { url: "https://agent.ngnear.dev" },
       "Navigate",
-      "https://agentlink.ngnear.dev",
+      "https://agent.ngnear.dev",
     ],
     [
       "browser_upload",

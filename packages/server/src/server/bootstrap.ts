@@ -574,7 +574,7 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
     cors: { allowedOrigins: config.corsAllowedOrigins },
     trustedProxies: config.trustedProxies ?? ["loopback"],
     git: config.git ?? resolveGitProcessPolicy({ env: process.env }),
-    app: { baseUrl: config.appBaseUrl ?? "https://agentlink.ngnear.dev" },
+    app: { baseUrl: config.appBaseUrl ?? "https://agent.ngnear.dev" },
     ...(config.providerCatalogRefreshTimeoutMs !== undefined
       ? { catalogRefreshTimeoutMs: config.providerCatalogRefreshTimeoutMs }
       : {}),
@@ -875,12 +875,12 @@ async function assembleAgentLinkDaemon({
   const workspaceSetupRuntime = new WorkspaceSetupRuntime();
   const workspaceArchiveOperations = new WorkspaceArchiveOperations();
   let configuredHostnames = config.hostnames ?? config.allowedHosts;
-  let appBaseUrl = config.appBaseUrl ?? "https://agentlink.ngnear.dev";
+  let appBaseUrl = config.appBaseUrl ?? "https://agent.ngnear.dev";
   daemonConfigStore.onFieldChange("hostnames", (value) => {
     configuredHostnames = value as HostnamesConfig | undefined;
   });
   daemonConfigStore.onFieldChange("app.baseUrl", (value) => {
-    appBaseUrl = typeof value === "string" ? value : "https://agentlink.ngnear.dev";
+    appBaseUrl = typeof value === "string" ? value : "https://agent.ngnear.dev";
   });
   let wsServer: VoiceAssistantWebSocketServer | null = null;
   let scriptHealthMonitor!: ScriptHealthMonitor;

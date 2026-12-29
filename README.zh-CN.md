@@ -82,8 +82,8 @@ AgentLink 启动后会询问是否启用端到端加密中继以进行设备配�
 
 完整安装和配置见：
 
-- [文档](https://agentlink.ngnear.dev/zh-CN/docs)
-- [配置参考](https://agentlink.ngnear.dev/zh-CN/docs/configuration)
+- [文档](https://agent.ngnear.dev/zh-CN/docs)
+- [配置参考](https://agent.ngnear.dev/zh-CN/docs/configuration)
 
 ## CLI
 
@@ -101,7 +101,7 @@ agentlink send abc123 "also add tests" # 发送后续任务
 agentlink --host workstation.local:6797 run "run the full test suite"
 ```
 
-更多内容见[完整 CLI 参考](https://agentlink.ngnear.dev/zh-CN/docs/cli)。
+更多内容见[完整 CLI 参考](https://agent.ngnear.dev/zh-CN/docs/cli)。
 
 ## Skills
 
@@ -126,7 +126,7 @@ Monorepo 包结构速览：
 - `packages/cli`：用于 daemon 和 agent 工作流的 `agentlink` CLI
 - `packages/desktop`：Electron 桌面 app
 - `packages/relay`：daemon 和客户端使用的中继传输与端到端加密包
-- `packages/website`：营销站点和文档（`agentlink.ngnear.dev`）
+- `packages/website`：营销站点和文档（`agent.ngnear.dev`）
 
 常用命令：
 

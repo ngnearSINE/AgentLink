@@ -34,7 +34,7 @@ import { createChangeLock, runFromSheet, type SheetOutcome } from "./change-lock
 import { ConfirmChangeSheet, SheetIntro, type SheetForm } from "./confirm-change-sheet";
 
 const TEST_ID = "relay-server";
-const RELAY_ENCRYPTION_DOCS_URL = "https://agentlink.ngnear.dev/docs/security/relay-encryption";
+const RELAY_ENCRYPTION_DOCS_URL = "https://agent.ngnear.dev/docs/security/relay-encryption";
 // An address, the same in every language.
 const ENDPOINT_PLACEHOLDER = "wss://relay.example.com";
 

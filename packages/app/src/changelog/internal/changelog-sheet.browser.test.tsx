@@ -30,7 +30,7 @@ const CHANGELOG_FIXTURE_STATE: ChangelogState = {
       version: "0.19.0",
       date: "2026-12-01",
       highlights:
-        "Highlights see #123, [Release](https://agentlink.ngnear.dev/changelog), [Local](/etc/passwd), ![HighlightLocal](/tmp/secret.png)",
+        "Highlights see #123, [Release](https://agent.ngnear.dev/changelog), [Local](/etc/passwd), ![HighlightLocal](/tmp/secret.png)",
       sections: [
         {
           title: "Fixed",
@@ -45,7 +45,7 @@ const CHANGELOG_FIXTURE_STATE: ChangelogState = {
       sections: [
         {
           title: "Added",
-          body: "Only sections ![DirectSectionLocal](/etc/passwd) [Docs](https://agentlink.ngnear.dev/docs) see #789",
+          body: "Only sections ![DirectSectionLocal](/etc/passwd) [Docs](https://agent.ngnear.dev/docs) see #789",
         },
       ],
     },
@@ -122,10 +122,10 @@ describe("changelog Markdown safety", () => {
       href: a.getAttribute("href"),
     }));
     expect(links).toContainEqual(
-      expect.objectContaining({ text: "Release", href: "https://agentlink.ngnear.dev/changelog" }),
+      expect.objectContaining({ text: "Release", href: "https://agent.ngnear.dev/changelog" }),
     );
     expect(links).toContainEqual(
-      expect.objectContaining({ text: "Docs", href: "https://agentlink.ngnear.dev/docs" }),
+      expect.objectContaining({ text: "Docs", href: "https://agent.ngnear.dev/docs" }),
     );
     expect(links.some((l) => l.text === "#123" || l.text === "#789" || l.text === "Local")).toBe(
       false,

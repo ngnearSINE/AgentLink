@@ -145,7 +145,7 @@ async function httpGetThroughWire(wire: TunnelWireConnection, port: number): Pro
   ).toString("utf8");
 }
 
-/** A relay that pairs client and daemon sockets without decrypting, like agentlink.ngnear.dev. */
+/** A relay that pairs client and daemon sockets without decrypting, like agent.ngnear.dev/server. */
 async function localRelay() {
   const server = createHttpServer();
   const wss = new WebSocketServer({ server, path: "/ws" });

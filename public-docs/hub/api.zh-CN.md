@@ -42,7 +42,7 @@ API 错误返回 RFC 9457 `application/problem+json` 格式并带有 `X-Request-
 
 ```json
 {
-  "type": "https://agentlink.ngnear.dev/problems/unauthorized",
+  "type": "https://agent.ngnear.dev/problems/unauthorized",
   "title": "Authentication required",
   "status": 401,
   "detail": "Provide an active AgentLink organization credential in the Authorization: Bearer header.",

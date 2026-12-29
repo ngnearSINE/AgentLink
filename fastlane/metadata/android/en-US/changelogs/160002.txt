@@ -2,4 +2,4 @@
 - Built-in plugin gallery: Browse, search and install plugins without leaving AgentLink. Manage their settings and updates from the same page.
 - Command center tabs: Switch between Workspaces, Files and Actions, with recent workspaces shown first. Search now includes archived workspaces and matches agent titles within their workspace.
 
-Full notes: https://agentlink.ngnear.dev/changelog
+Full notes: https://agent.ngnear.dev/changelog

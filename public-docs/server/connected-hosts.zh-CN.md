@@ -36,7 +36,7 @@ daemon A 可以通过任意标准 AgentLink daemon 端点连接到 daemon B：
 | Unix 套接字 / Windows 管道 | `/run/agentlink/daemon.sock` 或 `\\.\pipe\agentlink` |
 | `ssh://`                   | `ssh://dev@buildbox:2222?daemonPort=6797`            |
 | `relay://`                 | `relay://...`（来自 `agentlink daemon pair --json`） |
-| 配对 URL                   | `https://agentlink.ngnear.dev/#offer=...`            |
+| 配对 URL                   | `https://agent.ngnear.dev/#offer=...`                |
 
 连接 URI 中提供的凭据会保存在 `$AGENTLINK_HOME/hosts.json` 中，读取 API 永远不会返回它们。备份 daemon 状态或收集诊断信息时，请保持 `$AGENTLINK_HOME/hosts.json` 私密。
 

@@ -1,6 +1,6 @@
 # README screenshots
 
-The images in the repository README and `packages/website/public/hero-mockup.png`, the picture on the website's comparison pages, made from captures of the Mac app and the iOS app. The demo tells the story of the agentlink.ngnear.dev homepage: the homepage is ready to ship, and an agent starts three more agents on two machines.
+The images in the repository README and `packages/website/public/hero-mockup.png`, the picture on the website's comparison pages, made from captures of the Mac app and the iOS app. The demo tells the story of the agent.ngnear.dev homepage: the homepage is ready to ship, and an agent starts three more agents on two machines.
 
 | Image                  | Shows                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------- |

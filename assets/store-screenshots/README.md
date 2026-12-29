@@ -14,7 +14,7 @@ On tablets, panel 2 says "on your tablet" and panel 3 calls the popover a panel.
 
 ## Creative direction
 
-The panels follow agentlink.ngnear.dev:
+The panels follow agent.ngnear.dev:
 
 - **Canvas:** the site's `#101615` background.
 - **Type:** centred SF Pro headlines in sentence case, with no closing period. Every headline wraps to exactly two lines.

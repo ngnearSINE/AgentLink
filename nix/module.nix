@@ -94,7 +94,7 @@ in
         description = ''
           How the daemon reaches the relay when `relay.enable = true`:
 
-          - `"hosted"` (default): use the upstream `agentlink.ngnear.dev` relay.
+          - `"hosted"` (default): use the upstream `agent.ngnear.dev` relay.
             Preserves the current behavior; no extra options needed.
           - `"remote"`: connect to a self-hosted relay at
             `relay.host:relay.port`. Sets `AGENTLINK_RELAY_ENDPOINT` and
@@ -159,7 +159,7 @@ in
       default = { };
       example = lib.literalExpression ''
         {
-          AGENTLINK_RELAY_ENDPOINT = "agentlink.ngnear.dev:443";
+          AGENTLINK_RELAY_ENDPOINT = "agent.ngnear.dev:443/server";
         }
       '';
       description = "Extra environment variables for the AgentLink daemon.";

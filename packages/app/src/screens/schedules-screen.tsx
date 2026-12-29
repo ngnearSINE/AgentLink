@@ -334,10 +334,7 @@ function SchedulesEmptyState({
       <View style={styles.emptyTextStack}>
         <Text style={styles.emptyTitle}>{t("schedules.empty")}</Text>
         <Text style={styles.emptyDescription}>{t("schedules.emptyHint")}</Text>
-        <ExternalLink
-          href="https://agentlink.ngnear.dev/docs/schedules"
-          label={t("schedules.docs")}
-        />
+        <ExternalLink href="https://agent.ngnear.dev/docs/schedules" label={t("schedules.docs")} />
       </View>
       <Button variant="outline" leftIcon={Plus} onPress={onCreate} testID="schedules-empty-new">
         {t("schedules.new")}

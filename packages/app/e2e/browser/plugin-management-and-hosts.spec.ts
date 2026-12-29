@@ -325,10 +325,9 @@ async function expectPluginSourceDocsOpen(page: Page): Promise<void> {
   await page.getByRole("link", { name: "Docs", exact: true }).click();
   const docsPage = await docsPagePromise;
   try {
-    await docsPage.waitForURL(
-      "https://agentlink.ngnear.dev/docs/plugins/reference#plugin-sources",
-      { waitUntil: "commit" },
-    );
+    await docsPage.waitForURL("https://agent.ngnear.dev/docs/plugins/reference#plugin-sources", {
+      waitUntil: "commit",
+    });
   } finally {
     await docsPage.close();
   }
@@ -570,7 +569,7 @@ function ModalBody({ onSaved }) {
   return <View>
     <Text>Plugin modal contexts ready</Text>
     <Markdown>{"## Plugin report"}</Markdown>
-    <Markdown>{"Checks **passed**. [Documentation](https://agentlink.ngnear.dev/docs/plugins)"}</Markdown>
+    <Markdown>{"Checks **passed**. [Documentation](https://agent.ngnear.dev/docs/plugins)"}</Markdown>
     <Markdown>{"![Modal preview](" + SCREENSHOT_PATH + ")"}</Markdown>
     <Markdown>{""}</Markdown>
     <Pressable accessibilityRole="button" onPress={save}>
@@ -656,7 +655,7 @@ async function expectPluginMarkdown(scope: Page | Locator): Promise<void> {
   await expect(scope.getByText("Checks passed.", { exact: false })).toBeVisible();
   await expect(scope.getByRole("link", { name: "Documentation", exact: true })).toHaveAttribute(
     "href",
-    "https://agentlink.ngnear.dev/docs/plugins",
+    "https://agent.ngnear.dev/docs/plugins",
   );
   await expectLoadedMarkdownImage(scope, "Modal preview");
   await expect(scope.getByText("Image unavailable")).toHaveCount(0);

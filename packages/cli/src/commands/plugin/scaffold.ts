@@ -191,9 +191,9 @@ export function GreetingScreen({ theme, layout }: PluginScreenProps) {
         accessibilityRole="link"
         accessibilityLabel="Open the AgentLink website"
         style={styles.button}
-        onPress={() => openExternal("https://agentlink.ngnear.dev")}
+        onPress={() => openExternal("https://agent.ngnear.dev")}
       >
-        <Text style={styles.buttonText}>Open agentlink.ngnear.dev</Text>
+        <Text style={styles.buttonText}>Open agent.ngnear.dev</Text>
       </Pressable>
     </View>
   );

@@ -2,7 +2,7 @@
   "name": "@agentlink/plugin-example-agent-chat",
   "version": "0.1.0",
   "description": "AgentLink plugin example: an agent list beside an embedded agent chat",
-  "homepage": "https://agentlink.ngnear.dev/docs/plugins",
+  "homepage": "https://agent.ngnear.dev/docs/plugins",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

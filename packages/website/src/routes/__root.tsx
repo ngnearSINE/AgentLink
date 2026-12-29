@@ -56,9 +56,9 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { property: "og:site_name", content: "AgentLink" },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://agentlink.ngnear.dev/og-image.png" },
+      { property: "og:image", content: "https://agent.ngnear.dev/og-image.png" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://agentlink.ngnear.dev/og-image.png" },
+      { name: "twitter:image", content: "https://agent.ngnear.dev/og-image.png" },
     ],
     links: [
       { rel: "icon", href: "/favicon.ico", sizes: "48x48" },

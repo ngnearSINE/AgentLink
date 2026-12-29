@@ -25,7 +25,7 @@ describe("plugin overview destinations", () => {
     "https://example.com\n",
     "https:example.com",
     "https:///example.com",
-    "https://agentlink.ngnear.dev@evil.example",
+    "https://agent.ngnear.dev@evil.example",
     "https://example.com\\@evil.example",
     "https://",
   ])("leaves %s as text", (url) => {

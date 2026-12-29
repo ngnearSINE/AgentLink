@@ -9,8 +9,8 @@ describe("getCanonicalRedirect", () => {
   });
 
   it("redirects production requests to the canonical origin", () => {
-    const url = new URL("http://www.agentlink.ngnear.dev/download");
+    const url = new URL("http://www.agent.ngnear.dev/download");
 
-    expect(getCanonicalRedirect(url, "production")).toBe("https://agentlink.ngnear.dev/download");
+    expect(getCanonicalRedirect(url, "production")).toBe("https://agent.ngnear.dev/download");
   });
 });

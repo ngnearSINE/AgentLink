@@ -15,8 +15,8 @@ type RelayChange = Parameters<DaemonClient["setRelayConfig"]>[0];
 
 const HOSTED: DaemonRelayStatus = {
   enabled: true,
-  endpoint: "agentlink.ngnear.dev:443",
-  publicEndpoint: "agentlink.ngnear.dev:443",
+  endpoint: "agent.ngnear.dev:443/server",
+  publicEndpoint: "agent.ngnear.dev:443/server",
   useTls: true,
   publicUseTls: true,
   state: "connected",
@@ -164,7 +164,9 @@ const inputLocked = (testID: string) => {
 describe("RelayServerSheet", () => {
   it("explains the hosted relay and has nothing to save", async () => {
     await openRelayServer({ serverId: "relay-server-default", relay: HOSTED });
-    expect(textOf("relay-server-default")).toContain("agentlink.ngnear.dev (hosted by AgentLink)");
+    expect(textOf("relay-server-default")).toContain(
+      "agent.ngnear.dev/server (hosted by AgentLink)",
+    );
     expect(textOf("relay-server-encryption")).toBe(
       "Traffic is end-to-end encrypted. The relay can't read it.",
     );

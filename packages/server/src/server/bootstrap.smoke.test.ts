@@ -1044,7 +1044,7 @@ describe("agentlink daemon bootstrap", () => {
       agentClients: createTestAgentClients(),
       agentStoragePath: path.join(agentLinkHome, "agents"),
       relayEnabled: false,
-      appBaseUrl: "https://agentlink.ngnear.dev",
+      appBaseUrl: "https://agent.ngnear.dev",
       openai: undefined,
       speech: undefined,
     };
@@ -1149,7 +1149,7 @@ describe("agentlink daemon bootstrap", () => {
       relayEnabled: false,
       relayEndpoint: "127.0.0.1:9",
       relayUseTls: false,
-      appBaseUrl: "https://agentlink.ngnear.dev",
+      appBaseUrl: "https://agent.ngnear.dev",
       openai: undefined,
       speech: undefined,
     };
@@ -1228,7 +1228,7 @@ describe("agentlink daemon bootstrap", () => {
         agentClients: { ...createTestAgentClients(), codex },
         agentStoragePath,
         relayEnabled: false,
-        appBaseUrl: "https://agentlink.ngnear.dev",
+        appBaseUrl: "https://agent.ngnear.dev",
         resumeOnStartup: true,
       },
       pino({ level: "silent" }),
@@ -1282,7 +1282,7 @@ describe("agentlink daemon bootstrap", () => {
           agentClients: createTestAgentClients(),
           agentStoragePath: path.join(agentLinkHome, "agents"),
           relayEnabled: false,
-          appBaseUrl: "https://agentlink.ngnear.dev",
+          appBaseUrl: "https://agent.ngnear.dev",
         },
         pino({ level: "silent" }),
         {
@@ -1385,7 +1385,7 @@ export default function contribute(plugin: unknown) {
       agentClients: createTestAgentClients(),
       agentStoragePath: path.join(agentLinkHome, "agents"),
       relayEnabled: false,
-      appBaseUrl: "https://agentlink.ngnear.dev",
+      appBaseUrl: "https://agent.ngnear.dev",
       openai: undefined,
       speech: undefined,
       pluginsEnabled: !isPlatform("win32"),
@@ -1473,7 +1473,7 @@ export default function contribute(plugin: unknown) {
       agentClients: createTestAgentClients(),
       agentStoragePath: path.join(agentLinkHome, "agents"),
       relayEnabled: false,
-      appBaseUrl: "https://agentlink.ngnear.dev",
+      appBaseUrl: "https://agent.ngnear.dev",
       openai: undefined,
       speech: {
         providers: {
@@ -1652,7 +1652,7 @@ export default function contribute(plugin: unknown) {
         relayEnabled: true,
         relayEndpoint: "127.0.0.1:9",
         relayPublicEndpoint: "127.0.0.1:9",
-        appBaseUrl: "https://agentlink.ngnear.dev",
+        appBaseUrl: "https://agent.ngnear.dev",
         openai: undefined,
         speech: undefined,
       };
@@ -1670,11 +1670,11 @@ export default function contribute(plugin: unknown) {
           relayEnabled: true,
           relayEndpoint: "127.0.0.1:9",
           relayPublicEndpoint: "127.0.0.1:9",
-          appBaseUrl: "https://agentlink.ngnear.dev",
+          appBaseUrl: "https://agent.ngnear.dev",
           includeQr: false,
         });
         expect(pairing.relayEnabled).toBe(true);
-        expect(pairing.url?.startsWith("https://agentlink.ngnear.dev/#offer=")).toBe(true);
+        expect(pairing.url?.startsWith("https://agent.ngnear.dev/#offer=")).toBe(true);
       } finally {
         await daemon.stop().catch(() => undefined);
         await daemon.agentManager.flush().catch(() => undefined);

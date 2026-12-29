@@ -5,7 +5,7 @@ import { Switch } from "@/components/ui/switch";
 import { useCliInstall } from "@/desktop/hooks/use-install-status";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 
-const CLI_DOCS_URL = "https://agentlink.ngnear.dev/docs/cli";
+const CLI_DOCS_URL = "https://agent.ngnear.dev/docs/cli";
 
 export function IntegrationsSection() {
   const { t } = useTranslation();

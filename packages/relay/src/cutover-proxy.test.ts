@@ -68,7 +68,7 @@ describe("cutover proxy", () => {
     const originUrl = await origin.start();
 
     const response = await relayWorker.fetch(
-      new Request("https://agentlink.ngnear.dev/ws?serverId=srv_prod&role=server&v=2", {
+      new Request("https://agent.ngnear.dev/server/ws?serverId=srv_prod&role=server&v=2", {
         headers: { "x-relay-probe": "production" },
       }),
       { AGENTLINK_RELAY_UPSTREAM: originUrl } as RelayEnv,

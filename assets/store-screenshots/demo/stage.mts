@@ -26,7 +26,7 @@ const DEMO_COMMIT = "eee27627bdf41ed60e53e980cb6de47542629366";
 function git(cwd: string, ...args: string[]): string {
   return execFileSync(
     "git",
-    ["-c", "user.name=Mo", "-c", "user.email=mo@agentlink.ngnear.dev", ...args],
+    ["-c", "user.name=Mo", "-c", "user.email=mo@agent.ngnear.dev", ...args],
     {
       cwd,
       encoding: "utf8",

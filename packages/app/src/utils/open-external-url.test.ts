@@ -34,14 +34,14 @@ describe("unified link opening", () => {
       openInternalLink: (target) => internalOpened.push(target),
     });
 
-    await open("https://agentlink.ngnear.dev/docs");
+    await open("https://agent.ngnear.dev/docs");
     await open("vscode://vscode-remote/ssh-remote+box/repo");
     await open("agentlink://h/srv-1/agent/agent-2");
     await open("agentlink://pair#offer=secret");
     await open("javascript:alert(1)");
 
     expect(desktopOpened).toEqual([
-      "https://agentlink.ngnear.dev/docs",
+      "https://agent.ngnear.dev/docs",
       "vscode://vscode-remote/ssh-remote+box/repo",
     ]);
     expect(internalOpened).toEqual([{ kind: "agent", serverId: "srv-1", agentId: "agent-2" }]);
@@ -61,13 +61,13 @@ describe("unified link opening", () => {
       openInternalLink: (target) => internalOpened.push(target),
     });
 
-    await open("https://agentlink.ngnear.dev/docs");
+    await open("https://agent.ngnear.dev/docs");
     await open("vscode://file/tmp/a.ts");
     await open("agentlink://settings/general");
     await open("agentlink://app/chat");
     await open("ms-msdt:/id");
 
-    expect(browserOpened).toEqual(["https://agentlink.ngnear.dev/docs", "vscode://file/tmp/a.ts"]);
+    expect(browserOpened).toEqual(["https://agent.ngnear.dev/docs", "vscode://file/tmp/a.ts"]);
     expect(internalOpened).toEqual([{ kind: "route", route: "/settings/general" }]);
   });
 
@@ -91,7 +91,7 @@ describe("unified link opening", () => {
       openInternalLink: (target) => internalOpened.push(target),
     });
 
-    await open("https://agentlink.ngnear.dev/docs");
+    await open("https://agent.ngnear.dev/docs");
     await open("agentlink://h/srv-1/workspace/ws-1");
     await open("agentlink://pair#offer=secret");
     await open("intent://scan");
@@ -103,10 +103,7 @@ describe("unified link opening", () => {
       "mailto:person@example.com",
       "obsidian://open?vault=notes",
     ]);
-    expect(nativeOpened).toEqual([
-      "https://agentlink.ngnear.dev/docs",
-      "obsidian://open?vault=notes",
-    ]);
+    expect(nativeOpened).toEqual(["https://agent.ngnear.dev/docs", "obsidian://open?vault=notes"]);
   });
 
   it("propagates native open failures to callers such as plugins and ExternalLink", async () => {

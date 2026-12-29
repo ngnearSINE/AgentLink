@@ -38,7 +38,7 @@ Daemon A connects to daemon B using any standard AgentLink daemon endpoint:
 | Unix socket / Windows pipe | `/run/agentlink/daemon.sock` or `\\.\pipe\agentlink` |
 | `ssh://`                   | `ssh://dev@buildbox:2222?daemonPort=6797`            |
 | `relay://`                 | `relay://...` (from `agentlink daemon pair --json`)  |
-| Pairing URL                | `https://agentlink.ngnear.dev/#offer=...`            |
+| Pairing URL                | `https://agent.ngnear.dev/#offer=...`                |
 
 Credentials supplied in a connection URI are stored inside `$AGENTLINK_HOME/hosts.json` and are never returned by read APIs. Keep `$AGENTLINK_HOME/hosts.json` private when backing up daemon state or collecting diagnostics.
 

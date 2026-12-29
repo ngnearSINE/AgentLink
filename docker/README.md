@@ -24,7 +24,7 @@ USER root
 RUN npm install -g @openai/codex @anthropic-ai/claude-code
 ```
 
-See the [Docker documentation](https://agentlink.ngnear.dev/docs/server/docker) for Compose, reverse proxy, security, agent authentication, and troubleshooting notes.
+See the [Docker documentation](https://agent.ngnear.dev/docs/server/docker) for Compose, reverse proxy, security, agent authentication, and troubleshooting notes.
 
 ## Building locally and publishing
 

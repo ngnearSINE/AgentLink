@@ -66,9 +66,9 @@ describe("classifyHostBrowserRouting", () => {
     daemonPort: 6797,
   };
   const relayConn: HostConnection = {
-    id: "relay:agentlink.ngnear.dev",
+    id: "relay:agent.ngnear.dev/server",
     type: "relay",
-    relayEndpoint: "agentlink.ngnear.dev:443",
+    relayEndpoint: "agent.ngnear.dev:443/server",
     useTls: true,
     daemonPublicKeyB64: "AAAA",
     minimumSecurityMode: "protected",
@@ -131,7 +131,7 @@ describe("classifyHostBrowserRouting", () => {
     expect(extractBrowserProxyTarget("remote-ssh", remoteSsh)).toBe("ssh://devbox:2222");
 
     expect(extractBrowserProxyTarget("remote-relay", relayConn)).toBe(
-      "relay://agentlink.ngnear.dev:443/remote-relay?key=AAAA&ssl=true&security=protected",
+      "relay://agent.ngnear.dev:443/server/remote-relay?key=AAAA&ssl=true&security=protected",
     );
   });
 
@@ -323,13 +323,13 @@ describe("classifyHostBrowserRouting for routed hosts", () => {
         remote({
           id: "relay",
           type: "relay",
-          relayEndpoint: "agentlink.ngnear.dev:443",
+          relayEndpoint: "agent.ngnear.dev:443/server",
           daemonPublicKeyB64: "AAAA",
         }),
       ),
     ).toMatchObject({
       target: {
-        via: "relay://agentlink.ngnear.dev:443/srv-a?key=AAAA&ssl=true",
+        via: "relay://agent.ngnear.dev:443/server/srv-a?key=AAAA&ssl=true",
         originPassword: "origin-secret",
       },
     });

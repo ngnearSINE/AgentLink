@@ -39,7 +39,7 @@ describe("daemon managed process bootstrap", () => {
         agentClients: createTestAgentClients(),
         agentStoragePath: path.join(agentLinkHome, "agents"),
         relayEnabled: false,
-        appBaseUrl: "https://agentlink.ngnear.dev",
+        appBaseUrl: "https://agent.ngnear.dev",
         managedProcesses,
       } as AgentLinkDaemonConfig,
       pino({ level: "silent" }),

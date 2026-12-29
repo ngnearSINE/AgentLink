@@ -20,8 +20,8 @@ type RelayChange = Parameters<DaemonClient["setRelayConfig"]>[0];
 const RELAY_CONTROLS = { relayControls: true };
 const CONNECTED: DaemonRelayStatus = {
   enabled: true,
-  endpoint: "agentlink.ngnear.dev:443",
-  publicEndpoint: "agentlink.ngnear.dev:443",
+  endpoint: "agent.ngnear.dev:443/server",
+  publicEndpoint: "agent.ngnear.dev:443/server",
   useTls: true,
   publicUseTls: true,
   state: "connected",

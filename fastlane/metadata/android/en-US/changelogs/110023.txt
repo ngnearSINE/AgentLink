@@ -1,4 +1,4 @@
 Fixed
 - Fixed intermittent text clipping in iOS chats and Markdown previews
 
-Full notes: https://agentlink.ngnear.dev/changelog
+Full notes: https://agent.ngnear.dev/changelog

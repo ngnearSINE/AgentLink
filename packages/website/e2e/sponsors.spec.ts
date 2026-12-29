@@ -145,7 +145,7 @@ test("companies subscribe to a spot from the sponsor page", async ({ page }) => 
   const offer = page.locator("#spot");
   await expect(offer.getByRole("heading", { name: "Sponsor as a company" })).toBeVisible();
   for (const stat of [
-    "monthly visitors on agentlink.ngnear.dev",
+    "monthly visitors on agent.ngnear.dev",
     "monthly visitors on the GitHub README",
     "Discord members",
   ]) {
@@ -168,8 +168,8 @@ test("companies subscribe to a spot from the sponsor page", async ({ page }) => 
       "Sponsorship covers site and README placement only, not social or Discord announcements.",
     ),
   ).toBeVisible();
-  await expect(offer.getByRole("link", { name: "mo@agentlink.ngnear.dev" })).toHaveAttribute(
+  await expect(offer.getByRole("link", { name: "mo@agent.ngnear.dev" })).toHaveAttribute(
     "href",
-    "mailto:mo@agentlink.ngnear.dev?subject=AgentLink%20sponsorship",
+    "mailto:mo@agent.ngnear.dev?subject=AgentLink%20sponsorship",
   );
 });

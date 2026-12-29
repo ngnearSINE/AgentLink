@@ -8,7 +8,7 @@ nav: 配置
 
 本页列出 daemon 配置（`config.json`）、项目级配置（`agentlink.json`）、热重载行为与环境变量的完整架构。实用配置步骤和 CLI 编辑命令见[配置](/docs/configuration)。
 
-要在编辑器中为 `config.json` 启用自动补全与校验，可将 `$schema` 设为 `https://agentlink.ngnear.dev/schemas/agentlink.config.v1.json`。
+要在编辑器中为 `config.json` 启用自动补全与校验，可将 `$schema` 设为 `https://agent.ngnear.dev/schemas/agentlink.config.v1.json`。
 
 ## config.json {#configjson}
 
@@ -16,15 +16,15 @@ nav: 配置
 
 ### 顶层字段 {#top-level-fields}
 
-| 键                          | 类型                                                                                           | 默认值                           | 说明                                                                                         |
-| --------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------- |
-| `$schema`                   | `string`                                                                                       | —                                | 可选的 JSON Schema URL，用于编辑器校验。                                                     |
-| `version`                   | `1`                                                                                            | `1`                              | Schema 版本标记。                                                                            |
-| `app.baseUrl`               | `string`                                                                                       | `"https://agentlink.ngnear.dev"` | 用于配对链接和应用跳转的基础 URL。                                                           |
-| `providers.local.modelsDir` | `string`                                                                                       | `$AGENTLINK_HOME/models`         | 本地语音模型的存放目录。                                                                     |
-| `pluginRegistries`          | `Record<string, { authorization: string }>`                                                    | —                                | 按自定义插件仓库源（origin）索引的认证请求头。                                               |
-| `pluginsEnabled`            | `boolean`                                                                                      | `false`                          | 控制主机是否启用插件的总开关。当任意已启用插件设置了 `required: true` 时，不能设为 `false`。 |
-| `plugins`                   | `Record<string, { source: "directory", path: string, enabled?: boolean, required?: boolean }>` | `{}`                             | 按插件 ID（`^[a-z][a-z0-9-]*$`）索引的已安装插件来源。                                       |
+| 键                          | 类型                                                                                           | 默认值                       | 说明                                                                                         |
+| --------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------- |
+| `$schema`                   | `string`                                                                                       | —                            | 可选的 JSON Schema URL，用于编辑器校验。                                                     |
+| `version`                   | `1`                                                                                            | `1`                          | Schema 版本标记。                                                                            |
+| `app.baseUrl`               | `string`                                                                                       | `"https://agent.ngnear.dev"` | 用于配对链接和应用跳转的基础 URL。                                                           |
+| `providers.local.modelsDir` | `string`                                                                                       | `$AGENTLINK_HOME/models`     | 本地语音模型的存放目录。                                                                     |
+| `pluginRegistries`          | `Record<string, { authorization: string }>`                                                    | —                            | 按自定义插件仓库源（origin）索引的认证请求头。                                               |
+| `pluginsEnabled`            | `boolean`                                                                                      | `false`                      | 控制主机是否启用插件的总开关。当任意已启用插件设置了 `required: true` 时，不能设为 `false`。 |
+| `plugins`                   | `Record<string, { source: "directory", path: string, enabled?: boolean, required?: boolean }>` | `{}`                         | 按插件 ID（`^[a-z][a-z0-9-]*$`）索引的已安装插件来源。                                       |
 
 ### daemon {#daemon}
 
@@ -46,10 +46,10 @@ nav: 配置
 | `daemon.defaultSystemPrompt`               | `boolean`            | `false`                                  | 追加 AgentLink 内置提示词，告知交互式 Agent 它运行在 AgentLink 中以及启用了哪些工具。                                                              |
 | `daemon.terminalProfiles`                  | `TerminalProfile[]`  | 内置默认值                               | 命名的终端启动命令。每项接受 `{ id, name, command, args?, icon? }`。显式设为 `[]` 会移除内置默认值。                                               |
 | `daemon.agentProfiles`                     | `AgentProfile[]`     | —                                        | 命名的 Agent 启动配置组合。每项接受 `{ id, name, provider, icon?, color?, model?, modeId?, thinkingOptionId?, options?, systemPrompt?, notes? }`。 |
-| `daemon.cors.allowedOrigins`               | `string[]`           | `["https://agentlink.ngnear.dev"]`       | 允许浏览器访问的 CORS 来源列表。                                                                                                                   |
+| `daemon.cors.allowedOrigins`               | `string[]`           | `["https://agent.ngnear.dev"]`           | 允许浏览器访问的 CORS 来源列表。                                                                                                                   |
 | `daemon.relay.enabled`                     | `boolean`            | `false`（新建主目录）                    | 启用到 AgentLink 中继的出站连接。启动时未设置该字段的旧主目录在显式配置前保持旧版默认开启行为。                                                    |
 | `daemon.relay.requireProtectedSecurity`    | `boolean`            | `true`                                   | 仅允许协商受保护端点安全模式（防重放保护）的中继客户端连接。仅在需要兼容旧版中继客户端时设为 `false`。                                             |
-| `daemon.relay.endpoint`                    | `string`             | `"agentlink.ngnear.dev:443"`             | daemon 连接的中继服务器。可以填写 `host`、`host:port`，或以 `wss://`、`https://`、`ws://`、`http://` 开头的地址。                                  |
+| `daemon.relay.endpoint`                    | `string`             | `"agent.ngnear.dev:443/server"`          | daemon 连接的中继服务器。可以填写 `host`、`host:port`，或以 `wss://`、`https://`、`ws://`、`http://` 开头的地址。                                  |
 | `daemon.relay.publicEndpoint`              | `string`             | `daemon.relay.endpoint`                  | 客户端与 daemon 使用不同地址访问中继时，配对数据中提供给客户端的中继地址。填写格式相同。                                                           |
 | `daemon.relay.useTls`                      | `boolean`            | 由地址决定                               | daemon 连接 `daemon.relay.endpoint` 时是否使用 TLS。未设置时由协议前缀决定；没有前缀时，443 端口使用 TLS，其他端口不使用。                         |
 | `daemon.relay.publicUseTls`                | `boolean`            | 由地址决定，其次为 `daemon.relay.useTls` | 是否让客户端通过 TLS 访问 `daemon.relay.publicEndpoint`。                                                                                          |

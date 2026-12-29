@@ -2617,8 +2617,8 @@ describe("daemon status + pairing RPC", () => {
         listen: "127.0.0.1:6797",
         relay: createFixedRelayControl({
           enabled: false,
-          endpoint: "agentlink.ngnear.dev:443",
-          publicEndpoint: "agentlink.ngnear.dev:443",
+          endpoint: "agent.ngnear.dev:443/server",
+          publicEndpoint: "agent.ngnear.dev:443/server",
           useTls: true,
           publicUseTls: true,
           requireProtectedSecurity: true,

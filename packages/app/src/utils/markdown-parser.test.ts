@@ -62,10 +62,10 @@ describe("createMarkdownParser", () => {
 
   it("linkifies bare URLs only when asked", () => {
     expect(
-      createMarkdownParser({ linkify: true }).render("see https://agentlink.ngnear.dev now"),
-    ).toContain('href="https://agentlink.ngnear.dev"');
+      createMarkdownParser({ linkify: true }).render("see https://agent.ngnear.dev now"),
+    ).toContain('href="https://agent.ngnear.dev"');
     expect(
-      createMarkdownParser({ linkify: false }).render("see https://agentlink.ngnear.dev now"),
+      createMarkdownParser({ linkify: false }).render("see https://agent.ngnear.dev now"),
     ).not.toContain("href");
   });
 });

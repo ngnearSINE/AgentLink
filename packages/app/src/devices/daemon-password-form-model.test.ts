@@ -208,9 +208,9 @@ describe("daemon password form model", () => {
         connections: [
           { id: "direct:127.0.0.1:6797", type: "directTcp", endpoint: "127.0.0.1:6797" },
           {
-            id: "relay:agentlink.ngnear.dev:443",
+            id: "relay:agent.ngnear.dev:443/server",
             type: "relay",
-            relayEndpoint: "agentlink.ngnear.dev:443",
+            relayEndpoint: "agent.ngnear.dev:443/server",
             daemonPublicKeyB64: "pk",
           },
         ],
@@ -258,9 +258,9 @@ describe("daemon password form model", () => {
         ownerSocket
           ? { id: "socket:/tmp/agentlink.sock", type: "directSocket", path: "/tmp/agentlink.sock" }
           : {
-              id: "relay:agentlink.ngnear.dev:443",
+              id: "relay:agent.ngnear.dev:443/server",
               type: "relay",
-              relayEndpoint: "agentlink.ngnear.dev:443",
+              relayEndpoint: "agent.ngnear.dev:443/server",
               daemonPublicKeyB64: "pk",
             },
       ],

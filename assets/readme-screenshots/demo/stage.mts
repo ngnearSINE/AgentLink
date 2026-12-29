@@ -46,7 +46,7 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 function git(cwd: string, ...args: string[]): string {
   return execFileSync(
     "git",
-    ["-c", "user.name=Mo", "-c", "user.email=mo@agentlink.ngnear.dev", ...args],
+    ["-c", "user.name=Mo", "-c", "user.email=mo@agent.ngnear.dev", ...args],
     {
       cwd,
       encoding: "utf8",

@@ -10,7 +10,7 @@ nav: 安装
 
 ## 桌面应用 {#desktop-app}
 
-从 [agentlink.ngnear.dev/download](https://agentlink.ngnear.dev/download) 或 [GitHub releases 页面](https://github.com/ngnearSINE/AgentLink/releases)下载适用于 macOS、Windows 或 Linux 的桌面应用。
+从 [agent.ngnear.dev/download](https://agent.ngnear.dev/download) 或 [GitHub releases 页面](https://github.com/ngnearSINE/AgentLink/releases)下载适用于 macOS、Windows 或 Linux 的桌面应用。
 
 桌面应用自带 AgentLink daemon 并会自动启动，无需单独安装 daemon。首次启动时，应用会显示简短的启动画面以完成 daemon 初始化。
 
@@ -18,7 +18,7 @@ nav: 安装
 
 ## 移动应用 {#mobile-app}
 
-从 [agentlink.ngnear.dev/download](https://agentlink.ngnear.dev/download) 安装原生 iOS 或 Android 应用。稳定版通过 Apple App Store、Google Play 和 GitHub releases APK 分发。
+从 [agent.ngnear.dev/download](https://agent.ngnear.dev/download) 安装原生 iOS 或 Android 应用。稳定版通过 Apple App Store、Google Play 和 GitHub releases APK 分发。
 
 由于 App Store 和 Google Play 版本需要经过商店审核，移动端发布时间可能会晚于桌面端和 CLI。
 
@@ -70,7 +70,7 @@ AgentLink 通过两个发布通道分发：**稳定版**（默认）和 **Nightl
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 桌面端  | 打开 **设置 → 关于**，在 **发布通道** 下选择 **Nightly** 并确认。                                                                                                                                                                                                                              |
 | CLI     | 运行 `npm install -g @agentlink/cli@nightly`。直接运行 `npm install -g @agentlink/cli` 会保持在稳定版。                                                                                                                                                                                        |
-| Android | 从 [agentlink.ngnear.dev/download?channel=nightly](https://agentlink.ngnear.dev/download?channel=nightly) 下载 Nightly APK。它会作为 **AgentLink Nightly**（`dev.ngnear.agentlink.nightly`）与稳定版 **AgentLink**（`dev.ngnear.agentlink`）并行安装。                                         |
+| Android | 从 [agent.ngnear.dev/download?channel=nightly](https://agent.ngnear.dev/download?channel=nightly) 下载 Nightly APK。它会作为 **AgentLink Nightly**（`dev.ngnear.agentlink.nightly`）与稳定版 **AgentLink**（`dev.ngnear.agentlink`）并行安装。                                                 |
 | iOS     | 加入 [AgentLink Beta TestFlight 群组](https://testflight.apple.com/join/Y5HpSQjJ)。TestFlight 构建会直接覆盖 App Store 版 AgentLink，并以 `0.999.0` 版本号加每日构建号（例如 `2026121501`）显示。可在 **设置 → 关于** 或 TestFlight 的 **测试内容**（What to Test）中查看确切的 Nightly 版本。 |
 
 App Store 和 Google Play 仅提供稳定版构建。TestFlight 群组会同时接收 Nightly 构建和稳定版。
@@ -89,7 +89,7 @@ App Store 和 Google Play 仅提供稳定版构建。TestFlight 群组会同时�
 
 ### 切换回稳定版 {#going-back-to-stable}
 
-- **桌面端**：在 **设置 → 关于** 的 **发布通道** 下选择 **稳定版**。此后不再接收 Nightly 构建。自动更新不会降级，因此当前 Nightly 会保留到有更新的稳定版发布为止。如需立即切换，请从 [agentlink.ngnear.dev/download](https://agentlink.ngnear.dev/download) 安装稳定版。
+- **桌面端**：在 **设置 → 关于** 的 **发布通道** 下选择 **稳定版**。此后不再接收 Nightly 构建。自动更新不会降级，因此当前 Nightly 会保留到有更新的稳定版发布为止。如需立即切换，请从 [agent.ngnear.dev/download](https://agent.ngnear.dev/download) 安装稳定版。
 - **CLI**：运行 `npm install -g @agentlink/cli@latest`。即使稳定版版本号低于当前 Nightly，npm 也会安装稳定版。
 - **Android**：由于两个应用分开安装，你可以随时继续使用稳定版 **AgentLink** 或卸载 **AgentLink Nightly**。
 - **iOS**：从 App Store 重新安装 **AgentLink**，即可立即将 TestFlight 构建替换为稳定版。

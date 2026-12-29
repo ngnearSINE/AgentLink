@@ -6,7 +6,7 @@ lastUpdated: "2026-08-29"
 
 本中文版本为英文原文的翻译，仅供参考。如两者存在任何不一致，以英文版本为准。
 
-本条款适用于在 agentlink.ngnear.dev、agentlink.ngnear.dev 和 hub.paseo.sh 上运营的官方服务。使用官方中继或托管 Hub，即表示你同意本条款。我们的[隐私政策](/privacy)说明了这些服务如何处理数据。
+本条款适用于在 agent.ngnear.dev、agent.ngnear.dev/server 和 hub.paseo.sh 上运营的官方服务。使用官方中继或托管 Hub，即表示你同意本条款。我们的[隐私政策](/privacy)说明了这些服务如何处理数据。
 
 ## 谁提供服务
 

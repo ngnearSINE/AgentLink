@@ -1513,8 +1513,8 @@ export class HubRelationshipHarness {
       },
       agentStoragePath: path.join(this.agentLinkHome, "agents"),
       relayEnabled: false,
-      relayEndpoint: "agentlink.ngnear.dev:443",
-      appBaseUrl: "https://agentlink.ngnear.dev",
+      relayEndpoint: "agent.ngnear.dev:443/server",
+      appBaseUrl: "https://agent.ngnear.dev",
     };
   }
 

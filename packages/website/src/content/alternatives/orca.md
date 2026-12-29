@@ -51,7 +51,7 @@ AgentLink runs Claude Code, Codex, OpenCode, Pi, Antigravity, and Muse Code thro
 
 [AgentLink plugins](/docs/plugins) extend AgentLink itself. A plugin can add workspace panels, sidebar items, Command Center items, slash commands, composer pills, settings screens, themes, attachment sources, and agent providers. Its server code runs beside the daemon, and its client code runs in every connected client: desktop, browser, iOS, and Android.
 
-Community plugins are listed at [agentlink.ngnear.dev/plugins](/plugins).
+Community plugins are listed at [agent.ngnear.dev/plugins](/plugins).
 
 Orca has an experimental plugin system that is off by default. Orca plugins can add desktop panels rendered in a sandboxed frame, commands, keybindings, language packs, VM recipes, and agent profiles, and can be installed from git marketplaces. Plugin workers run on the desktop computer, and Orca does not document plugin surfaces in its mobile app.
 

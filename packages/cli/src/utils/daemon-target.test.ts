@@ -52,19 +52,19 @@ test("endpoint descriptions redact pairing material and credentials", () => {
     }),
   ).not.toMatch(/private|secret/);
   expect(
-    describeDaemonTarget({ kind: "endpoint", host: "https://agentlink.ngnear.dev/#offer=private" }),
+    describeDaemonTarget({ kind: "endpoint", host: "https://agent.ngnear.dev/#offer=private" }),
   ).not.toContain("private");
   const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
   expect(
     describeDaemonTarget({
       kind: "endpoint",
-      host: `relay://agentlink.ngnear.dev:443/srv_example?key=pk&route=${routeId}&ssl=true`,
+      host: `relay://agent.ngnear.dev:443/server/srv_example?key=pk&route=${routeId}&ssl=true`,
     }),
-  ).toBe("relay://agentlink.ngnear.dev:443/srv_example");
+  ).toBe("relay://agent.ngnear.dev:443/server/srv_example");
   expect(
     describeDaemonTarget({
       kind: "endpoint",
-      host: `wss://agentlink.ngnear.dev/ws?serverId=${routeId}&role=client&v=2`,
+      host: `wss://agent.ngnear.dev/server/ws?serverId=${routeId}&role=client&v=2`,
     }),
   ).not.toContain(routeId);
 });

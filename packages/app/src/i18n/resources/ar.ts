@@ -2322,7 +2322,7 @@ export const ar: TranslationResources = {
       server: {
         title: "خادم التتابع",
         default: "الافتراضي",
-        defaultHint: "agentlink.ngnear.dev (تستضيفه AgentLink)",
+        defaultHint: "agent.ngnear.dev/server (تستضيفه AgentLink)",
         custom: "مخصص",
         customHint: "خادم التتابع الخاص بك",
         encryption: "حركة البيانات مشفّرة من طرف إلى طرف. لا يمكن لخادم التتابع قراءتها.",

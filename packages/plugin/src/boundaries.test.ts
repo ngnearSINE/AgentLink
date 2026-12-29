@@ -2020,7 +2020,7 @@ describe("plugin host navigation SDK boundary", () => {
       export function open({ navigation }: PluginSurfaceProps) {
         navigation?.openAgent({ agentId: "agent" });
         navigation?.openWorkspace({ workspaceId: "workspace", focusHost: true });
-        navigation?.openBrowser?.({ url: "https://agentlink.ngnear.dev", workspaceId: "workspace" });
+        navigation?.openBrowser?.({ url: "https://agent.ngnear.dev", workspaceId: "workspace" });
         // @ts-expect-error older apps pass no navigation
         navigation.openAgent({ agentId: "agent" });
       }

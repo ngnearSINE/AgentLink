@@ -2276,7 +2276,7 @@ export const ptBR: TranslationResources = {
       server: {
         title: "Servidor de relay",
         default: "Padrão",
-        defaultHint: "agentlink.ngnear.dev (hospedado pelo AgentLink)",
+        defaultHint: "agent.ngnear.dev/server (hospedado pelo AgentLink)",
         custom: "Personalizado",
         customHint: "Seu próprio servidor de relay",
         encryption: "O tráfego é criptografado de ponta a ponta. O relay não consegue lê-lo.",

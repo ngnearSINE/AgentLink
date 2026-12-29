@@ -11,7 +11,7 @@ Choose the AgentLink installation that matches how you run your development envi
 
 ## Desktop app
 
-Download the desktop app for macOS, Windows, or Linux from [agentlink.ngnear.dev/download](https://agentlink.ngnear.dev/download) or the [GitHub releases page](https://github.com/ngnearSINE/AgentLink/releases).
+Download the desktop app for macOS, Windows, or Linux from [agent.ngnear.dev/download](https://agent.ngnear.dev/download) or the [GitHub releases page](https://github.com/ngnearSINE/AgentLink/releases).
 
 The desktop app bundles its own AgentLink daemon and starts it automatically, so no separate daemon install is required. On first launch, a brief startup screen appears while the daemon initializes.
 
@@ -19,7 +19,7 @@ To connect a phone or another device to your desktop daemon, open **Settings →
 
 ## Mobile app
 
-Install the native iOS or Android app from [agentlink.ngnear.dev/download](https://agentlink.ngnear.dev/download). Stable builds are distributed through the Apple App Store, Google Play, and GitHub release APKs.
+Install the native iOS or Android app from [agent.ngnear.dev/download](https://agent.ngnear.dev/download). Stable builds are distributed through the Apple App Store, Google Play, and GitHub release APKs.
 
 Because App Store and Google Play submissions go through store review, mobile releases can arrive after desktop and CLI releases.
 
@@ -71,7 +71,7 @@ Nightly builds are published on days when `main` changes. Nightly builds skip bo
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Desktop  | Open **Settings → About**, select **Nightly** under **Release channel**, and confirm.                                                                                                                                                                                                                                           |
 | CLI      | Run `npm install -g @agentlink/cli@nightly`. Plain `npm install -g @agentlink/cli` stays on Stable.                                                                                                                                                                                                                             |
-| Android  | Download the Nightly APK from [agentlink.ngnear.dev/download?channel=nightly](https://agentlink.ngnear.dev/download?channel=nightly). It installs side-by-side as **AgentLink Nightly** (`dev.ngnear.agentlink.nightly`) alongside Stable **AgentLink** (`dev.ngnear.agentlink`).                                               |
+| Android  | Download the Nightly APK from [agent.ngnear.dev/download?channel=nightly](https://agent.ngnear.dev/download?channel=nightly). It installs side-by-side as **AgentLink Nightly** (`dev.ngnear.agentlink.nightly`) alongside Stable **AgentLink** (`dev.ngnear.agentlink`).                                                       |
 | iOS      | Join the [AgentLink Beta TestFlight group](https://testflight.apple.com/join/Y5HpSQjJ). TestFlight builds replace App Store AgentLink in place and appear under version `0.999.0` with a daily build number (such as `2026121501`). Check **Settings → About** or **What to Test** in TestFlight for the exact Nightly version. |
 
 The App Store and Google Play carry Stable builds only. The TestFlight group receives both Nightly builds and Stable releases.
@@ -90,7 +90,7 @@ If a build breaks, report it through **Settings → About → Report an issue** 
 
 ### Going back to Stable
 
-- **Desktop:** Select **Stable** under **Release channel** in **Settings → About**. No more Nightly builds arrive. Automatic updates never downgrade, so the installed Nightly stays in place until a newer Stable ships. To switch immediately, install Stable from [agentlink.ngnear.dev/download](https://agentlink.ngnear.dev/download).
+- **Desktop:** Select **Stable** under **Release channel** in **Settings → About**. No more Nightly builds arrive. Automatic updates never downgrade, so the installed Nightly stays in place until a newer Stable ships. To switch immediately, install Stable from [agent.ngnear.dev/download](https://agent.ngnear.dev/download).
 - **CLI:** Run `npm install -g @agentlink/cli@latest`. npm installs Stable even when it is older than your Nightly build.
 - **Android:** Keep using Stable **AgentLink** or uninstall **AgentLink Nightly** at any time, because the two apps install separately.
 - **iOS:** Reinstall **AgentLink** from the App Store to replace the TestFlight build with Stable immediately.

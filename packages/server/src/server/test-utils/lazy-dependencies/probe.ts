@@ -106,7 +106,7 @@ await firstUse("openai speech", async () => {
 });
 
 await firstUse("pairing QR", async () => {
-  const qr = await renderPairingQr("https://agentlink.ngnear.dev/#offer=test");
+  const qr = await renderPairingQr("https://agent.ngnear.dev/#offer=test");
   return qr.split("\n").length > 10;
 });
 

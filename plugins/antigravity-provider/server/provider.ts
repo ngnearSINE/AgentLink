@@ -180,7 +180,7 @@ export function createAntigravityProvider(): ProviderRegistration {
   });
   return {
     ...provider,
-    docsUrl: "https://agentlink.ngnear.dev/docs/supported-providers/antigravity#troubleshooting",
+    docsUrl: "https://agent.ngnear.dev/docs/supported-providers/antigravity#troubleshooting",
     installation: createAntigravityInstallation(),
     async status({ launch }) {
       if (!launch) {

@@ -254,7 +254,7 @@ describe("plugin registry", () => {
       }),
     );
     const response = await handlePluginRegistryRequest(
-      new Request("https://agentlink.ngnear.dev/api/plugins/installs"),
+      new Request("https://agent.ngnear.dev/api/plugins/installs"),
       { PLUGINS_REGISTRY_URL: base },
       { cache, waitUntil: () => undefined },
     );
@@ -445,13 +445,13 @@ describe("plugin registry", () => {
 
   it("lists every plugin page in each language with reciprocal alternates", async () => {
     const response = await handlePluginRegistryRequest(
-      new Request("https://agentlink.ngnear.dev/sitemap-plugins.xml"),
+      new Request("https://agent.ngnear.dev/sitemap-plugins.xml"),
       { PLUGINS_REGISTRY_URL: "https://registry.example.test" },
       { cache: seededIndex(), waitUntil: () => undefined },
     );
     const xml = (await response?.text()) ?? "";
     const english = "https://paseo.sh/plugins/acme/example";
-    const chinese = "https://agentlink.ngnear.dev/zh-CN/plugins/acme/example";
+    const chinese = "https://agent.ngnear.dev/zh-CN/plugins/acme/example";
     for (const loc of [english, chinese]) {
       expect(xml).toContain(
         `<url><loc>${loc}</loc>` +
@@ -460,7 +460,7 @@ describe("plugin registry", () => {
           `<xhtml:link rel="alternate" hreflang="x-default" href="${english}"/></url>`,
       );
     }
-    expect(xml).toContain("<loc>https://agentlink.ngnear.dev/zh-CN/plugins/category/themes</loc>");
+    expect(xml).toContain("<loc>https://agent.ngnear.dev/zh-CN/plugins/category/themes</loc>");
   });
 
   it("includes dynamic index.categories in sitemap-plugins.xml", async () => {
@@ -474,15 +474,13 @@ describe("plugin registry", () => {
       JSON.stringify({ fetchedAt: Date.now(), value: index }),
     );
     const response = await handlePluginRegistryRequest(
-      new Request("https://agentlink.ngnear.dev/sitemap-plugins.xml"),
+      new Request("https://agent.ngnear.dev/sitemap-plugins.xml"),
       { PLUGINS_REGISTRY_URL: "https://registry.example.test" },
       { cache, waitUntil: () => undefined },
     );
     const xml = (await response?.text()) ?? "";
     expect(xml).toContain("<loc>https://paseo.sh/plugins/category/workflows</loc>");
-    expect(xml).toContain(
-      "<loc>https://agentlink.ngnear.dev/zh-CN/plugins/category/workflows</loc>",
-    );
+    expect(xml).toContain("<loc>https://agent.ngnear.dev/zh-CN/plugins/category/workflows</loc>");
   });
 
   it("strips the README title and quoted description that the page already shows", () => {
@@ -670,7 +668,7 @@ async function resolvePlugin(
   const pending: Promise<unknown>[] = [];
   const path = staticDetail ? `/plugins/${id}.json` : `/api/plugins/resolve/${id}`;
   const response = await handlePluginRegistryRequest(
-    new Request(`https://agentlink.ngnear.dev${path}${query}`, { headers }),
+    new Request(`https://agent.ngnear.dev${path}${query}`, { headers }),
     { PLUGINS_REGISTRY_URL: base },
     { cache, waitUntil: (promise) => pending.push(promise) },
   );

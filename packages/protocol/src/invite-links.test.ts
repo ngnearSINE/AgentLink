@@ -7,16 +7,16 @@ const offer = {
   v: 2 as const,
   serverId: "srv_test",
   daemonPublicKeyB64: "pubkey",
-  relay: { endpoint: "agentlink.ngnear.dev:443" },
+  relay: { endpoint: "agent.ngnear.dev:443/server" },
 };
-const relayPairingUrl = `https://agentlink.ngnear.dev/#offer=${encodeConnectionOffer(offer)}`;
+const relayPairingUrl = `https://agent.ngnear.dev/#offer=${encodeConnectionOffer(offer)}`;
 
 describe("composeInviteLinks", () => {
   it("carries the invite on every relay link and keeps the app origin", () => {
     const links = composeInviteLinks({ token: "tok", relayPairingUrl, directEndpoint: null });
 
     expect(parseConnectionOfferFromUrl(links.app!)?.invite).toBe("tok");
-    expect(links.app).toMatch(/^https:\/\/agentlink\.ngnear\.dev\/#offer=/);
+    expect(links.app).toMatch(/^https:\/\/agent\.ngnear\.dev\/#offer=/);
     expect(parseHostTarget(links.relay!)).toMatchObject({ kind: "socket", invite: "tok" });
     expect(links.relay).toMatch(/^relay:\/\/.*[?&]invite=tok(&|$)/);
     expect(links.direct).toBeUndefined();
@@ -99,7 +99,7 @@ describe("composeInviteLinks", () => {
   it("has no relay links when the pairing URL carries no offer fragment", () => {
     const withoutFragment = composeInviteLinks({
       token: "tok",
-      relayPairingUrl: "https://agentlink.ngnear.dev/",
+      relayPairingUrl: "https://agent.ngnear.dev/",
       directEndpoint: null,
     });
     expect(withoutFragment).toEqual({});

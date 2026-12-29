@@ -149,8 +149,8 @@ async function testSettingsAgainst(relay: Awaited<ReturnType<typeof startControl
     assert.deepEqual((await readConfig(context)).daemon.relay, { enabled: false });
     assert.deepEqual(await relayBlock(context), ["relay: off"]);
     const hosted = JSON.parse(await ok(context, ["daemon", "status", "--json"])).relay;
-    assert.equal(hosted.endpoint, "agentlink.ngnear.dev:443");
-    assert.equal(hosted.publicEndpoint, "agentlink.ngnear.dev:443");
+    assert.equal(hosted.endpoint, "agent.ngnear.dev:443/server");
+    assert.equal(hosted.publicEndpoint, "agent.ngnear.dev:443/server");
     assert.equal(hosted.useTls, true);
 
     console.log("Test 8: an address edit leaves relay off in a home that has no config yet");

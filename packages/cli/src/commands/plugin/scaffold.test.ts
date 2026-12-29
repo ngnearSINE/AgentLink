@@ -169,7 +169,7 @@ export async function hashFile(filePath: string) {
       );
       await expect(
         readFile(path.join(directory, "client/greeting.tsx"), "utf8"),
-      ).resolves.toContain(`openExternal("https://agentlink.ngnear.dev")`);
+      ).resolves.toContain(`openExternal("https://agent.ngnear.dev")`);
       await expect(readFile(path.join(directory, "server/greeting.ts"), "utf8")).resolves.toContain(
         '"Hello, " + name + "!"',
       );

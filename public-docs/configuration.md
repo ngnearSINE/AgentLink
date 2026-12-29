@@ -18,7 +18,7 @@ By default, AgentLink stores its home directory at `~/.agentlink`, and its main 
 ~/.agentlink/config.json
 ```
 
-Override the home directory with `AGENTLINK_HOME` or by passing `--home <dir>` to a CLI command. Add `"$schema": "https://agentlink.ngnear.dev/schemas/agentlink.config.v1.json"` for editor autocompletion and validation, or browse every key in the [`config.json` schema](/docs/reference/configuration#configjson).
+Override the home directory with `AGENTLINK_HOME` or by passing `--home <dir>` to a CLI command. Add `"$schema": "https://agent.ngnear.dev/schemas/agentlink.config.v1.json"` for editor autocompletion and validation, or browse every key in the [`config.json` schema](/docs/reference/configuration#configjson).
 
 ## Precedence
 
@@ -32,7 +32,7 @@ Configure the listen address, allowed hostnames, and built-in agent tools in `co
 
 ```json
 {
-  "$schema": "https://agentlink.ngnear.dev/schemas/agentlink.config.v1.json",
+  "$schema": "https://agent.ngnear.dev/schemas/agentlink.config.v1.json",
   "version": 1,
   "daemon": {
     "listen": "127.0.0.1:6797",

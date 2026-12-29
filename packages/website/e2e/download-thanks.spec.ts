@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 
 const APPLE_SILICON_DMG =
-  /\/agentlink\/agentlink\/releases\/download\/v[^/]+\/AgentLink-[^/]+-arm64\.dmg$/;
+  /\/ngnearSINE\/AgentLink\/releases\/download\/v[^/]+\/AgentLink-[^/]+-arm64\.dmg$/;
 
 async function openDownloadPage(page: Page) {
   // Serve a stand-in file so the test never downloads a real release.

@@ -4,7 +4,7 @@
 
 > **Try the native desktop app (GPUI)**
 >
-> An experimental native AgentLink desktop app running on GPUI instead of Electron is now available for macOS (Apple Silicon) and Linux. [Download the latest Nightly](https://agentlink.ngnear.dev/download#native) and send feedback on [Discord](https://discord.gg/jz8T2uahpH) or [GitHub](https://github.com/getpaseo/paseo/issues).
+> An experimental native AgentLink desktop app running on GPUI instead of Electron is now available for macOS (Apple Silicon) and Linux. [Download the latest Nightly](https://agent.ngnear.dev/download#native) and send feedback on [Discord](https://discord.gg/jz8T2uahpH) or [GitHub](https://github.com/getpaseo/paseo/issues).
 >
 > The standard Electron desktop app continues to work as normal.
 
@@ -324,7 +324,7 @@
 - **Smoother sidebar and switching:** Sidebar grouping and mobile drawer transitions stay responsive through rapid swipes, keep the active highlight live across drawer reopens, and avoid empty-state flashes on launch. ([#13437](https://github.com/getpaseo/paseo/pull/13437), [#13456](https://github.com/getpaseo/paseo/pull/13456), [#13459](https://github.com/getpaseo/paseo/pull/13459), [#13467](https://github.com/getpaseo/paseo/pull/13467), [#13470](https://github.com/getpaseo/paseo/pull/13470), [#13542](https://github.com/getpaseo/paseo/pull/13542), [#13595](https://github.com/getpaseo/paseo/pull/13595) by [@LiebeLee](https://github.com/LiebeLee))
 - **Tab and subagent archival:** Rapid tab close and reopen toggles settle without restarting agents, cross-workspace subagent tabs stay closed after reload, and finished provider subagents archive durably across devices. ([#13535](https://github.com/getpaseo/paseo/pull/13535))
 - **Single-row attachment strip:** Composer and sent-message attachments now stay on one compact row at every width instead of stacking into tall pill lists. ([#12986](https://github.com/getpaseo/paseo/pull/12986), [#13464](https://github.com/getpaseo/paseo/pull/13464))
-- **Private local daemon IPC:** Local CLI and Desktop now connect over a private Unix socket or Windows named pipe instead of a replayable token file. Localhost TCP connections to a password-protected daemon now require the daemon password; see [password authentication](https://agentlink.ngnear.dev/docs/configuration#password-authentication). ([#13415](https://github.com/getpaseo/paseo/pull/13415), [#13671](https://github.com/getpaseo/paseo/pull/13671), [#13674](https://github.com/getpaseo/paseo/pull/13674), [#13862](https://github.com/getpaseo/paseo/pull/13862))
+- **Private local daemon IPC:** Local CLI and Desktop now connect over a private Unix socket or Windows named pipe instead of a replayable token file. Localhost TCP connections to a password-protected daemon now require the daemon password; see [password authentication](https://agent.ngnear.dev/docs/configuration#password-authentication). ([#13415](https://github.com/getpaseo/paseo/pull/13415), [#13671](https://github.com/getpaseo/paseo/pull/13671), [#13674](https://github.com/getpaseo/paseo/pull/13674), [#13862](https://github.com/getpaseo/paseo/pull/13862))
 - **Nightly release channel:** Opt into daily Nightly builds across Desktop, npm, Android APK, iOS TestFlight, and experimental native GPUI desktop builds. ([#13290](https://github.com/getpaseo/paseo/pull/13290), [#13339](https://github.com/getpaseo/paseo/pull/13339), [#13419](https://github.com/getpaseo/paseo/pull/13419), [#13792](https://github.com/getpaseo/paseo/pull/13792), [#13844](https://github.com/getpaseo/paseo/pull/13844))
 - **Antigravity subagents and todos:** Antigravity subagents now appear as navigable subsessions with live timelines, and Antigravity task updates render as AgentLink todo items. ([#11981](https://github.com/getpaseo/paseo/pull/11981), [#11990](https://github.com/getpaseo/paseo/pull/11990) by [@mcowger](https://github.com/mcowger))
 
@@ -821,7 +821,7 @@
 
 ### Breaking
 
-- Claude Code sessions with MCP servers now require [Claude Code 2.1.326 or later](https://agentlink.ngnear.dev/docs/supported-providers/claude-code) so MCP credentials are sent over stdin instead of launch arguments, and older versions are rejected until updated ([#11911](https://github.com/getpaseo/paseo/pull/11911))
+- Claude Code sessions with MCP servers now require [Claude Code 2.1.326 or later](https://agent.ngnear.dev/docs/supported-providers/claude-code) so MCP credentials are sent over stdin instead of launch arguments, and older versions are rejected until updated ([#11911](https://github.com/getpaseo/paseo/pull/11911))
 
 ### Security
 
@@ -853,7 +853,7 @@
 ### Plugins
 
 - Enabled plugins on packaged macOS Desktop builds to load native `.node` addons via a dedicated Plugin Helper ([#11958](https://github.com/getpaseo/paseo/pull/11958))
-- Added localized plugin store screenshots via `translations.<locale>.media` in the app gallery and on agentlink.ngnear.dev ([#12210](https://github.com/getpaseo/paseo/pull/12210))
+- Added localized plugin store screenshots via `translations.<locale>.media` in the app gallery and on agent.ngnear.dev ([#12210](https://github.com/getpaseo/paseo/pull/12210))
 - Added author-defined Zod `params` schemas and `identity` keys to workspace and agent panels so plugins can open keyed tabs or retarget them in place ([#12026](https://github.com/getpaseo/paseo/pull/12026))
 - Added `tab.setTitle` so mounted workspace, agent and file panels can update their tab title at runtime ([#12020](https://github.com/getpaseo/paseo/pull/12020))
 - Added `openScreen` to plugin panel and screen props for navigating to another screen in the same plugin ([#12021](https://github.com/getpaseo/paseo/pull/12021))
@@ -992,7 +992,7 @@
 - **Queue survives restarts:** Queued messages now live on the host, so they survive app reloads, device switches and daemon restarts. ([#11424](https://github.com/getpaseo/paseo/pull/11424), [#11566](https://github.com/getpaseo/paseo/pull/11566), [#11740](https://github.com/getpaseo/paseo/pull/11740))
 - **One switch for agent tools:** Agent tools now sit behind one Enable tools setting with orchestration, schedules, PR watching and browser groups, and are on by default. ([#11189](https://github.com/getpaseo/paseo/pull/11189))
 - **Connected devices list:** Settings → Devices now shows which clients and hosts are connected and what each one can access. ([#11209](https://github.com/getpaseo/paseo/pull/11209))
-- **Plugin scorecards:** Plugin pages in the app and on agentlink.ngnear.dev show a scorecard, update history, related plugins and sponsor links. ([#11563](https://github.com/getpaseo/paseo/pull/11563), [#11674](https://github.com/getpaseo/paseo/pull/11674), [#11691](https://github.com/getpaseo/paseo/pull/11691))
+- **Plugin scorecards:** Plugin pages in the app and on agent.ngnear.dev show a scorecard, update history, related plugins and sponsor links. ([#11563](https://github.com/getpaseo/paseo/pull/11563), [#11674](https://github.com/getpaseo/paseo/pull/11674), [#11691](https://github.com/getpaseo/paseo/pull/11691))
 - **Plugin approval prompt:** The app now asks once per host before it runs a plugin's code, and a General setting turns the prompt off. ([#11717](https://github.com/getpaseo/paseo/pull/11717))
 - **Share services through tunnels:** Share a running workspace service at a public URL from the Scripts menu, and dev servers keep their live-reload connections. Services now open at `localhost:<port>`, and `*.localhost` service URLs are removed. ([#11490](https://github.com/getpaseo/paseo/pull/11490))
 - **Lower CPU while agents run:** Running agents use far less CPU, GPU and battery, with lighter status rings, loaders and tool-call animations. ([#11456](https://github.com/getpaseo/paseo/pull/11456), [#11474](https://github.com/getpaseo/paseo/pull/11474), [#11564](https://github.com/getpaseo/paseo/pull/11564), [#11586](https://github.com/getpaseo/paseo/pull/11586), [#11591](https://github.com/getpaseo/paseo/pull/11591) by [@djbclark](https://github.com/djbclark), [@luoph](https://github.com/luoph), [@mariotaku](https://github.com/mariotaku))
@@ -1004,7 +1004,7 @@
 ### Breaking
 
 - AgentLink CLI and daemon now require Node.js 22.16.0 or later ([#11410](https://github.com/getpaseo/paseo/pull/11410))
-- Relay connections now require [protected end-to-end encryption](https://agentlink.ngnear.dev/docs/security) by default, so apps older than 0.13.0 cannot connect through the relay ([#11864](https://github.com/getpaseo/paseo/pull/11864))
+- Relay connections now require [protected end-to-end encryption](https://agent.ngnear.dev/docs/security) by default, so apps older than 0.13.0 cannot connect through the relay ([#11864](https://github.com/getpaseo/paseo/pull/11864))
 
 ### Security
 
@@ -1285,7 +1285,7 @@
 
 ### Changed
 
-- Changed ACP providers to cache model catalogs across daemon restarts instead of probing in the background, and cleaned up Antigravity ACP flags and metadata. Requires [Antigravity CLI 1.5.1 or later](https://agentlink.ngnear.dev/docs/supported-providers/antigravity) ([#10992](https://github.com/getpaseo/paseo/pull/10992))
+- Changed ACP providers to cache model catalogs across daemon restarts instead of probing in the background, and cleaned up Antigravity ACP flags and metadata. Requires [Antigravity CLI 1.5.1 or later](https://agent.ngnear.dev/docs/supported-providers/antigravity) ([#10992](https://github.com/getpaseo/paseo/pull/10992))
 
 ### Fixed
 
@@ -1439,7 +1439,7 @@
 
 ## 0.17.1 - 2026-11-21
 
-- **Antigravity approvals and history:** Choose a permission mode, answer tool approvals, and import or reopen sessions. Requires [Antigravity CLI 1.5.0 or later](https://agentlink.ngnear.dev/docs/supported-providers/antigravity). ([#10193](https://github.com/getpaseo/paseo/pull/10193))
+- **Antigravity approvals and history:** Choose a permission mode, answer tool approvals, and import or reopen sessions. Requires [Antigravity CLI 1.5.0 or later](https://agent.ngnear.dev/docs/supported-providers/antigravity). ([#10193](https://github.com/getpaseo/paseo/pull/10193))
 - **Use existing worktrees:** Start a workspace in a worktree you already have, or create one from a branch or pull request. ([#10190](https://github.com/getpaseo/paseo/pull/10190))
 - **Update providers in AgentLink:** See each provider's status and installed version, and update supported CLIs from the app. ([#9568](https://github.com/getpaseo/paseo/pull/9568), [#9661](https://github.com/getpaseo/paseo/pull/9661))
 - **Provider quota forecasts:** Usage shows when your current pace will use up a quota before it resets. ([#10289](https://github.com/getpaseo/paseo/pull/10289), [#10385](https://github.com/getpaseo/paseo/pull/10385))
@@ -1571,7 +1571,7 @@
 - **Plugin sidebar views:** Plugins can replace the sidebar with their own workspace and agent layout across connected hosts. Choose a view per device in Settings → Sidebar. ([#8906](https://github.com/getpaseo/paseo/pull/8906))
 - **Plugin composer controls:** Plugins can add composer controls, edit drafts and attachments, and change agent settings. They can also add New workspace items and save metadata on agents and workspaces. ([#8744](https://github.com/getpaseo/paseo/pull/8744), [#9209](https://github.com/getpaseo/paseo/pull/9209), [#9207](https://github.com/getpaseo/paseo/pull/9207), [#9734](https://github.com/getpaseo/paseo/pull/9734) by [@michaelmwu](https://github.com/michaelmwu))
 - **Arrange Usage cards:** Drag provider cards into your preferred order and turn off cards you do not want in the sidebar summary. Choose the host from Usage settings. ([#9660](https://github.com/getpaseo/paseo/pull/9660), [#9740](https://github.com/getpaseo/paseo/pull/9740), [#9748](https://github.com/getpaseo/paseo/pull/9748), [#9780](https://github.com/getpaseo/paseo/pull/9780))
-- **fx provider:** Run [fx](https://agentlink.ngnear.dev/docs/supported-providers/fx), the coding agent from Vercel Labs, in AgentLink. Add it from the provider catalog in Settings → Hosts → Providers. ([#9160](https://github.com/getpaseo/paseo/pull/9160))
+- **fx provider:** Run [fx](https://agent.ngnear.dev/docs/supported-providers/fx), the coding agent from Vercel Labs, in AgentLink. Add it from the provider catalog in Settings → Hosts → Providers. ([#9160](https://github.com/getpaseo/paseo/pull/9160))
 - **Quieter app reopening:** Returning to an unchanged chat no longer flashes “Updating messages.” AgentLink keeps healthy connections open and recovers dropped connections when you return. After reconnecting, an up-to-date chat no longer shows an extra update toast. ([#9242](https://github.com/getpaseo/paseo/pull/9242), [#8651](https://github.com/getpaseo/paseo/pull/8651), [#9086](https://github.com/getpaseo/paseo/pull/9086), [#8855](https://github.com/getpaseo/paseo/pull/8855), [#9116](https://github.com/getpaseo/paseo/pull/9116), [#9558](https://github.com/getpaseo/paseo/pull/9558) by [@adamcstephens](https://github.com/adamcstephens))
 - **Rebuilt mobile chat:** Expanding turn summaries, todo cards and tool groups keeps your reading position on iOS and Android. Sending during a scroll moves to the new prompt. ([#8717](https://github.com/getpaseo/paseo/pull/8717), [#9085](https://github.com/getpaseo/paseo/pull/9085), [#9806](https://github.com/getpaseo/paseo/pull/9806), [#9693](https://github.com/getpaseo/paseo/pull/9693))
 - **Faster diff loading:** Changes shows the file tree before file contents finish loading. Large diffs load in batches and take priority over background worktree scans. ([#8907](https://github.com/getpaseo/paseo/pull/8907), [#9241](https://github.com/getpaseo/paseo/pull/9241), [#9243](https://github.com/getpaseo/paseo/pull/9243), [#9584](https://github.com/getpaseo/paseo/pull/9584))
@@ -1965,7 +1965,7 @@ agentlink host add 'relay://...' --label laptop
 
 - Added support for foldable phones such as iPhone Duo, which switch to the wide layout when unfolded ([#7424](https://github.com/getpaseo/paseo/pull/7424), [#7705](https://github.com/getpaseo/paseo/pull/7705))
 - Added connected hosts, so agents can create, prompt and monitor agents on other machines and see them in the Subagents track ([#7370](https://github.com/getpaseo/paseo/pull/7370), [#7593](https://github.com/getpaseo/paseo/pull/7593))
-- Added agentlink.ngnear.dev in Simplified Chinese at [agentlink.ngnear.dev/zh-CN](https://agentlink.ngnear.dev/zh-CN) ([#7373](https://github.com/getpaseo/paseo/pull/7373))
+- Added agent.ngnear.dev in Simplified Chinese at [agent.ngnear.dev/zh-CN](https://agent.ngnear.dev/zh-CN) ([#7373](https://github.com/getpaseo/paseo/pull/7373))
 - Added All changes to the Changes pane as the default, showing committed and uncommitted work since the branch base in one diff ([#7576](https://github.com/getpaseo/paseo/pull/7576))
 - Added Implement with Auto mode to Claude plan approvals when Auto was on before Plan ([#7453](https://github.com/getpaseo/paseo/pull/7453))
 - Added pasting images and dropping files into terminals, so agent TUIs such as Claude Code and Codex can read them, including on remote hosts ([#3795](https://github.com/getpaseo/paseo/pull/3795) by [@gerardbalaoro](https://github.com/gerardbalaoro))
@@ -1992,9 +1992,9 @@ agentlink host add 'relay://...' --label laptop
 
 ### Plugins
 
-- Added [file panels](https://agentlink.ngnear.dev/docs/plugins/reference#file-panels), so a plugin can open matching files in the file tab, such as a PDF viewer or a rich Markdown editor ([#7411](https://github.com/getpaseo/paseo/pull/7411), [#7366](https://github.com/getpaseo/paseo/pull/7366), [#7614](https://github.com/getpaseo/paseo/pull/7614))
+- Added [file panels](https://agent.ngnear.dev/docs/plugins/reference#file-panels), so a plugin can open matching files in the file tab, such as a PDF viewer or a rich Markdown editor ([#7411](https://github.com/getpaseo/paseo/pull/7411), [#7366](https://github.com/getpaseo/paseo/pull/7366), [#7614](https://github.com/getpaseo/paseo/pull/7614))
 - Added `useTabState` for per-tab panel state that survives reloads, and `addAgentPanel`; workspace, agent and file panels share the `workspaceId`, `params`, `revision` and `tab` props ([#7685](https://github.com/getpaseo/paseo/pull/7685))
-- Added [plugin translations](https://agentlink.ngnear.dev/docs/plugins/reference#runtime-translations), so plugin content and labels follow the app's language ([#7478](https://github.com/getpaseo/paseo/pull/7478))
+- Added [plugin translations](https://agent.ngnear.dev/docs/plugins/reference#runtime-translations), so plugin content and labels follow the app's language ([#7478](https://github.com/getpaseo/paseo/pull/7478))
 - Added translated plugin listings through `translations` in `agentlink-plugin.json` and `OVERVIEW.zh-CN.md` ([#7373](https://github.com/getpaseo/paseo/pull/7373))
 - Added `Markdown` to `@agentlink/plugin/client/ui` to render Markdown with AgentLink's renderer ([#7579](https://github.com/getpaseo/paseo/pull/7579))
 - Added inline SVG and component icons to every plugin `icon` ([#7368](https://github.com/getpaseo/paseo/pull/7368))
@@ -2256,7 +2256,7 @@ Background workspaces, a new Markdown renderer with selection across paragraphs 
 
 ## 0.11.0 - 2026-10-07
 
-AgentLink 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Browse community plugins there, install one with `agentlink plugin add owner/slug`, or [submit your own](https://agentlink.ngnear.dev/docs/plugins/publishing#plugin-registry).
+AgentLink 0.11 adds support for the [plugin registry](https://paseo.sh/plugins). Browse community plugins there, install one with `agentlink plugin add owner/slug`, or [submit your own](https://agent.ngnear.dev/docs/plugins/publishing#plugin-registry).
 
 **Before upgrading:** `agentlink plugin add owner/repo` now installs from the registry, so use `github:owner/repo` to install straight from GitHub and `./path` for a local directory.
 
@@ -2281,7 +2281,7 @@ AgentLink 0.11 adds support for the [plugin registry](https://paseo.sh/plugins).
 ### Plugins
 
 - Changed `agentlink plugin add owner/slug` to install the reviewed plugin from the plugin registry, so local directories need a path such as `./slug` and direct GitHub installs need `github:owner/repo` ([#6224](https://github.com/getpaseo/paseo/pull/6224))
-- Added [screens and sidebar header and footer items](https://agentlink.ngnear.dev/docs/plugins/reference#screens-and-sidebar-items) to the plugin SDK ([#5685](https://github.com/getpaseo/paseo/pull/5685))
+- Added [screens and sidebar header and footer items](https://agent.ngnear.dev/docs/plugins/reference#screens-and-sidebar-items) to the plugin SDK ([#5685](https://github.com/getpaseo/paseo/pull/5685))
 - Added usage sources to the plugin SDK ([#5465](https://github.com/getpaseo/paseo/pull/5465), [#5876](https://github.com/getpaseo/paseo/pull/5876))
 - Added `spawnProcess()`, `execCommand()`, and `terminateProcess()` to the plugin SDK for launching CLIs, including Windows `.cmd` and `.bat` scripts ([#6151](https://github.com/getpaseo/paseo/pull/6151))
 - Added `client.playAudio()` to the plugin SDK for playing audio on every client ([#5976](https://github.com/getpaseo/paseo/pull/5976))
@@ -2644,7 +2644,7 @@ AgentLink 0.11 adds support for the [plugin registry](https://paseo.sh/plugins).
 
 AgentLink 0.8 adds plugin header buttons, custom providers, and richer chat components, alongside fixes for desktop updates and mobile keyboards.
 
-**Before upgrading:** the macOS desktop app now requires macOS 13 or newer; Linux and Windows support is unchanged. Plugins written for 0.7 need the [0.8 migration guide](https://agentlink.ngnear.dev/docs/plugins/v0.8/migration), including separate client/server entries and the revised composer pill API.
+**Before upgrading:** the macOS desktop app now requires macOS 13 or newer; Linux and Windows support is unchanged. Plugins written for 0.7 need the [0.8 migration guide](https://agent.ngnear.dev/docs/plugins/v0.8/migration), including separate client/server entries and the revised composer pill API.
 
 ### Added
 
@@ -3264,7 +3264,7 @@ AgentLink 0.8 adds plugin header buttons, custom providers, and richer chat comp
 
 > **Important update notice**
 >
-> If you installed AgentLink Desktop 0.1.108, you need to [download and reinstall AgentLink manually](https://agentlink.ngnear.dev/download) to get this fix. The bug in 0.1.108 prevents its automatic updater from installing 0.1.109. Users on 0.1.107 or earlier can update normally.
+> If you installed AgentLink Desktop 0.1.108, you need to [download and reinstall AgentLink manually](https://agent.ngnear.dev/download) to get this fix. The bug in 0.1.108 prevents its automatic updater from installing 0.1.109. Users on 0.1.107 or earlier can update normally.
 
 ### Fixed
 
@@ -4374,8 +4374,8 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Added
 
-- `additionalModels` option in provider config lets you add or relabel models without replacing the full list — entries merge with runtime-discovered models (ACP) or your static `models` list. See the [Providers docs](https://agentlink.ngnear.dev/docs/providers)
-- New [Providers docs page](https://agentlink.ngnear.dev/docs/providers) covering first-class providers and every custom provider config pattern in one place
+- `additionalModels` option in provider config lets you add or relabel models without replacing the full list — entries merge with runtime-discovered models (ACP) or your static `models` list. See the [Providers docs](https://agent.ngnear.dev/docs/providers)
+- New [Providers docs page](https://agent.ngnear.dev/docs/providers) covering first-class providers and every custom provider config pattern in one place
 
 ### Improved
 
@@ -4387,7 +4387,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 
 ### Added
 
-- Scripts and services per worktree — define named commands in `agentlink.json`, and long-running services get supervised with their own ports and nice proxy URLs like `http://web.my-app.localhost:6767`. See the [worktrees guide](https://agentlink.ngnear.dev/docs/worktrees)
+- Scripts and services per worktree — define named commands in `agentlink.json`, and long-running services get supervised with their own ports and nice proxy URLs like `http://web.my-app.localhost:6767`. See the [worktrees guide](https://agent.ngnear.dev/docs/worktrees)
 - Launch scripts and services for a worktree directly from the workspace header
 - New Setup tab in every workspace showing setup, teardown, and script progress live
 - GitHub checks and PR reviews in the explorer sidebar, with a hover card for the full breakdown
@@ -4674,7 +4674,7 @@ _This release only fixes an Android issue — desktop users don't need to update
 - Desktop Integrations settings — install the AgentLink CLI and orchestration skills directly from the app without touching the terminal
 - Daemon status dialog in desktop settings for quick health checks
 - Auto-restart daemon on version mismatch — the desktop app detects when the running daemon is outdated and restarts it automatically
-- Setup hint and agentlink.ngnear.dev link on the mobile welcome screen so new App Store users know what to do next
+- Setup hint and agent.ngnear.dev link on the mobile welcome screen so new App Store users know what to do next
 
 ### Improved
 

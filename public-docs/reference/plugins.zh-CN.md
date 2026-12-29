@@ -273,7 +273,7 @@ promise 在播放结束时 resolve，在文件无效、播放失败或插件卸�
 import { ExternalLink } from "@agentlink/plugin/client/ui";
 
 export function DocumentationLink() {
-  return <ExternalLink href="https://agentlink.ngnear.dev/docs">Open documentation</ExternalLink>;
+  return <ExternalLink href="https://agent.ngnear.dev/docs">Open documentation</ExternalLink>;
 }
 ```
 
@@ -283,7 +283,7 @@ export function DocumentationLink() {
 import { openExternalUrl } from "@agentlink/plugin/client";
 
 export async function openDocumentation() {
-  await openExternalUrl("https://agentlink.ngnear.dev/docs");
+  await openExternalUrl("https://agent.ngnear.dev/docs");
 }
 ```
 
@@ -318,7 +318,7 @@ import { Pressable, Text } from "react-native";
 
 export function DocumentationPanel({ navigation, workspaceId, theme }: PluginWorkspacePanelProps) {
   const openBrowser = navigation?.openBrowser;
-  const url = "https://agentlink.ngnear.dev/docs";
+  const url = "https://agent.ngnear.dev/docs";
 
   if (!openBrowser) {
     return <ExternalLink href={url}>Open documentation</ExternalLink>;

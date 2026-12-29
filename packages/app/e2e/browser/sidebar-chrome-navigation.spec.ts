@@ -102,7 +102,7 @@ import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
 
 const GITHUB_ISSUE_DESTINATION =
   /^https:\/\/github\.com\/(?:ngnearSINE\/AgentLink\/issues\/new\?template=bug-report\.yml&agentlink-version=\d+\.\d+\.\d+|login\?return_to=https%3A%2F%2Fgithub\.com%2FngnearSINE%2FAgentLink%2Fissues%2Fnew%3Ftemplate%3Dbug-report\.yml%26agentlink-version%3D\d+\.\d+\.\d+)/;
-const CHANGELOG_DESTINATION = /^https:\/\/agentlink\.ngnear\.dev\/changelog(?:[/?#]|$)/;
+const CHANGELOG_DESTINATION = /^https:\/\/agent\.ngnear\.dev\/changelog(?:[/?#]|$)/;
 const APP_VERSION = /^AgentLink\s*v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
 const PHONE_PLACES = { width: 354, height: 760 };

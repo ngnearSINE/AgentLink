@@ -37,7 +37,7 @@ export function assertPluginCompatibility(input: PluginCompatibilityInput): void
   if (satisfies(version, range) || satisfies(stableCore, range)) return;
   const action =
     appRange === undefined && input.requirements?.agentlink === undefined
-      ? "This plugin has no requirements.agentlink and targets AgentLink before 0.8. Ask its author to migrate it: https://agentlink.ngnear.dev/docs/plugins/migration"
+      ? "This plugin has no requirements.agentlink and targets AgentLink before 0.8. Ask its author to migrate it: https://agent.ngnear.dev/docs/plugins/migration"
       : `Use a compatible plugin version or update the ${input.runtime}.`;
   const subject = appRange === undefined ? "AgentLink" : "AgentLink app";
   throw new Error(

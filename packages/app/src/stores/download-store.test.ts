@@ -19,17 +19,17 @@ const FILE_NAME = "données été.bin";
 const MIME_TYPE = "application/octet-stream";
 
 const relayConnection: RelayHostConnection = {
-  id: "relay:agentlink.ngnear.dev:443",
+  id: "relay:agent.ngnear.dev:443/server",
   type: "relay",
-  relayEndpoint: "agentlink.ngnear.dev:443",
+  relayEndpoint: "agent.ngnear.dev:443/server",
   daemonPublicKeyB64: "cHVibGljLWtleQ==",
 };
 
 // The #3753 shape: the relay hostname stored as a directTcp entry that nothing can reach.
 const staleTcpConnection: DirectTcpHostConnection = {
-  id: "direct:agentlink.ngnear.dev:443",
+  id: "direct:agent.ngnear.dev:443/server",
   type: "directTcp",
-  endpoint: "agentlink.ngnear.dev:443",
+  endpoint: "agent.ngnear.dev:443/server",
 };
 
 const localTcpConnection: DirectTcpHostConnection = {

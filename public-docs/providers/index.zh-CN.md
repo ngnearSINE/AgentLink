@@ -87,4 +87,4 @@ AgentLink 可以运行任何使用 [Agent Client Protocol](https://agentclientpr
 - [TRAE CLI](https://docs.trae.cn/cli_get-started-with-trae-cli)：字节跳动官方的 TRAE 编程 Agent。
 - [VT Code](https://github.com/vinhnx/VTCode/blob/main/docs/guides/zed-acp.md)：开源的多 Provider 编程 Agent。
 
-应用内目录是此列表的固定版本来源，[agentlink.ngnear.dev/agents](/agents) 提供了各个受支持编程 Agent 的独立页面。要添加未列入目录的 ACP Agent，请配置[自定义 ACP Provider](/docs/providers/custom#acp-providers)。
+应用内目录是此列表的固定版本来源，[agent.ngnear.dev/agents](/agents) 提供了各个受支持编程 Agent 的独立页面。要添加未列入目录的 ACP Agent，请配置[自定义 ACP Provider](/docs/providers/custom#acp-providers)。

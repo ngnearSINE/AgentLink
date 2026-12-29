@@ -23,7 +23,7 @@ If it prints `error loading libfuse.so.2`, run it without FUSE:
 ./AgentLink-x86_64.AppImage --appimage-extract-and-run
 ```
 
-You can also install the `.deb` package on Debian or Ubuntu, or the `.rpm` package on Fedora, from the [download page](https://agentlink.ngnear.dev/download).
+You can also install the `.deb` package on Debian or Ubuntu, or the `.rpm` package on Fedora, from the [download page](https://agent.ngnear.dev/download).
 
 ## AgentLink cannot find a provider
 

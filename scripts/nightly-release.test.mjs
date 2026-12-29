@@ -348,7 +348,7 @@ test("notes include off-GitHub download links without platform status tables or 
     );
     assert.match(notes, /- \*\*CLI:\*\* `npm install -g @agentlink\/cli@nightly`/);
     assert.doesNotMatch(notes, /\| Platform \| Status \| Available since \|/);
-    assert.doesNotMatch(notes, /agentlink\.ngnear\.dev\/download/);
+    assert.doesNotMatch(notes, /agent\.ngnear\.dev\/download/);
     assert.doesNotMatch(notes, /Source code archives below are not this Nightly/);
   } finally {
     repository.cleanup();

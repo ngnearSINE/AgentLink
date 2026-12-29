@@ -436,16 +436,16 @@ function agentPermission(id: string): AgentPermissionRequest {
 }
 
 const relayPrimary: HostConnection = {
-  id: "relay:agentlink.ngnear.dev:443",
+  id: "relay:agent.ngnear.dev:443/server",
   type: "relay",
-  relayEndpoint: "agentlink.ngnear.dev:443",
+  relayEndpoint: "agent.ngnear.dev:443/server",
   daemonPublicKeyB64: "pk_test",
 };
 
 const relayAlternate: HostConnection = {
-  id: "relay:relay-next.agentlink.ngnear.dev:443",
+  id: "relay:relay-next.agent.ngnear.dev:443",
   type: "relay",
-  relayEndpoint: "relay-next.agentlink.ngnear.dev:443",
+  relayEndpoint: "relay-next.agent.ngnear.dev:443",
   daemonPublicKeyB64: "pk_test",
 };
 
@@ -456,9 +456,9 @@ function makeHost(input?: Partial<HostProfile>): HostProfile {
     endpoint: "lan:6797",
   };
   const relay: HostConnection = {
-    id: "relay:agentlink.ngnear.dev:443",
+    id: "relay:agent.ngnear.dev:443/server",
     type: "relay",
-    relayEndpoint: "agentlink.ngnear.dev:443",
+    relayEndpoint: "agent.ngnear.dev:443/server",
     daemonPublicKeyB64: "pk_test",
   };
 
@@ -481,7 +481,7 @@ function makeOffer(input?: Partial<ConnectionOffer>): ConnectionOffer {
     serverId: input?.serverId ?? "srv_offer",
     daemonPublicKeyB64: input?.daemonPublicKeyB64 ?? "pk_test_offer",
     relay: {
-      endpoint: input?.relay?.endpoint ?? "agentlink.ngnear.dev:443",
+      endpoint: input?.relay?.endpoint ?? "agent.ngnear.dev:443/server",
       useTls: input?.relay?.useTls ?? false,
     },
   };
@@ -493,7 +493,7 @@ function encodeOfferUrl(payload: unknown): string {
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/g, "");
-  return `https://agentlink.ngnear.dev/#offer=${encoded}`;
+  return `https://agent.ngnear.dev/#offer=${encoded}`;
 }
 
 /**
@@ -663,9 +663,9 @@ interface RelayDial {
 /** A host saved with a password, reached through one relay route. */
 function savedRelayHost(daemonPublicKeyB64: string) {
   const relay: HostConnection = {
-    id: "relay:agentlink.ngnear.dev:443",
+    id: "relay:agent.ngnear.dev:443/server",
     type: "relay",
-    relayEndpoint: "agentlink.ngnear.dev:443",
+    relayEndpoint: "agent.ngnear.dev:443/server",
     useTls: false,
     daemonPublicKeyB64,
   };
@@ -886,9 +886,9 @@ describe("HostRuntimeController", () => {
 
   it("replaces the active relay client when re-pairing changes the daemon public key", async () => {
     const oldRelay: HostConnection = {
-      id: "relay:wss:agentlink.ngnear.dev:443",
+      id: "relay:wss:agent.ngnear.dev:443/server",
       type: "relay",
-      relayEndpoint: "agentlink.ngnear.dev:443",
+      relayEndpoint: "agent.ngnear.dev:443/server",
       useTls: true,
       daemonPublicKeyB64: "pk_old",
     };
@@ -934,9 +934,9 @@ describe("HostRuntimeController", () => {
 
   it("keeps the active relay client when its security pin is learned", async () => {
     const relay: HostConnection = {
-      id: "relay:wss:agentlink.ngnear.dev:443",
+      id: "relay:wss:agent.ngnear.dev:443/server",
       type: "relay",
-      relayEndpoint: "agentlink.ngnear.dev:443",
+      relayEndpoint: "agent.ngnear.dev:443/server",
       useTls: true,
       daemonPublicKeyB64: "pk_a",
     };
@@ -975,9 +975,9 @@ describe("HostRuntimeController", () => {
 
   it("replaces the active legacy relay client when a strict offer pins its connection", async () => {
     const relay: HostConnection = {
-      id: "relay:wss:agentlink.ngnear.dev:443",
+      id: "relay:wss:agent.ngnear.dev:443/server",
       type: "relay",
-      relayEndpoint: "agentlink.ngnear.dev:443",
+      relayEndpoint: "agent.ngnear.dev:443/server",
       useTls: true,
       daemonPublicKeyB64: "pk_a",
     };
@@ -1116,7 +1116,7 @@ describe("HostRuntimeController", () => {
     const clients: FakeDaemonClient[] = [];
     const latencies: Record<string, number | Error> = {
       "direct:lan:6797": 82,
-      "relay:agentlink.ngnear.dev:443": 18,
+      "relay:agent.ngnear.dev:443/server": 18,
     };
     const controller = new HostRuntimeController({
       host,
@@ -1146,7 +1146,7 @@ describe("HostRuntimeController", () => {
         },
         connectToDaemon: async ({ host: hostProfile, connection }) => {
           const client = makeConnectedProbeClient(connection.id === "direct:lan:6797" ? 12 : 30);
-          if (connection.id === "relay:agentlink.ngnear.dev:443") {
+          if (connection.id === "relay:agent.ngnear.dev:443/server") {
             client.ping = async () => ({ rttMs: await slowPing.promise });
           }
           clients.push(client);
@@ -1187,7 +1187,7 @@ describe("HostRuntimeController", () => {
     const probeAttempts: string[] = [];
     const latencies: Record<string, number | Error> = {
       "direct:lan:6797": 12,
-      "relay:agentlink.ngnear.dev:443": 65,
+      "relay:agent.ngnear.dev:443/server": 65,
     };
     const controller = new HostRuntimeController({
       host,
@@ -1285,7 +1285,7 @@ describe("HostRuntimeController", () => {
       deps: {
         ...makeDeps({}, []),
         connectToDaemon: async ({ host, connection }) => {
-          if (connection.id === "relay:agentlink.ngnear.dev:443") {
+          if (connection.id === "relay:agent.ngnear.dev:443/server") {
             relayProbeStarted.resolve();
             return slowRelayProbe.promise;
           }
@@ -1327,7 +1327,7 @@ describe("HostRuntimeController", () => {
       latencyMs: 14,
     });
     expect(
-      controller.getSnapshot().probeByConnectionId.get("relay:agentlink.ngnear.dev:443"),
+      controller.getSnapshot().probeByConnectionId.get("relay:agent.ngnear.dev:443/server"),
     ).toEqual({
       status: "available",
       latencyMs: 90,
@@ -1341,7 +1341,7 @@ describe("HostRuntimeController", () => {
       const clients: FakeDaemonClient[] = [];
       const latencies: Record<string, number | Error> = {
         "direct:lan:6797": 12,
-        "relay:agentlink.ngnear.dev:443": 65,
+        "relay:agent.ngnear.dev:443/server": 65,
       };
       const controller = new HostRuntimeController({
         host: makeHost(),
@@ -1364,12 +1364,12 @@ describe("HostRuntimeController", () => {
       await controller.runProbeCycleNow();
 
       const snapshot = controller.getSnapshot();
-      expect(snapshot.activeConnectionId).toBe("relay:agentlink.ngnear.dev:443");
+      expect(snapshot.activeConnectionId).toBe("relay:agent.ngnear.dev:443/server");
       expect(snapshot.connectionStatus).toBe("online");
       expect(snapshot.probeByConnectionId).toEqual(
         new Map([
           ["direct:lan:6797", { status: "unavailable", latencyMs: null }],
-          ["relay:agentlink.ngnear.dev:443", { status: "available", latencyMs: 65 }],
+          ["relay:agent.ngnear.dev:443/server", { status: "available", latencyMs: 65 }],
         ]),
       );
       expect(directClient.isDisposed()).toBe(true);
@@ -1381,9 +1381,9 @@ describe("HostRuntimeController", () => {
   it("does not create a probe client for the selected connection while it reconnects", async () => {
     useHostRuntimeClock();
     const relay: HostConnection = {
-      id: "relay:agentlink.ngnear.dev:443",
+      id: "relay:agent.ngnear.dev:443/server",
       type: "relay",
-      relayEndpoint: "agentlink.ngnear.dev:443",
+      relayEndpoint: "agent.ngnear.dev:443/server",
       daemonPublicKeyB64: "pk_test",
     };
     const host = makeHost({ connections: [relay], preferredConnectionId: relay.id });
@@ -1429,15 +1429,15 @@ describe("HostRuntimeController", () => {
     async (reconnectedRtt) => {
       useHostRuntimeClock();
       const primary: HostConnection = {
-        id: "relay:agentlink.ngnear.dev:443",
+        id: "relay:agent.ngnear.dev:443/server",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         daemonPublicKeyB64: "pk_test",
       };
       const alternative: HostConnection = {
-        id: "relay:relay-next.agentlink.ngnear.dev:443",
+        id: "relay:relay-next.agent.ngnear.dev:443",
         type: "relay",
-        relayEndpoint: "relay-next.agentlink.ngnear.dev:443",
+        relayEndpoint: "relay-next.agent.ngnear.dev:443",
         daemonPublicKeyB64: "pk_test",
       };
       const host = makeHost({
@@ -1514,15 +1514,15 @@ describe("HostRuntimeController", () => {
   it("fails over when the selected connection stays down until an alternative probe resolves", async () => {
     useHostRuntimeClock();
     const primary: HostConnection = {
-      id: "relay:agentlink.ngnear.dev:443",
+      id: "relay:agent.ngnear.dev:443/server",
       type: "relay",
-      relayEndpoint: "agentlink.ngnear.dev:443",
+      relayEndpoint: "agent.ngnear.dev:443/server",
       daemonPublicKeyB64: "pk_test",
     };
     const alternative: HostConnection = {
-      id: "relay:relay-next.agentlink.ngnear.dev:443",
+      id: "relay:relay-next.agent.ngnear.dev:443",
       type: "relay",
-      relayEndpoint: "relay-next.agentlink.ngnear.dev:443",
+      relayEndpoint: "relay-next.agent.ngnear.dev:443",
       daemonPublicKeyB64: "pk_test",
     };
     const host = makeHost({
@@ -1613,7 +1613,7 @@ describe("HostRuntimeController", () => {
     const clients: FakeDaemonClient[] = [];
     const latencies: Record<string, number | Error> = {
       "direct:lan:6797": 15,
-      "relay:agentlink.ngnear.dev:443": 55,
+      "relay:agent.ngnear.dev:443/server": 55,
     };
     const controller = new HostRuntimeController({
       host,
@@ -1628,7 +1628,7 @@ describe("HostRuntimeController", () => {
     const activeClient = initialClient as unknown as FakeDaemonClient;
     activeClient.heartbeatReportsRtt(200);
     activeClient.latencyMeasurementsFailWith("active measurement failed");
-    latencies["relay:agentlink.ngnear.dev:443"] = 42;
+    latencies["relay:agent.ngnear.dev:443/server"] = 42;
     await vi.advanceTimersByTimeAsync(120_000);
     await controller.runProbeCycleNow();
 
@@ -1681,7 +1681,7 @@ describe("HostRuntimeController", () => {
     const clients: FakeDaemonClient[] = [];
     const latencies: Record<string, number | Error> = {
       "direct:lan:6797": 10,
-      "relay:agentlink.ngnear.dev:443": 50,
+      "relay:agent.ngnear.dev:443/server": 50,
     };
     const controller = new HostRuntimeController({
       host,
@@ -1694,10 +1694,10 @@ describe("HostRuntimeController", () => {
     const initialClientCount = clients.length;
     const initialRelayProbe = controller
       .getSnapshot()
-      .probeByConnectionId.get("relay:agentlink.ngnear.dev:443");
+      .probeByConnectionId.get("relay:agent.ngnear.dev:443/server");
 
     latencies["direct:lan:6797"] = 12;
-    latencies["relay:agentlink.ngnear.dev:443"] = 25;
+    latencies["relay:agent.ngnear.dev:443/server"] = 25;
     activeClient.heartbeatReportsRtt(12);
     await vi.advanceTimersByTimeAsync(60_000);
 
@@ -1709,7 +1709,7 @@ describe("HostRuntimeController", () => {
       status: "available",
       latencyMs: 12,
     });
-    expect(snapshot.probeByConnectionId.get("relay:agentlink.ngnear.dev:443")).toEqual(
+    expect(snapshot.probeByConnectionId.get("relay:agent.ngnear.dev:443/server")).toEqual(
       initialRelayProbe,
     );
   });
@@ -1720,7 +1720,7 @@ describe("HostRuntimeController", () => {
     const clients: FakeDaemonClient[] = [];
     const latencies: Record<string, number | Error> = {
       "direct:lan:6797": 15,
-      "relay:agentlink.ngnear.dev:443": 60,
+      "relay:agent.ngnear.dev:443/server": 60,
     };
     const controller = new HostRuntimeController({
       host,
@@ -1732,7 +1732,7 @@ describe("HostRuntimeController", () => {
     const activeClient = controller.getSnapshot().client as unknown as FakeDaemonClient;
 
     latencies["direct:lan:6797"] = 95;
-    latencies["relay:agentlink.ngnear.dev:443"] = 30;
+    latencies["relay:agent.ngnear.dev:443/server"] = 30;
     activeClient.heartbeatReportsRtt(95);
     await vi.advanceTimersByTimeAsync(120_000);
     await controller.runProbeCycleNow();
@@ -1742,11 +1742,13 @@ describe("HostRuntimeController", () => {
     await controller.runProbeCycleNow();
     expect(controller.getSnapshot().activeConnectionId).toBe("direct:lan:6797");
 
-    let switched = controller.getSnapshot().activeConnectionId === "relay:agentlink.ngnear.dev:443";
+    let switched =
+      controller.getSnapshot().activeConnectionId === "relay:agent.ngnear.dev:443/server";
     for (let index = 0; index < 6 && !switched; index += 1) {
       await vi.advanceTimersByTimeAsync(120_000);
       await controller.runProbeCycleNow();
-      switched = controller.getSnapshot().activeConnectionId === "relay:agentlink.ngnear.dev:443";
+      switched =
+        controller.getSnapshot().activeConnectionId === "relay:agent.ngnear.dev:443/server";
     }
     expect(switched).toBe(true);
     expect(controller.getSnapshot().client).not.toBeNull();
@@ -1758,7 +1760,7 @@ describe("HostRuntimeController", () => {
     const clients: FakeDaemonClient[] = [];
     const latencies: Record<string, number | Error> = {
       "direct:lan:6797": 15,
-      "relay:agentlink.ngnear.dev:443": 80,
+      "relay:agent.ngnear.dev:443/server": 80,
     };
     const controller = new HostRuntimeController({
       host,
@@ -1770,21 +1772,21 @@ describe("HostRuntimeController", () => {
     const activeClient = controller.getSnapshot().client as unknown as FakeDaemonClient;
 
     latencies["direct:lan:6797"] = 100;
-    latencies["relay:agentlink.ngnear.dev:443"] = 20;
+    latencies["relay:agent.ngnear.dev:443/server"] = 20;
     activeClient.heartbeatReportsRtt(100);
     await vi.advanceTimersByTimeAsync(120_000);
     await controller.runProbeCycleNow();
     expect(controller.getSnapshot().activeConnectionId).toBe("direct:lan:6797");
 
     latencies["direct:lan:6797"] = 20;
-    latencies["relay:agentlink.ngnear.dev:443"] = 90;
+    latencies["relay:agent.ngnear.dev:443/server"] = 90;
     activeClient.heartbeatReportsRtt(20);
     await vi.advanceTimersByTimeAsync(120_000);
     await controller.runProbeCycleNow();
     expect(controller.getSnapshot().activeConnectionId).toBe("direct:lan:6797");
 
     latencies["direct:lan:6797"] = 100;
-    latencies["relay:agentlink.ngnear.dev:443"] = 20;
+    latencies["relay:agent.ngnear.dev:443/server"] = 20;
     activeClient.heartbeatReportsRtt(100);
     await vi.advanceTimersByTimeAsync(120_000);
     await controller.runProbeCycleNow();
@@ -1794,11 +1796,13 @@ describe("HostRuntimeController", () => {
     await controller.runProbeCycleNow();
     expect(controller.getSnapshot().activeConnectionId).toBe("direct:lan:6797");
 
-    let switched = controller.getSnapshot().activeConnectionId === "relay:agentlink.ngnear.dev:443";
+    let switched =
+      controller.getSnapshot().activeConnectionId === "relay:agent.ngnear.dev:443/server";
     for (let index = 0; index < 6 && !switched; index += 1) {
       await vi.advanceTimersByTimeAsync(120_000);
       await controller.runProbeCycleNow();
-      switched = controller.getSnapshot().activeConnectionId === "relay:agentlink.ngnear.dev:443";
+      switched =
+        controller.getSnapshot().activeConnectionId === "relay:agent.ngnear.dev:443/server";
     }
     expect(switched).toBe(true);
   });
@@ -1903,7 +1907,7 @@ describe("HostRuntimeController", () => {
     const clients: FakeDaemonClient[] = [];
     const latencies: Record<string, number | Error> = {
       "direct:lan:6797": 15,
-      "relay:agentlink.ngnear.dev:443": 60,
+      "relay:agent.ngnear.dev:443/server": 60,
     };
     const controller = new HostRuntimeController({
       host,
@@ -1914,7 +1918,7 @@ describe("HostRuntimeController", () => {
     expect(controller.getSnapshot().activeConnectionId).toBe("direct:lan:6797");
     const activeClient = controller.getSnapshot().client as unknown as FakeDaemonClient;
 
-    latencies["relay:agentlink.ngnear.dev:443"] = 30;
+    latencies["relay:agent.ngnear.dev:443/server"] = 30;
     activeClient.heartbeatReportsRtt(95);
     for (let index = 0; index < 2; index += 1) {
       await vi.advanceTimersByTimeAsync(120_000);
@@ -1933,7 +1937,7 @@ describe("HostRuntimeController", () => {
       await vi.advanceTimersByTimeAsync(120_000);
       await controller.runProbeCycleNow();
     }
-    expect(controller.getSnapshot().activeConnectionId).toBe("relay:agentlink.ngnear.dev:443");
+    expect(controller.getSnapshot().activeConnectionId).toBe("relay:agent.ngnear.dev:443/server");
     await controller.stop();
   });
 
@@ -1943,7 +1947,7 @@ describe("HostRuntimeController", () => {
     const clients: FakeDaemonClient[] = [];
     const latencies: Record<string, number | Error> = {
       "direct:lan:6797": 15,
-      "relay:agentlink.ngnear.dev:443": 60,
+      "relay:agent.ngnear.dev:443/server": 60,
     };
     const controller = new HostRuntimeController({
       host,
@@ -1955,24 +1959,24 @@ describe("HostRuntimeController", () => {
     const activeClient = controller.getSnapshot().client as unknown as FakeDaemonClient;
     activeClient.heartbeatReportsRtt(95);
 
-    latencies["relay:agentlink.ngnear.dev:443"] = 30;
+    latencies["relay:agent.ngnear.dev:443/server"] = 30;
     for (let index = 0; index < 2; index += 1) {
       await vi.advanceTimersByTimeAsync(120_000);
       await controller.runProbeCycleNow();
       expect(controller.getSnapshot().activeConnectionId).toBe("direct:lan:6797");
     }
 
-    latencies["relay:agentlink.ngnear.dev:443"] = new Error("relay unreachable");
+    latencies["relay:agent.ngnear.dev:443/server"] = new Error("relay unreachable");
     await vi.advanceTimersByTimeAsync(120_000);
     await controller.runProbeCycleNow();
     expect(
-      controller.getSnapshot().probeByConnectionId.get("relay:agentlink.ngnear.dev:443"),
+      controller.getSnapshot().probeByConnectionId.get("relay:agent.ngnear.dev:443/server"),
     ).toEqual({
       status: "unavailable",
       latencyMs: null,
     });
 
-    latencies["relay:agentlink.ngnear.dev:443"] = 30;
+    latencies["relay:agent.ngnear.dev:443/server"] = 30;
     await vi.advanceTimersByTimeAsync(240_000);
     await controller.runProbeCycleNow();
     expect(controller.getSnapshot().activeConnectionId).toBe("direct:lan:6797");
@@ -1981,7 +1985,7 @@ describe("HostRuntimeController", () => {
       await vi.advanceTimersByTimeAsync(120_000);
       await controller.runProbeCycleNow();
     }
-    expect(controller.getSnapshot().activeConnectionId).toBe("relay:agentlink.ngnear.dev:443");
+    expect(controller.getSnapshot().activeConnectionId).toBe("relay:agent.ngnear.dev:443/server");
     await controller.stop();
   });
 
@@ -2602,9 +2606,9 @@ describe("HostRuntimeController", () => {
 
     it("does not wait for another route that is still being probed from launch", async () => {
       const relay: HostConnection = {
-        id: "relay:agentlink.ngnear.dev:443",
+        id: "relay:agent.ngnear.dev:443/server",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         daemonPublicKeyB64: "pk_test",
       };
       const latencies: Record<string, number | Error> = { [ownerSocket.id]: new Error("ENOENT") };
@@ -3042,7 +3046,7 @@ describe("HostRuntimeController", () => {
     const clients: FakeDaemonClient[] = [];
     const latencies: Record<string, number | Error> = {
       "direct:lan:6797": 12,
-      "relay:agentlink.ngnear.dev:443": 65,
+      "relay:agent.ngnear.dev:443/server": 65,
     };
     const controller = new HostRuntimeController({
       host,
@@ -3073,7 +3077,7 @@ describe("HostRuntimeController", () => {
     const clients: FakeDaemonClient[] = [];
     const controller = new HostRuntimeController({
       host,
-      deps: makeDeps({ "direct:lan:6797": 12, "relay:agentlink.ngnear.dev:443": 65 }, clients),
+      deps: makeDeps({ "direct:lan:6797": 12, "relay:agent.ngnear.dev:443/server": 65 }, clients),
     });
     expect(controller.getSnapshot().hasEverSettledConnection).toBe(false);
 
@@ -3185,7 +3189,7 @@ describe("HostRuntimeController", () => {
     const clients: FakeDaemonClient[] = [];
     const latencies: Record<string, number | Error> = {
       "direct:lan:6797": 12,
-      "relay:agentlink.ngnear.dev:443": 65,
+      "relay:agent.ngnear.dev:443/server": 65,
     };
     const controller = new HostRuntimeController({
       host,
@@ -3205,7 +3209,7 @@ describe("HostRuntimeController", () => {
     const clients: FakeDaemonClient[] = [];
     const latencies: Record<string, number | Error> = {
       "direct:lan:6797": 12,
-      "relay:agentlink.ngnear.dev:443": 65,
+      "relay:agent.ngnear.dev:443/server": 65,
     };
     const controller = new HostRuntimeController({
       host,
@@ -3236,7 +3240,7 @@ describe("HostRuntimeController", () => {
     const clients: FakeDaemonClient[] = [];
     const latencies: Record<string, number | Error> = {
       "direct:lan:6797": 12,
-      "relay:agentlink.ngnear.dev:443": 65,
+      "relay:agent.ngnear.dev:443/server": 65,
     };
     const controller = new HostRuntimeController({
       host,
@@ -3258,7 +3262,7 @@ describe("HostRuntimeController", () => {
     const clients: FakeDaemonClient[] = [];
     const latencies: Record<string, number | Error> = {
       "direct:lan:6797": 12,
-      "relay:agentlink.ngnear.dev:443": 65,
+      "relay:agent.ngnear.dev:443/server": 65,
     };
     const controller = new HostRuntimeController({
       host,
@@ -3291,9 +3295,9 @@ describe("HostRuntimeController", () => {
           endpoint: "lan:6797",
         },
         {
-          id: "relay:agentlink.ngnear.dev:443",
+          id: "relay:agent.ngnear.dev:443/server",
           type: "relay",
-          relayEndpoint: "agentlink.ngnear.dev:443",
+          relayEndpoint: "agent.ngnear.dev:443/server",
           daemonPublicKeyB64: "pk_test",
         },
       ],
@@ -3346,12 +3350,12 @@ describe("HostRuntimeController", () => {
     });
 
     const switchRelay = controller.activateConnection({
-      connectionId: "relay:agentlink.ngnear.dev:443",
+      connectionId: "relay:agent.ngnear.dev:443/server",
     });
     await waitUntil(() => {
       const snapshot = controller.getSnapshot();
       return (
-        snapshot.activeConnectionId === "relay:agentlink.ngnear.dev:443" &&
+        snapshot.activeConnectionId === "relay:agent.ngnear.dev:443/server" &&
         snapshot.connectionStatus === "online"
       );
     });
@@ -3360,7 +3364,7 @@ describe("HostRuntimeController", () => {
     await Promise.allSettled([switchDirect, switchRelay]);
 
     const snapshot = controller.getSnapshot();
-    expect(snapshot.activeConnectionId).toBe("relay:agentlink.ngnear.dev:443");
+    expect(snapshot.activeConnectionId).toBe("relay:agent.ngnear.dev:443/server");
     expect(snapshot.connectionStatus).toBe("online");
     expect(snapshot.lastError).toBeNull();
     expect(createdClients).toHaveLength(2);
@@ -3610,7 +3614,7 @@ describe("HostRuntimeStore", () => {
           {
             id: "relay:parent",
             type: "relay",
-            relayEndpoint: "agentlink.ngnear.dev:443",
+            relayEndpoint: "agent.ngnear.dev:443/server",
             daemonPublicKeyB64: "pk_parent",
           },
         ],
@@ -3904,9 +3908,9 @@ describe("HostRuntimeStore", () => {
     "keeps reconnect enabled through inactive/background and resumes immediately (mounted %s)",
     async (currentState) => {
       const relay = (suffix: string): HostConnection => ({
-        id: `relay:relay-${suffix}.agentlink.ngnear.dev:443`,
+        id: `relay:relay-${suffix}.agent.ngnear.dev:443`,
         type: "relay",
-        relayEndpoint: `relay-${suffix}.agentlink.ngnear.dev:443`,
+        relayEndpoint: `relay-${suffix}.agent.ngnear.dev:443`,
         daemonPublicKeyB64: `pk_${suffix}`,
       });
       const hostAConnection = relay("a");
@@ -5699,7 +5703,7 @@ describe("HostRuntimeStore", () => {
       v: 2,
       serverId: "srv_offer",
       daemonPublicKeyB64: "pk_test_offer",
-      relay: { endpoint: "agentlink.ngnear.dev:443" },
+      relay: { endpoint: "agent.ngnear.dev:443/server" },
     });
 
     await store.beginLinkPairing().submitExternal(oldPairingUrl);
@@ -5707,9 +5711,9 @@ describe("HostRuntimeStore", () => {
     const pairedHost = store.getHosts().find((host) => host.serverId === "srv_offer");
     expect(pairedHost?.connections).toEqual([
       {
-        id: "relay:wss:agentlink.ngnear.dev:443",
+        id: "relay:wss:agent.ngnear.dev:443/server",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         daemonPublicKeyB64: "pk_test_offer",
       },
@@ -5753,9 +5757,9 @@ describe("HostRuntimeStore", () => {
 
   it("learns the security pin from an adopted probe client and keeps it across a reload", async () => {
     const relay: HostConnection = {
-      id: "relay:agentlink.ngnear.dev:443",
+      id: "relay:agent.ngnear.dev:443/server",
       type: "relay",
-      relayEndpoint: "agentlink.ngnear.dev:443",
+      relayEndpoint: "agent.ngnear.dev:443/server",
       daemonPublicKeyB64: "pk_saved",
     };
     const host = makeHost({
@@ -5845,7 +5849,7 @@ describe("HostRuntimeStore", () => {
         id: expect.any(Number),
         serverId: "srv_offer",
         keyFingerprint: "pkte stof fer",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         kind: "newHost",
       })),
       {
@@ -5890,7 +5894,7 @@ describe("HostRuntimeStore", () => {
     const changedLinks = [
       makeOffer({ daemonPublicKeyB64: "pk_other_key" }),
       makeOffer({ relay: { endpoint: "relay.example:443", useTls: false } }),
-      makeOffer({ relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true } }),
+      makeOffer({ relay: { endpoint: "agent.ngnear.dev:443/server", useTls: true } }),
     ].map(encodeOfferUrl);
     for (const link of changedLinks) {
       await expect(store.beginLinkPairing().submitExternal(link)).resolves.toEqual({
@@ -5915,7 +5919,7 @@ describe("HostRuntimeStore", () => {
     const { storage: savedStorage } = savedRelayHost("pk_test_offer");
     const inviteLink = encodeOfferUrl({ ...makeOffer(), invite: "agentlink_inv_test" });
     const passwordLink =
-      "relay://agentlink.ngnear.dev:443/srv_offer?key=pk_test_offer&ssl=false&password=link-secret";
+      "relay://agent.ngnear.dev:443/server/srv_offer?key=pk_test_offer&ssl=false&password=link-secret";
 
     const invited = { password: undefined, invite: "agentlink_inv_test" };
     const passworded = { password: "link-secret", invite: undefined };
@@ -5942,7 +5946,7 @@ describe("HostRuntimeStore", () => {
             serverId: "srv_offer",
             savedLabel: "MacBook Pro",
             keyFingerprint: "pkte stof fer",
-            relayEndpoint: "agentlink.ngnear.dev:443",
+            relayEndpoint: "agent.ngnear.dev:443/server",
           },
         ]);
         // The saved route is still probed in the background, with the saved password only.
@@ -5990,7 +5994,7 @@ describe("HostRuntimeStore", () => {
     const { relay: savedRelay, storage: savedStorage } = savedRelayHost("pk_saved_key");
 
     it.each([
-      ["the same relay", "agentlink.ngnear.dev:443"],
+      ["the same relay", "agent.ngnear.dev:443/server"],
       ["another relay", "relay.example:443"],
     ])(
       "through %s warns, replaces the identity, and never sends the saved password",
@@ -6102,7 +6106,7 @@ describe("HostRuntimeStore", () => {
       ]);
       expect(store.getHosts()[0]?.password).toBe("saved-secret");
       expect(store.getHosts()[0]?.connections).toMatchObject([
-        { id: "relay:agentlink.ngnear.dev:443" },
+        { id: "relay:agent.ngnear.dev:443/server" },
         { id: "relay:relay.example:443" },
       ]);
       store.syncHosts([]);
@@ -6112,9 +6116,9 @@ describe("HostRuntimeStore", () => {
       const routeA = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
       const routeB = "rt-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
       const savedV3Relay: HostConnection = {
-        id: "relay:wss:agentlink.ngnear.dev:443",
+        id: "relay:wss:agent.ngnear.dev:443/server",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         daemonPublicKeyB64: "pk_saved_key",
         routeId: routeA,
@@ -6164,7 +6168,7 @@ describe("HostRuntimeStore", () => {
         v: 3,
         serverId: "srv_offer",
         daemonPublicKeyB64: "pk_saved_key",
-        relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true, routeId: routeB },
+        relay: { endpoint: "agent.ngnear.dev:443/server", useTls: true, routeId: routeB },
       });
 
       await expect(store.beginLinkPairing().submit(rotatedOfferUrl)).resolves.toMatchObject({
@@ -6180,7 +6184,7 @@ describe("HostRuntimeStore", () => {
           serverId: "srv_offer",
           savedLabel: "MacBook Pro",
           keyFingerprint: "pksa vedk ey",
-          relayEndpoint: "agentlink.ngnear.dev:443",
+          relayEndpoint: "agent.ngnear.dev:443/server",
         },
       ]);
       expect(probeDials).toContainEqual({
@@ -6205,9 +6209,9 @@ describe("HostRuntimeStore", () => {
     it("upgrades saved v2 relay connection to v3 routeId via calm changedConnection while preserving password and security pin", async () => {
       const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
       const savedV2Relay: HostConnection = {
-        id: "relay:wss:agentlink.ngnear.dev:443",
+        id: "relay:wss:agent.ngnear.dev:443/server",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         daemonPublicKeyB64: "pk_saved_key",
         minimumSecurityMode: "protected",
@@ -6250,7 +6254,7 @@ describe("HostRuntimeStore", () => {
         v: 3,
         serverId: "srv_offer",
         daemonPublicKeyB64: "pk_saved_key",
-        relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true, routeId },
+        relay: { endpoint: "agent.ngnear.dev:443/server", useTls: true, routeId },
       });
 
       await expect(store.beginLinkPairing().submit(v3OfferUrl)).resolves.toMatchObject({
@@ -6270,9 +6274,9 @@ describe("HostRuntimeStore", () => {
     it("handles saved v3 relay connection receiving a v2 offer via calm changedConnection, clearing routeId and preserving password and security pin", async () => {
       const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
       const savedV3Relay: HostConnection = {
-        id: "relay:wss:agentlink.ngnear.dev:443",
+        id: "relay:wss:agent.ngnear.dev:443/server",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         daemonPublicKeyB64: "pk_saved_key",
         routeId,
@@ -6316,7 +6320,7 @@ describe("HostRuntimeStore", () => {
         v: 2,
         serverId: "srv_offer",
         daemonPublicKeyB64: "pk_saved_key",
-        relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true },
+        relay: { endpoint: "agent.ngnear.dev:443/server", useTls: true },
       });
 
       await expect(store.beginLinkPairing().submit(v2OfferUrl)).resolves.toMatchObject({
@@ -6329,9 +6333,9 @@ describe("HostRuntimeStore", () => {
       const host = store.getHosts()[0];
       expect(host?.password).toBe("saved-secret");
       const expectedLegacy: HostConnection = {
-        id: "relay:wss:agentlink.ngnear.dev:443",
+        id: "relay:wss:agent.ngnear.dev:443/server",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         daemonPublicKeyB64: "pk_saved_key",
         minimumSecurityMode: "protected",
@@ -6345,9 +6349,9 @@ describe("HostRuntimeStore", () => {
       const routeA = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
       const routeB = "rt-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
       const savedV3Relay: HostConnection = {
-        id: "relay:wss:agentlink.ngnear.dev:443",
+        id: "relay:wss:agent.ngnear.dev:443/server",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         daemonPublicKeyB64: "pk_saved_key",
         routeId: routeA,
@@ -6369,7 +6373,7 @@ describe("HostRuntimeStore", () => {
       const store = createPairingStore({ storage, relayDials });
       const requests = answerHostConfirmations(store, true);
 
-      const differentKeyUri = `relay://agentlink.ngnear.dev:443/srv_offer?key=pk_new_key&route=${routeB}&ssl=true&security=protected`;
+      const differentKeyUri = `relay://agent.ngnear.dev:443/server/srv_offer?key=pk_new_key&route=${routeB}&ssl=true&security=protected`;
       await expect(store.beginLinkPairing().submitExternal(differentKeyUri)).resolves.toMatchObject(
         {
           status: "connected",
@@ -6386,7 +6390,7 @@ describe("HostRuntimeStore", () => {
           savedLabel: "MacBook Pro",
           savedKeyFingerprint: "pksa vedk ey",
           keyFingerprint: "pkne wkey",
-          relayEndpoint: "agentlink.ngnear.dev:443",
+          relayEndpoint: "agent.ngnear.dev:443/server",
         },
       ]);
       expect(store.getHosts()[0]?.password).toBeUndefined();
@@ -6431,7 +6435,7 @@ describe("HostRuntimeStore", () => {
         v: 3,
         serverId: "srv_offer",
         daemonPublicKeyB64: "pk_unverified_relay",
-        relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true, routeId },
+        relay: { endpoint: "agent.ngnear.dev:443/server", useTls: true, routeId },
       });
       await expect(store.beginLinkPairing().submit(v3OfferUrl)).resolves.toMatchObject({
         status: "password_required",
@@ -6448,16 +6452,16 @@ describe("HostRuntimeStore", () => {
     it("does not send saved password during probe when saved profile has mixed relay keys", async () => {
       const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
       const matchingRelay: HostConnection = {
-        id: "relay:wss:agentlink.ngnear.dev:443",
+        id: "relay:wss:agent.ngnear.dev:443/server",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         daemonPublicKeyB64: "pk_saved_key",
       };
       const conflictingRelay: HostConnection = {
-        id: "relay:wss:other.agentlink.ngnear.dev:443",
+        id: "relay:wss:other.agent.ngnear.dev:443",
         type: "relay",
-        relayEndpoint: "other.agentlink.ngnear.dev:443",
+        relayEndpoint: "other.agent.ngnear.dev:443",
         useTls: true,
         daemonPublicKeyB64: "pk_other_key",
       };
@@ -6481,7 +6485,7 @@ describe("HostRuntimeStore", () => {
         v: 3,
         serverId: "srv_offer",
         daemonPublicKeyB64: "pk_saved_key",
-        relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true, routeId },
+        relay: { endpoint: "agent.ngnear.dev:443/server", useTls: true, routeId },
       });
       await expect(store.beginLinkPairing().submit(v3OfferUrl)).resolves.toMatchObject({
         status: "password_required",
@@ -6599,9 +6603,9 @@ describe("HostRuntimeStore", () => {
       serverId: "srv_offer",
       connections: [
         {
-          id: "relay:agentlink.ngnear.dev:443",
+          id: "relay:agent.ngnear.dev:443/server",
           type: "relay",
-          relayEndpoint: "agentlink.ngnear.dev:443",
+          relayEndpoint: "agent.ngnear.dev:443/server",
           useTls: false,
           daemonPublicKeyB64: "pk_test_offer",
         },
@@ -7778,7 +7782,7 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
       const store = createFailingStore(failure);
 
       await expect(
-        store.beginLinkPairing().submitExternal("https://agentlink.ngnear.dev/#offer=%"),
+        store.beginLinkPairing().submitExternal("https://agent.ngnear.dev/#offer=%"),
       ).resolves.toEqual({ status: "failed", error: expect.any(Error) });
       store.syncHosts([]);
     });
@@ -8583,7 +8587,7 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
 
     const pairing = store.beginLinkPairing();
     const linkPromise = pairing.submit(
-      "relay://agentlink.ngnear.dev:443/srv_invited?key=pubkey_b64&ssl=true&invite=inv_relay_secret",
+      "relay://agent.ngnear.dev:443/server/srv_invited?key=pubkey_b64&ssl=true&invite=inv_relay_secret",
     );
     await expect.poll(() => store.getPendingHostConfirmation()).not.toBeNull();
     store.answerHostConfirmation(store.getPendingHostConfirmation()!.id, true);
@@ -8729,9 +8733,9 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
   describe("an invited direct link and a saved host", () => {
     const invitedLink = "tcp://100.87.114.102:33367?invite=agentlink_inv_test";
     const relay: HostConnection = {
-      id: "relay:agentlink.ngnear.dev:443",
+      id: "relay:agent.ngnear.dev:443/server",
       type: "relay",
-      relayEndpoint: "agentlink.ngnear.dev:443",
+      relayEndpoint: "agent.ngnear.dev:443/server",
       daemonPublicKeyB64: "pk_test",
     };
     /** The invited host, saved through another route. */
@@ -8918,9 +8922,9 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
     });
 
     const invitedConnectUrl =
-      "https://agentlink.ngnear.dev/#connect=" +
+      "https://agent.ngnear.dev/#connect=" +
       encodeURIComponent(
-        "relay://agentlink.ngnear.dev:443/srv_deep_connect?key=pk_connect&ssl=true&invite=inv_deep_connect_456",
+        "relay://agent.ngnear.dev:443/server/srv_deep_connect?key=pk_connect&ssl=true&invite=inv_deep_connect_456",
       );
     await expect(store.beginLinkPairing().submitExternal(invitedConnectUrl)).resolves.toMatchObject(
       {
@@ -9001,9 +9005,9 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
 
   it("leaves the saved password out of invite pairing and keeps it saved", async () => {
     const savedRelay: HostConnection = {
-      id: "relay:agentlink.ngnear.dev:443",
+      id: "relay:agent.ngnear.dev:443/server",
       type: "relay",
-      relayEndpoint: "agentlink.ngnear.dev:443",
+      relayEndpoint: "agent.ngnear.dev:443/server",
       useTls: false,
       daemonPublicKeyB64: "pk_test_offer",
     };
@@ -9257,9 +9261,9 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
 
   it("finishes pairing without waiting for the probes of the host's other routes", async () => {
     const savedRelay: HostConnection = {
-      id: "relay:agentlink.ngnear.dev:443",
+      id: "relay:agent.ngnear.dev:443/server",
       type: "relay",
-      relayEndpoint: "agentlink.ngnear.dev:443",
+      relayEndpoint: "agent.ngnear.dev:443/server",
       useTls: false,
       daemonPublicKeyB64: "pk_test_offer",
     };
@@ -9322,9 +9326,9 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
 
   it("tries a route again after an invitation enrolls the device that it refused", async () => {
     const savedRelay: HostConnection = {
-      id: "relay:agentlink.ngnear.dev:443",
+      id: "relay:agent.ngnear.dev:443/server",
       type: "relay",
-      relayEndpoint: "agentlink.ngnear.dev:443",
+      relayEndpoint: "agent.ngnear.dev:443/server",
       useTls: false,
       daemonPublicKeyB64: "pk_test_offer",
     };
@@ -9388,9 +9392,9 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
   it("ignores a late auth_required refusal from an in-flight pre-enrollment probe after invite pairing", async () => {
     useHostRuntimeClock();
     const savedRelay: HostConnection = {
-      id: "relay:agentlink.ngnear.dev:443",
+      id: "relay:agent.ngnear.dev:443/server",
       type: "relay",
-      relayEndpoint: "agentlink.ngnear.dev:443",
+      relayEndpoint: "agent.ngnear.dev:443/server",
       useTls: false,
       daemonPublicKeyB64: "pk_test_offer",
     };

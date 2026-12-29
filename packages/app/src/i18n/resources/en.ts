@@ -2275,7 +2275,7 @@ export const en = {
       server: {
         title: "Relay server",
         default: "Default",
-        defaultHint: "agentlink.ngnear.dev (hosted by AgentLink)",
+        defaultHint: "agent.ngnear.dev/server (hosted by AgentLink)",
         custom: "Custom",
         customHint: "Your own relay server",
         encryption: "Traffic is end-to-end encrypted. The relay can't read it.",

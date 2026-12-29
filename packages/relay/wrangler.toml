@@ -2,7 +2,8 @@ name = "agentlink-relay"
 main = "src/cloudflare-adapter.ts"
 compatibility_date = "2024-12-01"
 
-routes = [{ pattern = "agentlink.ngnear.dev", custom_domain = true }]
+# This Worker answers at `/ws` on the root of its host, so give it a host of its own.
+# routes = [{ pattern = "relay.example.com", custom_domain = true }]
 
 [observability]
 enabled = true

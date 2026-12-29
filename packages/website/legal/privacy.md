@@ -4,7 +4,7 @@ description: "What stays on your machines, what the encrypted relay can see, and
 lastUpdated: "2026-08-29"
 ---
 
-AgentLink is local-first. Installing or using the open-source software does not send us your code, prompts, files, terminal output, or agent conversations. This policy explains the separate data boundaries for local AgentLink, the optional official relay, the hosted AgentLink Hub, and agentlink.ngnear.dev.
+AgentLink is local-first. Installing or using the open-source software does not send us your code, prompts, files, terminal output, or agent conversations. This policy explains the separate data boundaries for local AgentLink, the optional official relay, the hosted AgentLink Hub, and agent.ngnear.dev.
 
 ## Who is responsible
 

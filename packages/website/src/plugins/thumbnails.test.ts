@@ -316,7 +316,7 @@ describe("thumbnail route", () => {
     const screenshot = source + "?name=a&other=b#preview";
     const upstream = imageFetch(imageResponse("thumbnail"));
     const request = new Request(
-      "https://agentlink.ngnear.dev" + pluginCardScreenshot(plugin.id, screenshot).src,
+      "https://agent.ngnear.dev" + pluginCardScreenshot(plugin.id, screenshot).src,
     );
     const response = await handlePluginThumbnailRequest(
       request,

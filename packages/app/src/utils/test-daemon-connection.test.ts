@@ -145,7 +145,7 @@ describe("test-daemon-connection connectToDaemon", () => {
     {
       id: "relay:test",
       type: "relay" as const,
-      relayEndpoint: "agentlink.ngnear.dev:443",
+      relayEndpoint: "agent.ngnear.dev:443/server",
       daemonPublicKeyB64: "pubkey",
     },
   ])("adoptable $type probe clients use the app WebSocket factory", async (connection) => {
@@ -358,9 +358,9 @@ describe("test-daemon-connection connectToDaemon", () => {
 
     const plainResult = await connectToDaemon(
       {
-        id: "relay:agentlink.ngnear.dev:443",
+        id: "relay:agent.ngnear.dev:443/server",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         useTls: false,
         daemonPublicKeyB64: "pubkey",
       },
@@ -370,7 +370,7 @@ describe("test-daemon-connection connectToDaemon", () => {
     await plainResult.client.close();
 
     expect(probe.createdConfigs()[0]?.url).toMatch(/^wss:\/\/\[::1\]\/ws\?/);
-    expect(probe.createdConfigs()[1]?.url).toMatch(/^ws:\/\/agentlink\.ngnear\.dev:443\/ws\?/);
+    expect(probe.createdConfigs()[1]?.url).toMatch(/^ws:\/\/agent\.ngnear\.dev:443\/server\/ws\?/);
   });
 
   it("surfaces auth rejection as an incorrect password", async () => {
@@ -453,7 +453,7 @@ describe("test-daemon-connection connectToDaemon", () => {
       {
         id: "relay:test",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         daemonPublicKeyB64: "pubkey",
       },
       "srv_probe_test",
@@ -484,9 +484,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     const routeId = "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa";
     const config = await buildClientConfig(
       {
-        id: "relay:wss:agentlink.ngnear.dev:443",
+        id: "relay:wss:agent.ngnear.dev:443/server",
         type: "relay",
-        relayEndpoint: "agentlink.ngnear.dev:443",
+        relayEndpoint: "agent.ngnear.dev:443/server",
         useTls: true,
         daemonPublicKeyB64: "pubkey",
         routeId,

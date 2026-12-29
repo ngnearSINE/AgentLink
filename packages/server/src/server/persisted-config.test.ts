@@ -742,7 +742,7 @@ describe("loadPersistedConfig", () => {
         configPath,
         `${JSON.stringify(
           {
-            $schema: "https://agentlink.ngnear.dev/schemas/agentlink.config.v1.json",
+            $schema: "https://agent.ngnear.dev/schemas/agentlink.config.v1.json",
             version: 1,
             daemon: {
               listen: "127.0.0.1:6797",

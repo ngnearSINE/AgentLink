@@ -82,8 +82,8 @@ node packages/cli/bin/agentlink
 
 詳しいセットアップと設定については以下を参照してください。
 
-- [ドキュメント](https://agentlink.ngnear.dev/docs)
-- [設定リファレンス](https://agentlink.ngnear.dev/docs/configuration)
+- [ドキュメント](https://agent.ngnear.dev/docs)
+- [設定リファレンス](https://agent.ngnear.dev/docs/configuration)
 
 ## CLI
 
@@ -101,7 +101,7 @@ agentlink send abc123 "also add tests" # 追加タスクを送信
 agentlink --host workstation.local:6797 run "run the full test suite"
 ```
 
-詳細は[完全な CLI リファレンス](https://agentlink.ngnear.dev/docs/cli)を参照してください。
+詳細は[完全な CLI リファレンス](https://agent.ngnear.dev/docs/cli)を参照してください。
 
 ## スキル
 
@@ -126,7 +126,7 @@ npx skills add ngnearSINE/AgentLink
 - `packages/cli`: デーモンおよびエージェントワークフロー向け `agentlink` CLI
 - `packages/desktop`: Electron デスクトップアプリ
 - `packages/relay`: リモート接続用リレーパッケージ
-- `packages/website`: マーケティングサイトとドキュメント（`agentlink.ngnear.dev`）
+- `packages/website`: マーケティングサイトとドキュメント（`agent.ngnear.dev`）
 
 よく使うコマンド：
 

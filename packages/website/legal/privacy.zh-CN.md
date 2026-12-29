@@ -6,7 +6,7 @@ lastUpdated: "2026-08-29"
 
 本中文版本为英文原文的翻译，仅供参考。如两者存在任何不一致，以英文版本为准。
 
-AgentLink 是本地优先的。安装或使用这款开源软件不会向我们发送你的代码、提示词、文件、终端输出或 Agent 对话。本政策说明本地 AgentLink、可选的官方中继、托管的 AgentLink Hub 以及 agentlink.ngnear.dev 各自独立的数据边界。
+AgentLink 是本地优先的。安装或使用这款开源软件不会向我们发送你的代码、提示词、文件、终端输出或 Agent 对话。本政策说明本地 AgentLink、可选的官方中继、托管的 AgentLink Hub 以及 agent.ngnear.dev 各自独立的数据边界。
 
 ## 谁负责
 

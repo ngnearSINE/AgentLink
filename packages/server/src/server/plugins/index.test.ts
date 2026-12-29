@@ -1853,7 +1853,7 @@ export default function contribute(plugin: unknown) {
       "Plugin entry points are missing",
     );
     await expect(service.installDirectory({ path: legacy })).rejects.toThrow(
-      "This plugin was made for an older version of AgentLink and cannot run on AgentLink v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://agentlink.ngnear.dev/docs/plugins/migration",
+      "This plugin was made for an older version of AgentLink and cannot run on AgentLink v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://agent.ngnear.dev/docs/plugins/migration",
     );
     await expect(service.installDirectory({ path: startupFailure })).rejects.toThrow(
       "startup exploded",
@@ -1863,7 +1863,7 @@ export default function contribute(plugin: unknown) {
         id: "legacy-plugin",
         status: "failed",
         error:
-          "This plugin was made for an older version of AgentLink and cannot run on AgentLink v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://agentlink.ngnear.dev/docs/plugins/migration",
+          "This plugin was made for an older version of AgentLink and cannot run on AgentLink v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://agent.ngnear.dev/docs/plugins/migration",
       }),
       expect.objectContaining({
         id: "missing-entry",

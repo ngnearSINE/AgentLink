@@ -5,8 +5,8 @@ import { describeRelay } from "./relay-hint";
 
 const connected: DaemonRelayStatus = {
   enabled: true,
-  endpoint: "agentlink.ngnear.dev:443",
-  publicEndpoint: "agentlink.ngnear.dev:443",
+  endpoint: "agent.ngnear.dev:443/server",
+  publicEndpoint: "agent.ngnear.dev:443/server",
   useTls: true,
   publicUseTls: true,
   state: "connected",

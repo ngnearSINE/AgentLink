@@ -42,7 +42,7 @@ describe("resolveWorkspaceScriptLink", () => {
     });
 
     expect(
-      resolveLink({ type: "relay", endpoint: "agentlink.ngnear.dev:443", display: "relay" }),
+      resolveLink({ type: "relay", endpoint: "agent.ngnear.dev:443/server", display: "relay" }),
     ).toEqual({
       label: "localhost:3000",
       url: "http://localhost:3000",

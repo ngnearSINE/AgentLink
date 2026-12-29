@@ -2259,7 +2259,7 @@ export const zhCN: TranslationResources = {
       server: {
         title: "中继服务器",
         default: "默认",
-        defaultHint: "agentlink.ngnear.dev（由 AgentLink 托管）",
+        defaultHint: "agent.ngnear.dev/server（由 AgentLink 托管）",
         custom: "自定义",
         customHint: "你自己的中继服务器",
         encryption: "流量经过端到端加密，中继无法读取。",

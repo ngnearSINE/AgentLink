@@ -103,7 +103,7 @@ nav: 发布
 
 ## 赞助链接 {#funding-links}
 
-添加赞助链接后，`agentlink.ngnear.dev/plugins` 和应用内插件市场的作者卡片下方会显示赞助按钮。每个链接都必须使用 HTTPS。
+添加赞助链接后，`agent.ngnear.dev/plugins` 和应用内插件市场的作者卡片下方会显示赞助按钮。每个链接都必须使用 HTTPS。
 
 在 `agentlink-plugin.json` 中为单个插件声明赞助链接：
 

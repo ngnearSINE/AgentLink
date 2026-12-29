@@ -14,7 +14,7 @@ import {
   type ConnectionOffer,
 } from "@agentlink/protocol/connection-offer";
 
-const relayEndpoint = process.env.AGENTLINK_LIVE_RELAY_ENDPOINT ?? "agentlink.ngnear.dev:443";
+const relayEndpoint = process.env.AGENTLINK_LIVE_RELAY_ENDPOINT ?? "agent.ngnear.dev:443/server";
 // Only a gateway on this machine is reached without TLS.
 const relayUseTls = !relayEndpoint.startsWith("127.0.0.1:");
 const liveTest = process.env.RUN_LIVE_RELAY_E2E === "1" ? test : test.skip;

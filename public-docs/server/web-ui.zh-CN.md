@@ -6,7 +6,7 @@ nav: 自托管 Web UI
 
 # 自托管 Web UI {#self-hosted-web-ui}
 
-AgentLink daemon 可以从用于 API 的同一地址提供浏览器网页应用。你不需要使用托管在 [agentlink.ngnear.dev](https://agentlink.ngnear.dev) 的应用。让浏览器指向你的 daemon，即可在你掌控的基础设施上获得完整的界面并连接到你的 Agent。
+AgentLink daemon 可以从用于 API 的同一地址提供浏览器网页应用。你不需要使用托管在 [agent.ngnear.dev](https://agent.ngnear.dev) 的应用。让浏览器指向你的 daemon，即可在你掌控的基础设施上获得完整的界面并连接到你的 Agent。
 
 网页应用随 daemon 软件包一起发布，因此提供的界面版本始终与 daemon 一致，不需要单独构建，也不会出现版本偏差。
 

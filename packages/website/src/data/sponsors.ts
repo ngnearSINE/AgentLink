@@ -106,7 +106,7 @@ export const SPONSOR_SPOT_PRICE = "$500";
 /** Stripe Payment Link for the monthly spot subscription. */
 export const SPONSOR_SPOT_CHECKOUT_URL = "https://buy.stripe.com/8x24gBczR7LNaokcve2sM00";
 
-export const SPONSOR_CONTACT_EMAIL = "mo@agentlink.ngnear.dev";
+export const SPONSOR_CONTACT_EMAIL = "mo@agent.ngnear.dev";
 export const SPONSOR_CONTACT_HREF = `mailto:${SPONSOR_CONTACT_EMAIL}?subject=AgentLink%20sponsorship`;
 
 export const GITHUB_SPONSORS_URL = "https://github.com/sponsors/boudra";

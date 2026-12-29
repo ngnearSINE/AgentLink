@@ -4,4 +4,4 @@ Fixed
 - Fixed finished Android chat messages being remeasured during streaming updates
 - Fixed bottom sheets retaining window-size listeners after closing
 
-Full notes: https://agentlink.ngnear.dev/changelog
+Full notes: https://agent.ngnear.dev/changelog

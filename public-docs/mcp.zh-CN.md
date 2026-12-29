@@ -36,7 +36,7 @@ AgentLink 通过两个入口提供自动化能力：面向 AgentLink 内部 Agen
 
 ```json
 {
-  "$schema": "https://agentlink.ngnear.dev/schemas/agentlink.config.v1.json",
+  "$schema": "https://agent.ngnear.dev/schemas/agentlink.config.v1.json",
   "version": 1,
   "daemon": {
     "tools": {

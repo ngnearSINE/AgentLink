@@ -14,7 +14,7 @@ const publishedSchema = JSON.parse(
 
 test("editors accept the daemon's browser, profile, plugin and metadata configuration", () => {
   const config = {
-    $schema: "https://agentlink.ngnear.dev/schemas/agentlink.config.v1.json",
+    $schema: "https://agent.ngnear.dev/schemas/agentlink.config.v1.json",
     version: 1,
     daemon: {
       browserTools: { enabled: true },

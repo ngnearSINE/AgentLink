@@ -41,7 +41,7 @@ export type InstallMethod = "npm" | "docker" | "desktop";
  */
 export const INSTALL_METHODS: readonly InstallMethod[] = ["desktop"];
 
-export const DOCKER_GUIDE_URL = "https://agentlink.ngnear.dev/docs/server/docker";
+export const DOCKER_GUIDE_URL = "https://agent.ngnear.dev/docs/server/docker";
 
 // A shell reads the angle brackets as redirections, so pasting this without filling in a password
 // starts nothing. A plain example value would publish a daemon anyone could sign in to.

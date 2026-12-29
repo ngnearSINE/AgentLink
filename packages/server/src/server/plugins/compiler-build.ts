@@ -484,7 +484,7 @@ async function resolveEntryPaths(directory: string): Promise<{
   const legacyEntry = await findEntry(directory, ["index.ts", "index.tsx"]);
   if (legacyEntry) {
     throw new Error(
-      "This plugin was made for an older version of AgentLink and cannot run on AgentLink v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://agentlink.ngnear.dev/docs/plugins/migration",
+      "This plugin was made for an older version of AgentLink and cannot run on AgentLink v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://agent.ngnear.dev/docs/plugins/migration",
     );
   }
   throw new Error(

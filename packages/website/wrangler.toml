@@ -4,8 +4,8 @@ compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 main = "./src/server-entry.ts"
 
 routes = [
-  { pattern = "agentlink.ngnear.dev", custom_domain = true },
-  { pattern = "www.agentlink.ngnear.dev", custom_domain = true },
+  { pattern = "agent.ngnear.dev", custom_domain = true },
+  { pattern = "www.agent.ngnear.dev", custom_domain = true },
 ]
 
 [observability]

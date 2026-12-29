@@ -70,7 +70,7 @@ test("pairing offers cannot publish a credential-bearing or malformed relay auth
       daemonPublicKeyB64: "private-key",
       relay: { endpoint, useTls: false },
     };
-    const url = `https://agentlink.ngnear.dev/#offer=${Buffer.from(JSON.stringify(offer)).toString("base64url")}`;
+    const url = `https://agent.ngnear.dev/#offer=${Buffer.from(JSON.stringify(offer)).toString("base64url")}`;
     expect(() => parseHostTarget(url)).toThrow("Invalid host connection");
   }
 });
@@ -96,7 +96,7 @@ test("only targets whose bytes never leave this machine are local", () => {
   };
   expect(
     local(
-      `https://agentlink.ngnear.dev/#offer=${Buffer.from(JSON.stringify(offer)).toString("base64url")}`,
+      `https://agent.ngnear.dev/#offer=${Buffer.from(JSON.stringify(offer)).toString("base64url")}`,
     ),
   ).toBe(false);
 });
@@ -114,25 +114,25 @@ test("v3 offers and relay://?route= URIs dial routeId while keeping HostTarget.d
     v: 3,
     serverId: "srv_host",
     daemonPublicKeyB64: "pk_test",
-    relay: { endpoint: "agentlink.ngnear.dev:443", useTls: true, routeId },
+    relay: { endpoint: "agent.ngnear.dev:443/server", useTls: true, routeId },
     minimumSecurityMode: "protected",
   };
-  const offerUrl = `https://agentlink.ngnear.dev/#offer=${Buffer.from(JSON.stringify(v3Offer)).toString("base64url")}`;
+  const offerUrl = `https://agent.ngnear.dev/#offer=${Buffer.from(JSON.stringify(v3Offer)).toString("base64url")}`;
   const offerTarget = requireSocketTarget(parseHostTarget(offerUrl));
   expect(offerTarget).toMatchObject({
     kind: "socket",
     offer: v3Offer,
-    description: "relay://agentlink.ngnear.dev:443/srv_host",
+    description: "relay://agent.ngnear.dev:443/server/srv_host",
   });
   expect(new URL(offerTarget.url).searchParams.get("serverId")).toBe(routeId);
   expect(offerTarget.description).not.toContain(routeId);
 
-  const relayUri = `relay://agentlink.ngnear.dev:443/srv_host?key=pk_test&route=${routeId}&ssl=true&security=protected`;
+  const relayUri = `relay://agent.ngnear.dev:443/server/srv_host?key=pk_test&route=${routeId}&ssl=true&security=protected`;
   const uriTarget = requireSocketTarget(parseHostTarget(relayUri));
   expect(uriTarget).toMatchObject({
     kind: "socket",
     offer: v3Offer,
-    description: "relay://agentlink.ngnear.dev:443/srv_host",
+    description: "relay://agent.ngnear.dev:443/server/srv_host",
   });
   expect(new URL(uriTarget.url).searchParams.get("serverId")).toBe(routeId);
   expect(uriTarget.description).not.toContain(routeId);
@@ -147,10 +147,10 @@ test("keeps HostTarget.description completely free of invite on tcp://, relay://
   expect(tcpTarget.description).toBe("tcp://example.com:6797");
   expect(tcpTarget.description).not.toContain(invite);
 
-  const relayUri = `relay://agentlink.ngnear.dev:443/srv_host?key=pk_test&ssl=true&invite=${invite}`;
+  const relayUri = `relay://agent.ngnear.dev:443/server/srv_host?key=pk_test&ssl=true&invite=${invite}`;
   const relayTarget = requireSocketTarget(parseHostTarget(relayUri));
   expect(relayTarget.invite).toBe(invite);
-  expect(relayTarget.description).toBe("relay://agentlink.ngnear.dev:443/srv_host");
+  expect(relayTarget.description).toBe("relay://agent.ngnear.dev:443/server/srv_host");
   expect(relayTarget.description).not.toContain(invite);
 
   const offer = {
@@ -158,15 +158,15 @@ test("keeps HostTarget.description completely free of invite on tcp://, relay://
     serverId: "srv_host",
     daemonPublicKeyB64: "pk_test",
     relay: {
-      endpoint: "agentlink.ngnear.dev:443",
+      endpoint: "agent.ngnear.dev:443/server",
       useTls: true,
       routeId: "rt-an2cszjlrvj4evmyfet5v2d5cka3r5iyp4xtxiwuzsmxz43i5pxa",
     },
     invite,
   };
-  const offerUrl = `https://agentlink.ngnear.dev/#offer=${Buffer.from(JSON.stringify(offer)).toString("base64url")}`;
+  const offerUrl = `https://agent.ngnear.dev/#offer=${Buffer.from(JSON.stringify(offer)).toString("base64url")}`;
   const offerTarget = requireSocketTarget(parseHostTarget(offerUrl));
   expect(offerTarget.invite).toBe(invite);
-  expect(offerTarget.description).toBe("relay://agentlink.ngnear.dev:443/srv_host");
+  expect(offerTarget.description).toBe("relay://agent.ngnear.dev:443/server/srv_host");
   expect(offerTarget.description).not.toContain(invite);
 });

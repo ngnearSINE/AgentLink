@@ -1,4 +1,4 @@
 Fixed
 - Fixed Desktop and local CLI on 0.21.0 rejecting the daemon password (and blocking passwordless daemons) when daemon.listen uses a non-loopback primary address, and falling back to an explicit password when local-credential is rejected
 
-Full notes: https://agentlink.ngnear.dev/changelog
+Full notes: https://agent.ngnear.dev/changelog

@@ -7,7 +7,7 @@ const ANSI_PATTERN = new RegExp(`${ESCAPE}\\[[0-9;]*m`, "g");
 
 describe("renderPairingQr", () => {
   it("renders a theme-independent QR code with a four-module quiet zone", async () => {
-    const url = "https://agentlink.ngnear.dev/#offer=test-pairing-offer";
+    const url = "https://agent.ngnear.dev/#offer=test-pairing-offer";
     const qr = await renderPairingQr(url);
     const styledLines = qr.split("\n");
     const visibleLines = qr.replace(ANSI_PATTERN, "").split("\n");
